@@ -69,7 +69,7 @@ export type PolyesterErrorDetail =
           code: NamedCode<typeof LedgerErrorCode>;
           /**
            * With `STATEMENT_HISTORY_UNAVAILABLE`: where the account history starts, epoch ms. Create
-           * the `balances` export again with a start at or after it.
+           * the `balances` or `pdf` export again with a start at or after it.
            */
           historyAvailableFrom?: number;
       }

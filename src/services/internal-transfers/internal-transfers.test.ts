@@ -635,7 +635,7 @@ describe("InternalTransfersService", () => {
         );
 
         // Smart-account address normalization: trim Unicode whitespace, lowercase 0x + 40 hex chars,
-        // preserve case on other trimmed text.
+        // preserve case on other trimmed text, and prefix with UTF-8 byte length.
         const evmLower = computeInternalTransferBatchRequestHash([
             {
                 destination: {
@@ -646,6 +646,7 @@ describe("InternalTransfersService", () => {
                 quantity: "1",
             },
         ]);
+        expect(evmLower).toBe("465ea790fcc1256c178530c758364d9078508fabacadeff1a18d63a412af4ab1");
         const evmMixedWithUnicodeWs = computeInternalTransferBatchRequestHash([
             {
                 destination: {
@@ -657,6 +658,17 @@ describe("InternalTransfersService", () => {
             },
         ]);
         expect(evmMixedWithUnicodeWs).toBe(evmLower);
+
+        // Multi-byte UTF-8 address ("café" is 5 UTF-8 bytes, 4 UTF-16 code units).
+        expect(
+            computeInternalTransferBatchRequestHash([
+                {
+                    destination: { type: "smartAccountAddress", address: "caf\u00e9" },
+                    assetId: 1,
+                    quantity: "1",
+                },
+            ]),
+        ).toBe("0630f03833f05753bc861c4e77a0bf972f06a6a8058626a334c5e040a9cf8f9c");
 
         const nonEvmUpper = computeInternalTransferBatchRequestHash([
             {
@@ -675,7 +687,63 @@ describe("InternalTransfersService", () => {
         expect(nonEvmUpper).not.toBe(nonEvmLower);
 
         // Unset destination contributes tag 0 only.
-        expect(hashInternalTransferBatchProtoLegs([{ assetId: 1 }])).toHaveLength(64);
+        expect(hashInternalTransferBatchProtoLegs([{ assetId: 1 }])).toBe(
+            "e265c763d74a5b62e434738f08bff48179fb35232e0bb185c01439b7495f2462",
+        );
+    });
+
+    it("captures omitted leg accounts before awaiting catalog readiness so batchCreate matches hashBatchRequest", async () => {
+        let activeSubaccount = formatId(13n);
+        let releaseCatalog!: () => void;
+        const catalogReady = new Promise<void>((resolve) => {
+            releaseCatalog = resolve;
+        });
+        const baseScales = testScales();
+        const scales = {
+            ...baseScales,
+            ready: () => catalogReady,
+        };
+        const resolver: SubaccountResolver = {
+            getDefaultSubaccountId: () => activeSubaccount,
+        };
+        const transport = unaryTransport({
+            requestId: "batch-1",
+            status: InternalTransferBatchStatus.BATCH_ACCEPTED,
+            legs: [],
+        });
+        const service = new InternalTransfersService(
+            { authApi: transport.transport },
+            resolver,
+            scales,
+        );
+
+        const batchInput = {
+            idempotencyKey: "batch-race-1",
+            legs: [
+                {
+                    destination: { type: "subaccount" as const, subaccountId: formatId(17n) },
+                    assetId: 9,
+                    quantity: "18.446744073709551618",
+                },
+            ],
+        };
+        const hash = service.hashBatchRequest(batchInput);
+        const pending = service.batchCreate(batchInput);
+        // Switch active subaccount while catalog readiness is still pending.
+        activeSubaccount = formatId(99n);
+        releaseCatalog();
+        await pending;
+
+        const sent = transport.lastCall()?.message as {
+            legs: Array<{
+                subaccountId: bigint;
+                destination: { case: "destinationSubaccountId"; value: bigint };
+                assetId: number;
+                amountE18: { hi: bigint; lo: bigint };
+            }>;
+        };
+        expect(sent.legs[0]?.subaccountId).toBe(13n);
+        expect(hashInternalTransferBatchProtoLegs(sent.legs)).toBe(hash);
     });
 
     it("resolves omitted leg accounts in hashBatchRequest and sends/decodes requestHash", async () => {

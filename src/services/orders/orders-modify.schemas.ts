@@ -20,6 +20,7 @@ import {
 import { createRequiredRiskPolicyInputSchema } from "./orders-risk.schemas.js";
 import {
     ClientOrderIdInputSchema,
+    OptionalClientOrderIdInputSchema,
     OrderIdInputSchema,
     OrderRequestIdInputSchema,
 } from "./orders-identifiers.schemas.js";
@@ -31,7 +32,7 @@ const DecimalInputStringSchema = v.pipe(v.string(), v.trim(), v.minLength(1));
 const ModifyOrderItemBaseInputSchema = v.object({
     symbolId: v.pipe(v.number(), v.integer(), v.gtValue(0), v.maxValue(PROTOBUF_UINT32_MAX)),
     behavior: v.optional(ModifyBehaviorInputSchema),
-    newClientOrderId: v.optional(ClientOrderIdInputSchema),
+    newClientOrderId: OptionalClientOrderIdInputSchema,
 });
 
 const ModifyOrderRequestInputSchema = v.object({

@@ -1393,4 +1393,31 @@ describe("error mapping through transports", () => {
         });
         expect(received).toEqual([1]);
     });
+
+    it("maps AUTH_STRATEGY_BOT_SUBACCOUNT_KEY_REFUSED to a non-retryable PreconditionFailedError", async () => {
+        const { createErrorMappingInterceptor } = await import("./connect-error-mapping.js");
+        const interceptor = createErrorMappingInterceptor();
+        const raw = new ConnectError("refused", Code.FailedPrecondition, undefined, [
+            {
+                desc: AuthErrorDetailSchema,
+                value: create(AuthErrorDetailSchema, {
+                    code: AuthErrorCode.AUTH_STRATEGY_BOT_SUBACCOUNT_KEY_REFUSED,
+                    message: "Trading bot sub-accounts take no API key",
+                }),
+            },
+        ]);
+        const next = () => {
+            throw raw;
+        };
+        // @ts-expect-error minimal request stub; the interceptor only touches errors
+        await expect(interceptor(next)({})).rejects.toMatchObject({
+            name: "PreconditionFailedError",
+            retryable: false,
+            detail: {
+                service: "auth",
+                code: "AUTH_STRATEGY_BOT_SUBACCOUNT_KEY_REFUSED",
+                message: "Trading bot sub-accounts take no API key",
+            },
+        });
+    });
 });

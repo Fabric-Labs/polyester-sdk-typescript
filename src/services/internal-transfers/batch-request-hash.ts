@@ -1,10 +1,89 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import type { U128Value } from "../../utils/u128.js";
+import * as v from "valibot";
+import {
+    AccountScopeInputEntries,
+    accountScopeToSubaccountIdOrZero,
+} from "../../shared/account-scope.js";
+import { positiveDecimalInputToE18 } from "../../shared/decimal-surface.js";
+import { idInputSchema } from "../../shared/schemas.js";
+import { parse } from "../../shared/validation.js";
+import { toU128, type U128Value } from "../../utils/u128.js";
+import { PositiveUint32InputSchema } from "../shared.js";
 
 const BATCH_REQUEST_HASH_PREFIX = utf8ToBytes("internal-transfer-atomic-batch:v1");
 const UNICODE_EDGE_WHITESPACE_RE = /^\p{White_Space}+|\p{White_Space}+$/gu;
 const EVM_HEX_ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/u;
+
+/** The most legs one internal transfer batch may carry. */
+export const MAX_INTERNAL_TRANSFER_BATCH_LEGS = 500;
+
+export const InternalTransferDestinationInputSchema = v.pipe(
+    v.variant("type", [
+        v.strictObject({
+            type: v.literal("account"),
+            accountId: idInputSchema("accountId"),
+        }),
+        v.strictObject({
+            type: v.literal("subaccount"),
+            subaccountId: idInputSchema("subaccountId"),
+        }),
+        v.strictObject({
+            type: v.literal("smartAccountAddress"),
+            address: v.pipe(v.string(), v.trim(), v.minLength(1)),
+        }),
+    ]),
+    v.transform((destination) => {
+        switch (destination.type) {
+            case "account":
+                return {
+                    case: "destinationAccountId" as const,
+                    value: destination.accountId,
+                };
+            case "subaccount":
+                return {
+                    case: "destinationSubaccountId" as const,
+                    value: destination.subaccountId,
+                };
+            case "smartAccountAddress":
+                return {
+                    case: "destinationSmartAccountAddress" as const,
+                    value: destination.address,
+                };
+        }
+    }),
+);
+
+export type InternalTransferDestination = v.InferInput<
+    typeof InternalTransferDestinationInputSchema
+>;
+
+const BatchInternalTransferLegInputSchema = v.strictObject({
+    ...AccountScopeInputEntries,
+    destination: InternalTransferDestinationInputSchema,
+    assetId: PositiveUint32InputSchema,
+    quantity: v.string(),
+});
+
+export type InternalTransferBatchLegInput = v.InferInput<
+    typeof BatchInternalTransferLegInputSchema
+>;
+
+export const BatchInternalTransferLegsSchema = v.pipe(
+    v.array(BatchInternalTransferLegInputSchema),
+    v.minLength(1, "A batch needs at least one leg."),
+    v.maxLength(
+        MAX_INTERNAL_TRANSFER_BATCH_LEGS,
+        `A batch holds at most ${MAX_INTERNAL_TRANSFER_BATCH_LEGS} legs.`,
+    ),
+    v.transform((legs) =>
+        legs.map(({ account, quantity, ...leg }) => ({
+            ...leg,
+            subaccountId: accountScopeToSubaccountIdOrZero(account),
+            amountE18: toU128(positiveDecimalInputToE18("quantity", quantity)),
+        })),
+    ),
+);
 
 export interface InternalTransferBatchProtoLeg {
     subaccountId?: bigint;
@@ -76,4 +155,21 @@ export function hashInternalTransferBatchProtoLegs(
     legs: readonly InternalTransferBatchProtoLeg[],
 ): string {
     return bytesToHex(hashInternalTransferBatchProtoLegsBytes(legs));
+}
+
+/**
+ * Computes the 32-byte SHA-256 fingerprint (64 lowercase hex characters) of an ordered list of
+ * internal transfer batch legs, for passing as `expectedRequestHash` to `getBatch` or
+ * `abandonBatch` or comparing against `GetInternalTransferBatchResponse.requestHash`.
+ *
+ * Omitted leg `account` fields hash as the main account (`subaccountId = 0`). When using a client
+ * with an active subaccount, pass explicit `account` fields on every leg or use
+ * `client.internalTransfers.hashBatchRequest({ legs })` so omitted accounts resolve identically
+ * to `batchCreate`.
+ */
+export function computeInternalTransferBatchRequestHash(
+    legs: readonly InternalTransferBatchLegInput[],
+): string {
+    const wireLegs = parse(BatchInternalTransferLegsSchema, legs);
+    return hashInternalTransferBatchProtoLegs(wireLegs);
 }

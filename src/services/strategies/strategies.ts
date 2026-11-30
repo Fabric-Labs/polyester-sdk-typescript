@@ -573,8 +573,10 @@ export class StrategiesService {
      * subaccount while `cancel_orders` cancels them. The bot reads `stopping` until the stop
      * completes; poll `getBot`. A stopped bot throws `PreconditionFailedError`
      * (`BOT_NOT_RUNNING`), as does one already stopping in the other mode
-     * (`BOT_ALREADY_STOPPING`); reusing `idempotencyKey` for another request throws
-     * `AlreadyExistsError`. Needs `stop-strategies`.
+     * (`BOT_ALREADY_STOPPING`), except `keep_orders` over a `cancel_orders` stop waiting only on
+     * an unconfirmed trigger or OCO (`unconfirmed_trigger`): that durably requests taking the stop
+     * over (the response keeps `mode: "cancel_orders"` until the takeover completes). Reusing
+     * `idempotencyKey` for another request throws `AlreadyExistsError`. Needs `stop-strategies`.
      */
     async stopBot(
         input: StopBotInput,

@@ -66,8 +66,8 @@ export class InternalTransfersService {
         input: CreateInternalTransferInput,
         options?: PolyesterMutationOptions,
     ): Promise<CreateInternalTransferResult> {
-        const callOptions = await readyCallOptions(this.#scales, options);
         const resolvedInput = resolveAccountScopedInput(input, this.#resolver);
+        const callOptions = await readyCallOptions(this.#scales, options);
         const validatedInput = parse(this.#inputSchema, resolvedInput);
         const res = await this.#client.createInternalTransfer(
             removeUndefined(validatedInput),
@@ -87,18 +87,23 @@ export class InternalTransfersService {
      * challenge completed in the last 30 minutes) covers the root owner moving funds between its
      * own accounts or to allowlisted destinations; any other leg needs one fresh step-up for the
      * whole batch.
+     *
+     * Pass explicit `account` fields on every leg when hashing and submitting across async
+     * boundaries or retrying, so an active-subaccount switch cannot change which account is debited.
      */
     async batchCreate(
         input: BatchCreateInternalTransfersInput,
         options?: PolyesterMutationOptions,
     ): Promise<BatchCreateInternalTransfersResult> {
-        const callOptions = await readyCallOptions(this.#scales, options);
+        // Resolve omitted leg accounts synchronously at call time so an active-subaccount switch
+        // while awaiting catalog readiness cannot diverge from `hashBatchRequest`.
         const legs = Array.isArray(input?.legs)
             ? input.legs.map((leg) => ({
                   ...leg,
                   account: resolveAccountScope(leg?.account, this.#resolver),
               }))
             : input?.legs;
+        const callOptions = await readyCallOptions(this.#scales, options);
         const request = parse(this.#batchInputSchema, { ...input, legs });
         const res = await this.#client.batchCreateInternalTransfers(request, callOptions);
         return parse(BatchCreateInternalTransfersResultSchema, res);
@@ -108,7 +113,8 @@ export class InternalTransfersService {
      * Computes the 32-byte SHA-256 fingerprint (64 lowercase hex characters) of a batch's legs,
      * resolving omitted leg accounts with the client's active subaccount just like `batchCreate`.
      * Pass the returned hex string as `expectedRequestHash` to `getBatch` or `abandonBatch`, or
-     * compare it against `result.requestHash`.
+     * compare it against `result.requestHash`. Pass explicit `account` fields on every leg when
+     * hashing and submitting separately or retrying so an active-subaccount switch cannot drift.
      */
     hashBatchRequest(input: Pick<BatchCreateInternalTransfersInput, "legs">): string {
         const legs = Array.isArray(input?.legs)
@@ -123,9 +129,18 @@ export class InternalTransfersService {
     /**
      * Reads a batch's current status and every leg's state by exactly one of the `requestId`
      * `batchCreate` returned or the `idempotencyKey` sent to it, for example to follow a
-     * `"processing"` batch. When reading by `idempotencyKey`, pass `expectedRequestHash` (from
-     * `hashBatchRequest`) to guard against reading a different request stored under the same key
-     * (`BATCH_REQUEST_HASH_MISMATCH`); the response also carries `requestHash` when stored.
+     * `"processing"` batch. The caller must be allowed to read the transfers of every source
+     * account of the batch; by `requestId`, any other batch is a `ResourceNotFoundError`. By
+     * `idempotencyKey`, scoped to the session's account or the API key that sent it, a caller who
+     * has since lost the right to move a source still reads the answer it lost, a batch refused
+     * before it got a `requestId` reads its refusal, an abandoned key (`abandonBatch`) reads
+     * `"abandoned"`, a caller who may not read a source gets `PermissionError`
+     * (`ServiceUnavailableError` while that cannot be decided yet: retry), and
+     * `ResourceNotFoundError` means no batch was sent under that key. When reading by
+     * `idempotencyKey`, pass `expectedRequestHash` (from `hashBatchRequest`) to guard against
+     * reading a different request stored under the same key (`BATCH_REQUEST_HASH_MISMATCH`); the
+     * response also carries `requestHash` when stored. Does not submit or retry the batch and
+     * needs no step-up.
      */
     async getBatch(
         input: GetInternalTransferBatchInput,

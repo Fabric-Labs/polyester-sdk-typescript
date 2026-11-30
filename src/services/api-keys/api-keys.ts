@@ -88,7 +88,10 @@ export class ApiKeysService {
     }
 
     /**
-     * Creates API key metadata using a client-generated Ed25519 public key; security settings may require MFA fresh step-up and retrying with stepUpToken.
+     * Creates API key metadata using a client-generated Ed25519 public key; security settings may
+     * require MFA fresh step-up and retrying with stepUpToken. Throws `PreconditionFailedError`
+     * with `AUTH_STRATEGY_BOT_MANAGED` while a trading bot holds the sub-account, or
+     * `AUTH_STRATEGY_BOT_SUBACCOUNT_KEY_REFUSED` after its access ends (use a main-account key).
      */
     async create(
         payload: v.InferInput<typeof ApiKeysCreateInputSchema>,
@@ -134,7 +137,9 @@ export class ApiKeysService {
      * each bounded by its API policy or a permission `preset`, all or nothing. Register the keys `assistant.prepareKeys`
      * returned before their deadline, then call `assistant.completeKeys`. Needs a fresh
      * `stepUpToken` for the whole set, including the policies its presets create. A policy that allows moving value out throws
-     * `PreconditionFailedError` (`AUTH_ASSISTANT_KEY_ACTION_NOT_ALLOWED`).
+     * `PreconditionFailedError` (`AUTH_ASSISTANT_KEY_ACTION_NOT_ALLOWED`). An entry for a
+     * trading-bot sub-account throws `PreconditionFailedError` (`AUTH_STRATEGY_BOT_MANAGED` while
+     * held, or `AUTH_STRATEGY_BOT_SUBACCOUNT_KEY_REFUSED` after access ends) and changes nothing.
      */
     async setAssistantKeys(
         input: SetAssistantKeysInput,

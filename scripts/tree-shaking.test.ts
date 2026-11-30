@@ -118,6 +118,21 @@ describe("core tree-shaking", () => {
         expect(modules).toContain("services/triggers/triggers.ts");
         expect(modules).toContain("services/subaccounts/subaccounts.ts");
     });
+
+    it("keeps standalone swap and batch-hash helpers free of protobuf descriptors", async () => {
+        const modules = await entryModules(`
+            import { computeInternalTransferBatchRequestHash, isSwapNewer } from "@sdk/index.ts";
+            console.log(
+                isSwapNewer({ swapId: "1", version: "2" }, { swapId: "1", version: "1" }),
+                computeInternalTransferBatchRequestHash([
+                    { destination: { type: "account", accountId: "1" }, assetId: 1, quantity: "1" },
+                ]),
+            );
+        `);
+
+        expect(generatedModules(modules)).toEqual([]);
+        expect(modules.filter((id) => id.includes("@bufbuild/protobuf"))).toEqual([]);
+    });
 });
 
 describe("service accessor modules", () => {

@@ -91,6 +91,8 @@ export class SwapService {
      * different input throws `AlreadyExistsError` (`IDEMPOTENCY_CONFLICT`, with the original
      * `swapId` on `detail`). `QUOTE_EXPIRED` and `PROTECTION_UNACHIEVABLE` throw
      * `PreconditionFailedError` and create nothing: quote again with a new key.
+     * `OPEN_SWAP_LIMIT` throws a non-retryable `PreconditionFailedError` (with `maxOpenSwaps` on
+     * `detail`): retry once an open swap ends, refreshing an expired quote.
      */
     async create(input: CreateSwapInput, options?: PolyesterRequestOptions): Promise<Swap> {
         const request = parse(

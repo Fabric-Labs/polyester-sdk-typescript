@@ -1020,6 +1020,69 @@ describe("OrdersService", () => {
             method: { localName: "getOrderHistory" },
             message: { lineageId: 77n },
         });
+
+        await expect(service.getModifyOrderResult({ requestId: "" })).rejects.toBeInstanceOf(
+            ValidationError,
+        );
+        await expect(service.listOpen({ lineageId: "not-base58!!!" })).rejects.toBeInstanceOf(
+            ValidationError,
+        );
+    });
+
+    it("accepts empty newClientOrderId as omission on modify and batchReplace", async () => {
+        const transport = unaryTransportByMethod({
+            modifyOrder: {
+                actionTaken: ProtoWrite.ModifyActionTaken.AMENDED,
+                oldOrderId: 11n,
+                finalOrderId: 11n,
+                code: "",
+                tsNs: 1_000_000n,
+            },
+            batchReplaceOrders: {
+                batchRequestId: 21n,
+                status: ProtoWrite.BatchReplaceAdmissionStatus.ADMITTED,
+                results: [
+                    {
+                        itemIndex: 0,
+                        status: ProtoWrite.BatchReplaceItemAdmissionStatus.ADMITTED,
+                        oldOrderId: 11n,
+                        replacementOrderId: 12n,
+                        actionTaken: ProtoWrite.ModifyActionTaken.REPLACED,
+                        clientOrderId: "",
+                        code: "",
+                    },
+                ],
+                acceptedCount: 1,
+                rejectedCount: 0,
+                acceptedTsNs: 1_000_000n,
+            },
+        });
+        const service = new OrdersService(
+            { authApi: transport.transport },
+            realtimeClientStub().realtime,
+            undefined,
+            testScales(),
+        );
+
+        await service.modify({
+            orderId: formatId(11n),
+            symbolId: 1,
+            newQty: "0.25",
+            newClientOrderId: "",
+        });
+        expect(transport.lastCall()).toMatchObject({
+            method: { localName: "modifyOrder" },
+            message: { newClientOrderId: "" },
+        });
+
+        await service.batchReplace({
+            symbolId: 1,
+            items: [{ orderId: formatId(11n), newQty: "0.25", newClientOrderId: "" }],
+        });
+        expect(transport.lastCall()).toMatchObject({
+            method: { localName: "batchReplaceOrders" },
+            message: { items: [{ newClientOrderId: "" }] },
+        });
     });
 
     it("returns a batch replace item refused for its price in results instead of throwing", async () => {

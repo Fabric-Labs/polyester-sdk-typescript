@@ -185,7 +185,7 @@ export class OrdersService {
     }
 
     /**
-     * Returns historical orders for the resolved account scope, supporting symbol IDs, trigger ID, lineage ID, side, status, time range, pagination, and attached-risk filters. A page may hold fewer orders than requested, or none: keep calling with the returned nextPageToken until it is empty.
+     * Returns historical orders for the resolved account scope, ordered newest creation time first, supporting symbol IDs, trigger ID, lineage ID, side, status, terminal-time range (`startTsNs`/`endTsNs` filter `terminalTsNs`), pagination, and attached-risk filters. A page may hold fewer orders than requested, or none: keep calling with the returned nextPageToken until it is empty.
      */
     async listHistory(
         input: v.InferInput<typeof OrderHistoryInputSchema> = {},
@@ -337,9 +337,13 @@ export class OrdersService {
     /**
      * Reads where one `modify` stands and its final recorded outcome by the `requestId` it was
      * sent with, retained for 5 minutes after its answer (including after
-     * `ORDER_MODIFY_OUTCOME_UNKNOWN`). Retry `ServiceUnavailableError` with the same request;
-     * `ResourceNotFoundError` means no modification is in flight or retained, never that it was
-     * rejected: reconcile the order itself after the window.
+     * `ORDER_MODIFY_OUTCOME_UNKNOWN`). Identical `modify` retries only replay during the first 60
+     * seconds of that window: after 60 seconds, a reused `requestId` can execute a new
+     * modification, while a reuse rejected before acceptance leaves no result so this read still
+     * returns the earlier answer (compare `result.tsNs` with when the modification was sent). Retry
+     * `ServiceUnavailableError` with the same request; `ResourceNotFoundError` means no
+     * modification is in flight or retained, never that it was rejected: reconcile the order
+     * itself after the window.
      */
     async getModifyOrderResult(
         input: GetModifyOrderResultInput,
@@ -359,7 +363,7 @@ export class OrdersService {
      *
      * An item refused for its value (a price off the pair's tick size, or an invalid attached-risk price, distance or slippage) is rejected alone in `results`, with its `code` and an `error` whose violations name the item's own fields without its index (for example `new_price_ticks`), read against the request item at its `itemIndex`; the other items are processed. Resend only the corrected rejected items under a fresh `requestId`. A malformed batch still throws as a whole.
      *
-     * The receipt answers admission, before each admitted item's change completes. Until then, the next change of the same order is rejected with the retryable item `code` `ORDER_MODIFY_IN_PROGRESS`, or `ORDER_PLACEMENT_PENDING` when it names the returned `replacementOrderId`. Resend only those items, in a new batch under a fresh `requestId`, after a short jittered backoff (for example 50 ms doubling to 1 s). The rejected batch's `requestId` replays its rejection, admitted items must never be resent, and a batch whose outcome you did not receive is reconciled under its own `requestId`, never resent under a new one.
+     * The receipt answers admission, before each admitted item's change completes. Until then, the next change of the same order is rejected with the retryable item `code` `ORDER_MODIFY_IN_PROGRESS`, or `ORDER_PLACEMENT_PENDING` when it names the returned `replacementOrderId`. Resend only those items, in a new batch under a fresh `requestId`, after a short jittered backoff (for example 50 ms doubling to 1 s). A batch that admitted at least one item replays its admission result under its `requestId` for 60 seconds, whereas a batch in which every item was rejected retains no result and a repeat (or another payload under the same key) is evaluated as a new request; admitted items must never be resent, and a batch whose outcome you did not receive is reconciled under its own `requestId`, never resent under a new one.
      *
      * An admitted item can still be refused when it applies, and one not applied 2 seconds after
      * admission is refused with `MODIFY_APPLY_EXPIRED`; either way it changed nothing. For 60

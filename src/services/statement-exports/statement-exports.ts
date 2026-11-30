@@ -48,8 +48,8 @@ export class StatementExportsService {
      * Creates an export of the resolved account's statement, or returns the existing one for the
      * same `idempotencyKey`. Throws `PreconditionFailedError` when the key was used with other
      * fields (`IDEMPOTENCY_KEY_REUSED`) or the root account already has 5 exports queued or
-     * processing (`STATEMENT_EXPORT_LIMIT_REACHED`), or a `balances` period starts before the
-     * account history (`STATEMENT_HISTORY_UNAVAILABLE`, with `historyAvailableFrom`: create it
+     * processing (`STATEMENT_EXPORT_LIMIT_REACHED`), or a `balances` or `pdf` period starts before
+     * the account history (`STATEMENT_HISTORY_UNAVAILABLE`, with `historyAvailableFrom`: create it
      * again starting at or after that time). A `ServiceUnavailableError` can be retried
      * with the same request.
      */

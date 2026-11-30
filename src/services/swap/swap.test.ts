@@ -344,7 +344,7 @@ describe("SwapService", () => {
                 },
             ],
             ordersTruncated: false,
-            version: 0n,
+            version: "0",
             createdAt: 1_700_000_001_000,
             execution: { type: "market" },
             intermediateAssetId: null,
@@ -570,18 +570,39 @@ describe("SwapService", () => {
         await expect(rejected).rejects.toMatchObject({ detail: mapped });
     });
 
-    it("exposes ordersTruncated, version, and isSwapNewer", async () => {
+    it("maps OPEN_SWAP_LIMIT to a non-retryable PreconditionFailedError with maxOpenSwaps", async () => {
+        const service = new SwapService({
+            authApi: createErrorMappingTransport(
+                rejectingUnaryTransport(
+                    errorWith(Code.ResourceExhausted, {
+                        code: Proto.ErrorCode.OPEN_SWAP_LIMIT,
+                        maxOpenSwaps: 50,
+                    }),
+                ),
+            ),
+        });
+        const rejected = service.create(createInput);
+        await expect(rejected).rejects.toBeInstanceOf(PreconditionFailedError);
+        await expect(rejected).rejects.toMatchObject({
+            retryable: false,
+            detail: { service: "swap", code: "OPEN_SWAP_LIMIT", maxOpenSwaps: 50 },
+        });
+    });
+
+    it("exposes ordersTruncated, JSON-serializable decimal version, and isSwapNewer", async () => {
         const transport = unaryTransport({
             swap: rawSwap({ ordersTruncated: true, version: 12n }),
         });
         const service = new SwapService({ authApi: transport.transport });
         const swap = await service.get({ swapId: formatId(77n) });
         expect(swap.ordersTruncated).toBe(true);
-        expect(swap.version).toBe(12n);
-        expect(isSwapNewer({ swapId: swap.swapId, version: 13n }, swap)).toBe(true);
-        expect(isSwapNewer({ swapId: swap.swapId, version: 12n }, swap)).toBe(false);
-        expect(isSwapNewer({ swapId: swap.swapId, version: 11n }, swap)).toBe(false);
-        expect(isSwapNewer({ swapId: formatId(78n), version: 99n }, swap)).toBe(false);
+        expect(swap.version).toBe("12");
+        expect(() => JSON.stringify(swap)).not.toThrow();
+        expect(isSwapNewer({ swapId: swap.swapId, version: "13" }, swap)).toBe(true);
+        expect(isSwapNewer({ swapId: swap.swapId, version: "100" }, swap)).toBe(true);
+        expect(isSwapNewer({ swapId: swap.swapId, version: "12" }, swap)).toBe(false);
+        expect(isSwapNewer({ swapId: swap.swapId, version: "9" }, swap)).toBe(false);
+        expect(isSwapNewer({ swapId: formatId(78n), version: "99" }, swap)).toBe(false);
     });
 
     it("lists a swap's orders newest first with pagination and validates limits", async () => {
@@ -633,11 +654,17 @@ describe("SwapService", () => {
             nextPageToken: "older-page",
         });
 
+        await service.listOrders({ swapId: formatId(77n), limit: 0 });
+        expect(transport.lastCall()?.message).toEqual({ swapId: 77n, limit: 0 });
+
         await expect(
             service.listOrders({ swapId: formatId(77n), limit: 201 }),
         ).rejects.toBeInstanceOf(ValidationError);
+        await expect(
+            service.listOrders({ swapId: formatId(77n), limit: -1 }),
+        ).rejects.toBeInstanceOf(ValidationError);
         await expect(service.listOrders({ swapId: "" })).rejects.toBeInstanceOf(ValidationError);
-        expect(transport.calls).toHaveLength(1);
+        expect(transport.calls).toHaveLength(2);
     });
 });
 

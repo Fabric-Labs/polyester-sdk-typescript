@@ -1141,6 +1141,10 @@ export function formatStopBotResult(r: Proto.StopBotResponse) {
     return {
         /** `stopping` until the stop completes, then `stopped`; poll `getBot` to follow it. */
         bot: formatBot(r.bot),
+        /**
+         * The stop mode currently in effect. A `keep_orders` takeover of a `cancel_orders` stop
+         * waiting on `unconfirmed_trigger` reads `"cancel_orders"` until the takeover completes.
+         */
         mode: enumLabel(StopModeCodec.protoToOutput, r.mode),
     };
 }

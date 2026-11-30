@@ -586,7 +586,7 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").SwapProgress | null>(swap.progress);
     expectType<number | null>(swap.cancelRequestedAt);
     expectType<boolean>(swap.ordersTruncated);
-    expectType<bigint>(swap.version);
+    expectType<string>(swap.version);
     expectType<boolean>(isSwapNewer(swap, swap));
     const swapOrdersPage = await client.swap.listOrders({
         swapId: swap.swapId,
@@ -830,7 +830,13 @@ async function verifyServiceInference(): Promise<void> {
     const termsDetail: Extract<PolyesterErrorDetail, { service: "auth" }> = {
         service: "auth", code: "AUTH_TERMS_NOT_ACCEPTED", message: "Accept terms",
     };
+    const botKeyRefusedDetail: Extract<PolyesterErrorDetail, { service: "auth" }> = {
+        service: "auth",
+        code: "AUTH_STRATEGY_BOT_SUBACCOUNT_KEY_REFUSED",
+        message: "Trading bot sub-accounts take no API key",
+    };
     expectType<ErrorsPolyesterErrorDetail>(termsDetail);
+    expectType<ErrorsPolyesterErrorDetail>(botKeyRefusedDetail);
     const withdrawDetail: Extract<PolyesterErrorDetail, { service: "withdraw" }> = {
         service: "withdraw",
         code: "AMOUNT_BELOW_MINIMUM",

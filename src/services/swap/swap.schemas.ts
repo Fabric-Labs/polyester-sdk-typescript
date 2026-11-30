@@ -558,7 +558,10 @@ export const SwapSchema = v.pipe(
         progress: v.optional(SwapProgressSchema),
         cancelRequestedAt: OptionalTimestampMsSchema,
         ordersTruncated: v.optional(v.boolean(), false),
-        version: v.optional(v.bigint(), 0n),
+        version: v.pipe(
+            v.optional(v.bigint(), 0n),
+            v.transform((value) => value.toString()),
+        ),
     }),
     v.transform((swap) => ({
         swapId: swap.swapId,
@@ -587,8 +590,8 @@ export const SwapSchema = v.pipe(
         /** True when the swap placed more than 50 orders and `orders` lists only the 50 most recent. */
         ordersTruncated: swap.ordersTruncated,
         /**
-         * Positive version of this swap. For the same `swapId`, a higher version is newer and
-         * equal versions have identical fields. Compare with `isSwapNewer`.
+         * Positive version of this swap as a uint64 decimal string. For the same `swapId`, a higher
+         * version is newer and equal versions have identical fields. Compare with `isSwapNewer`.
          */
         version: swap.version,
         createdAt: swap.createdAt ?? null,

@@ -102,7 +102,9 @@ export const OrderHistoryInputSchema = v.pipe(
             v.optional(OrderStatusSchema),
             v.transform((v) => (v ? OrderStatusFilterCodec.inputToProto[v] : undefined)),
         ),
+        /** Inclusive lower bound on the order's terminal time (`terminalTsNs`), in Unix nanoseconds. */
         startTsNs: optionalUint64DecimalFilterSchema("startTsNs"),
+        /** Inclusive upper bound on the order's terminal time (`terminalTsNs`), in Unix nanoseconds; `"0"` returns an empty page. */
         endTsNs: optionalUint64DecimalFilterSchema("endTsNs"),
     }),
     v.transform(({ account, ...input }) => ({

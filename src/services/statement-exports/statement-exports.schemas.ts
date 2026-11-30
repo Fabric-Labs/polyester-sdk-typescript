@@ -50,8 +50,8 @@ export const CreateStatementExportInputSchema = v.pipe(
          */
         format: v.optional(v.picklist(STATEMENT_EXPORT_FORMAT_VALUES)),
         /**
-         * Optional reporting currency to value every row in, e.g. `"USD"`. Kept as a string as
-         * more ISO 4217 currencies may follow; omit or `""` for no valuation columns.
+         * Optional reporting currency to value every row in: currently `"USD"`, or `""`/omitted for
+         * no valuation columns. Kept as a string as more ISO 4217 currencies may follow.
          */
         reportingCurrency: v.optional(v.string()),
         /** Period start, inclusive, in epoch milliseconds (UTC); after the epoch and not in the future. */
