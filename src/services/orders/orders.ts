@@ -246,7 +246,7 @@ export class OrdersService {
     }
 
     /**
-     * Places 1–20 spot orders in one best-effort request. Results preserve item order and report admission as accepted or rejected; accepted orders still require lifecycle reconciliation. requestId is the idempotency boundary for the ordered batch and is generated when omitted; supply and reuse it when an ambiguous batch may be retried. Reusing the account-scoped requestId with the same payload within 15 minutes returns each decided item's original result and result time and retries items still unresolved, never admitting an item twice; a different payload during that window returns CONFLICT_IDEMPOTENCY_KEY_REUSE. After 15 minutes the ID is free and a repeat can place its orders again, so read the items back instead of repeating an older batch. Per-item clientOrderId values are optional correlation identifiers and must be unique when supplied.
+     * Places 1–20 spot orders in one best-effort request. Results preserve item order and report admission as accepted or rejected; accepted orders still require lifecycle reconciliation. requestId is the idempotency boundary for the ordered batch and is generated when omitted; supply and reuse it when an ambiguous batch may be retried. Reusing the account-scoped requestId with the same payload within 15 minutes returns each decided item's original result and result time and retries items still unresolved, never admitting an item twice; a different payload during that window returns CONFLICT_IDEMPOTENCY_KEY_REUSE. A batch in which no item counted against the rate limit (every item was rate limited, or rejected before reaching admission) keeps no result, so a repeat of it is evaluated as a new request. After 15 minutes the ID is free and a repeat can place its orders again, so read the items back instead of repeating an older batch. Per-item clientOrderId values are optional correlation identifiers and must be unique when supplied.
      */
     async batchCreate(
         input: BatchCreateOrdersInput,
@@ -317,7 +317,11 @@ export class OrdersService {
     }
 
     /**
-     * Applies a price, quantity, client id, or attached-risk patch to one open order. The symbol ID routes policy checks and quantity scaling. A requestId is generated when omitted; provide a stable value when retrying the same logical modification.
+     * Applies a price, quantity, or attached-risk patch to one open order, with an optional
+     * `newClientOrderId` for the successor order if the order is replaced (`newClientOrderId` is
+     * not a patch on its own). The symbol ID routes policy checks and quantity scaling. A requestId
+     * is generated when omitted; provide a stable value when retrying the same logical
+     * modification.
      */
     async modify(
         input: ModifyOrderInput,
@@ -398,8 +402,9 @@ export class OrdersService {
      * replacement. Status is retained for 60 seconds from acceptance and is readable as soon as
      * `batchReplace` returns. A `ServiceUnavailableError` means the status is not established
      * yet: retry the same request within the window. A `ResourceNotFoundError` means no batch is
-     * retained under this ID (none was accepted, or the window ended), never that the replacement
-     * was rejected: reconcile the individual orders and never resubmit an accepted batch. An
+     * retained under this ID (none was accepted, the batch admitted no item, or the window ended),
+     * never that the replacement was rejected: reconcile the individual orders and never resubmit
+     * an accepted batch. An
      * item's `updatedTsNs` can be a later recovery time, so do not use it to identify a refusal.
      * For cancel-only AMENDED items, orderStatus describes oldOrderId and replacementOrderId is
      * undefined.

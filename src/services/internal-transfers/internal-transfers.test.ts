@@ -1,4 +1,5 @@
-import { create } from "@bufbuild/protobuf";
+import { create, toJson } from "@bufbuild/protobuf";
+import { runInNewContext } from "node:vm";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { describe, expect, it } from "vitest";
 import { createErrorMappingTransport } from "../../shared/connect-error-mapping.js";
@@ -18,8 +19,10 @@ import { InternalTransfersService } from "./internal-transfers.js";
 import { computeInternalTransferBatchRequestHash } from "./internal-transfers.schemas.js";
 import { hashInternalTransferBatchProtoLegs } from "./batch-request-hash.js";
 import {
+    AbandonInternalTransferBatchRequestSchema,
     ErrorCode,
     ErrorDetailSchema,
+    GetInternalTransferBatchRequestSchema,
     InternalTransferBatchLegStatus,
     InternalTransferBatchStatus,
     InternalTransferStatus,
@@ -744,6 +747,80 @@ describe("InternalTransfersService", () => {
         };
         expect(sent.legs[0]?.subaccountId).toBe(13n);
         expect(hashInternalTransferBatchProtoLegs(sent.legs)).toBe(hash);
+
+        // Also verify create() captures its account scope before awaiting catalog readiness.
+        let releaseCreateCatalog!: () => void;
+        const createCatalogReady = new Promise<void>((resolve) => {
+            releaseCreateCatalog = resolve;
+        });
+        activeSubaccount = formatId(13n);
+        const createTransport = unaryTransport(acceptedTransfer);
+        const createService = new InternalTransfersService(
+            { authApi: createTransport.transport },
+            resolver,
+            { ...baseScales, ready: () => createCatalogReady },
+        );
+        const pendingCreate = createService.create({
+            destination: { type: "account", accountId: formatId(22n) },
+            assetId: 1,
+            quantity: "1",
+            idempotencyKey: "single-race-1",
+        });
+        activeSubaccount = formatId(99n);
+        releaseCreateCatalog();
+        await pendingCreate;
+        expect(createTransport.lastCall()?.message).toMatchObject({ subaccountId: 13n });
+    });
+
+    it("normalizes cross-realm Uint8Array hashes for protobuf JSON serialization and decodes cross-realm responses", async () => {
+        const crossRealmBytes = runInNewContext("new Uint8Array(32).fill(0xab)") as Uint8Array;
+        expect(crossRealmBytes instanceof Uint8Array).toBe(false);
+        const expectedHex = "ab".repeat(32);
+
+        const transport = unaryTransport({
+            requestId: "batch-1",
+            status: InternalTransferBatchStatus.BATCH_ACCEPTED,
+            legs: [],
+            requestHash: crossRealmBytes,
+        });
+        const service = new InternalTransfersService(
+            { authApi: transport.transport },
+            undefined,
+            testScales(),
+        );
+
+        const got = await service.getBatch({
+            idempotencyKey: "batch-key",
+            expectedRequestHash: crossRealmBytes,
+        });
+        const getMsg = transport.lastCall()?.message as {
+            idempotencyKey: string;
+            expectedRequestHash: Uint8Array;
+        };
+        expect(getMsg.expectedRequestHash instanceof Uint8Array).toBe(true);
+        expect(() =>
+            toJson(
+                GetInternalTransferBatchRequestSchema,
+                create(GetInternalTransferBatchRequestSchema, getMsg),
+            ),
+        ).not.toThrow();
+        expect(got.requestHash).toBe(expectedHex);
+
+        await service.abandonBatch({
+            idempotencyKey: "batch-key",
+            expectedRequestHash: crossRealmBytes,
+        });
+        const abandonMsg = transport.lastCall()?.message as {
+            idempotencyKey: string;
+            expectedRequestHash: Uint8Array;
+        };
+        expect(abandonMsg.expectedRequestHash instanceof Uint8Array).toBe(true);
+        expect(() =>
+            toJson(
+                AbandonInternalTransferBatchRequestSchema,
+                create(AbandonInternalTransferBatchRequestSchema, abandonMsg),
+            ),
+        ).not.toThrow();
     });
 
     it("resolves omitted leg accounts in hashBatchRequest and sends/decodes requestHash", async () => {
@@ -807,7 +884,9 @@ describe("InternalTransfersService", () => {
         ).rejects.toBeInstanceOf(ValidationError);
         await expect(
             service.getBatch({ idempotencyKey: "batch-key", expectedRequestHash: "abcd" }),
-        ).rejects.toBeInstanceOf(ValidationError);
+        ).rejects.toThrow(
+            "expectedRequestHash must be a 32-byte Uint8Array or 64-character hex string.",
+        );
         await expect(
             service.abandonBatch({
                 idempotencyKey: "batch-key",

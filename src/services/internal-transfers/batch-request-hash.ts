@@ -160,7 +160,7 @@ export function hashInternalTransferBatchProtoLegs(
 /**
  * Computes the 32-byte SHA-256 fingerprint (64 lowercase hex characters) of an ordered list of
  * internal transfer batch legs, for passing as `expectedRequestHash` to `getBatch` or
- * `abandonBatch` or comparing against `GetInternalTransferBatchResponse.requestHash`.
+ * `abandonBatch` or comparing against `BatchCreateInternalTransfersResult.requestHash`.
  *
  * Omitted leg `account` fields hash as the main account (`subaccountId = 0`). When using a client
  * with an active subaccount, pass explicit `account` fields on every leg or use

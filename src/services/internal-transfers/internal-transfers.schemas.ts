@@ -193,7 +193,11 @@ function isUint8Array(value: unknown): value is Uint8Array {
     );
 }
 
-const Uint8ArraySchema = v.custom<Uint8Array>(isUint8Array, "Expected a Uint8Array.");
+const Uint8ArraySchema = v.pipe(
+    v.custom<Uint8Array>(isUint8Array, "Expected a Uint8Array."),
+    // Copy cross-realm Uint8Array instances so @bufbuild/protobuf JSON serialization accepts them.
+    v.transform((bytes) => (bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes))),
+);
 
 const OptionalRequestHashOutputSchema = v.pipe(
     v.optional(Uint8ArraySchema),
@@ -268,7 +272,22 @@ export const GetInternalTransferBatchInputSchema = v.union(
             expectedRequestHash: v.optional(ExpectedRequestHashInputSchema),
         }),
     ],
-    "Pass exactly one of requestId or idempotencyKey; expectedRequestHash is only valid with idempotencyKey.",
+    (issue) => {
+        const input = issue.input;
+        if (
+            typeof input === "object" &&
+            input !== null &&
+            "idempotencyKey" in input &&
+            !("requestId" in input) &&
+            typeof input.idempotencyKey === "string" &&
+            input.idempotencyKey.length > 0 &&
+            "expectedRequestHash" in input &&
+            input.expectedRequestHash !== undefined
+        ) {
+            return "expectedRequestHash must be a 32-byte Uint8Array or 64-character hex string.";
+        }
+        return "Pass exactly one of requestId or idempotencyKey; expectedRequestHash is only valid with idempotencyKey.";
+    },
 );
 
 export type GetInternalTransferBatchInput = v.InferInput<

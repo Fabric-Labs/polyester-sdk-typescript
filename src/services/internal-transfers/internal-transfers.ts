@@ -91,18 +91,22 @@ export class InternalTransfersService {
      * Pass explicit `account` fields on every leg when hashing and submitting across async
      * boundaries or retrying, so an active-subaccount switch cannot change which account is debited.
      */
+    #resolveLegs(legs: BatchCreateInternalTransfersInput["legs"]) {
+        return Array.isArray(legs)
+            ? legs.map((leg) => ({
+                  ...leg,
+                  account: resolveAccountScope(leg?.account, this.#resolver),
+              }))
+            : legs;
+    }
+
     async batchCreate(
         input: BatchCreateInternalTransfersInput,
         options?: PolyesterMutationOptions,
     ): Promise<BatchCreateInternalTransfersResult> {
         // Resolve omitted leg accounts synchronously at call time so an active-subaccount switch
         // while awaiting catalog readiness cannot diverge from `hashBatchRequest`.
-        const legs = Array.isArray(input?.legs)
-            ? input.legs.map((leg) => ({
-                  ...leg,
-                  account: resolveAccountScope(leg?.account, this.#resolver),
-              }))
-            : input?.legs;
+        const legs = this.#resolveLegs(input?.legs);
         const callOptions = await readyCallOptions(this.#scales, options);
         const request = parse(this.#batchInputSchema, { ...input, legs });
         const res = await this.#client.batchCreateInternalTransfers(request, callOptions);
@@ -117,13 +121,7 @@ export class InternalTransfersService {
      * hashing and submitting separately or retrying so an active-subaccount switch cannot drift.
      */
     hashBatchRequest(input: Pick<BatchCreateInternalTransfersInput, "legs">): string {
-        const legs = Array.isArray(input?.legs)
-            ? input.legs.map((leg) => ({
-                  ...leg,
-                  account: resolveAccountScope(leg?.account, this.#resolver),
-              }))
-            : input?.legs;
-        return computeInternalTransferBatchRequestHash(legs);
+        return computeInternalTransferBatchRequestHash(this.#resolveLegs(input?.legs));
     }
 
     /**

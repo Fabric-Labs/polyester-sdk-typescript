@@ -1015,10 +1015,10 @@ describe("OrdersService", () => {
             message: { lineageId: 77n },
         });
 
-        await service.listHistory({ lineageId: formatId(77n) });
+        await service.listHistory({ lineageId: formatId(77n), endTsNs: "0" });
         expect(transport.lastCall()).toMatchObject({
             method: { localName: "getOrderHistory" },
-            message: { lineageId: 77n },
+            message: { lineageId: 77n, endTsNs: 0n },
         });
 
         await expect(service.getModifyOrderResult({ requestId: "" })).rejects.toBeInstanceOf(
