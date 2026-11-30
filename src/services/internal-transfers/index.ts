@@ -17,6 +17,7 @@ export {
 } from "./internal-transfers.codecs.js";
 export {
     InternalTransferDestinationInputSchema,
+    computeInternalTransferBatchRequestHash,
     createCreateInternalTransferInputSchema,
     ResolvedInternalTransferDestinationSchema,
     createCreateInternalTransferResultSchema,

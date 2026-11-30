@@ -878,11 +878,7 @@ function report(r: Proto.BacktestReport | undefined) {
          * The whole window's equity curve with buy-and-hold's, oldest first: at most 1,000 sampled
          * points that keep the peaks and troughs of every largest fall reported.
          */
-        equity: r.equity.map((p) => ({
-            time: ms(p.time),
-            equity: p.equity,
-            buyAndHoldEquity: p.buyAndHoldEquity,
-        })),
+        equity: equityCurve(r.equity),
         /** Where `heldBackPeriod` starts on the curve; null without one. */
         heldBackStart: ms(r.heldBackStart),
         /** The whole window's largest fall, in percent, with its peak and trough. */
@@ -1088,10 +1084,14 @@ export function formatBot(b: Proto.Bot) {
         status: enumLabel(BotStatusCodec.protoToOutput, b.status),
         /**
          * Why a `paused` bot paused, in words: its own message when it decided to pause, else a
-         * sentence for `pauseReason`. Empty unless `paused`.
+         * sentence for `pauseReason`. Set with `paused`, and with `stopping` while a cancel-orders
+         * stop waits for an unconfirmed trigger (`unconfirmed_trigger`).
          */
         statusReason: b.statusReason,
-        /** Why a `paused` bot paused; `unspecified` otherwise. */
+        /**
+         * Why a `paused` bot paused (or `unconfirmed_trigger` while a `stopping` bot waits for an
+         * unconfirmed trigger); `unspecified` otherwise.
+         */
         pauseReason: enumLabel(BotPauseReasonCodec.protoToOutput, b.pauseReason),
         versionId: b.versionId,
         /** The strategy and revision it runs; null without a linked strategy. */
@@ -1225,6 +1225,15 @@ export function formatForkStrategyResult(r: Proto.ForkStrategyResponse) {
 }
 export type ForkStrategyResult = ReturnType<typeof formatForkStrategyResult>;
 
+function equityCurve(points: readonly Proto.EquityPoint[]) {
+    return points.map((p) => ({
+        time: ms(p.time),
+        equity: p.equity,
+        buyAndHoldEquity: p.buyAndHoldEquity,
+    }));
+}
+export type StrategyEquityPoint = ReturnType<typeof equityCurve>[number];
+
 function communityBacktest(b: Proto.CommunityBacktest | undefined) {
     if (!b) return null;
     return {
@@ -1243,6 +1252,11 @@ function communityBacktest(b: Proto.CommunityBacktest | undefined) {
         report: report(b.report),
         /** Why it failed; empty unless `status` is `failed`. */
         failure: b.failure,
+        /**
+         * Short equity curve for previews such as a listing card (at most 64 points, oldest first,
+         * in the same shape as `report.equity`); populated only when `status` is `done`.
+         */
+        sparkline: equityCurve(b.sparkline),
     };
 }
 /**

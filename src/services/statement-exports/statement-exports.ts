@@ -25,15 +25,15 @@ import {
 } from "./statement-exports.schemas.js";
 
 /**
- * Produces whole-period statement files in the background, one RFC 4180 CSV file each: an account
- * statement, a ledger or the account's balances, of one account, optionally one asset, for a
- * period of at most 366 days. API keys need
- * `read-statements`. A root account has at most 5 exports queued or processing, each account
- * produces one at a time, and a ready file can be downloaded for 7 days.
+ * Produces whole-period statement files in the background, one RFC 4180 CSV file each (or one PDF
+ * for `account_statement`): an account statement, a ledger or the account's balances, of one
+ * account, optionally one asset and optional reporting currency, for a period of at most 366 days.
+ * API keys need `read-statements`. A root account has at most 5 exports queued or processing, each
+ * account produces one at a time, and a ready file can be downloaded for 7 days.
  *
  * Download a ready file in a browser from `getDownloadUrl`. Servers and CLIs can instead send
- * an authenticated `GET /v1/statements/exports/{exportId}/file`, which returns `text/csv` and
- * supports `Range`; an expired export's file answers 410.
+ * an authenticated `GET /v1/statements/exports/{exportId}/file`, which returns `text/csv` (or
+ * `application/pdf` for PDF) and supports `Range`; an expired export's file answers 410.
  */
 export class StatementExportsService {
     #client: Client<typeof Proto.StatementExportService>;

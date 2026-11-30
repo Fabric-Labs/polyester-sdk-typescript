@@ -125,6 +125,9 @@ export type ModifyBehaviorValue = (typeof MODIFY_BEHAVIOR_VALUES)[number];
 export const MODIFY_ACTION_VALUES = ["amended", "replaced"] as const;
 export type ModifyActionValue = (typeof MODIFY_ACTION_VALUES)[number];
 
+export const MODIFY_ORDER_RESULT_PHASE_VALUES = ["in_flight", "answered"] as const;
+export type ModifyOrderResultPhaseValue = (typeof MODIFY_ORDER_RESULT_PHASE_VALUES)[number];
+
 export const BATCH_REPLACE_ADMISSION_STATUS_VALUES = [
     "admitted",
     "partially_admitted",
@@ -252,6 +255,14 @@ export const ModifyActionCodec = {
         [ProtoWrite.ModifyActionTaken.AMENDED]: "amended",
         [ProtoWrite.ModifyActionTaken.REPLACED]: "replaced",
     } satisfies ProtoToOutput<ProtoWrite.ModifyActionTaken, ModifyActionValue>,
+} as const;
+
+export const ModifyOrderResultPhaseCodec = {
+    protoToOutput: {
+        [ProtoRead.ModifyOrderResultPhase.UNSPECIFIED]: "unspecified",
+        [ProtoRead.ModifyOrderResultPhase.IN_FLIGHT]: "in_flight",
+        [ProtoRead.ModifyOrderResultPhase.ANSWERED]: "answered",
+    } satisfies ProtoToOutput<ProtoRead.ModifyOrderResultPhase, ModifyOrderResultPhaseValue>,
 } as const;
 
 export const BatchReplaceAdmissionStatusCodec = {

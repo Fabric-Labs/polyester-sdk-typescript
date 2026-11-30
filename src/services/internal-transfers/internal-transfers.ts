@@ -19,6 +19,7 @@ import {
     AbandonInternalTransferBatchInputSchema,
     type AbandonInternalTransferBatchInput,
     BatchCreateInternalTransfersResultSchema,
+    computeInternalTransferBatchRequestHash,
     createBatchCreateInternalTransfersInputSchema,
     type BatchCreateInternalTransfersInput,
     type BatchCreateInternalTransfersResult,
@@ -104,17 +105,27 @@ export class InternalTransfersService {
     }
 
     /**
+     * Computes the 32-byte SHA-256 fingerprint (64 lowercase hex characters) of a batch's legs,
+     * resolving omitted leg accounts with the client's active subaccount just like `batchCreate`.
+     * Pass the returned hex string as `expectedRequestHash` to `getBatch` or `abandonBatch`, or
+     * compare it against `result.requestHash`.
+     */
+    hashBatchRequest(input: Pick<BatchCreateInternalTransfersInput, "legs">): string {
+        const legs = Array.isArray(input?.legs)
+            ? input.legs.map((leg) => ({
+                  ...leg,
+                  account: resolveAccountScope(leg?.account, this.#resolver),
+              }))
+            : input?.legs;
+        return computeInternalTransferBatchRequestHash(legs);
+    }
+
+    /**
      * Reads a batch's current status and every leg's state by exactly one of the `requestId`
      * `batchCreate` returned or the `idempotencyKey` sent to it, for example to follow a
-     * `"processing"` batch. The caller must be allowed to read the transfers of every source
-     * account of the batch; by `requestId`, any other batch is a `ResourceNotFoundError`. By
-     * `idempotencyKey`, scoped to the session's account or the API key that sent it, a caller who
-     * has since lost the right to move a source still reads the answer it lost, a batch refused
-     * before it got a `requestId` reads its refusal, an abandoned key (`abandonBatch`) reads
-     * `"abandoned"`, a caller who may not read a source gets `PermissionError`
-     * (`ServiceUnavailableError` while that cannot be decided yet: retry), and
-     * `ResourceNotFoundError` means no batch was sent under that key. Does not submit or retry the
-     * batch and needs no step-up.
+     * `"processing"` batch. When reading by `idempotencyKey`, pass `expectedRequestHash` (from
+     * `hashBatchRequest`) to guard against reading a different request stored under the same key
+     * (`BATCH_REQUEST_HASH_MISMATCH`); the response also carries `requestHash` when stored.
      */
     async getBatch(
         input: GetInternalTransferBatchInput,
@@ -122,7 +133,7 @@ export class InternalTransfersService {
     ): Promise<BatchCreateInternalTransfersResult> {
         const request = parse(GetInternalTransferBatchInputSchema, input);
         const res = await this.#client.getInternalTransferBatch(
-            request,
+            removeUndefined(request),
             toConnectCallOptions(options),
         );
         return parse(BatchCreateInternalTransfersResultSchema, res);
@@ -131,11 +142,12 @@ export class InternalTransfersService {
     /**
      * Makes the absence of a batch under `idempotencyKey` final. If a batch was already submitted
      * under the key, returns its outcome just like `getBatch({ idempotencyKey })` and changes
-     * nothing. Otherwise records the key as abandoned and returns `{ status: "abandoned",
-     * requestId: undefined, legs: [] }`: no funds moved under the key and none ever will. Every
-     * later `batchCreate` under that key throws `PreconditionFailedError`
-     * (`IDEMPOTENCY_KEY_ABANDONED`), and every later `getBatch` or `abandonBatch` returns
-     * `"abandoned"`. Requires no step-up.
+     * nothing (or throws `PreconditionFailedError` with `BATCH_REQUEST_HASH_MISMATCH` if
+     * `expectedRequestHash` does not match the stored batch). Otherwise records the key as
+     * abandoned and returns `{ status: "abandoned", requestId: undefined, legs: [] }`: no funds
+     * moved under the key and none ever will. Every later `batchCreate` under that key throws
+     * `PreconditionFailedError` (`IDEMPOTENCY_KEY_ABANDONED`), and every later `getBatch` or
+     * `abandonBatch` returns `"abandoned"`. Requires no step-up.
      */
     async abandonBatch(
         input: AbandonInternalTransferBatchInput,
@@ -143,7 +155,7 @@ export class InternalTransfersService {
     ): Promise<BatchCreateInternalTransfersResult> {
         const request = parse(AbandonInternalTransferBatchInputSchema, input);
         const res = await this.#client.abandonInternalTransferBatch(
-            request,
+            removeUndefined(request),
             toConnectCallOptions(options),
         );
         return parse(BatchCreateInternalTransfersResultSchema, res);

@@ -587,14 +587,15 @@ export class StrategiesService {
 
     /**
      * Returns every spendable balance of a stopped bot's subaccount to the caller's main account,
-     * its only destination; poll `getBotFundsReturn` while `processing`. It never takes what open
-     * orders hold (`held`), returning it as they fill or end. A bot that may still trade throws
-     * `PreconditionFailedError` (`BOT_NOT_STOPPED`), as does a subaccount with nothing to return
-     * (`NOTHING_TO_RETURN`); while a stopped bot's access is still live, an API key also gets
-     * `BOT_NOT_STOPPED` until the owner calls this once from their own session. Reusing
-     * `idempotencyKey` for another bot throws `AlreadyExistsError`; a `ServiceUnavailableError` is
-     * safe to retry with the same key. The owner's own session or a root-scoped API key with
-     * `return-strategy-bot-funds`.
+     * its only destination; poll `getBotFundsReturn` (or `getLatestBotFundsReturn`) while
+     * `processing`. It never takes what open orders hold (`held`), returning it as they fill or
+     * end. A bot that may still trade throws `PreconditionFailedError` (`BOT_NOT_STOPPED`), as
+     * does a subaccount with nothing to return (`NOTHING_TO_RETURN`); shortly after a bot reads
+     * `stopped`, while its access is still being ended, an API-key call can still get
+     * `BOT_NOT_STOPPED` — retry with the same key and `idempotencyKey` after a short backoff.
+     * Reusing `idempotencyKey` for another bot throws `AlreadyExistsError`; a
+     * `ServiceUnavailableError` is safe to retry with the same key. The owner's own session or a
+     * root-scoped API key with `return-strategy-bot-funds`.
      */
     async returnBotFunds(
         input: ReturnBotFundsInput,
@@ -607,14 +608,29 @@ export class StrategiesService {
     }
 
     /**
-     * Reads one of the caller's returns of a stopped bot's funds. An unknown return throws
-     * `ResourceNotFoundError`. Needs `read-strategies`.
+     * Reads one of the caller's returns of a stopped bot's funds by `returnId`. An unknown return
+     * throws `ResourceNotFoundError`. Needs `read-strategies`.
      */
     async getBotFundsReturn(
         input: StrategyBotFundsReturnInput,
         options?: PolyesterRequestOptions,
     ): Promise<StrategyBotFundsReturn> {
         const request = parse(BotFundsReturnIdInputSchema, input);
+        const res = await this.#client.getBotFundsReturn(request, toConnectCallOptions(options));
+        if (!res.fundsReturn) throw new Error("GetBotFundsReturn response is missing its return");
+        return formatBotFundsReturn(res.fundsReturn);
+    }
+
+    /**
+     * Reads a bot's latest funds return (the one requested last) by `botId`, such as to restore
+     * its status after a page reload. Throws `ResourceNotFoundError` when the bot has no return.
+     * Needs `read-strategies`.
+     */
+    async getLatestBotFundsReturn(
+        input: StrategyBotInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<StrategyBotFundsReturn> {
+        const request = parse(BotIdInputSchema, input);
         const res = await this.#client.getBotFundsReturn(request, toConnectCallOptions(options));
         if (!res.fundsReturn) throw new Error("GetBotFundsReturn response is missing its return");
         return formatBotFundsReturn(res.fundsReturn);

@@ -109,6 +109,8 @@ export type PolyesterErrorDetail =
            */
           minAmount?: string;
           maxAmount?: string;
+          /** With `OPEN_SWAP_LIMIT`: maximum number of concurrent open swaps per funding account. */
+          maxOpenSwaps?: number;
       }
     | { service: "alerts"; code: NamedCode<typeof PriceAlertErrorCode> }
     | {

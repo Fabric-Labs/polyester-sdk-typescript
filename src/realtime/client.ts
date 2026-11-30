@@ -155,7 +155,7 @@ export class RealtimeClient implements PolyesterRealtime {
     #transportErrors = new WeakSet<Error>();
     /** The non-retryable connection token failure that stops the private socket (code 1). */
     #privateTokenFailure: Error | null = null;
-    /** Token requests wait until then after a 429 with `Retry-After`. */
+    /** Token requests wait until then after a 429 or 503 with `Retry-After`. */
     #tokenRetryAt = 0;
     readonly #config: ResolvedRealtimeConfig;
     readonly #fetch: typeof fetch;
@@ -193,7 +193,7 @@ export class RealtimeClient implements PolyesterRealtime {
         const res = await this.#fetch(url, { headers });
         if (!res.ok) {
             const retryAfterMs = parseRetryAfterHeader(res.headers.get("retry-after"));
-            if (res.status === 429 && retryAfterMs !== undefined) {
+            if ((res.status === 429 || res.status === 503) && retryAfterMs !== undefined) {
                 this.#tokenRetryAt = Math.max(
                     this.#tokenRetryAt,
                     Date.now() + Math.min(retryAfterMs, MAX_RETRY_AFTER_MS),

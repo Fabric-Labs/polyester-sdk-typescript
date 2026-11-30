@@ -45,6 +45,8 @@ export {
     SWAP_TWAP_MIN_DURATION_MS,
     SWAP_TWAP_MIN_SLICE_INTERVAL_MS,
 } from "./services/swap/swap.constants.js";
+export { isSwapNewer } from "./services/swap/swap-version.js";
+export { computeInternalTransferBatchRequestHash } from "./services/internal-transfers/internal-transfers.schemas.js";
 export {
     AUTO_WITHDRAW_CONVERSION_TWAP_DEFAULT_DURATION_MS,
     AUTO_WITHDRAW_CONVERSION_TWAP_MAX_DURATION_MS,

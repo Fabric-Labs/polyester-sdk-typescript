@@ -60,6 +60,7 @@ export type {
     StrategyDeployStatus,
     StrategyDeployWait,
     StrategyDetails,
+    StrategyEquityPoint,
     StrategyFlow,
     StrategyInput,
     StrategyListing,

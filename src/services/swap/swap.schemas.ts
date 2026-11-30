@@ -225,6 +225,27 @@ export const ListSwapsInputSchema = v.pipe(
 
 export type ListSwapsInput = v.InferInput<typeof ListSwapsInputSchema>;
 
+export const ListSwapOrdersInputSchema = v.pipe(
+    v.strictObject({
+        /** Public swap ID. */
+        swapId: idInputSchema("swapId"),
+        /** Page size: 0 or omitted means 50, at most 200. */
+        limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(200))),
+        /** Previous `nextPageToken`; reuse only with the same `swapId`. */
+        pageToken: v.optional(v.pipe(v.string(), v.trim())),
+    }),
+    v.transform(
+        ({ swapId, limit, pageToken }) =>
+            removeUndefined({
+                swapId,
+                limit,
+                pageToken,
+            }) satisfies MessageInitShape<typeof Proto.ListSwapOrdersRequestSchema>,
+    ),
+);
+
+export type ListSwapOrdersInput = v.InferInput<typeof ListSwapOrdersInputSchema>;
+
 /** Wire `*_e18` U128 → exact decimal string; an unset amount is `"0"`. */
 function e18ToDecimal(value: U128Value | undefined): string {
     return scaledToDecimalOutput(fromU128(value), E18_SCALE);
@@ -499,9 +520,13 @@ const SwapProgressSchema = v.pipe(
          * settle after it, so poll until `isTerminal`, not until the deadline.
          */
         deadline: progress.deadline ?? null,
-        /** A TWAP's first 50 slices in index order, future ones included; empty at market. */
+        /**
+         * A TWAP's slices in index order, at most 50, future ones included; longer TWAPs show a
+         * sliding 50-slice window ending at the highest slice with `executedAt` set. Empty at
+         * market.
+         */
         slices: progress.slices,
-        /** True when the TWAP has more than 50 slices and only the first 50 are listed. */
+        /** True when the TWAP has more than 50 slices and only 50 of them are listed. */
         slicesTruncated: progress.slicesTruncated,
     })),
 );
@@ -532,6 +557,8 @@ export const SwapSchema = v.pipe(
         legs: v.array(SwapLegSchema),
         progress: v.optional(SwapProgressSchema),
         cancelRequestedAt: OptionalTimestampMsSchema,
+        ordersTruncated: v.optional(v.boolean(), false),
+        version: v.optional(v.bigint(), 0n),
     }),
     v.transform((swap) => ({
         swapId: swap.swapId,
@@ -555,8 +582,15 @@ export const SwapSchema = v.pipe(
         unspentAmount: e18ToDecimal(swap.unspentAmountE18),
         /** Destination received after fees. */
         receivedAmount: e18ToDecimal(swap.receivedAmountE18),
-        /** Spot orders, in placement order. */
+        /** Spot orders, in placement order, at most 50 most recent; use `listOrders` for the rest. */
         orders: swap.orders,
+        /** True when the swap placed more than 50 orders and `orders` lists only the 50 most recent. */
+        ordersTruncated: swap.ordersTruncated,
+        /**
+         * Positive version of this swap. For the same `swapId`, a higher version is newer and
+         * equal versions have identical fields. Compare with `isSwapNewer`.
+         */
+        version: swap.version,
         createdAt: swap.createdAt ?? null,
         execution: swap.execution ?? marketExecution(),
         /** A two-leg route's intermediate asset; `null` for a direct route. */
@@ -588,3 +622,11 @@ export const ListSwapsResultSchema = v.object({
 
 /** One page of swaps, newest first; an empty `nextPageToken` means no more. */
 export type ListSwapsResult = v.InferOutput<typeof ListSwapsResultSchema>;
+
+export const ListSwapOrdersResultSchema = v.object({
+    orders: v.optional(v.array(SwapOrderSchema), []),
+    nextPageToken: v.optional(v.string(), ""),
+});
+
+/** One page of a swap's orders, newest first; an empty `nextPageToken` means no more. */
+export type ListSwapOrdersResult = v.InferOutput<typeof ListSwapOrdersResultSchema>;

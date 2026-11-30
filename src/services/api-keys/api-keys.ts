@@ -192,8 +192,9 @@ export class ApiKeysService {
      * Ends the access `setStrategyBotAccess` gave under `deployOperationId`: revokes the bot's key
      * and releases the sub-account. Returns the revoked key ID, or `null` when there was nothing to
      * end (never set, or already ended), so it is safe to retry. Needs a session but no step-up.
-     * The sub-account keeps its policy, and the identifier stays ended: a later
-     * `setStrategyBotAccess` under it throws `AlreadyExistsError`.
+     * The sub-account keeps its policy and still takes no human API key
+     * (`AUTH_STRATEGY_BOT_SUBACCOUNT_KEY_REFUSED`; use a main-account key instead), and the
+     * identifier stays ended: a later `setStrategyBotAccess` under it throws `AlreadyExistsError`.
      */
     async endStrategyBotAccess(
         input: EndStrategyBotAccessInput,

@@ -101,6 +101,8 @@ try {
     SWAP_TWAP_MIN_DURATION_MS,
     SWAP_TWAP_MIN_SLICE_INTERVAL_MS,
     ValidationError,
+    computeInternalTransferBatchRequestHash,
+    isSwapNewer,
     type CurrencyConversionConfig,
     type CurrencyConversionRates,
     type AddressBookView,
@@ -303,6 +305,9 @@ async function verifyServiceInference(): Promise<void> {
     expectType<number | null>(autoWithdrawRule.payoutAssetId);
     expectType<import("@polyester/sdk").AutoWithdrawConversion[] | undefined>(
         autoWithdrawRuns.runs[0]?.conversions,
+    );
+    expectType<import("@polyester/sdk").AutoWithdrawConversionWaitReason | "unspecified" | null | undefined>(
+        autoWithdrawRuns.runs[0]?.conversions[0]?.waitReason,
     );
     const priceAlert = await client.priceAlerts.create({
         symbolId: 1,
@@ -513,6 +518,17 @@ async function verifyServiceInference(): Promise<void> {
             returnId: fundsReturn.returnId,
         } satisfies import("@polyester/sdk").StrategyBotFundsReturnInput),
     );
+    expectType<import("@polyester/sdk").StrategyBotFundsReturn>(
+        await client.strategies.getLatestBotFundsReturn({
+            botId: "1",
+        } satisfies import("@polyester/sdk").StrategyBotInput),
+    );
+    expectType<import("@polyester/sdk").StrategyEquityPoint[] | undefined>(
+        communityStrategy.backtest?.sparkline,
+    );
+    expectType<import("@polyester/sdk").StrategyBotPauseReason>("unconfirmed_trigger");
+    expectType<import("@polyester/sdk").StrategyBotPauseReason>("replaced_order_untracked");
+    expectType<import("@polyester/sdk").StrategyNotBacktestableReason>("places_triggers");
     expectType<import("@polyester/sdk").StrategyBotStrategyRef | null>(stoppedBot.bot.strategy);
     expectType<import("@polyester/sdk").StrategyReportReason>("copied_without_credit");
     const strategiesDetail: Extract<PolyesterErrorDetail, { service: "strategies" }> = {
@@ -569,6 +585,21 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").SwapLeg[]>(swap.legs);
     expectType<import("@polyester/sdk").SwapProgress | null>(swap.progress);
     expectType<number | null>(swap.cancelRequestedAt);
+    expectType<boolean>(swap.ordersTruncated);
+    expectType<bigint>(swap.version);
+    expectType<boolean>(isSwapNewer(swap, swap));
+    const swapOrdersPage = await client.swap.listOrders({
+        swapId: swap.swapId,
+        limit: 50,
+    } satisfies import("@polyester/sdk").ListSwapOrdersInput);
+    expectType<import("@polyester/sdk").ListSwapOrdersResult>(swapOrdersPage);
+    expectNotAny(swapOrdersPage, true);
+    const swapLimitDetail: Extract<PolyesterErrorDetail, { service: "swap" }> = {
+        service: "swap",
+        code: "OPEN_SWAP_LIMIT",
+        maxOpenSwaps: 50,
+    };
+    expectType<PolyesterErrorDetail>(swapLimitDetail);
     expectType<import("@polyester/sdk").SwapStatus>("canceling");
     expectType<import("@polyester/sdk").SwapStatus>("canceled");
     expectType<import("@polyester/sdk").SwapReason>("user_canceled");
@@ -592,13 +623,31 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").ListSwapsResult>(swapPage);
     expectNotAny(swapPage, true);
     expectType<import("@polyester/sdk").InternalTransferBatchStatus>("abandoned");
+    const batchHash = computeInternalTransferBatchRequestHash([
+        { destination: { type: "account", accountId: "1" }, assetId: 1, quantity: "1" },
+    ]);
+    expectType<string>(batchHash);
+    expectType<string>(
+        client.internalTransfers.hashBatchRequest({
+            legs: [{ destination: { type: "account", accountId: "1" }, assetId: 1, quantity: "1" }],
+        }),
+    );
+    const abandonedBatch = await client.internalTransfers.abandonBatch({
+        idempotencyKey: "batch-1",
+        expectedRequestHash: batchHash,
+    } satisfies import("@polyester/sdk").AbandonInternalTransferBatchInput);
+    expectType<import("@polyester/sdk").BatchCreateInternalTransfersResult>(abandonedBatch);
+    expectType<string | undefined>(abandonedBatch.requestHash);
     expectType<import("@polyester/sdk").BatchCreateInternalTransfersResult>(
-        await client.internalTransfers.abandonBatch({
+        await client.internalTransfers.getBatch({
             idempotencyKey: "batch-1",
-        } satisfies import("@polyester/sdk").AbandonInternalTransferBatchInput),
+            expectedRequestHash: batchHash,
+        } satisfies import("@polyester/sdk").GetInternalTransferBatchInput),
     );
     const statementExport = await client.statementExports.create({
-        type: "balances",
+        type: "account_statement",
+        format: "pdf",
+        reportingCurrency: "USD",
         startTime: 1,
         endTime: 86_400_000,
         idempotencyKey: "q1-2026",
@@ -611,6 +660,10 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").StatementExportFailureReason | "unspecified">(
         statementExport.failureReason,
     );
+    expectType<import("@polyester/sdk").StatementExportFormat | "unspecified">(
+        statementExport.format,
+    );
+    expectType<string | null>(statementExport.reportingCurrency);
     expectType<string | null>(statementExport.subaccountId);
     expectType<import("@polyester/sdk").StatementExportType | "unspecified">(statementExport.type);
     expectType<number | null>(statementExport.historyAvailableFrom);
@@ -713,8 +766,17 @@ async function verifyServiceInference(): Promise<void> {
     const replacementStatus = await client.orders.getBatchReplaceStatus({ batchRequestId: "P" });
     expectType<"amended" | "replaced" | "unspecified" | undefined>(replacementStatus.items[0]?.actionTaken);
     expectNotAny(replacementStatus.items[0]?.actionTaken, true);
-    const gtdOrders = await client.orders.listOpen({ symbolId: [1] });
+    const modifyResult = await client.orders.getModifyOrderResult({
+        requestId: "mod-1",
+    } satisfies import("@polyester/sdk").GetModifyOrderResultInput);
+    expectType<import("@polyester/sdk").GetModifyOrderResult>(modifyResult);
+    expectType<import("@polyester/sdk").ModifyOrderResultPhaseValue | "unspecified">(
+        modifyResult.phase,
+    );
+    expectType<import("@polyester/sdk").ModifyOrderRecordedOutcome | undefined>(modifyResult.result);
+    const gtdOrders = await client.orders.listOpen({ symbolId: [1], lineageId: "P" });
     expectType<number | undefined>(gtdOrders.orders[0]?.expireAt);
+    await client.orders.listHistory({ lineageId: "P" });
 
     const details = await client.orders.getDetails({ orderId: "P", limit: 100, pageToken: "next" });
     if (details) {

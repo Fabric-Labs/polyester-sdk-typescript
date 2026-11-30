@@ -27,11 +27,19 @@ export type {
 } from "./orders-input.schemas.js";
 
 export {
+    GetModifyOrderResultInputSchema,
+    GetModifyOrderResultSchema,
     ModifyOrderResultSchema,
     assertKnownModifyOrderInputKeys,
     createModifyOrderInputSchema,
 } from "./orders-modify.schemas.js";
-export type { ModifyOrderInput, ModifyOrderResult } from "./orders-modify.schemas.js";
+export type {
+    GetModifyOrderResult,
+    GetModifyOrderResultInput,
+    ModifyOrderInput,
+    ModifyOrderRecordedOutcome,
+    ModifyOrderResult,
+} from "./orders-modify.schemas.js";
 
 export {
     BatchCancelOrdersInputSchema,

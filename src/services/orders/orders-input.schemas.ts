@@ -61,6 +61,7 @@ const BaseOrdersFilterInputEntries = {
     ...AccountScopeInputEntries,
     symbolId: v.optional(v.array(SymbolIdInputSchema)),
     triggerId: optionalIdInputSchema("triggerId"),
+    lineageId: optionalIdInputSchema("lineageId"),
     side: v.pipe(
         v.optional(SideSchema),
         v.transform((v) => (v ? OrderSideCodec.inputToProto[v] : undefined)),

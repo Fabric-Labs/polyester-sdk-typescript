@@ -72,6 +72,10 @@ import {
     GetBatchReplaceStatusResultSchema,
     type GetBatchReplaceStatusInput,
     type GetBatchReplaceStatusResult,
+    GetModifyOrderResultInputSchema,
+    GetModifyOrderResultSchema,
+    type GetModifyOrderResult,
+    type GetModifyOrderResultInput,
     assertKnownBatchReplaceOrderItemInputKeys,
     createBatchCreateOrdersInputSchema,
     createBatchReplaceOrdersInputSchema,
@@ -159,7 +163,7 @@ export class OrdersService {
     }
 
     /**
-     * Returns open orders for the resolved root account or subaccount, with optional symbol IDs, trigger ID, side, pagination, and attached-risk inclusion filters. Results are paginated with a server-determined page size: a single call is not the full set of open orders — keep calling with the returned nextPageToken until it is empty.
+     * Returns open orders for the resolved root account or subaccount, with optional symbol IDs, trigger ID, lineage ID, side, pagination, and attached-risk inclusion filters. Results are paginated with a server-determined page size: a single call is not the full set of open orders — keep calling with the returned nextPageToken until it is empty.
      */
     async listOpen(
         input: v.InferInput<typeof OpenOrdersInputSchema> = {},
@@ -181,7 +185,7 @@ export class OrdersService {
     }
 
     /**
-     * Returns historical orders for the resolved account scope, supporting symbol IDs, trigger ID, side, status, time range, pagination, and attached-risk filters. A page may hold fewer orders than requested, or none: keep calling with the returned nextPageToken until it is empty.
+     * Returns historical orders for the resolved account scope, supporting symbol IDs, trigger ID, lineage ID, side, status, time range, pagination, and attached-risk filters. A page may hold fewer orders than requested, or none: keep calling with the returned nextPageToken until it is empty.
      */
     async listHistory(
         input: v.InferInput<typeof OrderHistoryInputSchema> = {},
@@ -204,6 +208,7 @@ export class OrdersService {
 
     /**
      * Evaluates one complete order intent against current market, policy, risk, and balance state without creating an order, reserving funds, or claiming its client order ID.
+     * A post-only limit is checked against a recent best opposite price, at a pegged order's set price rather than its cap; the check is skipped without a recent price, so `create()` may still reject with `POST_ONLY_CROSS`.
      */
     async preview(
         input: NewOrderInput,
@@ -330,6 +335,26 @@ export class OrdersService {
     }
 
     /**
+     * Reads where one `modify` stands and its final recorded outcome by the `requestId` it was
+     * sent with, retained for 5 minutes after its answer (including after
+     * `ORDER_MODIFY_OUTCOME_UNKNOWN`). Retry `ServiceUnavailableError` with the same request;
+     * `ResourceNotFoundError` means no modification is in flight or retained, never that it was
+     * rejected: reconcile the order itself after the window.
+     */
+    async getModifyOrderResult(
+        input: GetModifyOrderResultInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<GetModifyOrderResult> {
+        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const request = parse(GetModifyOrderResultInputSchema, resolved);
+        const response = await this.#readClient.getModifyOrderResult(
+            removeUndefined(request),
+            toConnectCallOptions(options),
+        );
+        return parse(GetModifyOrderResultSchema, response);
+    }
+
+    /**
      * Replaces 1–50 same-symbol orders and returns an index-stable durable admission receipt. Reuse requestId only when retrying the same logical batch; use the returned batchRequestId for later status reads. An AMENDED actionTaken is cancel-only with no successor; keep tracking oldOrderId until its terminal state is confirmed.
      *
      * An item refused for its value (a price off the pair's tick size, or an invalid attached-risk price, distance or slippage) is rejected alone in `results`, with its `code` and an `error` whose violations name the item's own fields without its index (for example `new_price_ticks`), read against the request item at its `itemIndex`; the other items are processed. Resend only the corrected rejected items under a fresh `requestId`. A malformed batch still throws as a whole.
@@ -338,8 +363,9 @@ export class OrdersService {
      *
      * An admitted item can still be refused when it applies, and one not applied 2 seconds after
      * admission is refused with `MODIFY_APPLY_EXPIRED`; either way it changed nothing. For 60
-     * seconds, `getDetails` of a refused replacement's `replacementOrderId` reads `rejected` with
-     * `symbolId` 0 and `"0"` placeholder terms: take its terms from the batch sent.
+     * seconds, `getDetails` of a refused replacement's `replacementOrderId` (or its new
+     * `clientOrderId`, if one was named) reads `rejected` with `symbolId` 0 and `"0"` placeholder
+     * terms: take its terms from the batch sent.
      */
     async batchReplace(
         input: BatchReplaceOrdersInput,
@@ -429,7 +455,7 @@ export class OrdersService {
 
     /**
      * Fetches one physical order and a bounded page of lineage executions through its generation.
-     * Pass nextPageToken as pageToken with the same orderId to continue; deduplicate transfers by txId.
+     * Pass nextPageToken as pageToken with the same orderId to continue; deduplicate transfers by (txId, accountCode, isDebit).
      * Set includeExecutionHistory to false for state-only polling, omitting limit and pageToken.
      * Execution pages are eventually consistent and need not reconcile with cumulative order quantities.
      * `executionsComplete` is true once the trades across every page add up to the filled quantity; while false, read again for the rest.

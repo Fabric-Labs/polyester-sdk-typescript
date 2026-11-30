@@ -43,6 +43,14 @@ export const AUTO_WITHDRAW_STEP_STATE_VALUES = [
 ] as const;
 export type AutoWithdrawStepState = (typeof AUTO_WITHDRAW_STEP_STATE_VALUES)[number];
 
+export const AUTO_WITHDRAW_CONVERSION_WAIT_REASON_VALUES = ["open_swap_limit"] as const;
+/**
+ * Why a conversion is waiting to place its swap; cleared once it progresses. Distinct from a
+ * terminal `skipReason`.
+ */
+export type AutoWithdrawConversionWaitReason =
+    (typeof AUTO_WITHDRAW_CONVERSION_WAIT_REASON_VALUES)[number];
+
 export const AUTO_WITHDRAW_PREVIEW_STATUS_VALUES = [
     "will_pay",
     "rolls_over",
@@ -107,6 +115,16 @@ export const AutoWithdrawStepStateCodec = {
         [Proto.AutoWithdrawStepState.STEP_FAILED]: "failed",
         [Proto.AutoWithdrawStepState.STEP_SKIPPED]: "skipped",
     } satisfies ProtoToOutput<Proto.AutoWithdrawStepState, AutoWithdrawStepState>,
+} as const;
+
+export const AutoWithdrawConversionWaitReasonCodec = {
+    protoToOutput: {
+        [Proto.AutoWithdrawConversionWaitReason.WAIT_REASON_UNSPECIFIED]: "unspecified",
+        [Proto.AutoWithdrawConversionWaitReason.OPEN_SWAP_LIMIT]: "open_swap_limit",
+    } satisfies ProtoToOutput<
+        Proto.AutoWithdrawConversionWaitReason,
+        AutoWithdrawConversionWaitReason
+    >,
 } as const;
 
 export const AutoWithdrawPreviewStatusCodec = {

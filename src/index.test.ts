@@ -40,6 +40,8 @@ describe("public package entrypoint", () => {
                 SWAP_TWAP_MIN_DURATION_MS: 60_000,
                 SWAP_TWAP_MAX_DURATION_MS: 86_400_000,
                 SWAP_TWAP_MIN_SLICE_INTERVAL_MS: 10_000,
+                isSwapNewer: expect.any(Function),
+                computeInternalTransferBatchRequestHash: expect.any(Function),
                 AUTO_WITHDRAW_CONVERSION_TWAP_MIN_DURATION_MS: 60_000,
                 AUTO_WITHDRAW_CONVERSION_TWAP_MAX_DURATION_MS: 3_600_000,
                 AUTO_WITHDRAW_CONVERSION_TWAP_DEFAULT_DURATION_MS: 300_000,

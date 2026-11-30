@@ -561,6 +561,19 @@ describe("PrivateOrderStream", () => {
         expect(FakeWebSocket.instances).toHaveLength(2);
     });
 
+    it("retries close code 1013 with jittered backoff and at least a 1 second delay", async () => {
+        vi.spyOn(Math, "random").mockReturnValue(0);
+        setup();
+        const ws = await confirm();
+        ws.serverClose(1013, "try again later");
+
+        await vi.advanceTimersByTimeAsync(999);
+        expect(FakeWebSocket.instances).toHaveLength(1);
+        await vi.advanceTimersByTimeAsync(1);
+        await flush();
+        expect(FakeWebSocket.instances).toHaveLength(2);
+    });
+
     it("keeps backing off when connections authenticate and then close right away", async () => {
         vi.spyOn(Math, "random").mockReturnValue(0);
         setup();

@@ -1,4 +1,5 @@
 export { SwapService } from "./swap.js";
+export { isSwapNewer } from "./swap-version.js";
 export {
     SWAP_TWAP_MAX_DURATION_MS,
     SWAP_TWAP_MIN_DURATION_MS,
