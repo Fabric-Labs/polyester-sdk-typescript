@@ -452,8 +452,14 @@ export class RealtimeClient implements PolyesterRealtime {
         // Once the transport module is loaded, attachment stays fully
         // synchronous — only the very first attach pays the dynamic import.
         if (loadedCentrifugeCtor) {
-            this.#attachSubscriptionNow(loadedCentrifugeCtor, shared, attachmentEpoch);
-            return;
+            try {
+                this.#attachSubscriptionNow(loadedCentrifugeCtor, shared, attachmentEpoch);
+                return;
+            } catch {
+                // e.g. a SecurityError from Centrifuge reading localStorage when site data is
+                // blocked. Retry on the async path, which reports a repeat failure to onError
+                // after subscribe() has registered it, instead of throwing out of subscribe().
+            }
         }
         void this.#attachSubscriptionWhenLoaded(shared, attachmentEpoch);
     }
