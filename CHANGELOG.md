@@ -1,5 +1,17 @@
 # @polyester/sdk
 
+## 0.37.0
+
+Targets Polyester backend 0.93.12
+
+### Minor Changes
+
+- Orders now carry `createdTsNs` and `terminalTsNs`, the exact Unix-nanosecond times as decimal strings, next to the millisecond `createdTs` and `terminalTs`. Two orders that end within the same millisecond no longer read as simultaneous. An open order's `terminalTsNs` is `"0"`, matching its `terminalTs` of `0`. ([#296](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/296))
+
+### Patch Changes
+
+- Realtime `subscribe()` no longer throws when the browser blocks site data. Centrifuge reads `localStorage` when its client is built, and with site data blocked that read throws a `SecurityError`. The error now reaches the subscription's `onError` as a `transport_load` error, so the snapshot half of `snapshotThenStream` still loads. ([#294](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/294))
+
 ## 0.36.0
 
 ### Minor Changes
