@@ -81,6 +81,10 @@ config or docs that are not published.
 whatever has landed on `main`. Merging it publishes to the npm `latest` tag and
 cuts the matching GitHub release. There is no manual `npm publish` step.
 
+Every release's notes, stable and devnet, open with `Targets Polyester backend
+<release>`, read from `manifest.json` `backendRelease`, which the contract
+publisher sets on each sync.
+
 Package exports always point at built `dist` output. `prepack` does a clean
 build and CI verifies the exports before anything ships.
 

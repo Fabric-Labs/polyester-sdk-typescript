@@ -93,7 +93,7 @@
         "lint": "bun --bun oxlint",
         "lint:fix": "bun --bun oxlint --fix",
         "changeset": "changeset",
-        "version-packages": "changeset version && bun install --lockfile-only",
+        "version-packages": "changeset version && bun scripts/backend-release-line.ts && bun install --lockfile-only",
         "release": "changeset publish",
         "verify:package": "bun run build && bun scripts/verify-package-exports.ts",
         "ci": "bun run lint && bun run format:check && bun run check && bun run test && bun run verify:package"

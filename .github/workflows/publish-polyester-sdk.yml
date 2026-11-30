@@ -106,6 +106,7 @@ jobs:
                       exit 0
                   fi
                   bunx changeset version --snapshot devnet
+                  bun scripts/backend-release-line.ts
                   bunx changeset publish --tag devnet --no-git-tag
 
                   # One rolling prerelease per target version (v0.33.0-devnet), moved to each new snapshot.
