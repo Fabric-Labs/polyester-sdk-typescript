@@ -156,7 +156,12 @@ function toOrder(
               }),
         price: scaledToDecimalOutput(o.priceTicks, scales.price()),
         createdTs: tsNsToMs(o.createdTsNs),
+        /** Exact creation time in Unix nanoseconds, as a decimal string. */
+        createdTsNs: o.createdTsNs.toString(),
+        /** `0` while the order is open, like `terminalTsNs`. */
         terminalTs: tsNsToMs(o.terminalTsNs),
+        /** Exact terminal time in Unix nanoseconds, as a decimal string; `"0"` while open. */
+        terminalTsNs: o.terminalTsNs.toString(),
         // A REJECTED order's refusal, named like the error the Orders API returns for it.
         ...(o.rejectReason === 0 ? {} : { rejectReason: orderErrorCodeName(o.rejectReason) }),
         ...(o.cancelReason === 0

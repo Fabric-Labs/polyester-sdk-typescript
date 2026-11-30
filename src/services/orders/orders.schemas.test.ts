@@ -1873,6 +1873,35 @@ describe("OrderSchema", () => {
         };
     }
 
+    it("keeps exact nanosecond timestamps beside the millisecond ones", () => {
+        const schema = createOrderSchema(testScales());
+        const terminal = (terminalTsNs: bigint) =>
+            rawOrder({
+                status: ProtoRead.OrderStatus.FILLED,
+                createdTsNs: 1_795_722_522_000_000_001n,
+                terminalTsNs,
+            });
+        const a = terminal(1_795_722_522_464_500_266n);
+        const b = terminal(1_795_722_522_464_497_036n);
+        for (const format of [
+            (o: ReturnType<typeof rawOrder>) => v.parse(schema, o),
+            (o: ReturnType<typeof rawOrder>) =>
+                formatOrder(testScales(), create(ProtoRead.OrderSchema, o)),
+        ]) {
+            expect(format(a)).toMatchObject({
+                createdTs: 1_795_722_522_000,
+                createdTsNs: "1795722522000000001",
+                terminalTs: 1_795_722_522_464,
+                terminalTsNs: "1795722522464500266",
+            });
+            expect(format(b)).toMatchObject({
+                terminalTs: 1_795_722_522_464,
+                terminalTsNs: "1795722522464497036",
+            });
+            expect(format(rawOrder())).toMatchObject({ terminalTs: 0, terminalTsNs: "0" });
+        }
+    });
+
     it("names why a rejected or canceled order ended and omits both reasons otherwise", () => {
         const schema = createOrderSchema(testScales());
 
