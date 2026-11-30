@@ -389,6 +389,23 @@ export const ReferralPricingSchema: GenMessage<ReferralPricing> = /*@__PURE__*/
  * The credit is the deposit less the deposit network fee. Every amount below
  * is in token units of its route.
  *
+ * On a bridge (the same asset on two networks), pricing books amounts at the
+ * asset's platform quantity scale, which can be coarser than the route's token
+ * decimals. For SOURCE_AMOUNT the credit is rounded down to that scale, so a
+ * source fraction finer than it can leave the estimate unchanged. For
+ * DESTINATION_AMOUNT the target plus the withdrawal network fee is rounded up
+ * to that scale. Either way the withdrawal principal is then rounded down to
+ * destination token units and the withdrawal network fee subtracted, so
+ * expected_amount_out can exceed a DESTINATION_AMOUNT target; the deposit it
+ * requires is also rounded up to source token units, so a source token of
+ * fewer decimals can overshoot further. For example, at scale 6 and with no
+ * fees, a 100.000000001 USDT source quotes like 100, and a 100.000000001 target
+ * gives an expected_amount_out of 100.000001 from a source token of 6 or more
+ * decimals. The amount delivered follows the deposit actually credited, not
+ * this quote: bridge fees are charged on that credit at the rates fixed for
+ * the swap, and network fees are those charged when the deposit and the
+ * withdrawal are processed.
+ *
  * @generated from message swap.quickswap.v1.QuickSwapQuote
  */
 export type QuickSwapQuote = Message<"swap.quickswap.v1.QuickSwapQuote"> & {
@@ -2231,6 +2248,9 @@ export const ErrorDetailSchema: GenMessage<ErrorDetail> = /*@__PURE__*/
 
 /**
  * QuoteBasis states which side of the swap the request amount denominates.
+ * On a bridge, pricing works at the asset's platform quantity scale (see
+ * QuickSwapQuote); a SOURCE_AMOUNT quote still keeps the requested deposit
+ * amount.
  *
  * @generated from enum swap.quickswap.v1.QuoteBasis
  */
