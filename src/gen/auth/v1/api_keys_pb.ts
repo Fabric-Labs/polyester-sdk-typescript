@@ -1070,6 +1070,11 @@ export const ApiKeyService: GenService<{
    * AUTH_ADMIN_KEY_ESCALATION_DENIED. Any other API key returns
    * PermissionDenied with AUTH_ADMIN_KEY_REQUIRED.
    *
+   * While a trading bot holds the sub-account, the request returns
+   * FailedPrecondition with AUTH_STRATEGY_BOT_MANAGED. After its access ends,
+   * the sub-account still takes no human API key: FailedPrecondition with
+   * AUTH_STRATEGY_BOT_SUBACCOUNT_KEY_REFUSED; use a main-account key instead.
+   *
    * @generated from rpc auth.v1.ApiKeyService.CreateApiKey
    */
   createApiKey: {
@@ -1161,7 +1166,12 @@ export const ApiKeyService: GenService<{
    * returns InvalidArgument with AUTH_ASSISTANT_KEY_PROOF_INVALID, a passed
    * deadline FailedPrecondition with AUTH_ASSISTANT_KEY_REGISTRATION_EXPIRED,
    * and one more than 15 minutes ahead InvalidArgument with
-   * AUTH_ASSISTANT_KEY_DEADLINE_TOO_FAR.
+   * AUTH_ASSISTANT_KEY_DEADLINE_TOO_FAR. An entry for a sub-account a trading
+   * bot holds returns FailedPrecondition with AUTH_STRATEGY_BOT_MANAGED.
+   * After the bot's access ends, the sub-account still takes no human API
+   * key: an entry for it returns FailedPrecondition with
+   * AUTH_STRATEGY_BOT_SUBACCOUNT_KEY_REFUSED; use a main-account key instead.
+   * Nothing changes on either refusal.
    *
    * @generated from rpc auth.v1.ApiKeyService.SetAssistantKeys
    */
@@ -1246,9 +1256,11 @@ export const ApiKeyService: GenService<{
    * sub-account to the account's own management. The revoked key is no
    * longer a STRATEGY_BOT key, and the sub-account is released whatever state
    * the key is in: a disabled sub-account stays disabled, and the account
-   * manages it like any other, except its policy: the sub-account keeps the
-   * bot's trading-only policy, which the account can only clear
-   * (AUTH_STRATEGY_BOT_MANAGED), and never widen. The operation stays ended:
+   * manages it like any other, except its policy and its keys: the
+   * sub-account keeps the bot's trading-only policy, which the account can
+   * only clear (AUTH_STRATEGY_BOT_MANAGED), and never widen, and it takes no
+   * API key but a later bot's own (AUTH_STRATEGY_BOT_SUBACCOUNT_KEY_REFUSED):
+   * the main account's keys act for it. The operation stays ended:
    * SetStrategyBotAccess under it afterwards, even a delayed original
    * request, returns AlreadyExists with AUTH_STRATEGY_BOT_OPERATION_CONFLICT.
    * Ending an operation that set no access, or one already ended, succeeds

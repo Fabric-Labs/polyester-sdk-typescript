@@ -264,12 +264,20 @@ export type BalanceUpdate = Message<"ledger.read.v1.BalanceUpdate"> & {
 
   /**
    * TRADING only. The Trading transfer legs this update applied, oldest
-   * first. Each sets asset_id, amount_e18, transfer_code, account_code,
-   * ts_us, ts_ns, balance_after_e18, is_debit and transfer_id; link_id,
-   * flow_id, source and destination are unset here and are published on the
-   * transfer stream and by ListTransfers. After a move, a transfer's legs
-   * can arrive again in the new epoch: (transfer_id, is_debit) identifies a
-   * leg.
+   * first, each once: in the update whose balances first count it. A trade's
+   * settlement changes trading only in an update that carries its legs, by
+   * exactly their amounts: credits add, debits subtract. An update can also
+   * restate balances as absolute values that count transfers without their
+   * legs, for example when service of the account resumes or a balance is
+   * corrected, so apply balances as absolute values. A leg this update
+   * counts before the balance after it is final has no balance_after_e18;
+   * the transfer stream and ListTransfers publish that balance. After a
+   * move, a transfer's legs can arrive again in the new epoch: (transfer_id,
+   * is_debit) identifies a leg.
+   * Each leg sets asset_id, amount_e18, transfer_code, account_code, ts_us,
+   * ts_ns, is_debit and transfer_id; link_id, flow_id, source and
+   * destination are unset here and are published on the transfer stream and
+   * by ListTransfers.
    *
    * @generated from field: repeated ledger.read.v1.TransferRow transfers = 6;
    */
@@ -1087,7 +1095,9 @@ export type TransferRow = Message<"ledger.read.v1.TransferRow"> & {
   tsUs: bigint;
 
   /**
-   * Post-transfer balance at fixed 18-decimal ledger scale.
+   * Post-transfer balance at fixed 18-decimal ledger scale. On the balance
+   * stream it is unset on a leg an update counts before that balance is
+   * final.
    *
    * @generated from field: polyester.type.v1.U128 balance_after_e18 = 9;
    */

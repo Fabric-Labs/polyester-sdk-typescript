@@ -561,6 +561,30 @@ describe("PrivateOrderStream", () => {
         expect(FakeWebSocket.instances).toHaveLength(2);
     });
 
+    it("retries close code 1013 with jittered backoff and at least a 1 second delay", async () => {
+        const randomSpy = vi.spyOn(Math, "random").mockReturnValue(0);
+        setup();
+        const ws = await confirm();
+        ws.serverClose(1013, "try again later");
+
+        // Attempt 0 with random=0 -> 1000 ms lower bound.
+        await vi.advanceTimersByTimeAsync(999);
+        expect(FakeWebSocket.instances).toHaveLength(1);
+        await vi.advanceTimersByTimeAsync(1);
+        await flush();
+        expect(FakeWebSocket.instances).toHaveLength(2);
+
+        // Attempt 1 with random=0.5 -> ceiling 4000 ms, jittered to 3000 ms.
+        randomSpy.mockReturnValue(0.5);
+        await openAll();
+        FakeWebSocket.instances[1]!.serverClose(1013, "try again later");
+        await vi.advanceTimersByTimeAsync(2_999);
+        expect(FakeWebSocket.instances).toHaveLength(2);
+        await vi.advanceTimersByTimeAsync(1);
+        await flush();
+        expect(FakeWebSocket.instances).toHaveLength(3);
+    });
+
     it("keeps backing off when connections authenticate and then close right away", async () => {
         vi.spyOn(Math, "random").mockReturnValue(0);
         setup();

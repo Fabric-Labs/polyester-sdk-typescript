@@ -1,10 +1,10 @@
 {
-  "backendRelease": "0.93.12",
+  "backendRelease": "0.94.0",
   "paths": {
     "gen": "src/gen"
   },
   "protoRepo": "Fabric-Labs/polyester-proto",
-  "publicDescriptorSha256": "c2dd7e47c6a5b24fb07d422046d11dc4c56cb69edba133eb1932ea2c4777e3bb",
+  "publicDescriptorSha256": "8ead0756cb6e2eb4d95682624ac1f2e07141de9b1300d69bf4818ff1b52f7de5",
   "schemaVersion": 1,
   "sdk": "typescript"
 }

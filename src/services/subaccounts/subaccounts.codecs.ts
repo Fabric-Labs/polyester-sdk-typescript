@@ -129,6 +129,7 @@ export const ACTIVITY_SYSTEM_REASON_VALUES = [
     "quickswap_pool_provisioned",
     "quickswap_broker_provisioned",
     "broker_allowlist_change_reconciling",
+    "strategy_bot_stopped",
 ] as const;
 export type ActivitySystemReasonValue = (typeof ACTIVITY_SYSTEM_REASON_VALUES)[number];
 
@@ -379,6 +380,7 @@ export const ActivitySystemReasonCodec = {
             "quickswap_broker_provisioned",
         [Proto.ActivitySystemReason.ACTIVITY_SYSTEM_BROKER_ALLOWLIST_CHANGE_RECONCILING]:
             "broker_allowlist_change_reconciling",
+        [Proto.ActivitySystemReason.ACTIVITY_SYSTEM_STRATEGY_BOT_STOPPED]: "strategy_bot_stopped",
     } satisfies ProtoToOutput<Proto.ActivitySystemReason, ActivitySystemReasonValue>,
 } as const;
 

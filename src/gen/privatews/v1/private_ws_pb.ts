@@ -943,8 +943,9 @@ export enum ResyncRequired_Reason {
   CURSOR_UNKNOWN = 1,
 
   /**
-   * The resume cursor is older than the server's replay window (about the
-   * last 1,024 changes or 30 seconds).
+   * The cursor is outside the replay window: up to the last 1,024 changes
+   * for 30 seconds, subject to byte retention. Install the replacement
+   * snapshot atomically when its end frame arrives.
    *
    * @generated from enum value: CURSOR_EXPIRED = 2;
    */

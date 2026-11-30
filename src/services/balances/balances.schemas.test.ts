@@ -1,6 +1,7 @@
+import { create } from "@bufbuild/protobuf";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import * as Proto from "../../gen/ledger/read/v1/ledger_read_pb.js";
-import { AccountCode } from "../../gen/ledger/v1/catalog_pb.js";
+import { AccountCode, TransferCode } from "../../gen/ledger/v1/catalog_pb.js";
 import { createCatalogSdkScales } from "../../shared/decimal-surface.js";
 import { createTestCatalog } from "../../testing/catalog.js";
 import { formatId } from "../../utils/base58-id.js";
@@ -11,6 +12,7 @@ import {
     createEquityHistoryResponseSchema,
     createLedgerBalanceSchema,
     EquityHistoryInputSchema,
+    formatLedgerBalanceUpdate,
 } from "./balances.schemas.js";
 import * as v from "valibot";
 
@@ -191,5 +193,48 @@ describe("balance history input schemas", () => {
                 groupBy: Proto.EquityGroupBy.GROUP_BY_ASSET,
             }),
         ).toThrow();
+    });
+});
+
+describe("formatLedgerBalanceUpdate", () => {
+    it("keeps unset balanceAfterE18 distinct from an explicit zero on stream transfer legs", () => {
+        const update = formatLedgerBalanceUpdate(
+            create(Proto.BalanceUpdateSchema, {
+                account: AccountCode.TRADING,
+                tradingEpoch: 1n,
+                tradingSequence: 2n,
+                complete: true,
+                tradingAppliedThroughTsNs: 100n,
+                transfers: [
+                    create(Proto.TransferRowSchema, {
+                        transferId: "101",
+                        assetId: 1,
+                        amountE18: toU128(10n ** 18n),
+                        balanceAfterE18: undefined,
+                        isDebit: false,
+                        transferCode: TransferCode.TRADE_BASE,
+                        accountCode: AccountCode.TRADING,
+                        tsUs: 1_000n,
+                        tsNs: 1_000_000n,
+                    }),
+                    create(Proto.TransferRowSchema, {
+                        transferId: "102",
+                        assetId: 1,
+                        amountE18: toU128(10n ** 18n),
+                        balanceAfterE18: toU128(0n),
+                        isDebit: true,
+                        transferCode: TransferCode.TRADE_BASE,
+                        accountCode: AccountCode.TRADING,
+                        tsUs: 1_001n,
+                        tsNs: 1_001_000n,
+                    }),
+                ],
+            }),
+        );
+
+        expect(update.account).toBe("trading");
+        if (update.account !== "trading") throw new Error("expected trading update");
+        expect(update.transfers[0]?.balanceAfter).toBeUndefined();
+        expect(update.transfers[1]?.balanceAfter).toBe("0");
     });
 });

@@ -23,11 +23,12 @@ export const STATEMENT_EXPORT_FAILURE_REASON_VALUES = [
     "history_unavailable",
 ] as const;
 /**
- * `too_large`: the period holds more than 4,000,000 of the account's ledger movements, every
- * asset's counted even for an export limited to one asset; split it into shorter exports.
+ * `too_large`: the period holds more than 4,000,000 of the account's ledger movements (every
+ * asset's counted even for an export limited to one asset), or a `pdf` export exceeds 20,000 rows;
+ * split it into shorter exports or use `csv`.
  * `unavailable`: the file could not be produced in time; create a new export.
- * `history_unavailable`: a `balances` export's period starts before the account history, which
- * moved later after the export was created; create a new export starting at or after
+ * `history_unavailable`: a `balances` or `pdf` export's period starts before the account history,
+ * which moved later after the export was created; create a new export starting at or after
  * `historyAvailableFrom`.
  */
 export type StatementExportFailureReason = (typeof STATEMENT_EXPORT_FAILURE_REASON_VALUES)[number];
@@ -74,4 +75,23 @@ export const StatementExportTypeCodec = {
         [Proto.StatementExportType.LEDGER]: "ledger",
         [Proto.StatementExportType.BALANCES]: "balances",
     } satisfies ProtoToOutput<Proto.StatementExportType, StatementExportType>,
+} as const;
+
+export const STATEMENT_EXPORT_FORMAT_VALUES = ["csv", "pdf"] as const;
+/**
+ * File format an export produces: `csv` for every type, or `pdf` for `account_statement` only
+ * (at most 20,000 rows, period starting inside the account history).
+ */
+export type StatementExportFormat = (typeof STATEMENT_EXPORT_FORMAT_VALUES)[number];
+
+export const StatementExportFormatCodec = {
+    inputToProto: {
+        csv: Proto.StatementExportFormat.CSV,
+        pdf: Proto.StatementExportFormat.PDF,
+    } satisfies InputToProto<StatementExportFormat, Proto.StatementExportFormat>,
+    protoToOutput: {
+        [Proto.StatementExportFormat.STATEMENT_EXPORT_FORMAT_UNSPECIFIED]: "unspecified",
+        [Proto.StatementExportFormat.CSV]: "csv",
+        [Proto.StatementExportFormat.PDF]: "pdf",
+    } satisfies ProtoToOutput<Proto.StatementExportFormat, StatementExportFormat>,
 } as const;

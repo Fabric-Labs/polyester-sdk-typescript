@@ -264,6 +264,28 @@ describe("AccountActivityService", () => {
         expect(legacy).toMatchObject({ item: undefined, details: undefined });
     });
 
+    it("decodes strategy_bot_stopped system activity reason", async () => {
+        const { service } = serviceWith({
+            events: [
+                create(Proto.ActivityEventSchema, {
+                    entityKind: Proto.ActivityEntityKind.ACTIVITY_ENTITY_API_KEY,
+                    eventAction: Proto.ActivityEventAction.ACTIVITY_ACTION_REVOKED,
+                    source: Proto.ActivityEventSource.ACTIVITY_SOURCE_SYSTEM,
+                    actor: {
+                        kind: Proto.ActivityActorKind.ACTIVITY_ACTOR_SYSTEM,
+                        systemReason:
+                            Proto.ActivitySystemReason.ACTIVITY_SYSTEM_STRATEGY_BOT_STOPPED,
+                    },
+                }),
+            ],
+        });
+        const page = await service.list();
+        expect(page.events[0]?.actor).toMatchObject({
+            kind: "system",
+            systemReason: "strategy_bot_stopped",
+        });
+    });
+
     it("sends an empty request and returns an empty page when nothing matches", async () => {
         const { transport, service } = serviceWith({});
         await expect(service.list()).resolves.toEqual({ events: [], nextPageToken: "" });

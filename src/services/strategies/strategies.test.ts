@@ -1316,6 +1316,18 @@ describe("StrategiesService", () => {
                         backtest: {
                             status: Proto.Backtest_Status.DONE,
                             metrics: { returnPercent: "12.5" },
+                            sparkline: [
+                                {
+                                    time: ts(1_700_000_000),
+                                    equity: "1000",
+                                    buyAndHoldEquity: "1000",
+                                },
+                                {
+                                    time: ts(1_700_086_400),
+                                    equity: "1125",
+                                    buyAndHoldEquity: "1050",
+                                },
+                            ],
                         },
                     },
                 ],
@@ -1349,6 +1361,18 @@ describe("StrategiesService", () => {
                         window: null,
                         metrics: { returnPercent: "12.5" },
                         report: null,
+                        sparkline: [
+                            {
+                                time: 1_700_000_000_000,
+                                equity: "1000",
+                                buyAndHoldEquity: "1000",
+                            },
+                            {
+                                time: 1_700_086_400_000,
+                                equity: "1125",
+                                buyAndHoldEquity: "1050",
+                            },
+                        ],
                     },
                     publishedAt: null,
                 },
@@ -1521,6 +1545,60 @@ describe("StrategiesService", () => {
             { status: "completed", held: [], finishedAt: 1_700_000_060_000 },
         );
         expect(transport.lastCall()?.message).toEqual({ returnId: 11n });
+
+        await expect(
+            service.getLatestBotFundsReturn({ botId: formatId(3n) }),
+        ).resolves.toMatchObject({
+            returnId: formatId(11n),
+            botId: formatId(3n),
+            status: "completed",
+        });
+        expect(transport.lastCall()?.message).toEqual({ botId: 3n });
+
+        const pauseAndBacktest = serviceWith({
+            listBots: {
+                bots: [
+                    create(Proto.BotSchema, {
+                        botId: 6n,
+                        subaccountId: 4n,
+                        status: Proto.Bot_Status.STOPPING,
+                        pauseReason: Proto.Bot_PauseReason.UNCONFIRMED_TRIGGER,
+                    }),
+                    create(Proto.BotSchema, {
+                        botId: 7n,
+                        subaccountId: 4n,
+                        status: Proto.Bot_Status.PAUSED,
+                        pauseReason: Proto.Bot_PauseReason.REPLACED_ORDER_UNTRACKED,
+                    }),
+                ],
+                nextPageToken: "",
+                statusCounts: [],
+            },
+            getCommunityStrategy: create(Proto.GetCommunityStrategyResponseSchema, {
+                strategy: {
+                    listingId: 10n,
+                    backtest: {
+                        status: Proto.Backtest_Status.NOT_BACKTESTABLE,
+                        notBacktestableReason: Proto.NotBacktestableReason.PLACES_TRIGGERS,
+                    },
+                },
+            }),
+        });
+        const listedBots = await pauseAndBacktest.service.listBots();
+        expect(
+            listedBots.bots.map((b) => ({ status: b.status, pauseReason: b.pauseReason })),
+        ).toEqual([
+            { status: "stopping", pauseReason: "unconfirmed_trigger" },
+            { status: "paused", pauseReason: "replaced_order_untracked" },
+        ]);
+        await expect(
+            pauseAndBacktest.service.getCommunity({ listingId: formatId(10n) }),
+        ).resolves.toMatchObject({
+            backtest: {
+                status: "not_backtestable",
+                notBacktestableReason: "places_triggers",
+            },
+        });
 
         const notStopped = rejectingService(Code.FailedPrecondition, {
             code: Proto.ErrorCode.BOT_NOT_STOPPED,

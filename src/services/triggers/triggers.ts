@@ -202,7 +202,7 @@ export class TriggersService {
     }
 
     /**
-     * Lists triggers for the resolved account scope with optional symbol ID, status, trigger type, parent order, OCO (`orderListId` or `clientListId`), `clientTriggerId`, limit, and page-token filters. Results are returned newest-first. Ended triggers stay listable for at least 24 hours. Follow realtime trigger updates to track triggers and list to recover and reconcile, not to poll.
+     * Lists triggers for the resolved account scope with optional symbol ID, status, trigger type, parent order, OCO (`orderListId` or `clientListId`), `clientTriggerId`, limit, and page-token filters. Results are returned newest-first. Every live trigger acknowledged before the call is listed; ended triggers can usually still be listed, so an empty result does not prove a trigger was never created (use `get` for known IDs or retry). Follow realtime trigger updates to track triggers and list to recover and reconcile, not to poll.
      */
     async list(
         input: ListTriggersInput = {},

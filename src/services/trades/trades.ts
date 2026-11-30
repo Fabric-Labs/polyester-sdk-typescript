@@ -52,7 +52,7 @@ export class TradesService {
     /**
      * Returns user trades for the resolved root account or subaccount, supporting symbol, side, time range, limit, page token, and after-match-ID replay cursor filters. The `afterMatchId` cursor requires `symbolId`, enforced at the type and validation level. Results include the next page token from GetUserTrades.
      * Scope executions to an order or lineage, optionally through a generation. Requested transfers
-     * belong to matches on this page; deduplicate them across pages by txId.
+     * belong to matches on this page; deduplicate them across pages by (txId, accountCode, isDebit).
      */
     async list(
         input: GetUserTradesInput = {},

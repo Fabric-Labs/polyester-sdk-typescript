@@ -485,6 +485,7 @@ export type TwapDetailsOutput = {
     case: "twap";
     twapDurationMs: number;
     twapSliceIntervalMs: number;
+    /** Number of slices placed so far: `0` before the first is placed, `sliceCount` once all are placed. */
     sliceIdx: number;
     sliceCount: number;
     /** Cumulative filled child-order base quantity. */

@@ -324,6 +324,25 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
             options,
         );
     }
+    if (detail?.service === "internal_transfer" && detail.code === "BATCH_REQUEST_HASH_MISMATCH") {
+        return new PreconditionFailedError(
+            withFallback(
+                "The stored batch under this idempotency key has a different request fingerprint.",
+            ),
+            options,
+        );
+    }
+
+    // Arrives as ResourceExhausted, which would otherwise map to a retryable RateLimitError;
+    // it clears only when one of the funding account's open swaps ends.
+    if (detail?.service === "swap" && detail.code === "OPEN_SWAP_LIMIT") {
+        return new PreconditionFailedError(
+            withFallback(
+                "The funding account has reached its open swap limit. Retry once an open swap ends.",
+            ),
+            options,
+        );
+    }
 
     if (detail?.service === "strategies" && detail.code === "DRAFT_REVISION_CONFLICT") {
         return new RevisionConflictError(

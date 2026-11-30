@@ -8,7 +8,7 @@ import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { AccountCode, TransferCode } from "../../ledger/v1/catalog_pb.js";
 import { file_ledger_v1_catalog } from "../../ledger/v1/catalog_pb.js";
-import type { BatchReplaceAdmissionStatus, ErrorCode, FeeAsset, ModifyActionTaken, OrderType, SelfTradePreventionMode, Side, StopLossPolicy, TakeProfitPolicy, TimeInForce, TrailingStopPolicy } from "./orders_pb.js";
+import type { BatchReplaceAdmissionStatus, ErrorCode, FeeAsset, ModifyActionTaken, ModifyOrderResponse, OrderType, SelfTradePreventionMode, Side, StopLossPolicy, TakeProfitPolicy, TimeInForce, TrailingStopPolicy } from "./orders_pb.js";
 import { file_orders_v1_orders } from "./orders_pb.js";
 import { file_polyester_api_options } from "../../polyester/api/options_pb.js";
 import type { U128 } from "../../polyester/type/v1/u128_pb.js";
@@ -19,16 +19,19 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file orders/v1/orders_read.proto.
  */
 export const file_orders_v1_orders_read: GenFile = /*@__PURE__*/
-  fileDesc("ChtvcmRlcnMvdjEvb3JkZXJzX3JlYWQucHJvdG8SCW9yZGVycy52MSLdAQoLT3JkZXJPcmlnaW4SLAoFc2NvcGUYASABKA4yGy5vcmRlcnMudjEuT3JkZXJPcmlnaW5TY29wZUIAEjMKDHRyaWdnZXJfdHlwZRgCIAEoDjIbLm9yZGVycy52MS5PcmRlclRyaWdnZXJUeXBlQgASFwoKdHJpZ2dlcl9pZBgDIAEoBkgAiAEBEhwKD3BhcmVudF9vcmRlcl9pZBgEIAEoBkgBiAEBEhEKCWNoaWxkX3NlcRgFIAEoDUINCgtfdHJpZ2dlcl9pZEISChBfcGFyZW50X29yZGVyX2lkIuYCChRBdHRhY2hlZFJpc2tMZWdTdGF0ZRI4CgZzdGF0dXMYASABKA4yJi5vcmRlcnMudjEuQXR0YWNoZWRSaXNrTGVnU3RhdGUuU3RhdHVzQgASEwoLYXJtZWRfdHNfbnMYAiABKAQSFgoOdGVybWluYWxfdHNfbnMYAyABKAQSFwoKdHJpZ2dlcl9pZBgEIAEoBkgAiAEBEhsKDmNoaWxkX29yZGVyX2lkGAUgASgGSAGIAQEijgEKBlN0YXR1cxIWChJTVEFUVVNfVU5TUEVDSUZJRUQQABISCg5OT1RfQ09ORklHVVJFRBABEgsKB0NSRUFURUQQAhIJCgVBUk1FRBADEgsKB1JVTk5JTkcQBBINCglDT01QTEVURUQQBRIMCghDQU5DRUxFRBAGEgoKBkZBSUxFRBAHEgoKBlBBVVNFRBAIQg0KC190cmlnZ2VyX2lkQhEKD19jaGlsZF9vcmRlcl9pZCJ1ChZBdHRhY2hlZFJpc2tUYWtlUHJvZml0EisKBnBvbGljeRgBIAEoCzIbLm9yZGVycy52MS5UYWtlUHJvZml0UG9saWN5Ei4KBXN0YXRlGAIgASgLMh8ub3JkZXJzLnYxLkF0dGFjaGVkUmlza0xlZ1N0YXRlInEKFEF0dGFjaGVkUmlza1N0b3BMb3NzEikKBnBvbGljeRgBIAEoCzIZLm9yZGVycy52MS5TdG9wTG9zc1BvbGljeRIuCgVzdGF0ZRgCIAEoCzIfLm9yZGVycy52MS5BdHRhY2hlZFJpc2tMZWdTdGF0ZSJ5ChhBdHRhY2hlZFJpc2tUcmFpbGluZ1N0b3ASLQoGcG9saWN5GAEgASgLMh0ub3JkZXJzLnYxLlRyYWlsaW5nU3RvcFBvbGljeRIuCgVzdGF0ZRgCIAEoCzIfLm9yZGVycy52MS5BdHRhY2hlZFJpc2tMZWdTdGF0ZSLDAQoMQXR0YWNoZWRSaXNrEjYKC3Rha2VfcHJvZml0GAEgASgLMiEub3JkZXJzLnYxLkF0dGFjaGVkUmlza1Rha2VQcm9maXQSMgoJc3RvcF9sb3NzGAIgASgLMh8ub3JkZXJzLnYxLkF0dGFjaGVkUmlza1N0b3BMb3NzEjoKDXRyYWlsaW5nX3N0b3AYAyABKAsyIy5vcmRlcnMudjEuQXR0YWNoZWRSaXNrVHJhaWxpbmdTdG9wEgsKA29jbxgEIAEoCCIyCgxPcmRlckxpbmVhZ2USDAoCaWQYASABKAZCABIUCgpnZW5lcmF0aW9uGAIgASgNQgAiYwoNT3JkZXJGZWVUb3RhbBIrCgphbW91bnRfZTE4GAEgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIRCglpc19yZWJhdGUYAiABKAgSEgoKcXR5X3NjYWxlZBgDIAEoAyLECgoFT3JkZXISEAoIb3JkZXJfaWQYASABKAYSEQoJc3ltYm9sX2lkGAMgASgNEhkKD2NsaWVudF9vcmRlcl9pZBgEIAEoCUIAEh8KBHNpZGUYBSABKA4yDy5vcmRlcnMudjEuU2lkZUIAEiYKBnN0YXR1cxgGIAEoDjIWLm9yZGVycy52MS5PcmRlclN0YXR1cxIoCgpvcmRlcl90eXBlGAcgASgOMhQub3JkZXJzLnYxLk9yZGVyVHlwZRItCg10aW1lX2luX2ZvcmNlGAggASgOMhYub3JkZXJzLnYxLlRpbWVJbkZvcmNlEkYKGnNlbGZfdHJhZGVfcHJldmVudGlvbl9tb2RlGAkgASgOMiIub3JkZXJzLnYxLlNlbGZUcmFkZVByZXZlbnRpb25Nb2RlEiYKCWZlZV9hc3NldBgKIAEoDjITLm9yZGVycy52MS5GZWVBc3NldBIRCglwb3N0X29ubHkYCyABKAgSFwoPb3JpZ19xdHlfc2NhbGVkGAwgASgDEhYKDmN1bV9xdHlfc2NhbGVkGA0gASgDEiAKGGluaGVyaXRlZF9jdW1fcXR5X3NjYWxlZBghIAEoAxIZChFsZWF2ZXNfcXR5X3NjYWxlZBgUIAEoAxIaChJkaXNwbGF5X3F0eV9zY2FsZWQYJyABKAMSGQoRaGlkZGVuX3F0eV9zY2FsZWQYKCABKAMSFwoPYXZnX3ByaWNlX3RpY2tzGA4gASgDEi4KDWF2Z19wcmljZV9lMTgYJCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei0KDGN1bV9ub3Rpb25hbBglIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSKwoJZmVlX3RvdGFsGCYgASgLMhgub3JkZXJzLnYxLk9yZGVyRmVlVG90YWwSEwoLcHJpY2VfdGlja3MYDyABKAMSFQoNY3JlYXRlZF90c19ucxgQIAEoBBIWCg50ZXJtaW5hbF90c19ucxgRIAEoBBIrCg1yZWplY3RfcmVhc29uGCIgASgOMhQub3JkZXJzLnYxLkVycm9yQ29kZRIuCg1jYW5jZWxfcmVhc29uGCMgASgOMhcub3JkZXJzLnYxLkNhbmNlbFJlYXNvbhIuCg1hdHRhY2hlZF9yaXNrGBUgASgLMhcub3JkZXJzLnYxLkF0dGFjaGVkUmlzaxImCgZvcmlnaW4YFiABKAsyFi5vcmRlcnMudjEuT3JkZXJPcmlnaW4SJQodbWFya2V0X2NsaWVudF9yZWZfcHJpY2VfdGlja3MYFyABKAMSIQoZbWFya2V0X21heF9zbGlwcGFnZV90aWNrcxgYIAEoAxIfChdtYXJrZXRfbWF4X3NsaXBwYWdlX2JwcxgZIAEoBRIPCgd2ZXJzaW9uGBogASgNEhgKEGJhdGNoX3JlcXVlc3RfaWQYGyABKAYSLQogc3VibWl0dGVkX21heF9xdW90ZV9kZWJpdF9zY2FsZWQYHCABKANIAIgBARIsCh9zdWJtaXR0ZWRfcXVvdGVfcHJvY2VlZHNfc2NhbGVkGCkgASgDSAGIAQESKAoHbGluZWFnZRgfIAEoCzIXLm9yZGVycy52MS5PcmRlckxpbmVhZ2USLQoJZXhwaXJlX2F0GCAgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIjCiFfc3VibWl0dGVkX21heF9xdW90ZV9kZWJpdF9zY2FsZWRCIgogX3N1Ym1pdHRlZF9xdW90ZV9wcm9jZWVkc19zY2FsZWQigwMKCVVzZXJUcmFkZRIRCglzeW1ib2xfaWQYAiABKA0SEAoIbWF0Y2hfaWQYAyABKAQSEAoIb3JkZXJfaWQYBCABKAYSHwoEc2lkZRgFIAEoDjIPLm9yZGVycy52MS5TaWRlQgASEAoIaXNfbWFrZXIYBiABKAgSEwoLcHJpY2VfdGlja3MYByABKAMSEgoKcXR5X3NjYWxlZBgIIAEoAxIvCg5mZWVfYW1vdW50X2UxOBgJIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSJgoJZmVlX2Fzc2V0GAogASgOMhMub3JkZXJzLnYxLkZlZUFzc2V0EjoKGXJlZmVycmFsX3NoYXJlX2Ftb3VudF9lMTgYDCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Eg0KBXRzX25zGA0gASgEEhUKDWZlZV9pc19yZWJhdGUYDiABKAgSKAoHbGluZWFnZRgRIAEoCzIXLm9yZGVycy52MS5PcmRlckxpbmVhZ2UiNgoOVXNlclRyYWRlQmF0Y2gSJAoGZXZlbnRzGAEgAygLMhQub3JkZXJzLnYxLlVzZXJUcmFkZSKBAgoNT3JkZXJUcmFuc2ZlchIQCghtYXRjaF9pZBgBIAEoBBIRCglzeW1ib2xfaWQYCiABKA0SEAoIYXNzZXRfaWQYAiABKA0SKwoKYW1vdW50X2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSEAoIaXNfZGViaXQYBSABKAgSLgoNdHJhbnNmZXJfY29kZRgGIAEoDjIXLmxlZGdlci52MS5UcmFuc2ZlckNvZGUSLAoMYWNjb3VudF9jb2RlGAcgASgOMhYubGVkZ2VyLnYxLkFjY291bnRDb2RlEg0KBXRzX25zGAggASgEEg0KBXR4X2lkGAkgASgJIuQCChRHZXRPcGVuT3JkZXJzUmVxdWVzdBIcCg1zdWJhY2NvdW50X2lkGAEgASgGQgBIAIgBARITCglzeW1ib2xfaWQYAiADKA1CABIfCgRzaWRlGAMgASgOMg8ub3JkZXJzLnYxLlNpZGVCABIUCgVsaW1pdBgKIAEoDUIASAGIAQESFAoKcGFnZV90b2tlbhgLIAEoCUIAEiIKFWluY2x1ZGVfYXR0YWNoZWRfcmlzaxgMIAEoCEgCiAEBEigKG2luY2x1ZGVfYXR0YWNoZWRfcmlza19zdGF0ZRgNIAEoCEgDiAEBEhkKCnRyaWdnZXJfaWQYDiABKAZCAEgEiAEBQhAKDl9zdWJhY2NvdW50X2lkQggKBl9saW1pdEIYChZfaW5jbHVkZV9hdHRhY2hlZF9yaXNrQh4KHF9pbmNsdWRlX2F0dGFjaGVkX3Jpc2tfc3RhdGVCDQoLX3RyaWdnZXJfaWQiVAoVR2V0T3Blbk9yZGVyc1Jlc3BvbnNlEiAKBm9yZGVycxgBIAMoCzIQLm9yZGVycy52MS5PcmRlchIZCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlCACLiAwoWR2V0T3JkZXJIaXN0b3J5UmVxdWVzdBIcCg1zdWJhY2NvdW50X2lkGAEgASgGQgBIAIgBARITCglzeW1ib2xfaWQYAiADKA1CABIfCgRzaWRlGAMgASgOMg8ub3JkZXJzLnYxLlNpZGVCABIoCgZzdGF0dXMYBCABKA4yFi5vcmRlcnMudjEuT3JkZXJTdGF0dXNCABIYCgtzdGFydF90c19ucxgKIAEoBEgBiAEBEhYKCWVuZF90c19ucxgLIAEoBEgCiAEBEhQKBWxpbWl0GAwgASgNQgBIA4gBARIUCgpwYWdlX3Rva2VuGA0gASgJQgASIgoVaW5jbHVkZV9hdHRhY2hlZF9yaXNrGA4gASgISASIAQESKAobaW5jbHVkZV9hdHRhY2hlZF9yaXNrX3N0YXRlGA8gASgISAWIAQESGQoKdHJpZ2dlcl9pZBgQIAEoBkIASAaIAQE6AEIQCg5fc3ViYWNjb3VudF9pZEIOCgxfc3RhcnRfdHNfbnNCDAoKX2VuZF90c19uc0IICgZfbGltaXRCGAoWX2luY2x1ZGVfYXR0YWNoZWRfcmlza0IeChxfaW5jbHVkZV9hdHRhY2hlZF9yaXNrX3N0YXRlQg0KC190cmlnZ2VyX2lkIlYKF0dldE9yZGVySGlzdG9yeVJlc3BvbnNlEiAKBm9yZGVycxgBIAMoCzIQLm9yZGVycy52MS5PcmRlchIZCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlCACLMAwoUR2V0VXNlclRyYWRlc1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASAGIAQESEwoJc3ltYm9sX2lkGAIgASgNQgASHwoEc2lkZRgDIAEoDjIPLm9yZGVycy52MS5TaWRlQgASGAoLc3RhcnRfdHNfbnMYCiABKARIAogBARIWCgllbmRfdHNfbnMYCyABKARIA4gBARIUCgVsaW1pdBgMIAEoDUIASASIAQESFAoKcGFnZV90b2tlbhgNIAEoCUIAEh0KDmFmdGVyX21hdGNoX2lkGA4gASgEQgBIBYgBARIUCghvcmRlcl9pZBgPIAEoBkIASAASFgoKbGluZWFnZV9pZBgQIAEoBkIASAASIQoSdGhyb3VnaF9nZW5lcmF0aW9uGBEgASgNQgBIBogBARIZChFpbmNsdWRlX3RyYW5zZmVycxgSIAEoCDoAQhEKD2V4ZWN1dGlvbl9zY29wZUIQCg5fc3ViYWNjb3VudF9pZEIOCgxfc3RhcnRfdHNfbnNCDAoKX2VuZF90c19uc0IICgZfbGltaXRCEQoPX2FmdGVyX21hdGNoX2lkQhUKE190aHJvdWdoX2dlbmVyYXRpb24ihQEKFUdldFVzZXJUcmFkZXNSZXNwb25zZRIkCgZ0cmFkZXMYASADKAsyFC5vcmRlcnMudjEuVXNlclRyYWRlEhkKD25leHRfcGFnZV90b2tlbhgCIAEoCUIAEisKCXRyYW5zZmVycxgDIAMoCzIYLm9yZGVycy52MS5PcmRlclRyYW5zZmVyIoMDCg9HZXRPcmRlclJlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASAGIAQESFAoIb3JkZXJfaWQYAiABKAZCAEgAEhsKD2NsaWVudF9vcmRlcl9pZBgDIAEoCUIASAASIgoVaW5jbHVkZV9hdHRhY2hlZF9yaXNrGAogASgISAKIAQESKAobaW5jbHVkZV9hdHRhY2hlZF9yaXNrX3N0YXRlGAsgASgISAOIAQESJgoZaW5jbHVkZV9leGVjdXRpb25faGlzdG9yeRgMIAEoCEgEiAEBEhQKBWxpbWl0GA0gASgNQgBIBYgBARIUCgpwYWdlX3Rva2VuGA4gASgJQgA6AEIHCgNrZXkSAEIQCg5fc3ViYWNjb3VudF9pZEIYChZfaW5jbHVkZV9hdHRhY2hlZF9yaXNrQh4KHF9pbmNsdWRlX2F0dGFjaGVkX3Jpc2tfc3RhdGVCHAoaX2luY2x1ZGVfZXhlY3V0aW9uX2hpc3RvcnlCCAoGX2xpbWl0Ir4BChBHZXRPcmRlclJlc3BvbnNlEh8KBW9yZGVyGAEgASgLMhAub3JkZXJzLnYxLk9yZGVyEiQKBnRyYWRlcxgCIAMoCzIULm9yZGVycy52MS5Vc2VyVHJhZGUSKwoJdHJhbnNmZXJzGAMgAygLMhgub3JkZXJzLnYxLk9yZGVyVHJhbnNmZXISGQoPbmV4dF9wYWdlX3Rva2VuGAYgASgJQgASGwoTZXhlY3V0aW9uc19jb21wbGV0ZRgHIAEoCCJqChxHZXRCYXRjaFJlcGxhY2VTdGF0dXNSZXF1ZXN0EhwKDXN1YmFjY291bnRfaWQYASABKAZCAEgAiAEBEhoKEGJhdGNoX3JlcXVlc3RfaWQYAiABKAZCAEIQCg5fc3ViYWNjb3VudF9pZCKUAgoWQmF0Y2hSZXBsYWNlU3RhdHVzSXRlbRISCgppdGVtX2luZGV4GAEgASgNEisKBXBoYXNlGAIgASgOMhwub3JkZXJzLnYxLkJhdGNoUmVwbGFjZVBoYXNlEhQKDG9sZF9vcmRlcl9pZBgDIAEoBhIcChRyZXBsYWNlbWVudF9vcmRlcl9pZBgEIAEoBhIsCgxvcmRlcl9zdGF0dXMYBSABKA4yFi5vcmRlcnMudjEuT3JkZXJTdGF0dXMSDAoEY29kZRgGIAEoCRIVCg11cGRhdGVkX3RzX25zGAcgASgEEjIKDGFjdGlvbl90YWtlbhgIIAEoDjIcLm9yZGVycy52MS5Nb2RpZnlBY3Rpb25UYWtlbiKMAgodR2V0QmF0Y2hSZXBsYWNlU3RhdHVzUmVzcG9uc2USGAoQYmF0Y2hfcmVxdWVzdF9pZBgBIAEoBhJAChBhZG1pc3Npb25fc3RhdHVzGAIgASgOMiYub3JkZXJzLnYxLkJhdGNoUmVwbGFjZUFkbWlzc2lvblN0YXR1cxIwCgVpdGVtcxgDIAMoCzIhLm9yZGVycy52MS5CYXRjaFJlcGxhY2VTdGF0dXNJdGVtEhYKDmFjY2VwdGVkX2NvdW50GAQgASgNEhYKDnJlamVjdGVkX2NvdW50GAUgASgNEhYKDmFjY2VwdGVkX3RzX25zGAYgASgEEhUKDXVwZGF0ZWRfdHNfbnMYByABKAQqgQEKC09yZGVyU3RhdHVzEhwKGE9SREVSX1NUQVRVU19VTlNQRUNJRklFRBAAEgsKB1BFTkRJTkcQARISCg5QRU5ESU5HX0NBTkNFTBACEgsKB1dPUktJTkcQAxIKCgZGSUxMRUQQBBIMCghDQU5DRUxFRBAFEgwKCFJFSkVDVEVEEAYq/AUKDENhbmNlbFJlYXNvbhIdChlDQU5DRUxfUkVBU09OX1VOU1BFQ0lGSUVEEAASHgoaQ0FOQ0VMX1JFQVNPTl9VU0VSX1JFUVVFU1QQARIfChtDQU5DRUxfUkVBU09OX0lPQ19SRU1BSU5ERVIQAhIiCh5DQU5DRUxfUkVBU09OX01BUktFVF9SRU1BSU5ERVIQAxIiCh5DQU5DRUxfUkVBU09OX1NUUF9FWFBJUkVfTUFLRVIQBBIiCh5DQU5DRUxfUkVBU09OX1NUUF9FWFBJUkVfVEFLRVIQBRIhCh1DQU5DRUxfUkVBU09OX1NUUF9FWFBJUkVfQk9USBAGEhoKFkNBTkNFTF9SRUFTT05fUkVQTEFDRUQQBxIdChlDQU5DRUxfUkVBU09OX0dURF9FWFBJUkVEEAgSKAokQ0FOQ0VMX1JFQVNPTl9RVFlfQVRfT1JfQkVMT1dfRklMTEVEEAkSHAoYQ0FOQ0VMX1JFQVNPTl9QQUlSX0RSQUlOEAoSJwojQ0FOQ0VMX1JFQVNPTl9BVFRBQ0hFRF9SSVNLX1JFRlVTRUQQCxIiCh5DQU5DRUxfUkVBU09OX0NBTkNFTF9BTExfQUZURVIQDBIgChxDQU5DRUxfUkVBU09OX0FDQ09VTlRfUkVQQUlSEA0SHwobQ0FOQ0VMX1JFQVNPTl9UV0FQX1JPTExPVkVSEA4SIQodQ0FOQ0VMX1JFQVNPTl9TVFJBVEVHWV9DQU5DRUwQDxIYChRDQU5DRUxfUkVBU09OX1NZU1RFTRAQEh8KG0NBTkNFTF9SRUFTT05fTUFSS0VUX0hBTFRFRBAREiUKIUNBTkNFTF9SRUFTT05fQVRUQUNIRURfRVhJVF9GSVJFRBASEh8KG0NBTkNFTF9SRUFTT05fU1RQX0RFQ1JFTUVOVBATEhwKGENBTkNFTF9SRUFTT05fUFJJQ0VfQkFORBAUEiYKIkNBTkNFTF9SRUFTT05fQ0FOQ0VMX09OX0RJU0NPTk5FQ1QQFSq/AQoRQmF0Y2hSZXBsYWNlUGhhc2USIwofQkFUQ0hfUkVQTEFDRV9QSEFTRV9VTlNQRUNJRklFRBAAEiAKHEJBVENIX1JFUExBQ0VfUEhBU0VfQURNSVRURUQQARIfChtCQVRDSF9SRVBMQUNFX1BIQVNFX1dPUktJTkcQAhIgChxCQVRDSF9SRVBMQUNFX1BIQVNFX1JFSkVDVEVEEAMSIAocQkFUQ0hfUkVQTEFDRV9QSEFTRV9URVJNSU5BTBAEKnkKEE9yZGVyT3JpZ2luU2NvcGUSIgoeT1JERVJfT1JJR0lOX1NDT1BFX1VOU1BFQ0lGSUVEEAASCgoGRElSRUNUEAESEQoNQVRUQUNIRURfUklTSxACEhYKElNUQU5EQUxPTkVfVFJJR0dFUhADEgoKBlNZU1RFTRAEKn8KEE9yZGVyVHJpZ2dlclR5cGUSIgoeT1JERVJfVFJJR0dFUl9UWVBFX1VOU1BFQ0lGSUVEEAASDQoJU1RPUF9MT1NTEAESDwoLVEFLRV9QUk9GSVQQAhIRCg1UUkFJTElOR19TVE9QEAMSCAoEVFdBUBAEEgoKBkxBRERFUhAFMtIDChFPcmRlcnNSZWFkU2VydmljZRJUCg1HZXRPcGVuT3JkZXJzEh8ub3JkZXJzLnYxLkdldE9wZW5PcmRlcnNSZXF1ZXN0GiAub3JkZXJzLnYxLkdldE9wZW5PcmRlcnNSZXNwb25zZSIAEloKD0dldE9yZGVySGlzdG9yeRIhLm9yZGVycy52MS5HZXRPcmRlckhpc3RvcnlSZXF1ZXN0GiIub3JkZXJzLnYxLkdldE9yZGVySGlzdG9yeVJlc3BvbnNlIgASVAoNR2V0VXNlclRyYWRlcxIfLm9yZGVycy52MS5HZXRVc2VyVHJhZGVzUmVxdWVzdBogLm9yZGVycy52MS5HZXRVc2VyVHJhZGVzUmVzcG9uc2UiABJFCghHZXRPcmRlchIaLm9yZGVycy52MS5HZXRPcmRlclJlcXVlc3QaGy5vcmRlcnMudjEuR2V0T3JkZXJSZXNwb25zZSIAEmwKFUdldEJhdGNoUmVwbGFjZVN0YXR1cxInLm9yZGVycy52MS5HZXRCYXRjaFJlcGxhY2VTdGF0dXNSZXF1ZXN0Gigub3JkZXJzLnYxLkdldEJhdGNoUmVwbGFjZVN0YXR1c1Jlc3BvbnNlIgAaAEJAWj5naXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL29yZGVycy92MTtvcmRlcnN2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_ledger_v1_catalog, file_orders_v1_orders, file_polyester_api_options, file_polyester_type_v1_u128]);
+  fileDesc("ChtvcmRlcnMvdjEvb3JkZXJzX3JlYWQucHJvdG8SCW9yZGVycy52MSLdAQoLT3JkZXJPcmlnaW4SLAoFc2NvcGUYASABKA4yGy5vcmRlcnMudjEuT3JkZXJPcmlnaW5TY29wZUIAEjMKDHRyaWdnZXJfdHlwZRgCIAEoDjIbLm9yZGVycy52MS5PcmRlclRyaWdnZXJUeXBlQgASFwoKdHJpZ2dlcl9pZBgDIAEoBkgAiAEBEhwKD3BhcmVudF9vcmRlcl9pZBgEIAEoBkgBiAEBEhEKCWNoaWxkX3NlcRgFIAEoDUINCgtfdHJpZ2dlcl9pZEISChBfcGFyZW50X29yZGVyX2lkIuYCChRBdHRhY2hlZFJpc2tMZWdTdGF0ZRI4CgZzdGF0dXMYASABKA4yJi5vcmRlcnMudjEuQXR0YWNoZWRSaXNrTGVnU3RhdGUuU3RhdHVzQgASEwoLYXJtZWRfdHNfbnMYAiABKAQSFgoOdGVybWluYWxfdHNfbnMYAyABKAQSFwoKdHJpZ2dlcl9pZBgEIAEoBkgAiAEBEhsKDmNoaWxkX29yZGVyX2lkGAUgASgGSAGIAQEijgEKBlN0YXR1cxIWChJTVEFUVVNfVU5TUEVDSUZJRUQQABISCg5OT1RfQ09ORklHVVJFRBABEgsKB0NSRUFURUQQAhIJCgVBUk1FRBADEgsKB1JVTk5JTkcQBBINCglDT01QTEVURUQQBRIMCghDQU5DRUxFRBAGEgoKBkZBSUxFRBAHEgoKBlBBVVNFRBAIQg0KC190cmlnZ2VyX2lkQhEKD19jaGlsZF9vcmRlcl9pZCJ1ChZBdHRhY2hlZFJpc2tUYWtlUHJvZml0EisKBnBvbGljeRgBIAEoCzIbLm9yZGVycy52MS5UYWtlUHJvZml0UG9saWN5Ei4KBXN0YXRlGAIgASgLMh8ub3JkZXJzLnYxLkF0dGFjaGVkUmlza0xlZ1N0YXRlInEKFEF0dGFjaGVkUmlza1N0b3BMb3NzEikKBnBvbGljeRgBIAEoCzIZLm9yZGVycy52MS5TdG9wTG9zc1BvbGljeRIuCgVzdGF0ZRgCIAEoCzIfLm9yZGVycy52MS5BdHRhY2hlZFJpc2tMZWdTdGF0ZSJ5ChhBdHRhY2hlZFJpc2tUcmFpbGluZ1N0b3ASLQoGcG9saWN5GAEgASgLMh0ub3JkZXJzLnYxLlRyYWlsaW5nU3RvcFBvbGljeRIuCgVzdGF0ZRgCIAEoCzIfLm9yZGVycy52MS5BdHRhY2hlZFJpc2tMZWdTdGF0ZSLDAQoMQXR0YWNoZWRSaXNrEjYKC3Rha2VfcHJvZml0GAEgASgLMiEub3JkZXJzLnYxLkF0dGFjaGVkUmlza1Rha2VQcm9maXQSMgoJc3RvcF9sb3NzGAIgASgLMh8ub3JkZXJzLnYxLkF0dGFjaGVkUmlza1N0b3BMb3NzEjoKDXRyYWlsaW5nX3N0b3AYAyABKAsyIy5vcmRlcnMudjEuQXR0YWNoZWRSaXNrVHJhaWxpbmdTdG9wEgsKA29jbxgEIAEoCCIyCgxPcmRlckxpbmVhZ2USDAoCaWQYASABKAZCABIUCgpnZW5lcmF0aW9uGAIgASgNQgAiYwoNT3JkZXJGZWVUb3RhbBIrCgphbW91bnRfZTE4GAEgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIRCglpc19yZWJhdGUYAiABKAgSEgoKcXR5X3NjYWxlZBgDIAEoAyLECgoFT3JkZXISEAoIb3JkZXJfaWQYASABKAYSEQoJc3ltYm9sX2lkGAMgASgNEhkKD2NsaWVudF9vcmRlcl9pZBgEIAEoCUIAEh8KBHNpZGUYBSABKA4yDy5vcmRlcnMudjEuU2lkZUIAEiYKBnN0YXR1cxgGIAEoDjIWLm9yZGVycy52MS5PcmRlclN0YXR1cxIoCgpvcmRlcl90eXBlGAcgASgOMhQub3JkZXJzLnYxLk9yZGVyVHlwZRItCg10aW1lX2luX2ZvcmNlGAggASgOMhYub3JkZXJzLnYxLlRpbWVJbkZvcmNlEkYKGnNlbGZfdHJhZGVfcHJldmVudGlvbl9tb2RlGAkgASgOMiIub3JkZXJzLnYxLlNlbGZUcmFkZVByZXZlbnRpb25Nb2RlEiYKCWZlZV9hc3NldBgKIAEoDjITLm9yZGVycy52MS5GZWVBc3NldBIRCglwb3N0X29ubHkYCyABKAgSFwoPb3JpZ19xdHlfc2NhbGVkGAwgASgDEhYKDmN1bV9xdHlfc2NhbGVkGA0gASgDEiAKGGluaGVyaXRlZF9jdW1fcXR5X3NjYWxlZBghIAEoAxIZChFsZWF2ZXNfcXR5X3NjYWxlZBgUIAEoAxIaChJkaXNwbGF5X3F0eV9zY2FsZWQYJyABKAMSGQoRaGlkZGVuX3F0eV9zY2FsZWQYKCABKAMSFwoPYXZnX3ByaWNlX3RpY2tzGA4gASgDEi4KDWF2Z19wcmljZV9lMTgYJCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei0KDGN1bV9ub3Rpb25hbBglIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSKwoJZmVlX3RvdGFsGCYgASgLMhgub3JkZXJzLnYxLk9yZGVyRmVlVG90YWwSEwoLcHJpY2VfdGlja3MYDyABKAMSFQoNY3JlYXRlZF90c19ucxgQIAEoBBIWCg50ZXJtaW5hbF90c19ucxgRIAEoBBIrCg1yZWplY3RfcmVhc29uGCIgASgOMhQub3JkZXJzLnYxLkVycm9yQ29kZRIuCg1jYW5jZWxfcmVhc29uGCMgASgOMhcub3JkZXJzLnYxLkNhbmNlbFJlYXNvbhIuCg1hdHRhY2hlZF9yaXNrGBUgASgLMhcub3JkZXJzLnYxLkF0dGFjaGVkUmlzaxImCgZvcmlnaW4YFiABKAsyFi5vcmRlcnMudjEuT3JkZXJPcmlnaW4SJQodbWFya2V0X2NsaWVudF9yZWZfcHJpY2VfdGlja3MYFyABKAMSIQoZbWFya2V0X21heF9zbGlwcGFnZV90aWNrcxgYIAEoAxIfChdtYXJrZXRfbWF4X3NsaXBwYWdlX2JwcxgZIAEoBRIPCgd2ZXJzaW9uGBogASgNEhgKEGJhdGNoX3JlcXVlc3RfaWQYGyABKAYSLQogc3VibWl0dGVkX21heF9xdW90ZV9kZWJpdF9zY2FsZWQYHCABKANIAIgBARIsCh9zdWJtaXR0ZWRfcXVvdGVfcHJvY2VlZHNfc2NhbGVkGCkgASgDSAGIAQESKAoHbGluZWFnZRgfIAEoCzIXLm9yZGVycy52MS5PcmRlckxpbmVhZ2USLQoJZXhwaXJlX2F0GCAgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIjCiFfc3VibWl0dGVkX21heF9xdW90ZV9kZWJpdF9zY2FsZWRCIgogX3N1Ym1pdHRlZF9xdW90ZV9wcm9jZWVkc19zY2FsZWQigwMKCVVzZXJUcmFkZRIRCglzeW1ib2xfaWQYAiABKA0SEAoIbWF0Y2hfaWQYAyABKAQSEAoIb3JkZXJfaWQYBCABKAYSHwoEc2lkZRgFIAEoDjIPLm9yZGVycy52MS5TaWRlQgASEAoIaXNfbWFrZXIYBiABKAgSEwoLcHJpY2VfdGlja3MYByABKAMSEgoKcXR5X3NjYWxlZBgIIAEoAxIvCg5mZWVfYW1vdW50X2UxOBgJIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSJgoJZmVlX2Fzc2V0GAogASgOMhMub3JkZXJzLnYxLkZlZUFzc2V0EjoKGXJlZmVycmFsX3NoYXJlX2Ftb3VudF9lMTgYDCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Eg0KBXRzX25zGA0gASgEEhUKDWZlZV9pc19yZWJhdGUYDiABKAgSKAoHbGluZWFnZRgRIAEoCzIXLm9yZGVycy52MS5PcmRlckxpbmVhZ2UiNgoOVXNlclRyYWRlQmF0Y2gSJAoGZXZlbnRzGAEgAygLMhQub3JkZXJzLnYxLlVzZXJUcmFkZSKBAgoNT3JkZXJUcmFuc2ZlchIQCghtYXRjaF9pZBgBIAEoBBIRCglzeW1ib2xfaWQYCiABKA0SEAoIYXNzZXRfaWQYAiABKA0SKwoKYW1vdW50X2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSEAoIaXNfZGViaXQYBSABKAgSLgoNdHJhbnNmZXJfY29kZRgGIAEoDjIXLmxlZGdlci52MS5UcmFuc2ZlckNvZGUSLAoMYWNjb3VudF9jb2RlGAcgASgOMhYubGVkZ2VyLnYxLkFjY291bnRDb2RlEg0KBXRzX25zGAggASgEEg0KBXR4X2lkGAkgASgJIo4DChRHZXRPcGVuT3JkZXJzUmVxdWVzdBIcCg1zdWJhY2NvdW50X2lkGAEgASgGQgBIAIgBARITCglzeW1ib2xfaWQYAiADKA1CABIfCgRzaWRlGAMgASgOMg8ub3JkZXJzLnYxLlNpZGVCABIUCgVsaW1pdBgKIAEoDUIASAGIAQESFAoKcGFnZV90b2tlbhgLIAEoCUIAEiIKFWluY2x1ZGVfYXR0YWNoZWRfcmlzaxgMIAEoCEgCiAEBEigKG2luY2x1ZGVfYXR0YWNoZWRfcmlza19zdGF0ZRgNIAEoCEgDiAEBEhkKCnRyaWdnZXJfaWQYDiABKAZCAEgEiAEBEhkKCmxpbmVhZ2VfaWQYDyABKAZCAEgFiAEBQhAKDl9zdWJhY2NvdW50X2lkQggKBl9saW1pdEIYChZfaW5jbHVkZV9hdHRhY2hlZF9yaXNrQh4KHF9pbmNsdWRlX2F0dGFjaGVkX3Jpc2tfc3RhdGVCDQoLX3RyaWdnZXJfaWRCDQoLX2xpbmVhZ2VfaWQiVAoVR2V0T3Blbk9yZGVyc1Jlc3BvbnNlEiAKBm9yZGVycxgBIAMoCzIQLm9yZGVycy52MS5PcmRlchIZCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlCACKMBAoWR2V0T3JkZXJIaXN0b3J5UmVxdWVzdBIcCg1zdWJhY2NvdW50X2lkGAEgASgGQgBIAIgBARITCglzeW1ib2xfaWQYAiADKA1CABIfCgRzaWRlGAMgASgOMg8ub3JkZXJzLnYxLlNpZGVCABIoCgZzdGF0dXMYBCABKA4yFi5vcmRlcnMudjEuT3JkZXJTdGF0dXNCABIYCgtzdGFydF90c19ucxgKIAEoBEgBiAEBEhYKCWVuZF90c19ucxgLIAEoBEgCiAEBEhQKBWxpbWl0GAwgASgNQgBIA4gBARIUCgpwYWdlX3Rva2VuGA0gASgJQgASIgoVaW5jbHVkZV9hdHRhY2hlZF9yaXNrGA4gASgISASIAQESKAobaW5jbHVkZV9hdHRhY2hlZF9yaXNrX3N0YXRlGA8gASgISAWIAQESGQoKdHJpZ2dlcl9pZBgQIAEoBkIASAaIAQESGQoKbGluZWFnZV9pZBgRIAEoBkIASAeIAQE6AEIQCg5fc3ViYWNjb3VudF9pZEIOCgxfc3RhcnRfdHNfbnNCDAoKX2VuZF90c19uc0IICgZfbGltaXRCGAoWX2luY2x1ZGVfYXR0YWNoZWRfcmlza0IeChxfaW5jbHVkZV9hdHRhY2hlZF9yaXNrX3N0YXRlQg0KC190cmlnZ2VyX2lkQg0KC19saW5lYWdlX2lkIlYKF0dldE9yZGVySGlzdG9yeVJlc3BvbnNlEiAKBm9yZGVycxgBIAMoCzIQLm9yZGVycy52MS5PcmRlchIZCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlCACLMAwoUR2V0VXNlclRyYWRlc1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASAGIAQESEwoJc3ltYm9sX2lkGAIgASgNQgASHwoEc2lkZRgDIAEoDjIPLm9yZGVycy52MS5TaWRlQgASGAoLc3RhcnRfdHNfbnMYCiABKARIAogBARIWCgllbmRfdHNfbnMYCyABKARIA4gBARIUCgVsaW1pdBgMIAEoDUIASASIAQESFAoKcGFnZV90b2tlbhgNIAEoCUIAEh0KDmFmdGVyX21hdGNoX2lkGA4gASgEQgBIBYgBARIUCghvcmRlcl9pZBgPIAEoBkIASAASFgoKbGluZWFnZV9pZBgQIAEoBkIASAASIQoSdGhyb3VnaF9nZW5lcmF0aW9uGBEgASgNQgBIBogBARIZChFpbmNsdWRlX3RyYW5zZmVycxgSIAEoCDoAQhEKD2V4ZWN1dGlvbl9zY29wZUIQCg5fc3ViYWNjb3VudF9pZEIOCgxfc3RhcnRfdHNfbnNCDAoKX2VuZF90c19uc0IICgZfbGltaXRCEQoPX2FmdGVyX21hdGNoX2lkQhUKE190aHJvdWdoX2dlbmVyYXRpb24ihQEKFUdldFVzZXJUcmFkZXNSZXNwb25zZRIkCgZ0cmFkZXMYASADKAsyFC5vcmRlcnMudjEuVXNlclRyYWRlEhkKD25leHRfcGFnZV90b2tlbhgCIAEoCUIAEisKCXRyYW5zZmVycxgDIAMoCzIYLm9yZGVycy52MS5PcmRlclRyYW5zZmVyIoMDCg9HZXRPcmRlclJlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASAGIAQESFAoIb3JkZXJfaWQYAiABKAZCAEgAEhsKD2NsaWVudF9vcmRlcl9pZBgDIAEoCUIASAASIgoVaW5jbHVkZV9hdHRhY2hlZF9yaXNrGAogASgISAKIAQESKAobaW5jbHVkZV9hdHRhY2hlZF9yaXNrX3N0YXRlGAsgASgISAOIAQESJgoZaW5jbHVkZV9leGVjdXRpb25faGlzdG9yeRgMIAEoCEgEiAEBEhQKBWxpbWl0GA0gASgNQgBIBYgBARIUCgpwYWdlX3Rva2VuGA4gASgJQgA6AEIHCgNrZXkSAEIQCg5fc3ViYWNjb3VudF9pZEIYChZfaW5jbHVkZV9hdHRhY2hlZF9yaXNrQh4KHF9pbmNsdWRlX2F0dGFjaGVkX3Jpc2tfc3RhdGVCHAoaX2luY2x1ZGVfZXhlY3V0aW9uX2hpc3RvcnlCCAoGX2xpbWl0Ir4BChBHZXRPcmRlclJlc3BvbnNlEh8KBW9yZGVyGAEgASgLMhAub3JkZXJzLnYxLk9yZGVyEiQKBnRyYWRlcxgCIAMoCzIULm9yZGVycy52MS5Vc2VyVHJhZGUSKwoJdHJhbnNmZXJzGAMgAygLMhgub3JkZXJzLnYxLk9yZGVyVHJhbnNmZXISGQoPbmV4dF9wYWdlX3Rva2VuGAYgASgJQgASGwoTZXhlY3V0aW9uc19jb21wbGV0ZRgHIAEoCCJqChxHZXRCYXRjaFJlcGxhY2VTdGF0dXNSZXF1ZXN0EhwKDXN1YmFjY291bnRfaWQYASABKAZCAEgAiAEBEhoKEGJhdGNoX3JlcXVlc3RfaWQYAiABKAZCAEIQCg5fc3ViYWNjb3VudF9pZCJjChtHZXRNb2RpZnlPcmRlclJlc3VsdFJlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESFAoKcmVxdWVzdF9pZBgCIAEoCUIAQhAKDl9zdWJhY2NvdW50X2lkIpQBChxHZXRNb2RpZnlPcmRlclJlc3VsdFJlc3BvbnNlEhIKCnJlcXVlc3RfaWQYASABKAkSMAoFcGhhc2UYAiABKA4yIS5vcmRlcnMudjEuTW9kaWZ5T3JkZXJSZXN1bHRQaGFzZRIuCgZyZXN1bHQYAyABKAsyHi5vcmRlcnMudjEuTW9kaWZ5T3JkZXJSZXNwb25zZSKUAgoWQmF0Y2hSZXBsYWNlU3RhdHVzSXRlbRISCgppdGVtX2luZGV4GAEgASgNEisKBXBoYXNlGAIgASgOMhwub3JkZXJzLnYxLkJhdGNoUmVwbGFjZVBoYXNlEhQKDG9sZF9vcmRlcl9pZBgDIAEoBhIcChRyZXBsYWNlbWVudF9vcmRlcl9pZBgEIAEoBhIsCgxvcmRlcl9zdGF0dXMYBSABKA4yFi5vcmRlcnMudjEuT3JkZXJTdGF0dXMSDAoEY29kZRgGIAEoCRIVCg11cGRhdGVkX3RzX25zGAcgASgEEjIKDGFjdGlvbl90YWtlbhgIIAEoDjIcLm9yZGVycy52MS5Nb2RpZnlBY3Rpb25UYWtlbiKMAgodR2V0QmF0Y2hSZXBsYWNlU3RhdHVzUmVzcG9uc2USGAoQYmF0Y2hfcmVxdWVzdF9pZBgBIAEoBhJAChBhZG1pc3Npb25fc3RhdHVzGAIgASgOMiYub3JkZXJzLnYxLkJhdGNoUmVwbGFjZUFkbWlzc2lvblN0YXR1cxIwCgVpdGVtcxgDIAMoCzIhLm9yZGVycy52MS5CYXRjaFJlcGxhY2VTdGF0dXNJdGVtEhYKDmFjY2VwdGVkX2NvdW50GAQgASgNEhYKDnJlamVjdGVkX2NvdW50GAUgASgNEhYKDmFjY2VwdGVkX3RzX25zGAYgASgEEhUKDXVwZGF0ZWRfdHNfbnMYByABKAQqgQEKC09yZGVyU3RhdHVzEhwKGE9SREVSX1NUQVRVU19VTlNQRUNJRklFRBAAEgsKB1BFTkRJTkcQARISCg5QRU5ESU5HX0NBTkNFTBACEgsKB1dPUktJTkcQAxIKCgZGSUxMRUQQBBIMCghDQU5DRUxFRBAFEgwKCFJFSkVDVEVEEAYq/AUKDENhbmNlbFJlYXNvbhIdChlDQU5DRUxfUkVBU09OX1VOU1BFQ0lGSUVEEAASHgoaQ0FOQ0VMX1JFQVNPTl9VU0VSX1JFUVVFU1QQARIfChtDQU5DRUxfUkVBU09OX0lPQ19SRU1BSU5ERVIQAhIiCh5DQU5DRUxfUkVBU09OX01BUktFVF9SRU1BSU5ERVIQAxIiCh5DQU5DRUxfUkVBU09OX1NUUF9FWFBJUkVfTUFLRVIQBBIiCh5DQU5DRUxfUkVBU09OX1NUUF9FWFBJUkVfVEFLRVIQBRIhCh1DQU5DRUxfUkVBU09OX1NUUF9FWFBJUkVfQk9USBAGEhoKFkNBTkNFTF9SRUFTT05fUkVQTEFDRUQQBxIdChlDQU5DRUxfUkVBU09OX0dURF9FWFBJUkVEEAgSKAokQ0FOQ0VMX1JFQVNPTl9RVFlfQVRfT1JfQkVMT1dfRklMTEVEEAkSHAoYQ0FOQ0VMX1JFQVNPTl9QQUlSX0RSQUlOEAoSJwojQ0FOQ0VMX1JFQVNPTl9BVFRBQ0hFRF9SSVNLX1JFRlVTRUQQCxIiCh5DQU5DRUxfUkVBU09OX0NBTkNFTF9BTExfQUZURVIQDBIgChxDQU5DRUxfUkVBU09OX0FDQ09VTlRfUkVQQUlSEA0SHwobQ0FOQ0VMX1JFQVNPTl9UV0FQX1JPTExPVkVSEA4SIQodQ0FOQ0VMX1JFQVNPTl9TVFJBVEVHWV9DQU5DRUwQDxIYChRDQU5DRUxfUkVBU09OX1NZU1RFTRAQEh8KG0NBTkNFTF9SRUFTT05fTUFSS0VUX0hBTFRFRBAREiUKIUNBTkNFTF9SRUFTT05fQVRUQUNIRURfRVhJVF9GSVJFRBASEh8KG0NBTkNFTF9SRUFTT05fU1RQX0RFQ1JFTUVOVBATEhwKGENBTkNFTF9SRUFTT05fUFJJQ0VfQkFORBAUEiYKIkNBTkNFTF9SRUFTT05fQ0FOQ0VMX09OX0RJU0NPTk5FQ1QQFSq/AQoRQmF0Y2hSZXBsYWNlUGhhc2USIwofQkFUQ0hfUkVQTEFDRV9QSEFTRV9VTlNQRUNJRklFRBAAEiAKHEJBVENIX1JFUExBQ0VfUEhBU0VfQURNSVRURUQQARIfChtCQVRDSF9SRVBMQUNFX1BIQVNFX1dPUktJTkcQAhIgChxCQVRDSF9SRVBMQUNFX1BIQVNFX1JFSkVDVEVEEAMSIAocQkFUQ0hfUkVQTEFDRV9QSEFTRV9URVJNSU5BTBAEKpQBChZNb2RpZnlPcmRlclJlc3VsdFBoYXNlEikKJU1PRElGWV9PUkRFUl9SRVNVTFRfUEhBU0VfVU5TUEVDSUZJRUQQABInCiNNT0RJRllfT1JERVJfUkVTVUxUX1BIQVNFX0lOX0ZMSUdIVBABEiYKIk1PRElGWV9PUkRFUl9SRVNVTFRfUEhBU0VfQU5TV0VSRUQQAip5ChBPcmRlck9yaWdpblNjb3BlEiIKHk9SREVSX09SSUdJTl9TQ09QRV9VTlNQRUNJRklFRBAAEgoKBkRJUkVDVBABEhEKDUFUVEFDSEVEX1JJU0sQAhIWChJTVEFOREFMT05FX1RSSUdHRVIQAxIKCgZTWVNURU0QBCp/ChBPcmRlclRyaWdnZXJUeXBlEiIKHk9SREVSX1RSSUdHRVJfVFlQRV9VTlNQRUNJRklFRBAAEg0KCVNUT1BfTE9TUxABEg8KC1RBS0VfUFJPRklUEAISEQoNVFJBSUxJTkdfU1RPUBADEggKBFRXQVAQBBIKCgZMQURERVIQBTK9BAoRT3JkZXJzUmVhZFNlcnZpY2USVAoNR2V0T3Blbk9yZGVycxIfLm9yZGVycy52MS5HZXRPcGVuT3JkZXJzUmVxdWVzdBogLm9yZGVycy52MS5HZXRPcGVuT3JkZXJzUmVzcG9uc2UiABJaCg9HZXRPcmRlckhpc3RvcnkSIS5vcmRlcnMudjEuR2V0T3JkZXJIaXN0b3J5UmVxdWVzdBoiLm9yZGVycy52MS5HZXRPcmRlckhpc3RvcnlSZXNwb25zZSIAElQKDUdldFVzZXJUcmFkZXMSHy5vcmRlcnMudjEuR2V0VXNlclRyYWRlc1JlcXVlc3QaIC5vcmRlcnMudjEuR2V0VXNlclRyYWRlc1Jlc3BvbnNlIgASRQoIR2V0T3JkZXISGi5vcmRlcnMudjEuR2V0T3JkZXJSZXF1ZXN0Ghsub3JkZXJzLnYxLkdldE9yZGVyUmVzcG9uc2UiABJsChVHZXRCYXRjaFJlcGxhY2VTdGF0dXMSJy5vcmRlcnMudjEuR2V0QmF0Y2hSZXBsYWNlU3RhdHVzUmVxdWVzdBooLm9yZGVycy52MS5HZXRCYXRjaFJlcGxhY2VTdGF0dXNSZXNwb25zZSIAEmkKFEdldE1vZGlmeU9yZGVyUmVzdWx0EiYub3JkZXJzLnYxLkdldE1vZGlmeU9yZGVyUmVzdWx0UmVxdWVzdBonLm9yZGVycy52MS5HZXRNb2RpZnlPcmRlclJlc3VsdFJlc3BvbnNlIgAaAEJAWj5naXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL29yZGVycy92MTtvcmRlcnN2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_ledger_v1_catalog, file_orders_v1_orders, file_polyester_api_options, file_polyester_type_v1_u128]);
 
 /**
  * OrderOrigin explains why an order exists and where it came from.
  *
  * Population rules:
- * - direct/manual orders: scope=DIRECT; trigger fields unset/unspecified.
+ * - direct/manual orders: scope=DIRECT; trigger fields unset/unspecified;
+ *   child_seq is 0.
  * - attached children: scope=ATTACHED_RISK; parent_order_id is set.
  * - standalone trigger children: scope=STANDALONE_TRIGGER.
- * - child_seq is set for multi-child strategies (for example TWAP/LADDER).
+ * - every order a trigger placed carries child_seq 1 or more, whatever the
+ *   trigger type: stop-loss, take-profit and trailing-stop children,
+ *   attached exits, OCO legs, TWAP slices and ladder levels alike.
  *
  * @generated from message orders.v1.OrderOrigin
  */
@@ -63,7 +66,15 @@ export type OrderOrigin = Message<"orders.v1.OrderOrigin"> & {
   parentOrderId?: bigint | undefined;
 
   /**
-   * Child sequence number for multi-child trigger strategies. Zero when not applicable.
+   * Which of its trigger's fires placed the order: 1 for the trigger's first
+   * fire, and the next value for each later one, so with trigger_id it names
+   * one fire. A refused attempt that creates no child still consumes a value,
+   * so gaps are possible; some refusals instead refer to a child that exists
+   * and has ended, such as an attached exit that self-trade prevention
+   * expired or a ladder level the order book rejected (triggers.v1
+   * EVENT_FIRE_REFUSED). An order that replaces a trigger's child keeps that
+   * child's child_seq; count logical orders by lineage. 0 for an order no
+   * trigger placed.
    *
    * @generated from field: uint32 child_seq = 5;
    */
@@ -147,21 +158,25 @@ export enum AttachedRiskLegState_Status {
   NOT_CONFIGURED = 1,
 
   /**
-   * Trigger persisted, waiting for admission/arming.
+   * The leg can show CREATED with no executable settled exposure of its
+   * parent order at installation.
    *
    * @generated from enum value: CREATED = 2;
    */
   CREATED = 2,
 
   /**
-   * Trigger is actively armed.
+   * Not shown for an attached leg, which goes from CREATED to RUNNING.
    *
    * @generated from enum value: ARMED = 3;
    */
   ARMED = 3,
 
   /**
-   * Trigger is executing runtime work (for example multi-step workflows).
+   * Settled fills of its parent order can move the leg to RUNNING even if no
+   * full quantity step remains. It can fire only while a full quantity step
+   * is available. It stays RUNNING when it fires: its child order shows in
+   * child_order_id.
    *
    * @generated from enum value: RUNNING = 4;
    */
@@ -432,6 +447,9 @@ export type Order = Message<"orders.v1.Order"> & {
   /**
    * Client-provided, account-scoped identifier for correlation, lookup, and
    * cancellation. Empty when none was supplied.
+   * Unset for the replacement order of a batch item refused when it applied
+   * (REJECTED with batch_request_id set) when read by its order ID. Read by
+   * the new client order ID its batch item named, it carries that ID.
    *
    * @generated from field: string client_order_id = 4;
    */
@@ -1013,7 +1031,9 @@ export type OrderTransfer = Message<"orders.v1.OrderTransfer"> & {
   tsNs: bigint;
 
   /**
-   * Transfer transaction identifier.
+   * Stable transfer identifier, an unsigned 128-bit integer as a decimal
+   * string. Equals ledger.read.v1.TransferRow.transfer_id and is shared by
+   * both legs of a transfer; (tx_id, account_code, is_debit) identifies a leg.
    *
    * @generated from field: string tx_id = 9;
    */
@@ -1094,6 +1114,20 @@ export type GetOpenOrdersRequest = Message<"orders.v1.GetOpenOrdersRequest"> & {
    * @generated from field: optional fixed64 trigger_id = 14;
    */
   triggerId?: bigint | undefined;
+
+  /**
+   * Optional logical-order filter: Order.lineage.id, the public ID of the
+   * lineage's first order. When set, returns only the open generation of
+   * that logical order. One generation is open at a time: while a replace is
+   * being processed that is the order being replaced, and its replacement is
+   * returned once it has been accepted. The order ID of a later generation
+   * is not a lineage ID and matches nothing. It combines with the other
+   * filters. An ID that is not an order ID of the account is rejected with
+   * INVALID_ARGUMENT.
+   *
+   * @generated from field: optional fixed64 lineage_id = 15;
+   */
+  lineageId?: bigint | undefined;
 };
 
 /**
@@ -1169,14 +1203,15 @@ export type GetOrderHistoryRequest = Message<"orders.v1.GetOrderHistoryRequest">
   status: OrderStatus;
 
   /**
-   * Inclusive start of the time range, in nanoseconds since epoch (UTC).
+   * Inclusive lower bound on the order's terminal time (terminal_ts_ns, when
+   * it ended), in nanoseconds since epoch (UTC). Omit or 0 for no lower bound.
    *
    * @generated from field: optional uint64 start_ts_ns = 10;
    */
   startTsNs?: bigint | undefined;
 
   /**
-   * Inclusive end of the time range, in nanoseconds since epoch (UTC).
+   * Inclusive upper bound on terminal_ts_ns, in nanoseconds since epoch (UTC).
    * Omit for no upper bound; an explicit zero returns an empty page. Any
    * other value must not be earlier than start_ts_ns when both are set.
    *
@@ -1221,6 +1256,19 @@ export type GetOrderHistoryRequest = Message<"orders.v1.GetOrderHistoryRequest">
    * @generated from field: optional fixed64 trigger_id = 16;
    */
   triggerId?: bigint | undefined;
+
+  /**
+   * Optional logical-order filter: Order.lineage.id, the public ID of the
+   * lineage's first order. When set, returns only the ended generations of
+   * that logical order, newest generation first; its open generation is
+   * returned by GetOpenOrders with the same filter. The order ID of a later
+   * generation is not a lineage ID and matches nothing. It combines with the
+   * other filters. An ID that is not an order ID of the account is rejected
+   * with INVALID_ARGUMENT.
+   *
+   * @generated from field: optional fixed64 lineage_id = 17;
+   */
+  lineageId?: bigint | undefined;
 };
 
 /**
@@ -1237,7 +1285,8 @@ export const GetOrderHistoryRequestSchema: GenMessage<GetOrderHistoryRequest> = 
  */
 export type GetOrderHistoryResponse = Message<"orders.v1.GetOrderHistoryResponse"> & {
   /**
-   * Historical orders ordered newest-first.
+   * Historical orders, newest creation time first; the time range filters
+   * terminal time.
    *
    * @generated from field: repeated orders.v1.Order orders = 1;
    */
@@ -1365,7 +1414,8 @@ export type GetUserTradesRequest = Message<"orders.v1.GetUserTradesRequest"> & {
 
   /**
    * Include account settlement legs linked to matches on this page.
-   * Legs may repeat across pages when two fills share a match; deduplicate by tx_id.
+   * Legs may repeat across pages when two fills share a match; deduplicate by
+   * (tx_id, account_code, is_debit).
    *
    * @generated from field: bool include_transfers = 18;
    */
@@ -1446,6 +1496,9 @@ export type GetOrderRequest = Message<"orders.v1.GetOrderRequest"> & {
   } | {
     /**
      * Client order ID. When provided, server resolves latest matching order for the account.
+     * That includes the replacement order of a BatchReplaceOrders item
+     * refused when it applied, under the new client order ID the item named:
+     * see GetOrder.
      * 1 to 36 ASCII characters using letters, digits, period, underscore,
      * colon, slash, or hyphen.
      *
@@ -1527,8 +1580,9 @@ export type GetOrderResponse = Message<"orders.v1.GetOrderResponse"> & {
   trades: UserTrade[];
 
   /**
-   * Account settlement legs for matches on this page. Deduplicate by tx_id when
-   * multiple execution pages contain legs of the same match.
+   * Account settlement legs for matches on this page. Deduplicate by
+   * (tx_id, account_code, is_debit) when multiple execution pages contain legs
+   * of the same match.
    *
    * @generated from field: repeated orders.v1.OrderTransfer transfers = 3;
    */
@@ -1569,7 +1623,8 @@ export const GetOrderResponseSchema: GenMessage<GetOrderResponse> = /*@__PURE__*
  * phase then advances asynchronously. UNAVAILABLE means the status cannot be
  * established yet: retry the same request within the window. NOT_FOUND means
  * the account has no retained batch with this identity: none was accepted for
- * it, or the window ended. NOT_FOUND never proves that a replacement was
+ * it, the batch admitted no item (it executed nothing and keeps no
+ * result), or the window ended. NOT_FOUND never proves that a replacement was
  * rejected. After the window, reconcile the individual orders, and never
  * submit an accepted batch again because its status is not found.
  *
@@ -1599,6 +1654,94 @@ export type GetBatchReplaceStatusRequest = Message<"orders.v1.GetBatchReplaceSta
  */
 export const GetBatchReplaceStatusRequestSchema: GenMessage<GetBatchReplaceStatusRequest> = /*@__PURE__*/
   messageDesc(file_orders_v1_orders_read, 20);
+
+/**
+ * GetModifyOrderResultRequest retrieves one modification by the request_id
+ * ModifyOrder was sent with. A modification's final result is retained for 5
+ * minutes after its answer; an identical ModifyOrder retry replays it only
+ * during the first 60 seconds of that. It is readable as soon as ModifyOrder
+ * returns, including when it returned ORDER_MODIFY_OUTCOME_UNKNOWN.
+ * UNAVAILABLE means the result cannot be established yet: retry the same
+ * request. NOT_FOUND means the account has no modification in flight and no
+ * retained result under this request_id: none was accepted with it,
+ * ModifyOrder itself returned the rejection, or the 5 minutes ended.
+ * NOT_FOUND never proves that a modification was rejected. After the window,
+ * reconcile the order itself, and never send a modification again because
+ * its result is not found. Use a fresh request_id for each distinct
+ * modification. A request_id used again after its 60 second replay names
+ * the newest modification accepted under it; a reuse rejected before it was
+ * accepted leaves no result, so the read still returns the earlier answer.
+ * On reuse, compare the result's ts_ns with when the modification was sent.
+ *
+ * @generated from message orders.v1.GetModifyOrderResultRequest
+ */
+export type GetModifyOrderResultRequest = Message<"orders.v1.GetModifyOrderResultRequest"> & {
+  /**
+   * Optional public subaccount ID. When omitted, subaccount-scoped API keys
+   * use their bound subaccount; other callers use their authenticated root
+   * account.
+   *
+   * @generated from field: optional fixed64 subaccount_id = 1;
+   */
+  subaccountId?: bigint | undefined;
+
+  /**
+   * The request_id ModifyOrder was sent with: 1 to 64 ASCII characters
+   * using letters, digits, period, underscore, colon, slash, or hyphen.
+   *
+   * @generated from field: string request_id = 2;
+   */
+  requestId: string;
+};
+
+/**
+ * Describes the message orders.v1.GetModifyOrderResultRequest.
+ * Use `create(GetModifyOrderResultRequestSchema)` to create a new message.
+ */
+export const GetModifyOrderResultRequestSchema: GenMessage<GetModifyOrderResultRequest> = /*@__PURE__*/
+  messageDesc(file_orders_v1_orders_read, 21);
+
+/**
+ * GetModifyOrderResultResponse returns where one modification stands, and
+ * its final result once it has one.
+ *
+ * @generated from message orders.v1.GetModifyOrderResultResponse
+ */
+export type GetModifyOrderResultResponse = Message<"orders.v1.GetModifyOrderResultResponse"> & {
+  /**
+   * The request_id read.
+   *
+   * @generated from field: string request_id = 1;
+   */
+  requestId: string;
+
+  /**
+   * Where the modification stands.
+   *
+   * @generated from field: orders.v1.ModifyOrderResultPhase phase = 2;
+   */
+  phase: ModifyOrderResultPhase;
+
+  /**
+   * For MODIFY_ORDER_RESULT_PHASE_ANSWERED: the recorded outcome. An
+   * applied modification carries action_taken, old_order_id, final_order_id
+   * and its attached trigger IDs; a rejected one carries its code, with
+   * action_taken unspecified. ts and ts_ns are when the answer was recorded.
+   * It is the outcome ModifyOrder returned, not its bytes: ModifyOrder
+   * returns a rejection as an error, and stamps an applied modification with
+   * the time it answered. Unset while in flight.
+   *
+   * @generated from field: orders.v1.ModifyOrderResponse result = 3;
+   */
+  result?: ModifyOrderResponse | undefined;
+};
+
+/**
+ * Describes the message orders.v1.GetModifyOrderResultResponse.
+ * Use `create(GetModifyOrderResultResponseSchema)` to create a new message.
+ */
+export const GetModifyOrderResultResponseSchema: GenMessage<GetModifyOrderResultResponse> = /*@__PURE__*/
+  messageDesc(file_orders_v1_orders_read, 22);
 
 /**
  * BatchReplaceStatusItem is the index-stable execution status for one replacement.
@@ -1673,7 +1816,7 @@ export type BatchReplaceStatusItem = Message<"orders.v1.BatchReplaceStatusItem">
  * Use `create(BatchReplaceStatusItemSchema)` to create a new message.
  */
 export const BatchReplaceStatusItemSchema: GenMessage<BatchReplaceStatusItem> = /*@__PURE__*/
-  messageDesc(file_orders_v1_orders_read, 21);
+  messageDesc(file_orders_v1_orders_read, 23);
 
 /**
  * GetBatchReplaceStatusResponse returns a batch's admission and each item's
@@ -1739,7 +1882,7 @@ export type GetBatchReplaceStatusResponse = Message<"orders.v1.GetBatchReplaceSt
  * Use `create(GetBatchReplaceStatusResponseSchema)` to create a new message.
  */
 export const GetBatchReplaceStatusResponseSchema: GenMessage<GetBatchReplaceStatusResponse> = /*@__PURE__*/
-  messageDesc(file_orders_v1_orders_read, 22);
+  messageDesc(file_orders_v1_orders_read, 24);
 
 /**
  * OrderStatus describes the order's execution lifecycle state on read surfaces.
@@ -2068,6 +2211,40 @@ export const BatchReplacePhaseSchema: GenEnum<BatchReplacePhase> = /*@__PURE__*/
   enumDesc(file_orders_v1_orders_read, 2);
 
 /**
+ * ModifyOrderResultPhase is where one modification stands.
+ *
+ * @generated from enum orders.v1.ModifyOrderResultPhase
+ */
+export enum ModifyOrderResultPhase {
+  /**
+   * Phase is unavailable.
+   *
+   * @generated from enum value: MODIFY_ORDER_RESULT_PHASE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The modification was accepted and has no final answer yet.
+   *
+   * @generated from enum value: MODIFY_ORDER_RESULT_PHASE_IN_FLIGHT = 1;
+   */
+  IN_FLIGHT = 1,
+
+  /**
+   * The modification has its final answer, applied or rejected.
+   *
+   * @generated from enum value: MODIFY_ORDER_RESULT_PHASE_ANSWERED = 2;
+   */
+  ANSWERED = 2,
+}
+
+/**
+ * Describes the enum orders.v1.ModifyOrderResultPhase.
+ */
+export const ModifyOrderResultPhaseSchema: GenEnum<ModifyOrderResultPhase> = /*@__PURE__*/
+  enumDesc(file_orders_v1_orders_read, 3);
+
+/**
  * OrderOriginScope captures broad origin classes for an order.
  *
  * @generated from enum orders.v1.OrderOriginScope
@@ -2113,7 +2290,7 @@ export enum OrderOriginScope {
  * Describes the enum orders.v1.OrderOriginScope.
  */
 export const OrderOriginScopeSchema: GenEnum<OrderOriginScope> = /*@__PURE__*/
-  enumDesc(file_orders_v1_orders_read, 3);
+  enumDesc(file_orders_v1_orders_read, 4);
 
 /**
  * OrderTriggerType captures the trigger strategy that generated the order.
@@ -2168,7 +2345,7 @@ export enum OrderTriggerType {
  * Describes the enum orders.v1.OrderTriggerType.
  */
 export const OrderTriggerTypeSchema: GenEnum<OrderTriggerType> = /*@__PURE__*/
-  enumDesc(file_orders_v1_orders_read, 4);
+  enumDesc(file_orders_v1_orders_read, 5);
 
 /**
  * @generated from service orders.v1.OrdersReadService
@@ -2176,7 +2353,7 @@ export const OrderTriggerTypeSchema: GenEnum<OrderTriggerType> = /*@__PURE__*/
 export const OrdersReadService: GenService<{
   /**
    * Retrieve non-terminal orders for an account.
-   * Supports optional subaccount, trigger, symbol, and side filters with cursor pagination.
+   * Supports optional subaccount, trigger, logical-order, symbol, and side filters with cursor pagination.
    * While the current state of an order in scope is temporarily unavailable, the call
    * fails with a retryable UNAVAILABLE rather than omitting the order or returning a
    * stale state; retry the same request.
@@ -2192,7 +2369,7 @@ export const OrdersReadService: GenService<{
   },
   /**
    * Retrieve terminal order history for an account.
-   * Supports optional subaccount, trigger, symbol, side, status, and time-range filters with cursor pagination.
+   * Supports optional subaccount, trigger, logical-order, symbol, side, status, and time-range filters with cursor pagination.
    * While the current state of an order on the page is temporarily unavailable, the call
    * fails with a retryable UNAVAILABLE rather than returning a stale state; retry the
    * same request.
@@ -2233,6 +2410,10 @@ export const OrdersReadService: GenService<{
    * carries no order terms: its pair, side, type, time in force, self-trade
    * prevention mode and fee asset are unset, and its price and quantities read
    * 0 as placeholders. The client takes its terms from the batch it sent.
+   * When the item named a new client order ID, a read by that ID returns the
+   * same order for the same 60 seconds, with client_order_id set to it; a
+   * read by its order ID leaves client_order_id unset. A cancel by that ID
+   * answers ERROR_CODE_ORDER_ALREADY_TERMINAL.
    * After that window it is not found: see BatchReplaceOrdersRequest.
    * Costs one unit of the account's trading read limit.
    *
@@ -2255,6 +2436,20 @@ export const OrdersReadService: GenService<{
     methodKind: "unary";
     input: typeof GetBatchReplaceStatusRequestSchema;
     output: typeof GetBatchReplaceStatusResponseSchema;
+  },
+  /**
+   * Retrieve the result of one modification by the request_id ModifyOrder
+   * was sent with, retained for 5 minutes after its answer. Retry
+   * UNAVAILABLE with the same request; NOT_FOUND means no modification in
+   * flight or retained, never a rejected one. Costs one unit of the
+   * account's trading read limit.
+   *
+   * @generated from rpc orders.v1.OrdersReadService.GetModifyOrderResult
+   */
+  getModifyOrderResult: {
+    methodKind: "unary";
+    input: typeof GetModifyOrderResultRequestSchema;
+    output: typeof GetModifyOrderResultResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_orders_v1_orders_read, 0);

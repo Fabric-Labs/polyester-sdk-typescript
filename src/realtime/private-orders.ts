@@ -20,6 +20,9 @@ const HEARTBEAT_TIMEOUT_MS = 3_000;
 /** Heartbeats keep the connection alive without answering a Subscribe, so it gets its own deadline. */
 const SUBSCRIBE_ACK_TIMEOUT_MS = 30_000;
 const BACKOFF_BASE_MS = 500;
+/** WebSocket 1013 (Try Again Later) retries with jittered backoff and at least a 1 s delay. */
+const TRY_AGAIN_LATER_CLOSE_CODE = 1013;
+const TRY_AGAIN_LATER_BACKOFF_BASE_MS = 1_000;
 const BACKOFF_MAX_MS = 10_000;
 /** A connection that stayed up this long resets the reconnect backoff. */
 const STABLE_CONNECTION_MS = 10_000;
@@ -107,9 +110,9 @@ type PendingRequest = {
     timer?: ReturnType<typeof setTimeout>;
 };
 
-/** 0.5 s doubling to 10 s, jittered over the upper half of each step. */
-function backoffMs(attempt: number): number {
-    const ceiling = Math.min(BACKOFF_MAX_MS, BACKOFF_BASE_MS * 2 ** (attempt + 1));
+/** `baseMs` doubling to 10 s, jittered over the upper half of each step (`[baseMs, 2*baseMs)` on attempt 0). */
+function backoffMs(attempt: number, baseMs = BACKOFF_BASE_MS): number {
+    const ceiling = Math.min(BACKOFF_MAX_MS, baseMs * 2 ** (attempt + 1));
     return ceiling / 2 + Math.random() * (ceiling / 2);
 }
 
@@ -669,7 +672,9 @@ export class PrivateOrderStream {
             return;
         }
         // Scheduled first, so a subscription opened from onDisconnected or onError waits for it.
-        this.#scheduleReconnect();
+        this.#scheduleReconnect(
+            code === TRY_AGAIN_LATER_CLOSE_CODE ? TRY_AGAIN_LATER_BACKOFF_BASE_MS : BACKOFF_BASE_MS,
+        );
         if (!opened) {
             // Report the first connect failure of an outage once; retries stay quiet until open.
             if (!this.#outageError) {
@@ -700,13 +705,13 @@ export class PrivateOrderStream {
         }
     }
 
-    #scheduleReconnect(): void {
+    #scheduleReconnect(baseMs = BACKOFF_BASE_MS): void {
         this.#reconnectTimer = setTimeout(
             () => {
                 this.#reconnectTimer = null;
                 if (this.#subs.size > 0 && !this.#ws && !this.#connecting) this.#open();
             },
-            backoffMs(this.#reconnectAttempt++),
+            backoffMs(this.#reconnectAttempt++, baseMs),
         );
     }
 

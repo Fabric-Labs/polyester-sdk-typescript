@@ -88,6 +88,8 @@ export const STRATEGY_BOT_PAUSE_REASON_VALUES = [
     "failures_in_a_row",
     "environment_reset",
     "unrecorded_order",
+    "unconfirmed_trigger",
+    "replaced_order_untracked",
 ] as const;
 export type StrategyBotPauseReason = (typeof STRATEGY_BOT_PAUSE_REASON_VALUES)[number];
 
@@ -98,6 +100,8 @@ export const BotPauseReasonCodec = {
         [Proto.Bot_PauseReason.FAILURES_IN_A_ROW]: "failures_in_a_row",
         [Proto.Bot_PauseReason.ENVIRONMENT_RESET]: "environment_reset",
         [Proto.Bot_PauseReason.UNRECORDED_ORDER]: "unrecorded_order",
+        [Proto.Bot_PauseReason.UNCONFIRMED_TRIGGER]: "unconfirmed_trigger",
+        [Proto.Bot_PauseReason.REPLACED_ORDER_UNTRACKED]: "replaced_order_untracked",
     } satisfies ProtoToOutput<Proto.Bot_PauseReason, StrategyBotPauseReason>,
 } as const;
 
@@ -175,6 +179,7 @@ export const STRATEGY_NOT_BACKTESTABLE_REASON_VALUES = [
     "no_reference_candles",
     "places_limit_orders",
     "reads_volume",
+    "places_triggers",
 ] as const;
 /** Why a bot cannot be backtested on candles; it can still be proposed and deployed without one. */
 export type StrategyNotBacktestableReason =
@@ -189,6 +194,7 @@ export const NotBacktestableReasonCodec = {
         [Proto.NotBacktestableReason.NO_REFERENCE_CANDLES]: "no_reference_candles",
         [Proto.NotBacktestableReason.PLACES_LIMIT_ORDERS]: "places_limit_orders",
         [Proto.NotBacktestableReason.READS_VOLUME]: "reads_volume",
+        [Proto.NotBacktestableReason.PLACES_TRIGGERS]: "places_triggers",
     } satisfies ProtoToOutput<Proto.NotBacktestableReason, StrategyNotBacktestableReason>,
 } as const;
 

@@ -11,10 +11,16 @@ import {
     accountScopeToSubaccountId,
 } from "../../shared/account-scope.js";
 import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
-import { MODIFY_BEHAVIOR_VALUES, ModifyActionCodec, ModifyBehaviorCodec } from "./orders.codecs.js";
+import {
+    MODIFY_BEHAVIOR_VALUES,
+    ModifyActionCodec,
+    ModifyBehaviorCodec,
+    ModifyOrderResultPhaseCodec,
+} from "./orders.codecs.js";
 import { createRequiredRiskPolicyInputSchema } from "./orders-risk.schemas.js";
 import {
     ClientOrderIdInputSchema,
+    OptionalClientOrderIdInputSchema,
     OrderIdInputSchema,
     OrderRequestIdInputSchema,
 } from "./orders-identifiers.schemas.js";
@@ -26,7 +32,7 @@ const DecimalInputStringSchema = v.pipe(v.string(), v.trim(), v.minLength(1));
 const ModifyOrderItemBaseInputSchema = v.object({
     symbolId: v.pipe(v.number(), v.integer(), v.gtValue(0), v.maxValue(PROTOBUF_UINT32_MAX)),
     behavior: v.optional(ModifyBehaviorInputSchema),
-    newClientOrderId: v.optional(ClientOrderIdInputSchema),
+    newClientOrderId: OptionalClientOrderIdInputSchema,
 });
 
 const ModifyOrderRequestInputSchema = v.object({
@@ -212,3 +218,49 @@ export const ModifyOrderResultSchema = v.pipe(
 );
 
 export type ModifyOrderResult = v.InferOutput<typeof ModifyOrderResultSchema>;
+
+export const GetModifyOrderResultInputSchema = v.pipe(
+    v.strictObject({
+        ...AccountScopeInputEntries,
+        requestId: OrderRequestIdInputSchema,
+    }),
+    v.transform(({ account, requestId }) => ({
+        subaccountId: accountScopeToSubaccountId(account),
+        requestId,
+    })),
+);
+
+export type GetModifyOrderResultInput = v.InferInput<typeof GetModifyOrderResultInputSchema>;
+
+const ModifyOrderRecordedOutcomeSchema = v.pipe(
+    v.object({
+        actionTaken: enumLabelSchema(ModifyActionCodec.protoToOutput),
+        oldOrderId: OptionalPublicIdSchema,
+        finalOrderId: OptionalPublicIdSchema,
+        code: v.string(),
+        takeProfitTriggerId: OptionalPublicIdSchema,
+        stopLossTriggerId: OptionalPublicIdSchema,
+        trailingStopTriggerId: OptionalPublicIdSchema,
+        tsNs: v.bigint(),
+    }),
+    v.transform(({ tsNs, ...result }) => ({
+        ...result,
+        ts: tsNsToMs(tsNs),
+        tsNs: tsNs.toString(),
+    })),
+);
+
+/**
+ * Recorded outcome of a modification once `phase` is `"answered"`. An applied modification sets
+ * `actionTaken`, `oldOrderId`, `finalOrderId` and attached trigger IDs; a rejected one sets
+ * `code` with `actionTaken: "unspecified"` and unset order IDs.
+ */
+export type ModifyOrderRecordedOutcome = v.InferOutput<typeof ModifyOrderRecordedOutcomeSchema>;
+
+export const GetModifyOrderResultSchema = v.object({
+    requestId: v.string(),
+    phase: enumLabelSchema(ModifyOrderResultPhaseCodec.protoToOutput),
+    result: v.optional(ModifyOrderRecordedOutcomeSchema),
+});
+
+export type GetModifyOrderResult = v.InferOutput<typeof GetModifyOrderResultSchema>;

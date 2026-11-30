@@ -29,6 +29,7 @@ import { AUTO_WITHDRAW_CONVERSION_TWAP_DEFAULT_DURATION_MS } from "./auto-withdr
 import {
     AUTO_WITHDRAW_WEEKDAY_VALUES,
     AutoWithdrawCadenceCodec,
+    AutoWithdrawConversionWaitReasonCodec,
     AutoWithdrawPreviewStatusCodec,
     AutoWithdrawRunStateCodec,
     AutoWithdrawStepStateCodec,
@@ -439,6 +440,7 @@ const AutoWithdrawConversionSchema = v.pipe(
         receivedAmountE18: v.optional(U128Schema),
         legs: v.optional(v.array(SwapLegSchema), []),
         skipReason: reasonSchema<AutoWithdrawConversionSkipReason>(),
+        waitReason: v.optional(v.number(), 0),
     }),
     v.transform((c) => ({
         sourceAssetId: c.sourceAssetId,
@@ -453,6 +455,11 @@ const AutoWithdrawConversionSchema = v.pipe(
         receivedAmount: e18ToDecimal(c.receivedAmountE18),
         legs: c.legs,
         skipReason: c.skipReason,
+        /** Why the conversion is waiting to place its swap; null when not waiting. Distinct from terminal `skipReason`. */
+        waitReason:
+            c.waitReason === 0
+                ? null
+                : enumLabel(AutoWithdrawConversionWaitReasonCodec.protoToOutput, c.waitReason),
     })),
 );
 

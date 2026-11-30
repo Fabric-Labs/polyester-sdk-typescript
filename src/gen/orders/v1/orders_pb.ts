@@ -622,7 +622,11 @@ export const PreviewOrderRequestSchema: GenMessage<PreviewOrderRequest> = /*@__P
 export type PreviewOrderResponse = Message<"orders.v1.PreviewOrderResponse"> & {
   /**
    * Whether the order passed the current validation, policy, risk, and
-   * available-balance checks.
+   * available-balance checks. A post-only limit is checked against a recent
+   * best opposite price, at its limit price or, for a pegged order, at the
+   * price its peg sets, never its cap. The check is skipped when no recent
+   * price is available or a pegged order's price cannot be set from it, and
+   * the market can move, so CreateOrder may still return POST_ONLY_CROSS.
    *
    * @generated from field: optional bool admissible = 1;
    */
@@ -2031,6 +2035,9 @@ export type BatchCreateOrdersRequest = Message<"orders.v1.BatchCreateOrdersReque
    * CONFLICT_IDEMPOTENCY_KEY_REUSE. After 15 minutes the ID is free: a repeat
    * is a new request and can place its orders again, so read the items back
    * instead of repeating an older batch.
+   * A batch in which no item counted against the rate limit (every item was
+   * rate limited, or rejected before reaching admission) keeps no result: a
+   * repeat of it is evaluated as a new request.
    * 1 to 64 ASCII characters using letters, digits, period, underscore, colon,
    * slash, or hyphen.
    *
@@ -2191,9 +2198,19 @@ export type ModifyOrderRequest = Message<"orders.v1.ModifyOrderRequest"> & {
   behavior: ModifyBehavior;
 
   /**
-   * Optional new client order id when replace path is taken: at most 36 ASCII
-   * characters using letters, digits, period, underscore, colon, slash, or
-   * hyphen.
+   * Optional client order ID for the successor order. An empty value is the
+   * same as omitting it. A value other than the order's client order ID
+   * requires a replacement: under AMEND_OR_REPLACE the modify is a
+   * replacement, and AMEND_ONLY refuses it with
+   * ERROR_CODE_MODIFICATION_REQUIRES_REPLACE.
+   * It is no patch on its own: set new_price_ticks, new_qty_scaled or
+   * new_attached_risk too. When the modify answers REPLACED, the successor,
+   * final_order_id, carries this client order ID when one is sent, and
+   * otherwise keeps the replaced order's client order ID, if it had one. A
+   * new total quantity at or below the order's filled quantity ends the order
+   * with no successor (see ModifyBehavior), so no order takes this client
+   * order ID. At most 36 ASCII characters using letters, digits, period,
+   * underscore, colon, slash, or hyphen.
    *
    * @generated from field: string new_client_order_id = 9;
    */
@@ -2355,9 +2372,15 @@ export type BatchReplaceOrderItem = Message<"orders.v1.BatchReplaceOrderItem"> &
   newAttachedRisk?: RiskPolicy | undefined;
 
   /**
-   * Optional client order ID for the successor. A value other than the order's
-   * client order ID makes the item a replacement. At most 36 ASCII characters
-   * using letters, digits, period, underscore, colon, slash, or hyphen.
+   * Optional client order ID for the successor. An empty value is the same
+   * as omitting it. A value other than the order's client order ID makes the
+   * item a replacement; it is no patch on its own. A REPLACED item's
+   * successor carries this client order ID when one is sent, and otherwise
+   * keeps the order's client order ID, if it had one. A new total quantity at
+   * or below the order's filled quantity when the item applies ends the order
+   * with no successor, so no order takes this client order ID. At most 36
+   * ASCII characters using letters, digits, period, underscore, colon, slash,
+   * or hyphen.
    *
    * @generated from field: string new_client_order_id = 6;
    */
@@ -2462,8 +2485,14 @@ export const BatchReplaceAdmissionItemSchema: GenMessage<BatchReplaceAdmissionIt
  * order, supplies no patch field or breaks a field rule, or a failed
  * authentication, permission or receive-window check. Once a request reaches
  * admission, each item is admitted or rejected on its own.
- * Identical retries replay the admission result for 60 seconds from acceptance;
- * a different payload under the same key conflicts. Use a fresh key for a new batch.
+ * A batch that admitted at least one item keeps its admission result for 60
+ * seconds from acceptance: an identical retry returns each item's original
+ * status, IDs and code with the batch's accepted_ts, and admits nothing
+ * again (a rate-limited item's retry guidance is as of the retry), and a
+ * different payload under the same key is refused with
+ * CONFLICT_IDEMPOTENCY_KEY_REUSE. A batch in which every item was rejected
+ * keeps no result: a repeat of it, or another payload under its key, is
+ * evaluated as a new request. Use a fresh key for a new batch.
  * Read the batch's status with GetBatchReplaceStatus within the same window;
  * after it, reconcile the individual orders and never resubmit an accepted batch.
  * The response answers admission, before an admitted item's change completes.
@@ -2472,8 +2501,8 @@ export const BatchReplaceAdmissionItemSchema: GenMessage<BatchReplaceAdmissionIt
  * names the order by client order ID, and ORDER_PLACEMENT_PENDING (or
  * ORDER_MODIFY_IN_PROGRESS) when it names the replacement_order_id returned
  * here. Resend only the rejected items, in a new batch under a fresh key, after
- * a short backoff: the rejected batch's key keeps replaying its rejection, and
- * admitted items must not be sent again.
+ * a short backoff: a batch that admitted an item keeps replaying its result
+ * under its key, and admitted items must not be sent again.
  * An admitted item that amends or replaces its order can still be refused when
  * it applies: the item changes nothing, leaving the order as it was (at its old
  * price, quantity and client order ID unless it had ended), and a refused
@@ -2742,7 +2771,12 @@ export type BatchCancelOrdersRequest = Message<"orders.v1.BatchCancelOrdersReque
   subaccountId?: bigint | undefined;
 
   /**
-   * Idempotency key (required).
+   * Idempotency key (required). Retrying with the same request_id and items
+   * within 2 minutes returns each decided item's original result and retries
+   * the items still unresolved, never canceling an order twice.
+   * A batch in which no item counted against the rate limit (every item was
+   * rate limited, or rejected before reaching admission) keeps no result: a
+   * repeat of it is evaluated as a new request.
    * 1 to 64 ASCII characters using letters, digits, period, underscore, colon,
    * slash, or hyphen.
    *
@@ -3472,7 +3506,7 @@ export enum ErrorCode {
   FOK_INSUFFICIENT_LIQUIDITY = 63,
 
   /**
-   * The order has already ended (filled, canceled or expired).
+   * The order has already ended (filled, canceled, expired or rejected).
    *
    * @generated from enum value: ERROR_CODE_ORDER_ALREADY_TERMINAL = 64;
    */
@@ -4127,7 +4161,12 @@ export enum ErrorCode {
 
   /**
    * The trigger change was not confirmed within its time bound. Its outcome is
-   * unknown and it may still apply; read the trigger before retrying.
+   * unknown and it may still apply. A cancel is safe to resend; a repeat may
+   * answer ERROR_CODE_TRIGGER_CONTROL_IN_PROGRESS while the first is still
+   * being applied: wait and resend, or read the trigger. Before
+   * retrying a pause, resume or modify, read the trigger: GetTrigger by
+   * trigger ID, or ListTriggers by order_list_id or client_list_id for an
+   * OCO's legs.
    *
    * @generated from enum value: ERROR_CODE_TRIGGER_CONTROL_OUTCOME_UNKNOWN = 253;
    */
@@ -5016,7 +5055,12 @@ export const BatchReplaceItemAdmissionStatusSchema: GenEnum<BatchReplaceItemAdmi
 export const OrdersService: GenService<{
   /**
    * Check whether an order is currently admissible without creating an order,
-   * claiming its client order ID, or reserving funds.
+   * claiming its client order ID, or reserving funds. A post-only limit is
+   * checked against a recent best opposite price, at its limit price or, for
+   * a pegged order, at the price its peg sets, never its cap. The check is
+   * skipped when no recent price is available or a pegged order's price
+   * cannot be set from it, and the market can move, so CreateOrder may still
+   * return POST_ONLY_CROSS: placement decides.
    *
    * @generated from rpc orders.v1.OrdersService.PreviewOrder
    */

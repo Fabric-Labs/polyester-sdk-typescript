@@ -13,11 +13,12 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file ledger/read/v1/statement_export.proto.
  */
 export const file_ledger_read_v1_statement_export: GenFile = /*@__PURE__*/
-  fileDesc("CiVsZWRnZXIvcmVhZC92MS9zdGF0ZW1lbnRfZXhwb3J0LnByb3RvEg5sZWRnZXIucmVhZC52MSKtBQoPU3RhdGVtZW50RXhwb3J0EhEKCWV4cG9ydF9pZBgBIAEoBhIaCg1zdWJhY2NvdW50X2lkGAIgASgGSACIAQESLgoKc3RhcnRfdGltZRgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZW5kX3RpbWUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCGFzc2V0X2lkGAUgASgNEhcKD2lkZW1wb3RlbmN5X2tleRgGIAEoCRI1CgZzdGF0dXMYByABKA4yJS5sZWRnZXIucmVhZC52MS5TdGF0ZW1lbnRFeHBvcnRTdGF0dXMSNAoQY29tcGxldGVfdGhyb3VnaBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJbW92ZW1lbnRzGAkgASgEEg0KBWJ5dGVzGAogASgEEi4KCmNyZWF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCHJlYWR5X2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBJECg5mYWlsdXJlX3JlYXNvbhgOIAEoDjIsLmxlZGdlci5yZWFkLnYxLlN0YXRlbWVudEV4cG9ydEZhaWx1cmVSZWFzb24SMQoEdHlwZRgPIAEoDjIjLmxlZGdlci5yZWFkLnYxLlN0YXRlbWVudEV4cG9ydFR5cGUSOgoWaGlzdG9yeV9hdmFpbGFibGVfZnJvbRgQIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCEAoOX3N1YmFjY291bnRfaWQilAIKHENyZWF0ZVN0YXRlbWVudEV4cG9ydFJlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESMAoKc3RhcnRfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCABIuCghlbmRfdGltZRgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCABIQCghhc3NldF9pZBgEIAEoDRIZCg9pZGVtcG90ZW5jeV9rZXkYBSABKAlCABIzCgR0eXBlGAYgASgOMiMubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0VHlwZUIAOgBCEAoOX3N1YmFjY291bnRfaWQiUAodQ3JlYXRlU3RhdGVtZW50RXhwb3J0UmVzcG9uc2USLwoGZXhwb3J0GAEgASgLMh8ubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0IjAKGUdldFN0YXRlbWVudEV4cG9ydFJlcXVlc3QSEwoJZXhwb3J0X2lkGAEgASgGQgAiTQoaR2V0U3RhdGVtZW50RXhwb3J0UmVzcG9uc2USLwoGZXhwb3J0GAEgASgLMh8ubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0IjsKJEdldFN0YXRlbWVudEV4cG9ydERvd25sb2FkVXJsUmVxdWVzdBITCglleHBvcnRfaWQYASABKAZCACJ2CiVHZXRTdGF0ZW1lbnRFeHBvcnREb3dubG9hZFVybFJlc3BvbnNlEgsKA3VybBgBIAEoCRIuCgpleHBpcmVzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghmaWxlbmFtZRgDIAEoCSIzChxDYW5jZWxTdGF0ZW1lbnRFeHBvcnRSZXF1ZXN0EhMKCWV4cG9ydF9pZBgBIAEoBkIAIlAKHUNhbmNlbFN0YXRlbWVudEV4cG9ydFJlc3BvbnNlEi8KBmV4cG9ydBgBIAEoCzIfLmxlZGdlci5yZWFkLnYxLlN0YXRlbWVudEV4cG9ydCJ0ChtMaXN0U3RhdGVtZW50RXhwb3J0c1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESDwoFbGltaXQYAiABKA1CABIUCgpwYWdlX3Rva2VuGAMgASgJQgBCEAoOX3N1YmFjY291bnRfaWQiqQEKHExpc3RTdGF0ZW1lbnRFeHBvcnRzUmVzcG9uc2USMAoHZXhwb3J0cxgBIAMoCzIfLmxlZGdlci5yZWFkLnYxLlN0YXRlbWVudEV4cG9ydBIZCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlCABIbChNpbl9wcm9ncmVzc19leHBvcnRzGAMgASgNEh8KF21heF9pbl9wcm9ncmVzc19leHBvcnRzGAQgASgNKm0KE1N0YXRlbWVudEV4cG9ydFR5cGUSJQohU1RBVEVNRU5UX0VYUE9SVF9UWVBFX1VOU1BFQ0lGSUVEEAASFQoRQUNDT1VOVF9TVEFURU1FTlQQARIKCgZMRURHRVIQAhIMCghCQUxBTkNFUxADKp4CChVTdGF0ZW1lbnRFeHBvcnRTdGF0dXMSJwojU1RBVEVNRU5UX0VYUE9SVF9TVEFUVVNfVU5TUEVDSUZJRUQQABIiCh5TVEFURU1FTlRfRVhQT1JUX1NUQVRVU19RVUVVRUQQARImCiJTVEFURU1FTlRfRVhQT1JUX1NUQVRVU19QUk9DRVNTSU5HEAISIQodU1RBVEVNRU5UX0VYUE9SVF9TVEFUVVNfUkVBRFkQAxIiCh5TVEFURU1FTlRfRVhQT1JUX1NUQVRVU19GQUlMRUQQBBIjCh9TVEFURU1FTlRfRVhQT1JUX1NUQVRVU19FWFBJUkVEEAUSJAogU1RBVEVNRU5UX0VYUE9SVF9TVEFUVVNfQ0FOQ0VMRUQQBiroAQocU3RhdGVtZW50RXhwb3J0RmFpbHVyZVJlYXNvbhIvCitTVEFURU1FTlRfRVhQT1JUX0ZBSUxVUkVfUkVBU09OX1VOU1BFQ0lGSUVEEAASLQopU1RBVEVNRU5UX0VYUE9SVF9GQUlMVVJFX1JFQVNPTl9UT09fTEFSR0UQARIvCitTVEFURU1FTlRfRVhQT1JUX0ZBSUxVUkVfUkVBU09OX1VOQVZBSUxBQkxFEAISNwozU1RBVEVNRU5UX0VYUE9SVF9GQUlMVVJFX1JFQVNPTl9ISVNUT1JZX1VOQVZBSUxBQkxFEAMyiwUKFlN0YXRlbWVudEV4cG9ydFNlcnZpY2USdgoVQ3JlYXRlU3RhdGVtZW50RXhwb3J0EiwubGVkZ2VyLnJlYWQudjEuQ3JlYXRlU3RhdGVtZW50RXhwb3J0UmVxdWVzdBotLmxlZGdlci5yZWFkLnYxLkNyZWF0ZVN0YXRlbWVudEV4cG9ydFJlc3BvbnNlIgAScAoSR2V0U3RhdGVtZW50RXhwb3J0EikubGVkZ2VyLnJlYWQudjEuR2V0U3RhdGVtZW50RXhwb3J0UmVxdWVzdBoqLmxlZGdlci5yZWFkLnYxLkdldFN0YXRlbWVudEV4cG9ydFJlc3BvbnNlIgOQAgESkQEKHUdldFN0YXRlbWVudEV4cG9ydERvd25sb2FkVXJsEjQubGVkZ2VyLnJlYWQudjEuR2V0U3RhdGVtZW50RXhwb3J0RG93bmxvYWRVcmxSZXF1ZXN0GjUubGVkZ2VyLnJlYWQudjEuR2V0U3RhdGVtZW50RXhwb3J0RG93bmxvYWRVcmxSZXNwb25zZSIDkAIBEnkKFUNhbmNlbFN0YXRlbWVudEV4cG9ydBIsLmxlZGdlci5yZWFkLnYxLkNhbmNlbFN0YXRlbWVudEV4cG9ydFJlcXVlc3QaLS5sZWRnZXIucmVhZC52MS5DYW5jZWxTdGF0ZW1lbnRFeHBvcnRSZXNwb25zZSIDkAICEnYKFExpc3RTdGF0ZW1lbnRFeHBvcnRzEisubGVkZ2VyLnJlYWQudjEuTGlzdFN0YXRlbWVudEV4cG9ydHNSZXF1ZXN0GiwubGVkZ2VyLnJlYWQudjEuTGlzdFN0YXRlbWVudEV4cG9ydHNSZXNwb25zZSIDkAIBGgBCR1pFZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9sZWRnZXIvcmVhZC92MTtsZWRnZXJyZHYxYgZwcm90bzM=", [file_google_protobuf_timestamp, file_polyester_api_options]);
+  fileDesc("CiVsZWRnZXIvcmVhZC92MS9zdGF0ZW1lbnRfZXhwb3J0LnByb3RvEg5sZWRnZXIucmVhZC52MSKABgoPU3RhdGVtZW50RXhwb3J0EhEKCWV4cG9ydF9pZBgBIAEoBhIaCg1zdWJhY2NvdW50X2lkGAIgASgGSACIAQESLgoKc3RhcnRfdGltZRgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZW5kX3RpbWUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCGFzc2V0X2lkGAUgASgNEhcKD2lkZW1wb3RlbmN5X2tleRgGIAEoCRI1CgZzdGF0dXMYByABKA4yJS5sZWRnZXIucmVhZC52MS5TdGF0ZW1lbnRFeHBvcnRTdGF0dXMSNAoQY29tcGxldGVfdGhyb3VnaBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJbW92ZW1lbnRzGAkgASgEEg0KBWJ5dGVzGAogASgEEi4KCmNyZWF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCHJlYWR5X2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBJECg5mYWlsdXJlX3JlYXNvbhgOIAEoDjIsLmxlZGdlci5yZWFkLnYxLlN0YXRlbWVudEV4cG9ydEZhaWx1cmVSZWFzb24SNQoGZm9ybWF0GBIgASgOMiUubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0Rm9ybWF0EjEKBHR5cGUYDyABKA4yIy5sZWRnZXIucmVhZC52MS5TdGF0ZW1lbnRFeHBvcnRUeXBlEjoKFmhpc3RvcnlfYXZhaWxhYmxlX2Zyb20YECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEnJlcG9ydGluZ19jdXJyZW5jeRgRIAEoCUIQCg5fc3ViYWNjb3VudF9pZCLrAgocQ3JlYXRlU3RhdGVtZW50RXhwb3J0UmVxdWVzdBIcCg1zdWJhY2NvdW50X2lkGAEgASgGQgBIAIgBARIwCgpzdGFydF90aW1lGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIAEi4KCGVuZF90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIAEhAKCGFzc2V0X2lkGAQgASgNEhkKD2lkZW1wb3RlbmN5X2tleRgFIAEoCUIAEjcKBmZvcm1hdBgIIAEoDjIlLmxlZGdlci5yZWFkLnYxLlN0YXRlbWVudEV4cG9ydEZvcm1hdEIAEjMKBHR5cGUYBiABKA4yIy5sZWRnZXIucmVhZC52MS5TdGF0ZW1lbnRFeHBvcnRUeXBlQgASHAoScmVwb3J0aW5nX2N1cnJlbmN5GAcgASgJQgA6AEIQCg5fc3ViYWNjb3VudF9pZCJQCh1DcmVhdGVTdGF0ZW1lbnRFeHBvcnRSZXNwb25zZRIvCgZleHBvcnQYASABKAsyHy5sZWRnZXIucmVhZC52MS5TdGF0ZW1lbnRFeHBvcnQiMAoZR2V0U3RhdGVtZW50RXhwb3J0UmVxdWVzdBITCglleHBvcnRfaWQYASABKAZCACJNChpHZXRTdGF0ZW1lbnRFeHBvcnRSZXNwb25zZRIvCgZleHBvcnQYASABKAsyHy5sZWRnZXIucmVhZC52MS5TdGF0ZW1lbnRFeHBvcnQiOwokR2V0U3RhdGVtZW50RXhwb3J0RG93bmxvYWRVcmxSZXF1ZXN0EhMKCWV4cG9ydF9pZBgBIAEoBkIAInYKJUdldFN0YXRlbWVudEV4cG9ydERvd25sb2FkVXJsUmVzcG9uc2USCwoDdXJsGAEgASgJEi4KCmV4cGlyZXNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCGZpbGVuYW1lGAMgASgJIjMKHENhbmNlbFN0YXRlbWVudEV4cG9ydFJlcXVlc3QSEwoJZXhwb3J0X2lkGAEgASgGQgAiUAodQ2FuY2VsU3RhdGVtZW50RXhwb3J0UmVzcG9uc2USLwoGZXhwb3J0GAEgASgLMh8ubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0InQKG0xpc3RTdGF0ZW1lbnRFeHBvcnRzUmVxdWVzdBIcCg1zdWJhY2NvdW50X2lkGAEgASgGQgBIAIgBARIPCgVsaW1pdBgCIAEoDUIAEhQKCnBhZ2VfdG9rZW4YAyABKAlCAEIQCg5fc3ViYWNjb3VudF9pZCKpAQocTGlzdFN0YXRlbWVudEV4cG9ydHNSZXNwb25zZRIwCgdleHBvcnRzGAEgAygLMh8ubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0EhkKD25leHRfcGFnZV90b2tlbhgCIAEoCUIAEhsKE2luX3Byb2dyZXNzX2V4cG9ydHMYAyABKA0SHwoXbWF4X2luX3Byb2dyZXNzX2V4cG9ydHMYBCABKA0qbQoTU3RhdGVtZW50RXhwb3J0VHlwZRIlCiFTVEFURU1FTlRfRVhQT1JUX1RZUEVfVU5TUEVDSUZJRUQQABIVChFBQ0NPVU5UX1NUQVRFTUVOVBABEgoKBkxFREdFUhACEgwKCEJBTEFOQ0VTEAMqUgoVU3RhdGVtZW50RXhwb3J0Rm9ybWF0EicKI1NUQVRFTUVOVF9FWFBPUlRfRk9STUFUX1VOU1BFQ0lGSUVEEAASBwoDQ1NWEAESBwoDUERGEAIqngIKFVN0YXRlbWVudEV4cG9ydFN0YXR1cxInCiNTVEFURU1FTlRfRVhQT1JUX1NUQVRVU19VTlNQRUNJRklFRBAAEiIKHlNUQVRFTUVOVF9FWFBPUlRfU1RBVFVTX1FVRVVFRBABEiYKIlNUQVRFTUVOVF9FWFBPUlRfU1RBVFVTX1BST0NFU1NJTkcQAhIhCh1TVEFURU1FTlRfRVhQT1JUX1NUQVRVU19SRUFEWRADEiIKHlNUQVRFTUVOVF9FWFBPUlRfU1RBVFVTX0ZBSUxFRBAEEiMKH1NUQVRFTUVOVF9FWFBPUlRfU1RBVFVTX0VYUElSRUQQBRIkCiBTVEFURU1FTlRfRVhQT1JUX1NUQVRVU19DQU5DRUxFRBAGKugBChxTdGF0ZW1lbnRFeHBvcnRGYWlsdXJlUmVhc29uEi8KK1NUQVRFTUVOVF9FWFBPUlRfRkFJTFVSRV9SRUFTT05fVU5TUEVDSUZJRUQQABItCilTVEFURU1FTlRfRVhQT1JUX0ZBSUxVUkVfUkVBU09OX1RPT19MQVJHRRABEi8KK1NUQVRFTUVOVF9FWFBPUlRfRkFJTFVSRV9SRUFTT05fVU5BVkFJTEFCTEUQAhI3CjNTVEFURU1FTlRfRVhQT1JUX0ZBSUxVUkVfUkVBU09OX0hJU1RPUllfVU5BVkFJTEFCTEUQAzKLBQoWU3RhdGVtZW50RXhwb3J0U2VydmljZRJ2ChVDcmVhdGVTdGF0ZW1lbnRFeHBvcnQSLC5sZWRnZXIucmVhZC52MS5DcmVhdGVTdGF0ZW1lbnRFeHBvcnRSZXF1ZXN0Gi0ubGVkZ2VyLnJlYWQudjEuQ3JlYXRlU3RhdGVtZW50RXhwb3J0UmVzcG9uc2UiABJwChJHZXRTdGF0ZW1lbnRFeHBvcnQSKS5sZWRnZXIucmVhZC52MS5HZXRTdGF0ZW1lbnRFeHBvcnRSZXF1ZXN0GioubGVkZ2VyLnJlYWQudjEuR2V0U3RhdGVtZW50RXhwb3J0UmVzcG9uc2UiA5ACARKRAQodR2V0U3RhdGVtZW50RXhwb3J0RG93bmxvYWRVcmwSNC5sZWRnZXIucmVhZC52MS5HZXRTdGF0ZW1lbnRFeHBvcnREb3dubG9hZFVybFJlcXVlc3QaNS5sZWRnZXIucmVhZC52MS5HZXRTdGF0ZW1lbnRFeHBvcnREb3dubG9hZFVybFJlc3BvbnNlIgOQAgESeQoVQ2FuY2VsU3RhdGVtZW50RXhwb3J0EiwubGVkZ2VyLnJlYWQudjEuQ2FuY2VsU3RhdGVtZW50RXhwb3J0UmVxdWVzdBotLmxlZGdlci5yZWFkLnYxLkNhbmNlbFN0YXRlbWVudEV4cG9ydFJlc3BvbnNlIgOQAgISdgoUTGlzdFN0YXRlbWVudEV4cG9ydHMSKy5sZWRnZXIucmVhZC52MS5MaXN0U3RhdGVtZW50RXhwb3J0c1JlcXVlc3QaLC5sZWRnZXIucmVhZC52MS5MaXN0U3RhdGVtZW50RXhwb3J0c1Jlc3BvbnNlIgOQAgEaAEJHWkVnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL2xlZGdlci9yZWFkL3YxO2xlZGdlcnJkdjFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_polyester_api_options]);
 
 /**
  * StatementExport is a whole-period account statement, ledger or balances
- * file produced in the background as one CSV file.
+ * file produced in the background as one CSV file, or an account statement
+ * as one PDF file (format).
  *
  * The file is RFC 4180 CSV in UTF-8 with CRLF line endings: the header row,
  * then the rows of the period up to complete_through. ACCOUNT_STATEMENT and
@@ -118,15 +119,49 @@ export const file_ledger_read_v1_statement_export: GenFile = /*@__PURE__*/
  * Amounts are exact decimal strings with up to 18 fractional digits and no
  * trailing zeros.
  *
+ * An export created with reporting_currency also values every row in that
+ * currency, with columns appended after the type's own, in order:
+ * - ACCOUNT_STATEMENT: `reporting_currency`, `price`, `value`, `fee_value`,
+ *   `price_time`. `value` is `amount` and `fee_value` is `fee` at `price`,
+ *   the asset's price at the entry's time.
+ * - LEDGER: `reporting_currency`, `price`, `value`, `price_time`. `value` is
+ *   `amount` at `price`, the asset's price at the movement's time.
+ * - BALANCES: `reporting_currency`, `opening_price`, `opening_value`,
+ *   `credits_value`, `debits_value`, `closing_price`, `closing_value`,
+ *   `revaluation`, `opening_price_time`, `closing_price_time`.
+ *   `opening_value` is `opening_balance` at `opening_price`, the asset's
+ *   price at start_time, and `closing_value` is `closing_balance` at
+ *   `closing_price`, its price at complete_through. `credits_value` and
+ *   `debits_value` are the sums of `value` over the LEDGER file's credit and
+ *   debit rows of that bucket and asset, `debits_value` as a positive
+ *   amount. `revaluation` is the change in value from price moves, so every
+ *   row reconciles: `closing_value` equals `opening_value` plus
+ *   `credits_value` minus `debits_value` plus `revaluation`.
+ *
+ * `reporting_currency` is the currency, `USD`, on every row. A price is the
+ * asset's index price in that currency for the minute holding the instant:
+ * the close of the latest index price minute ending at or before the
+ * instant, at most 24 hours old, as an exact decimal. Its time, in
+ * `price_time`, `opening_price_time` or `closing_price_time`, is the end of
+ * that minute, RFC 3339 in UTC with microseconds; for a price made of two
+ * index prices, such as an asset's USDT price times the USDT price in USD,
+ * it is the older one's. A value is the amount times the price rounded once
+ * to 18 fractional digits: down, or away from zero for a negative amount.
+ * When the asset has no price at the instant, its price, value and time are
+ * empty, never zero, and so are the sums and the revaluation that include
+ * it; a zero amount still values at `0`.
+ *
  * A READY file downloads in one of two ways:
  * - StatementExportService.GetStatementExportDownloadUrl returns a URL valid
  *   for 60 seconds from signing that needs no credentials, so a browser can
  *   save the file straight to disk.
  * - An authenticated `GET /v1/statements/exports/{exportId}/file` returns the
- *   file as `text/csv` and supports HTTP `Range` requests.
+ *   file as `text/csv`, or `application/pdf` for a PDF, and supports HTTP
+ *   `Range` requests.
  *
  * Both save the file as `account-statement-<exportId>.csv`,
- * `ledger-<exportId>.csv` or `balances-<exportId>.csv`, by type. Before the file is READY
+ * `ledger-<exportId>.csv` or `balances-<exportId>.csv`, by type, or
+ * `account-statement-<exportId>.pdf` for a PDF. Before the file is READY
  * both answer FAILED_PRECONDITION with STATEMENT_EXPORT_NOT_READY, REST
  * `409 Conflict`; a FAILED export answers STATEMENT_EXPORT_FAILED, REST `409`;
  * an EXPIRED export, or a file already deleted, answers
@@ -138,6 +173,23 @@ export const file_ledger_read_v1_statement_export: GenFile = /*@__PURE__*/
  * PERMISSION_DENIED` for an API key without READ_STATEMENTS, `404 NOT_FOUND`
  * for an export the caller cannot read, and `503 UPSTREAM_ERROR`, with
  * `Retry-After`, when the request can be retried.
+ *
+ * A PDF file (format PDF) is an ACCOUNT_STATEMENT as a printable statement.
+ * Its movements are the rows of the CSV file of the same export, in the same
+ * order: each row's time to the second, type, account bucket, asset, amount,
+ * fee and balance, with `entry_id` as its reference, and with the row's price
+ * and value when the export has a reporting_currency. A balance summary comes
+ * first: the BALANCES rows of the same period, each account bucket and asset
+ * with its opening balance, its closing balance and the change between them,
+ * and with their prices and values when the export has a reporting_currency.
+ * The summary's totals are empty when an asset has no price, never a sum of
+ * the priced assets only. The statement names the account by its public
+ * account ID, and its subaccount by its public subaccount ID. A PDF period
+ * must start inside the account history, as a BALANCES period must. A PDF
+ * file holds at most 20,000 rows: an export with more fails with
+ * STATEMENT_EXPORT_FAILURE_REASON_TOO_LARGE, and a CSV export, or a shorter
+ * period, gets its rows. An export's PDF file is the same bytes whenever it is
+ * produced.
  *
  * An export belongs to the root account whose session or API key created it.
  * Any session or API key of that root that may read the export's account can
@@ -253,6 +305,14 @@ export type StatementExport = Message<"ledger.read.v1.StatementExport"> & {
   failureReason: StatementExportFailureReason;
 
   /**
+   * File format the export produces, as requested: CSV or PDF; CSV for an
+   * export created without one.
+   *
+   * @generated from field: ledger.read.v1.StatementExportFormat format = 18;
+   */
+  format: StatementExportFormat;
+
+  /**
    * Kind of file the export produces, as requested.
    *
    * @generated from field: ledger.read.v1.StatementExportType type = 15;
@@ -261,12 +321,20 @@ export type StatementExport = Message<"ledger.read.v1.StatementExport"> & {
 
   /**
    * Earliest instant whose balances the account history holds, which a
-   * BALANCES export's period must start at or after. Set only when
+   * BALANCES or PDF export's period must start at or after. Set only when
    * failure_reason is STATEMENT_EXPORT_FAILURE_REASON_HISTORY_UNAVAILABLE.
    *
    * @generated from field: google.protobuf.Timestamp history_available_from = 16;
    */
   historyAvailableFrom?: Timestamp | undefined;
+
+  /**
+   * Reporting currency the file's rows are valued in, as requested: `USD`,
+   * or empty for none.
+   *
+   * @generated from field: string reporting_currency = 17;
+   */
+  reportingCurrency: string;
 };
 
 /**
@@ -329,6 +397,17 @@ export type CreateStatementExportRequest = Message<"ledger.read.v1.CreateStateme
   idempotencyKey: string;
 
   /**
+   * File format to produce: CSV when unset, or PDF for an ACCOUNT_STATEMENT;
+   * PDF with another type is INVALID_ARGUMENT. A PDF file holds at most
+   * 20,000 rows, and an export with more fails with
+   * STATEMENT_EXPORT_FAILURE_REASON_TOO_LARGE; its period must start inside
+   * the account history, as a BALANCES period must. See StatementExport.
+   *
+   * @generated from field: ledger.read.v1.StatementExportFormat format = 8;
+   */
+  format: StatementExportFormat;
+
+  /**
    * Kind of file to produce; required. Every type has the same period,
    * asset filter, limits and lifecycle; a BALANCES period must also start
    * inside the account history.
@@ -336,6 +415,15 @@ export type CreateStatementExportRequest = Message<"ledger.read.v1.CreateStateme
    * @generated from field: ledger.read.v1.StatementExportType type = 6;
    */
   type: StatementExportType;
+
+  /**
+   * Optional reporting currency to value every row in: `USD`, or empty for
+   * none. With it, the file also shows each row's prices and values in that
+   * currency; see StatementExport. Any other currency is INVALID_ARGUMENT.
+   *
+   * @generated from field: string reporting_currency = 7;
+   */
+  reportingCurrency: string;
 };
 
 /**
@@ -459,7 +547,7 @@ export type GetStatementExportDownloadUrlResponse = Message<"ledger.read.v1.GetS
   /**
    * Name the download saves the file as, `account-statement-<exportId>.csv`,
    * `ledger-<exportId>.csv` or `balances-<exportId>.csv`, by the export's
-   * type.
+   * type, or `account-statement-<exportId>.pdf` for a PDF.
    *
    * @generated from field: string filename = 3;
    */
@@ -645,6 +733,41 @@ export const StatementExportTypeSchema: GenEnum<StatementExportType> = /*@__PURE
   enumDesc(file_ledger_read_v1_statement_export, 0);
 
 /**
+ * StatementExportFormat is the file format a statement export produces.
+ *
+ * @generated from enum ledger.read.v1.StatementExportFormat
+ */
+export enum StatementExportFormat {
+  /**
+   * CSV in a request; never returned.
+   *
+   * @generated from enum value: STATEMENT_EXPORT_FORMAT_UNSPECIFIED = 0;
+   */
+  STATEMENT_EXPORT_FORMAT_UNSPECIFIED = 0,
+
+  /**
+   * RFC 4180 CSV, for every type; see StatementExport.
+   *
+   * @generated from enum value: CSV = 1;
+   */
+  CSV = 1,
+
+  /**
+   * PDF, a printable account statement of at most 20,000 rows, for
+   * ACCOUNT_STATEMENT only; see StatementExport.
+   *
+   * @generated from enum value: PDF = 2;
+   */
+  PDF = 2,
+}
+
+/**
+ * Describes the enum ledger.read.v1.StatementExportFormat.
+ */
+export const StatementExportFormatSchema: GenEnum<StatementExportFormat> = /*@__PURE__*/
+  enumDesc(file_ledger_read_v1_statement_export, 1);
+
+/**
  * StatementExportStatus is where a statement export is.
  *
  * @generated from enum ledger.read.v1.StatementExportStatus
@@ -706,7 +829,7 @@ export enum StatementExportStatus {
  * Describes the enum ledger.read.v1.StatementExportStatus.
  */
 export const StatementExportStatusSchema: GenEnum<StatementExportStatus> = /*@__PURE__*/
-  enumDesc(file_ledger_read_v1_statement_export, 1);
+  enumDesc(file_ledger_read_v1_statement_export, 2);
 
 /**
  * StatementExportFailureReason is why a statement export failed.
@@ -726,7 +849,9 @@ export enum StatementExportFailureReason {
    * the most one export reads. Every asset's movements count, even for an
    * export limited to one asset: an entry is built from all of its ledger
    * operation's movements before the asset's rows are selected. Split the
-   * period into shorter exports.
+   * period into shorter exports. A PDF export also fails so when its file
+   * would hold more than 20,000 rows, or more than a PDF can print: create
+   * a CSV export, or split the period.
    *
    * @generated from enum value: STATEMENT_EXPORT_FAILURE_REASON_TOO_LARGE = 1;
    */
@@ -740,9 +865,9 @@ export enum StatementExportFailureReason {
   UNAVAILABLE = 2,
 
   /**
-   * A BALANCES export's period starts before the earliest instant whose
-   * balances the account history holds, which moved later after the export
-   * was created. history_available_from is that instant: create a new
+   * A BALANCES or PDF export's period starts before the earliest instant
+   * whose balances the account history holds, which moved later after the
+   * export was created. history_available_from is that instant: create a new
    * export that starts at or after it.
    *
    * @generated from enum value: STATEMENT_EXPORT_FAILURE_REASON_HISTORY_UNAVAILABLE = 3;
@@ -754,13 +879,14 @@ export enum StatementExportFailureReason {
  * Describes the enum ledger.read.v1.StatementExportFailureReason.
  */
 export const StatementExportFailureReasonSchema: GenEnum<StatementExportFailureReason> = /*@__PURE__*/
-  enumDesc(file_ledger_read_v1_statement_export, 2);
+  enumDesc(file_ledger_read_v1_statement_export, 3);
 
 /**
  * StatementExportService is the account statement API. A statement covers
  * one account, optionally one asset, for a period of at most 366 days, and is
  * produced in the background as one CSV file, an account statement, a ledger
- * or the account's balances: create an export, poll it with
+ * or the account's balances, or as one PDF account statement: create an
+ * export, poll it with
  * GetStatementExport until it is READY, then download its file (see
  * StatementExport). API keys need the READ_STATEMENTS policy action. A root
  * account has at most 5 exports QUEUED or PROCESSING at a time, one account
@@ -776,12 +902,12 @@ export const StatementExportService: GenService<{
    * idempotency key.
    *
    * Errors:
-   * - INVALID_ARGUMENT: the period, asset, type or idempotency key is
-   *   invalid.
+   * - INVALID_ARGUMENT: the period, asset, type, format or idempotency key
+   *   is invalid, or PDF is asked for another type than ACCOUNT_STATEMENT.
    * - FAILED_PRECONDITION (IDEMPOTENCY_KEY_REUSED): the key was used for a
    *   request with other fields.
-   * - FAILED_PRECONDITION (STATEMENT_HISTORY_UNAVAILABLE): a BALANCES
-   *   period starts before the earliest instant whose balances the account
+   * - FAILED_PRECONDITION (STATEMENT_HISTORY_UNAVAILABLE): a BALANCES or
+   *   PDF period starts before the earliest instant whose balances the account
    *   history holds. The error detail's history_available_from is that
    *   instant; REST answers `409` with it as `historyAvailableFrom`. Create
    *   the export again with a start at or after it.

@@ -1905,6 +1905,50 @@ describe("RealtimeClient", () => {
         expect(connectionTokenFetches()).toBe(2);
     });
 
+    it("waits out Retry-After on a 503 token response before requesting another", async () => {
+        vi.useFakeTimers();
+        const fetchSpy = vi
+            .spyOn(globalThis, "fetch")
+            .mockResolvedValueOnce(
+                new Response("{}", { status: 503, headers: { "retry-after": "3" } }),
+            )
+            .mockImplementation(() =>
+                Promise.resolve(
+                    new Response(JSON.stringify({ token: "rt-token" }), {
+                        headers: { "content-type": "application/json" },
+                        status: 200,
+                    }),
+                ),
+            );
+        const onError = vi.fn();
+        const client = new RealtimeClient({
+            wsUrl: "wss://stream.example.test",
+            tokenEndpoint: "https://api.example.test/v1/rt/token",
+            subscribeEndpoint: "https://api.example.test/v1/rt/subscribe",
+            privateWsUrl: "wss://api.example.test/v1/ws/private",
+            hasAuth: () => true,
+        });
+        client.subscribe("private:test", { onPublication: () => {}, onError });
+        const instance = firstInstance();
+
+        await expect(instance.tokenPromise).rejects.toMatchObject({
+            name: "ServiceUnavailableError",
+            status: 503,
+            retryAfterMs: 3000,
+        });
+
+        const connectionTokenFetches = () =>
+            fetchSpy.mock.calls.filter(([url]) => String(url).includes("/v1/rt/token")).length;
+
+        instance.connect();
+        await vi.advanceTimersByTimeAsync(2999);
+        expect(connectionTokenFetches()).toBe(1);
+
+        await vi.advanceTimersByTimeAsync(1);
+        await expect(instance.tokenPromise).resolves.toBe("rt-token");
+        expect(connectionTokenFetches()).toBe(2);
+    });
+
     it("rechecks Retry-After once slow auth headers resolve", async () => {
         vi.useFakeTimers();
         let releaseHeaders: (() => void) | undefined;

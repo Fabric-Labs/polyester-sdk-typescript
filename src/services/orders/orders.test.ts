@@ -18,6 +18,7 @@ import { createTestCatalog } from "../../testing/catalog.js";
 import {
     realtimeClientStub,
     rejectingUnaryTransport,
+    unaryTransport,
     unaryTransportByMethod,
 } from "../../testing/service-harness.js";
 import { formatId } from "../../utils/base58-id.js";
@@ -901,6 +902,186 @@ describe("OrdersService", () => {
         expect(transport.lastCall()).toMatchObject({
             method: { localName: "getBatchReplaceStatus" },
             message: { subaccountId: 11n, batchRequestId: 21n },
+        });
+    });
+
+    it("reads modify order results across in-flight, applied, and rejected phases", async () => {
+        const transport = unaryTransport((call) => {
+            const req = call.message as ProtoRead.GetModifyOrderResultRequest;
+            if (req.requestId === "mod-in-flight") {
+                return {
+                    requestId: "mod-in-flight",
+                    phase: ProtoRead.ModifyOrderResultPhase.IN_FLIGHT,
+                };
+            }
+            if (req.requestId === "mod-rejected") {
+                return {
+                    requestId: "mod-rejected",
+                    phase: ProtoRead.ModifyOrderResultPhase.ANSWERED,
+                    result: {
+                        actionTaken: ProtoWrite.ModifyActionTaken.MODIFY_ACTION_UNSPECIFIED,
+                        oldOrderId: 0n,
+                        finalOrderId: 0n,
+                        code: "ORDER_NOT_FOUND",
+                        tsNs: 4_000_000_789n,
+                    },
+                };
+            }
+            return {
+                requestId: "mod-applied",
+                phase: ProtoRead.ModifyOrderResultPhase.ANSWERED,
+                result: {
+                    actionTaken: ProtoWrite.ModifyActionTaken.REPLACED,
+                    oldOrderId: 11n,
+                    finalOrderId: 12n,
+                    code: "",
+                    takeProfitTriggerId: 31n,
+                    stopLossTriggerId: 32n,
+                    trailingStopTriggerId: 33n,
+                    tsNs: 3_000_000_456n,
+                },
+            };
+        });
+        const service = new OrdersService(
+            { authApi: transport.transport },
+            realtimeClientStub().realtime,
+            undefined,
+            testScales(),
+        );
+
+        await expect(
+            service.getModifyOrderResult({
+                account: { subaccountId: formatId(11n) },
+                requestId: "mod-in-flight",
+            }),
+        ).resolves.toEqual({
+            requestId: "mod-in-flight",
+            phase: "in_flight",
+            result: undefined,
+        });
+        expect(transport.lastCall()).toMatchObject({
+            method: { localName: "getModifyOrderResult" },
+            message: { subaccountId: 11n, requestId: "mod-in-flight" },
+        });
+
+        await expect(service.getModifyOrderResult({ requestId: "mod-applied" })).resolves.toEqual({
+            requestId: "mod-applied",
+            phase: "answered",
+            result: {
+                actionTaken: "replaced",
+                oldOrderId: formatId(11n),
+                finalOrderId: formatId(12n),
+                code: "",
+                takeProfitTriggerId: formatId(31n),
+                stopLossTriggerId: formatId(32n),
+                trailingStopTriggerId: formatId(33n),
+                ts: 3_000,
+                tsNs: "3000000456",
+            },
+        });
+
+        await expect(service.getModifyOrderResult({ requestId: "mod-rejected" })).resolves.toEqual({
+            requestId: "mod-rejected",
+            phase: "answered",
+            result: {
+                actionTaken: "unspecified",
+                oldOrderId: undefined,
+                finalOrderId: undefined,
+                code: "ORDER_NOT_FOUND",
+                takeProfitTriggerId: undefined,
+                stopLossTriggerId: undefined,
+                trailingStopTriggerId: undefined,
+                ts: 4_000,
+                tsNs: "4000000789",
+            },
+        });
+    });
+
+    it("passes lineageId filter on listOpen and listHistory", async () => {
+        const transport = unaryTransportByMethod({
+            getOpenOrders: { orders: [], nextPageToken: "" },
+            getOrderHistory: { orders: [], nextPageToken: "" },
+        });
+        const service = new OrdersService(
+            { authApi: transport.transport },
+            realtimeClientStub().realtime,
+            undefined,
+            testScales(),
+        );
+
+        await service.listOpen({ lineageId: formatId(77n) });
+        expect(transport.lastCall()).toMatchObject({
+            method: { localName: "getOpenOrders" },
+            message: { lineageId: 77n },
+        });
+
+        await service.listHistory({ lineageId: formatId(77n), endTsNs: "0" });
+        expect(transport.lastCall()).toMatchObject({
+            method: { localName: "getOrderHistory" },
+            message: { lineageId: 77n, endTsNs: 0n },
+        });
+
+        await expect(service.getModifyOrderResult({ requestId: "" })).rejects.toBeInstanceOf(
+            ValidationError,
+        );
+        await expect(service.listOpen({ lineageId: "not-base58!!!" })).rejects.toBeInstanceOf(
+            ValidationError,
+        );
+    });
+
+    it("accepts empty newClientOrderId as omission on modify and batchReplace", async () => {
+        const transport = unaryTransportByMethod({
+            modifyOrder: {
+                actionTaken: ProtoWrite.ModifyActionTaken.AMENDED,
+                oldOrderId: 11n,
+                finalOrderId: 11n,
+                code: "",
+                tsNs: 1_000_000n,
+            },
+            batchReplaceOrders: {
+                batchRequestId: 21n,
+                status: ProtoWrite.BatchReplaceAdmissionStatus.ADMITTED,
+                results: [
+                    {
+                        itemIndex: 0,
+                        status: ProtoWrite.BatchReplaceItemAdmissionStatus.ADMITTED,
+                        oldOrderId: 11n,
+                        replacementOrderId: 12n,
+                        actionTaken: ProtoWrite.ModifyActionTaken.REPLACED,
+                        clientOrderId: "",
+                        code: "",
+                    },
+                ],
+                acceptedCount: 1,
+                rejectedCount: 0,
+                acceptedTsNs: 1_000_000n,
+            },
+        });
+        const service = new OrdersService(
+            { authApi: transport.transport },
+            realtimeClientStub().realtime,
+            undefined,
+            testScales(),
+        );
+
+        await service.modify({
+            orderId: formatId(11n),
+            symbolId: 1,
+            newQty: "0.25",
+            newClientOrderId: "",
+        });
+        expect(transport.lastCall()).toMatchObject({
+            method: { localName: "modifyOrder" },
+            message: { newClientOrderId: "" },
+        });
+
+        await service.batchReplace({
+            symbolId: 1,
+            items: [{ orderId: formatId(11n), newQty: "0.25", newClientOrderId: "" }],
+        });
+        expect(transport.lastCall()).toMatchObject({
+            method: { localName: "batchReplaceOrders" },
+            message: { items: [{ newClientOrderId: "" }] },
         });
     });
 

@@ -1,8 +1,9 @@
 import type { MessageInitShape } from "@bufbuild/protobuf";
+import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js";
 import { PositiveUint32InputSchema } from "../shared.js";
 import * as v from "valibot";
 import type * as Proto from "../../gen/transfer/v1/internal_transfer_pb.js";
-import { idInputSchema, U128Schema } from "../../shared/schemas.js";
+import { U128Schema } from "../../shared/schemas.js";
 import { tsNsToMs } from "../../utils/time.js";
 import {
     E18_SCALE,
@@ -13,7 +14,6 @@ import {
 import {
     InternalTransferBatchLegStatusCodec,
     InternalTransferBatchStatusCodec,
-    InternalTransferDestinationCodec,
     InternalTransferStatusCodec,
     internalTransferErrorCodeName,
 } from "./internal-transfers.codecs.js";
@@ -21,51 +21,24 @@ import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import {
     AccountScopeInputEntries,
     accountScopeToSubaccountId,
-    accountScopeToSubaccountIdOrZero,
 } from "../../shared/account-scope.js";
 import { fromU128, toU128 } from "../../utils/u128.js";
+import {
+    BatchInternalTransferLegsSchema,
+    computeInternalTransferBatchRequestHash,
+    InternalTransferDestinationInputSchema,
+    MAX_INTERNAL_TRANSFER_BATCH_LEGS,
+    type InternalTransferBatchLegInput,
+    type InternalTransferDestination,
+} from "./batch-request-hash.js";
 
-const IdSchema = idInputSchema;
-
-export const InternalTransferDestinationInputSchema = v.pipe(
-    v.variant("type", [
-        v.strictObject({
-            type: v.literal("account"),
-            accountId: IdSchema("accountId"),
-        }),
-        v.strictObject({
-            type: v.literal("subaccount"),
-            subaccountId: IdSchema("subaccountId"),
-        }),
-        v.strictObject({
-            type: v.literal("smartAccountAddress"),
-            address: v.pipe(v.string(), v.trim(), v.minLength(1)),
-        }),
-    ]),
-    v.transform((destination) => {
-        switch (destination.type) {
-            case "account":
-                return {
-                    case: InternalTransferDestinationCodec.inputToProtoCase.account,
-                    value: destination.accountId,
-                } as const;
-            case "subaccount":
-                return {
-                    case: InternalTransferDestinationCodec.inputToProtoCase.subaccount,
-                    value: destination.subaccountId,
-                } as const;
-            case "smartAccountAddress":
-                return {
-                    case: InternalTransferDestinationCodec.inputToProtoCase.smartAccountAddress,
-                    value: destination.address,
-                } as const;
-        }
-    }),
-);
-
-export type InternalTransferDestination = v.InferInput<
-    typeof InternalTransferDestinationInputSchema
->;
+export {
+    computeInternalTransferBatchRequestHash,
+    InternalTransferDestinationInputSchema,
+    MAX_INTERNAL_TRANSFER_BATCH_LEGS,
+    type InternalTransferBatchLegInput,
+    type InternalTransferDestination,
+};
 
 // `_scales` is unused: kept so the public factory signature does not break.
 export function createCreateInternalTransferInputSchema(_scales?: SdkScales) {
@@ -149,9 +122,6 @@ export type CreateInternalTransferResult = v.InferOutput<
     ReturnType<typeof createCreateInternalTransferResultSchema>
 >;
 
-/** The most legs one batch may carry. */
-export const MAX_INTERNAL_TRANSFER_BATCH_LEGS = 500;
-
 // `_scales` is unused: kept so the public factory signature does not break.
 export function createBatchCreateInternalTransfersInputSchema(_scales?: SdkScales) {
     return v.pipe(
@@ -163,21 +133,7 @@ export function createBatchCreateInternalTransfersInputSchema(_scales?: SdkScale
              * destination and asset combination appears at most once; legs may otherwise repeat
              * an asset, a source or a destination.
              */
-            legs: v.pipe(
-                v.array(
-                    v.strictObject({
-                        ...AccountScopeInputEntries,
-                        destination: InternalTransferDestinationInputSchema,
-                        assetId: PositiveUint32InputSchema,
-                        quantity: v.string(),
-                    }),
-                ),
-                v.minLength(1, "A batch needs at least one leg."),
-                v.maxLength(
-                    MAX_INTERNAL_TRANSFER_BATCH_LEGS,
-                    `A batch holds at most ${MAX_INTERNAL_TRANSFER_BATCH_LEGS} legs.`,
-                ),
-            ),
+            legs: BatchInternalTransferLegsSchema,
             /** Covers the whole batch; a retry must send the same legs in the same order. */
             idempotencyKey: v.pipe(v.string(), v.minLength(1)),
         }),
@@ -185,11 +141,7 @@ export function createBatchCreateInternalTransfersInputSchema(_scales?: SdkScale
             ({ legs, idempotencyKey }) =>
                 ({
                     idempotencyKey,
-                    legs: legs.map(({ account, quantity, ...leg }) => ({
-                        ...leg,
-                        subaccountId: accountScopeToSubaccountIdOrZero(account),
-                        amountE18: toU128(positiveDecimalInputToE18("quantity", quantity)),
-                    })),
+                    legs,
                 }) satisfies MessageInitShape<
                     typeof Proto.BatchCreateInternalTransfersRequestSchema
                 >,
@@ -200,7 +152,6 @@ export function createBatchCreateInternalTransfersInputSchema(_scales?: SdkScale
 export type BatchCreateInternalTransfersInput = v.InferInput<
     ReturnType<typeof createBatchCreateInternalTransfersInputSchema>
 >;
-export type InternalTransferBatchLegInput = BatchCreateInternalTransfersInput["legs"][number];
 
 const InternalTransferBatchLegResultSchema = v.pipe(
     v.object({
@@ -234,16 +185,65 @@ export type InternalTransferBatchLegResult = v.InferOutput<
     typeof InternalTransferBatchLegResultSchema
 >;
 
-export const BatchCreateInternalTransfersResultSchema = v.object({
-    /**
-     * Batch request ID for `internalTransfers.getBatch`; unset when the batch was refused before
-     * it was accepted for processing or when the idempotency key was `"abandoned"`.
-     */
-    requestId: OptionalResponseStringSchema,
-    status: enumLabelSchema(InternalTransferBatchStatusCodec.protoToOutput),
-    /** One result per leg, in request order; empty for `"abandoned"`. */
-    legs: v.optional(v.array(InternalTransferBatchLegResultSchema), []),
-});
+function isUint8Array(value: unknown): value is Uint8Array {
+    return (
+        value instanceof Uint8Array ||
+        (ArrayBuffer.isView(value) &&
+            Object.prototype.toString.call(value) === "[object Uint8Array]")
+    );
+}
+
+const Uint8ArraySchema = v.pipe(
+    v.custom<Uint8Array>(isUint8Array, "Expected a Uint8Array."),
+    // Copy cross-realm Uint8Array instances so @bufbuild/protobuf JSON serialization accepts them.
+    v.transform((bytes) => (bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes))),
+);
+
+const OptionalRequestHashOutputSchema = v.pipe(
+    v.optional(Uint8ArraySchema),
+    v.transform((value) => (value && value.length > 0 ? bytesToHex(value) : undefined)),
+);
+
+const ExpectedRequestHashInputSchema = v.union(
+    [
+        v.pipe(
+            Uint8ArraySchema,
+            v.check((bytes) => bytes.length === 32, "expectedRequestHash must be 32 bytes."),
+        ),
+        v.pipe(
+            v.string(),
+            v.trim(),
+            v.regex(
+                /^(?:0x)?[0-9a-fA-F]{64}$/u,
+                "expectedRequestHash must be a 32-byte Uint8Array or 64-character hex string.",
+            ),
+            v.transform((hex) => hexToBytes(hex.startsWith("0x") ? hex.slice(2) : hex)),
+        ),
+    ],
+    "expectedRequestHash must be a 32-byte Uint8Array or 64-character hex string.",
+);
+
+export const BatchCreateInternalTransfersResultSchema = v.pipe(
+    v.object({
+        /**
+         * Batch request ID for `internalTransfers.getBatch`; unset when the batch was refused before
+         * it was accepted for processing or when the idempotency key was `"abandoned"`.
+         */
+        requestId: OptionalResponseStringSchema,
+        status: enumLabelSchema(InternalTransferBatchStatusCodec.protoToOutput),
+        /** One result per leg, in request order; empty for `"abandoned"`. */
+        legs: v.optional(v.array(InternalTransferBatchLegResultSchema), []),
+        /**
+         * Stored 32-byte SHA-256 create fingerprint as 64 lowercase hex characters when read by
+         * `idempotencyKey`; absent when read by `requestId`, from `batchCreate`, or when abandoned.
+         */
+        requestHash: OptionalRequestHashOutputSchema,
+    }),
+    v.transform(({ requestHash, ...result }) => ({
+        ...result,
+        ...(requestHash !== undefined ? { requestHash } : {}),
+    })),
+);
 
 export type BatchCreateInternalTransfersResult = v.InferOutput<
     typeof BatchCreateInternalTransfersResultSchema
@@ -264,9 +264,30 @@ export const GetInternalTransferBatchInputSchema = v.union(
              * an `"abandoned"` key.
              */
             idempotencyKey: v.pipe(v.string(), v.minLength(1)),
+            /**
+             * Optional 32-byte SHA-256 create fingerprint (`Uint8Array` or 64-char hex string, from
+             * `hashBatchRequest` / `computeInternalTransferBatchRequestHash`). A different stored
+             * batch is refused with `BATCH_REQUEST_HASH_MISMATCH`.
+             */
+            expectedRequestHash: v.optional(ExpectedRequestHashInputSchema),
         }),
     ],
-    "Pass exactly one of requestId or idempotencyKey.",
+    (issue) => {
+        const input = issue.input;
+        if (
+            typeof input === "object" &&
+            input !== null &&
+            "idempotencyKey" in input &&
+            !("requestId" in input) &&
+            typeof input.idempotencyKey === "string" &&
+            input.idempotencyKey.length > 0 &&
+            "expectedRequestHash" in input &&
+            input.expectedRequestHash !== undefined
+        ) {
+            return "expectedRequestHash must be a 32-byte Uint8Array or 64-character hex string.";
+        }
+        return "Pass exactly one of requestId or idempotencyKey; expectedRequestHash is only valid with idempotencyKey.";
+    },
 );
 
 export type GetInternalTransferBatchInput = v.InferInput<
@@ -279,6 +300,12 @@ export const AbandonInternalTransferBatchInputSchema = v.strictObject({
      * sent unchanged.
      */
     idempotencyKey: v.pipe(v.string(), v.minLength(1)),
+    /**
+     * Optional 32-byte SHA-256 create fingerprint (`Uint8Array` or 64-char hex string, from
+     * `hashBatchRequest` / `computeInternalTransferBatchRequestHash`). A different existing batch
+     * is refused with `BATCH_REQUEST_HASH_MISMATCH` and stays unchanged.
+     */
+    expectedRequestHash: v.optional(ExpectedRequestHashInputSchema),
 });
 
 export type AbandonInternalTransferBatchInput = v.InferInput<

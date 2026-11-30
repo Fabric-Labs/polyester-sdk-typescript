@@ -2,6 +2,8 @@ export type {
     CancelSwapInput,
     CreateSwapInput,
     GetSwapInput,
+    ListSwapOrdersInput,
+    ListSwapOrdersResult,
     ListSwapsInput,
     ListSwapsResult,
     QuoteSwapInput,

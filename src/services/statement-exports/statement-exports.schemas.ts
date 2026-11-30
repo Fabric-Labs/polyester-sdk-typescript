@@ -3,7 +3,7 @@ import {
     AccountScopeInputEntries,
     accountScopeToSubaccountId,
 } from "../../shared/account-scope.js";
-import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
+import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import {
     BigIntStringSchema,
     OptionalPublicIdSchema,
@@ -15,8 +15,10 @@ import {
 import { PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import {
+    STATEMENT_EXPORT_FORMAT_VALUES,
     STATEMENT_EXPORT_TYPE_VALUES,
     StatementExportFailureReasonCodec,
+    StatementExportFormatCodec,
     StatementExportStatusCodec,
     StatementExportTypeCodec,
 } from "./statement-exports.codecs.js";
@@ -36,12 +38,22 @@ export const CreateStatementExportInputSchema = v.pipe(
     v.strictObject({
         ...AccountScopeInputEntries,
         /**
-         * The file to produce: `account_statement`, `ledger` or `balances`. A `balances` period
-         * must start at or after the account history's start, otherwise `create` throws
+         * The file to produce: `account_statement`, `ledger` or `balances`. A `balances` or `pdf`
+         * period must start at or after the account history's start, otherwise `create` throws
          * `PreconditionFailedError` (`STATEMENT_HISTORY_UNAVAILABLE`) whose detail's
          * `historyAvailableFrom` says where it starts.
          */
         type: v.picklist(STATEMENT_EXPORT_TYPE_VALUES),
+        /**
+         * File format to produce: `csv` (default when omitted) or `pdf` (valid only with
+         * `type: "account_statement"`).
+         */
+        format: v.optional(v.picklist(STATEMENT_EXPORT_FORMAT_VALUES)),
+        /**
+         * Optional reporting currency to value every row in: currently `"USD"`, or `""`/omitted for
+         * no valuation columns. Kept as a string as more ISO 4217 currencies may follow.
+         */
+        reportingCurrency: v.optional(v.string()),
         /** Period start, inclusive, in epoch milliseconds (UTC); after the epoch and not in the future. */
         startTime: v.pipe(
             v.number(),
@@ -71,9 +83,17 @@ export const CreateStatementExportInputSchema = v.pipe(
         idempotencyKey: IdempotencyKeySchema,
     }),
     v.check(({ startTime, endTime }) => endTime > startTime, "endTime must be after startTime."),
-    v.transform(({ account, type, startTime, endTime, ...input }) => ({
+    v.check(
+        ({ type, format }) => format !== "pdf" || type === "account_statement",
+        'PDF format is only supported when type is "account_statement".',
+    ),
+    v.transform(({ account, type, format, reportingCurrency, startTime, endTime, ...input }) => ({
         ...input,
         type: StatementExportTypeCodec.inputToProto[type],
+        ...(format !== undefined
+            ? { format: StatementExportFormatCodec.inputToProto[format] }
+            : {}),
+        ...(reportingCurrency !== undefined ? { reportingCurrency } : {}),
         subaccountId: accountScopeToSubaccountId(account),
         startTime: msToTimestamp(startTime),
         endTime: msToTimestamp(endTime),
@@ -123,13 +143,22 @@ export const StatementExportSchema = v.pipe(
         readyAt: OptionalTimestampMsSchema,
         expiresAt: OptionalTimestampMsSchema,
         failureReason: enumLabelSchema(StatementExportFailureReasonCodec.protoToOutput),
+        format: v.pipe(
+            v.optional(v.number(), 0),
+            v.transform((value) => enumLabel(StatementExportFormatCodec.protoToOutput, value)),
+        ),
         type: enumLabelSchema(StatementExportTypeCodec.protoToOutput),
         historyAvailableFrom: OptionalTimestampMsSchema,
+        reportingCurrency: v.optional(v.string(), ""),
     }),
     v.transform((statement) => ({
         exportId: statement.exportId,
         /** The file the export produces, as requested; `unspecified` for a type this build doesn't know. */
         type: statement.type,
+        /** The file format the export produces (`csv` or `pdf`); `unspecified` for a format this build doesn't know. */
+        format: statement.format,
+        /** Reporting currency the file's rows are valued in, e.g. `"USD"`; null when none. */
+        reportingCurrency: statement.reportingCurrency || null,
         /** Public subaccount ID the statement covers; null for the root account. */
         subaccountId: statement.subaccountId ?? null,
         /** Period start, inclusive. */
@@ -157,8 +186,8 @@ export const StatementExportSchema = v.pipe(
         /** Why the export failed; `unspecified` unless `status` is `failed`. */
         failureReason: statement.failureReason,
         /**
-         * Where the account history starts, which a `balances` period must start at or after;
-         * set only with the `history_unavailable` failure reason, null otherwise.
+         * Where the account history starts, which a `balances` or `pdf` period must start at or
+         * after; set only with the `history_unavailable` failure reason, null otherwise.
          */
         historyAvailableFrom: statement.historyAvailableFrom ?? null,
     })),
@@ -190,8 +219,9 @@ export const StatementExportDownloadUrlSchema = v.object({
     /** When the link stops working, epoch ms: 60 seconds after signing or when the file expires. */
     expiresAt: TimestampMsSchema,
     /**
-     * Name the download saves the file as, by the export's type: `account-statement-<exportId>.csv`,
-     * `ledger-<exportId>.csv` or `balances-<exportId>.csv`.
+     * Name the download saves the file as, by the export's type and format:
+     * `account-statement-<exportId>.csv`, `ledger-<exportId>.csv`, `balances-<exportId>.csv`,
+     * or `account-statement-<exportId>.pdf`.
      */
     filename: v.string(),
 });

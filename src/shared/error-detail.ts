@@ -69,7 +69,7 @@ export type PolyesterErrorDetail =
           code: NamedCode<typeof LedgerErrorCode>;
           /**
            * With `STATEMENT_HISTORY_UNAVAILABLE`: where the account history starts, epoch ms. Create
-           * the `balances` export again with a start at or after it.
+           * the `balances` or `pdf` export again with a start at or after it.
            */
           historyAvailableFrom?: number;
       }
@@ -109,6 +109,8 @@ export type PolyesterErrorDetail =
            */
           minAmount?: string;
           maxAmount?: string;
+          /** With `OPEN_SWAP_LIMIT`: maximum number of concurrent open swaps per funding account. */
+          maxOpenSwaps?: number;
       }
     | { service: "alerts"; code: NamedCode<typeof PriceAlertErrorCode> }
     | {

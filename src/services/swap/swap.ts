@@ -12,6 +12,8 @@ import {
     CancelSwapInputSchema,
     CreateSwapInputSchema,
     GetSwapInputSchema,
+    ListSwapOrdersInputSchema,
+    ListSwapOrdersResultSchema,
     ListSwapsInputSchema,
     ListSwapsResultSchema,
     QuoteSwapInputSchema,
@@ -20,6 +22,8 @@ import {
     type CancelSwapInput,
     type CreateSwapInput,
     type GetSwapInput,
+    type ListSwapOrdersInput,
+    type ListSwapOrdersResult,
     type ListSwapsInput,
     type ListSwapsResult,
     type QuoteSwapInput,
@@ -87,6 +91,8 @@ export class SwapService {
      * different input throws `AlreadyExistsError` (`IDEMPOTENCY_CONFLICT`, with the original
      * `swapId` on `detail`). `QUOTE_EXPIRED` and `PROTECTION_UNACHIEVABLE` throw
      * `PreconditionFailedError` and create nothing: quote again with a new key.
+     * `OPEN_SWAP_LIMIT` throws a non-retryable `PreconditionFailedError` (with `maxOpenSwaps` on
+     * `detail`): retry once an open swap ends, refreshing an expired quote.
      */
     async create(input: CreateSwapInput, options?: PolyesterRequestOptions): Promise<Swap> {
         const request = parse(
@@ -147,5 +153,20 @@ export class SwapService {
         );
         const response = await this.#client.listSwaps(request, toConnectCallOptions(options));
         return parse(ListSwapsResultSchema, response);
+    }
+
+    /**
+     * Lists every spot order of one of the caller's swaps, newest first, in pages: `Swap.orders`
+     * holds only the 50 most recent (`ordersTruncated` is true when there are more). Pass the
+     * returned `nextPageToken` as `pageToken` with the same `swapId` to continue; an empty
+     * `nextPageToken` means no more orders.
+     */
+    async listOrders(
+        input: ListSwapOrdersInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<ListSwapOrdersResult> {
+        const request = parse(ListSwapOrdersInputSchema, input);
+        const response = await this.#client.listSwapOrders(request, toConnectCallOptions(options));
+        return parse(ListSwapOrdersResultSchema, response);
     }
 }

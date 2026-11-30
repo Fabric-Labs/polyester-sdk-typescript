@@ -1018,9 +1018,15 @@ export const CreateOcoResponseSchema: GenMessage<CreateOcoResponse> = /*@__PURE_
  */
 export type CancelOcoRequest = Message<"triggers.v1.CancelOcoRequest"> & {
   /**
-   * OCO ID from CreateOco. An ID that is not an OCO of the account, such as
-   * a trigger ID or a leg's ID, is refused TRIGGER_NOT_FOUND and nothing is
-   * canceled.
+   * OCO ID from CreateOco. Once an OCO ID that CreateOco returned for the
+   * same account has ended, a cancel of it answers
+   * ERROR_CODE_TRIGGER_STATUS_INVALID or ERROR_CODE_TRIGGER_NOT_FOUND, either
+   * at any time after it ends, including a repeat of a cancel that succeeded
+   * and a cancel retried after a timeout: treat either as already done, and
+   * read its legs with GetTrigger to see how they ended. An ID that is not an
+   * OCO of the account, such as a trigger, leg or order ID, is refused with
+   * either code, and nothing is canceled. These codes alone do not establish
+   * that the ID named an OCO.
    *
    * @generated from field: fixed64 order_list_id = 1;
    */
@@ -1051,7 +1057,7 @@ export const CancelOcoRequestSchema: GenMessage<CancelOcoRequest> = /*@__PURE__*
  */
 export type CancelOcoResponse = Message<"triggers.v1.CancelOcoResponse"> & {
   /**
-   * OCO ID that was canceled.
+   * OCO ID that was canceled: the request's order_list_id, exactly as sent.
    *
    * @generated from field: fixed64 order_list_id = 1;
    */
@@ -1193,7 +1199,9 @@ export type ListTriggersRequest = Message<"triggers.v1.ListTriggersRequest"> & {
    * the OCO created with this client_list_id, which follows the same rule as
    * OcoIntent.client_list_id: other IDs are rejected with INVALID_ARGUMENT and
    * ERROR_CODE_CLIENT_LIST_ID_INVALID. Use it to find an OCO whose create
-   * failed with TRIGGER_CREATE_OUTCOME_UNKNOWN.
+   * failed with TRIGGER_CREATE_OUTCOME_UNKNOWN. An ended OCO's legs can
+   * usually still be listed by its client_list_id; an empty result does not
+   * prove the OCO was never created: retry the lookup.
    *
    * @generated from field: optional string client_list_id = 7;
    */
@@ -1209,14 +1217,14 @@ export type ListTriggersRequest = Message<"triggers.v1.ListTriggersRequest"> & {
    * trigger_type to keep one ID's scope. The newest of them is the latest
    * create with the ID, not necessarily the create being resolved, which may
    * not have taken effect: compare its created_at with when that create was
-   * sent, or use a new client trigger ID for every create. An empty result
-   * says only that no trigger of the filters' scope was created with the ID
-   * before the read, or that it ended more than 24 hours ago: a create still
-   * in flight can take effect after the read. To settle a create of unknown
-   * outcome, retry the identical create with the same client trigger ID
-   * within its window, which returns the trigger it created, if any, instead
-   * of creating a second. An OCO's take-profit and stop-loss have no client
-   * trigger ID: find them by client_list_id. 1 to 36 bytes in UTF-8, as
+   * sent, or use a new client trigger ID for every create. An ended trigger
+   * can usually still be listed by its ID; an empty result does not prove the
+   * trigger was never created: retry the lookup. A create still in flight can
+   * also take effect after the read. To settle a create of unknown outcome,
+   * retry the identical create with the same client trigger ID within its
+   * window, which returns the trigger it created, if any, instead of creating
+   * a second. An OCO's take-profit and stop-loss have no client trigger ID:
+   * find them by client_list_id. 1 to 36 bytes in UTF-8, as
    * TriggerIntent.client_trigger_id: empty or longer IDs are rejected with
    * INVALID_ARGUMENT and ERROR_CODE_CLIENT_TRIGGER_ID_INVALID.
    *
@@ -1541,7 +1549,7 @@ export const CancelTriggerRequestSchema: GenMessage<CancelTriggerRequest> = /*@_
  */
 export type CancelTriggerResponse = Message<"triggers.v1.CancelTriggerResponse"> & {
   /**
-   * Trigger ID that was canceled.
+   * Trigger ID that was canceled: the request's trigger_id, exactly as sent.
    *
    * @generated from field: fixed64 trigger_id = 1;
    */
@@ -1599,6 +1607,9 @@ export type BatchCancelTriggersRequest = Message<"triggers.v1.BatchCancelTrigger
    * trigger_ids within 2 minutes returns the original results and cancels
    * nothing again. The same request_id with other trigger_ids rejects every
    * item with ERROR_CODE_CONFLICT_IDEMPOTENCY_KEY_REUSE.
+   * A batch in which no item counted against the rate limit (every item was
+   * rate limited, or rejected before reaching admission) keeps no result: a
+   * repeat of it is evaluated as a new request.
    * 1 to 64 ASCII characters using letters, digits, period, underscore, colon,
    * slash, or hyphen.
    *
@@ -2061,7 +2072,7 @@ export const ModifyTriggerRequestSchema: GenMessage<ModifyTriggerRequest> = /*@_
  */
 export type ModifyTriggerResponse = Message<"triggers.v1.ModifyTriggerResponse"> & {
   /**
-   * Modified trigger ID.
+   * Modified trigger ID: the request's trigger_id, exactly as sent.
    *
    * @generated from field: fixed64 trigger_id = 1;
    */
@@ -2137,7 +2148,7 @@ export const PauseTriggerRequestSchema: GenMessage<PauseTriggerRequest> = /*@__P
  */
 export type PauseTriggerResponse = Message<"triggers.v1.PauseTriggerResponse"> & {
   /**
-   * Paused trigger ID.
+   * Paused trigger ID: the request's trigger_id, exactly as sent.
    *
    * @generated from field: fixed64 trigger_id = 1;
    */
@@ -2227,7 +2238,7 @@ export const ResumeTriggerRequestSchema: GenMessage<ResumeTriggerRequest> = /*@_
  */
 export type ResumeTriggerResponse = Message<"triggers.v1.ResumeTriggerResponse"> & {
   /**
-   * Resumed trigger ID.
+   * Resumed trigger ID: the request's trigger_id, exactly as sent.
    *
    * @generated from field: fixed64 trigger_id = 1;
    */
@@ -2413,7 +2424,9 @@ export type TwapDetails = Message<"triggers.v1.TwapDetails"> & {
   twapSliceIntervalMs: bigint;
 
   /**
-   * Current slice index, zero-based.
+   * Number of slices placed so far: 0 before the first is placed, and
+   * slice_count once every slice has been placed. A slice that was refused
+   * and retried counts once, when it is placed.
    *
    * @generated from field: int32 slice_idx = 4;
    */
@@ -2888,14 +2901,25 @@ export enum TriggerStatus {
   STATUS_CREATED = 1,
 
   /**
-   * Trigger admitted and actively evaluating conditions.
+   * A standalone stop-loss, take-profit or trailing stop is waiting for its
+   * trigger price, and fires its child order when the price reaches it. A
+   * trailing stop with an activation price shows STATUS_CREATED until the
+   * price activates it. Attached legs and OCO legs never show STATUS_ARMED:
+   * they show STATUS_RUNNING while they protect.
    *
    * @generated from enum value: STATUS_ARMED = 2;
    */
   STATUS_ARMED = 2,
 
   /**
-   * Trigger is actively executing (for example, TWAP slices in progress).
+   * A TWAP or ladder is working its child orders, or an attached leg or OCO
+   * leg protects its position. An attached leg can show STATUS_CREATED with
+   * no executable settled exposure at installation; settled fills can move it
+   * to STATUS_RUNNING even if no full quantity step remains. It can fire only
+   * while a full quantity step is available. An OCO leg shows STATUS_RUNNING
+   * from its creation. A leg stays STATUS_RUNNING
+   * when it fires: its fire shows as an EVENT_FIRED trigger event and a child
+   * order whose origin.trigger_id is the leg, not as a status change.
    *
    * @generated from enum value: STATUS_RUNNING = 3;
    */
@@ -4043,6 +4067,10 @@ export const TriggersService: GenService<{
   },
   /**
    * Get a trigger by ID. Costs one unit of the account's trading read limit.
+   * A trigger that has ended stays readable with no expiry: its history keeps
+   * it. NOT_FOUND means the account has no trigger of that ID;
+   * while neither an ended trigger's state nor proof that the account has
+   * none is ready, the read answers a retryable UNAVAILABLE.
    *
    * @generated from rpc triggers.v1.TriggersService.GetTrigger
    */
@@ -4053,16 +4081,17 @@ export const TriggersService: GenService<{
   },
   /**
    * List triggers for a sub-account with optional filters. A list shows every
-   * trigger request acknowledged before it, including a trigger that ended
-   * right after its create. While one of them is temporarily unreadable, the
-   * call fails with a retryable UNAVAILABLE rather than omitting the trigger
-   * or returning a stale state; retry the same request. An ended trigger
-   * stays listable for at least 24 hours after it ends. A list whose status
+   * live trigger (CREATED, ARMED, RUNNING or PAUSED) acknowledged before it.
+   * An ended trigger, including one that ended right after its create, can
+   * usually still be listed; a list that leaves it out does not prove the
+   * trigger was never created: retry the request. While a trigger is
+   * temporarily unreadable, the call fails with a retryable UNAVAILABLE rather
+   * than returning a stale state; retry the same request. A list whose status
    * filter names live statuses only (CREATED, ARMED, RUNNING, PAUSED) never
    * reads ended-trigger history and is the cheapest to serve. To track
-   * triggers, follow realtime trigger updates and use ListTriggers to
-   * recover and reconcile, not to poll. Costs one unit of the account's
-   * trading read limit per 100 rows the limit asks for, rounded up.
+   * triggers, follow realtime trigger updates and use ListTriggers to recover
+   * and reconcile, not to poll. Costs one unit of the account's trading read
+   * limit per 100 rows the limit asks for, rounded up.
    *
    * @generated from rpc triggers.v1.TriggersService.ListTriggers
    */
@@ -4190,7 +4219,12 @@ export const TriggersService: GenService<{
     output: typeof PauseTriggerResponseSchema;
   },
   /**
-   * Resume a paused trigger (sets status back to ARMED/RUNNING as appropriate).
+   * Resume a paused trigger. A standalone stop-loss or take-profit resumes
+   * STATUS_ARMED, and a trailing stop STATUS_ARMED, or STATUS_CREATED while
+   * its activation price has not activated it. An attached leg resumes
+   * STATUS_RUNNING once its parent order has a settled fill, else
+   * STATUS_CREATED; an OCO leg resumes STATUS_RUNNING. A TWAP or ladder cannot be paused or
+   * resumed.
    *
    * @generated from rpc triggers.v1.TriggersService.ResumeTrigger
    */

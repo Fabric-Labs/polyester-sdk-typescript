@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file swap/v1/swap.proto.
  */
 export const file_swap_v1_swap: GenFile = /*@__PURE__*/
-  fileDesc("ChJzd2FwL3YxL3N3YXAucHJvdG8SB3N3YXAudjEiwwEKCVN3YXBUZXJtcxIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASGQoPc291cmNlX2Fzc2V0X2lkGAIgASgNQgASHgoUZGVzdGluYXRpb25fYXNzZXRfaWQYAyABKA1CABItCgphbW91bnRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOEgAEiUKCWV4ZWN1dGlvbhgFIAEoCzISLnN3YXAudjEuRXhlY3V0aW9uOgBCCgoGYW1vdW50EgAiEQoPTWFya2V0RXhlY3V0aW9uIkUKDVR3YXBFeGVjdXRpb24SFQoLZHVyYXRpb25fbXMYASABKARCABIbChFzbGljZV9pbnRlcnZhbF9tcxgCIAEoBEIAOgAibQoJRXhlY3V0aW9uEioKBm1hcmtldBgBIAEoCzIYLnN3YXAudjEuTWFya2V0RXhlY3V0aW9uSAASJgoEdHdhcBgCIAEoCzIWLnN3YXAudjEuVHdhcEV4ZWN1dGlvbkgAQgwKCHN0cmF0ZWd5EgAizwEKDFN3YXBRdW90ZUxlZxIRCglzeW1ib2xfaWQYASABKA0SGwoEc2lkZRgCIAEoDjINLnN3YXAudjEuU2lkZRIVCg1hdmVyYWdlX3ByaWNlGAMgASgJEhgKEHByaWNlX2ltcGFjdF9icHMYBCABKA0SHgoWdGFrZXJfZmVlX3JhdGVfcGVyY2VudBgFIAEoCRIoCgdmZWVfZTE4GAYgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIUCgxmZWVfYXNzZXRfaWQYByABKA0i8AIKCVN3YXBRdW90ZRIhCgV0ZXJtcxgBIAEoCzISLnN3YXAudjEuU3dhcFRlcm1zEiMKBGxlZ3MYAiADKAsyFS5zd2FwLnYxLlN3YXBRdW90ZUxlZxI4ChdleHBlY3RlZF9hbW91bnRfb3V0X2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSMwoSbWluX2Ftb3VudF9vdXRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBItCglxdW90ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KFWludGVybWVkaWF0ZV9hc3NldF9pZBgHIAEoDRIYChBwcmljZV9pbXBhY3RfYnBzGAggASgNEhQKDHRvdGFsX3NsaWNlcxgJIAEoDSKzAgoJU3dhcE9yZGVyEhAKCG9yZGVyX2lkGAEgASgGEhEKCXN5bWJvbF9pZBgCIAEoDRIbCgRzaWRlGAMgASgOMg0uc3dhcC52MS5TaWRlEgsKA2xlZxgEIAEoDRIoCgZzdGF0dXMYBSABKA4yGC5zd2FwLnYxLlN3YXBPcmRlclN0YXR1cxIZChFsaW1pdF9wcmljZV90aWNrcxgGIAEoAxIqCglzcGVudF9lMTgYByABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei0KDHJlY2VpdmVkX2UxOBgIIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSKAoHZmVlX2UxOBgJIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSDQoFc2xpY2UYCiABKA0i4QEKB1N3YXBMZWcSCwoDbGVnGAEgASgNEhEKCXN5bWJvbF9pZBgCIAEoDRIbCgRzaWRlGAMgASgOMg0uc3dhcC52MS5TaWRlEioKCXNwZW50X2UxOBgEIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLQoMcmVjZWl2ZWRfZTE4GAUgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIoCgdmZWVfZTE4GAYgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIUCgxmZWVfYXNzZXRfaWQYByABKA0igAcKCVN3YXBTbGljZRINCgVpbmRleBgBIAEoDRIuCgpwbGFubmVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtleGVjdXRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLZmluaXNoZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKBXN0YXRlGAUgASgOMhguc3dhcC52MS5Td2FwU2xpY2UuU3RhdGUSKQoGcmVhc29uGAYgASgOMhkuc3dhcC52MS5Td2FwU2xpY2UuUmVhc29uEhEKCWNvbXBsZXRlZBgHIAEoCBIxChBpbnB1dF90cmFkZWRfZTE4GAggASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI0ChNvdXRwdXRfcmVjZWl2ZWRfZTE4GAkgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI1ChRzZWNvbmRfbGVnX2lucHV0X2UxOBgKIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSOQoYaW50ZXJtZWRpYXRlX2NhcnJpZWRfZTE4GAsgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIvCgxjYXJyeV9yZWFzb24YDCABKA4yGS5zd2FwLnYxLlN3YXBTbGljZS5SZWFzb24icgoFU3RhdGUSFQoRU1RBVEVfVU5TUEVDSUZJRUQQABILCgdQTEFOTkVEEAESDQoJRVhFQ1VUSU5HEAISCgoGVFJBREVEEAMSEQoNUEFSVExZX1RSQURFRBAEEgsKB1NLSVBQRUQQBRIKCgZGQUlMRUQQBiLqAQoGUmVhc29uEhwKGFNMSUNFX1JFQVNPTl9VTlNQRUNJRklFRBAAEg8KC1NMT1RfTUlTU0VEEAESFAoQREVBRExJTkVfUkVBQ0hFRBACEhEKDU1BUktFVF9DTE9TRUQQAxIRCg1CRUxPV19NSU5JTVVNEAQSEQoNQUJPVkVfTUFYSU1VTRAFEhYKElBST1RFQ1RJT05fTk9UX01FVBAGEgsKB1JFRlVTRUQQBxIaChZJTlNVRkZJQ0lFTlRfTElRVUlESVRZEAgSEwoPRVhFQ1VUSU9OX0VOREVEEAkSDAoIQ0FOQ0VMRUQQCiLaAQoMU3dhcFByb2dyZXNzEhgKEGNvbXBsZXRlZF9zbGljZXMYASABKA0SFAoMdG90YWxfc2xpY2VzGAIgASgNEi4KCnN0YXJ0ZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGRlYWRsaW5lGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIiCgZzbGljZXMYBSADKAsyEi5zd2FwLnYxLlN3YXBTbGljZRIYChBzbGljZXNfdHJ1bmNhdGVkGAYgASgIIrkGCgRTd2FwEg8KB3N3YXBfaWQYASABKAYSFwoPaWRlbXBvdGVuY3lfa2V5GAIgASgJEhUKDXN1YmFjY291bnRfaWQYAyABKAYSFwoPc291cmNlX2Fzc2V0X2lkGAQgASgNEhwKFGRlc3RpbmF0aW9uX2Fzc2V0X2lkGAUgASgNEisKCmFtb3VudF9lMTgYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjMKEm1pbl9hbW91bnRfb3V0X2UxOBgHIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSIwoGc3RhdHVzGAggASgOMhMuc3dhcC52MS5Td2FwU3RhdHVzEiMKBnJlYXNvbhgJIAEoDjITLnN3YXAudjEuU3dhcFJlYXNvbhITCgtpc190ZXJtaW5hbBgKIAEoCBI0ChNleGVjdXRlZF9hbW91bnRfZTE4GAsgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIzChJ1bnNwZW50X2Ftb3VudF9lMTgYDCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjQKE3JlY2VpdmVkX2Ftb3VudF9lMTgYDSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EiIKBm9yZGVycxgPIAMoCzISLnN3YXAudjEuU3dhcE9yZGVyEi4KCmNyZWF0ZWRfYXQYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiUKCWV4ZWN1dGlvbhgRIAEoCzISLnN3YXAudjEuRXhlY3V0aW9uEh0KFWludGVybWVkaWF0ZV9hc3NldF9pZBgSIAEoDRI7ChppbnRlcm1lZGlhdGVfcmVtYWluZGVyX2UxOBgTIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSHgoEbGVncxgUIAMoCzIQLnN3YXAudjEuU3dhcExlZxInCghwcm9ncmVzcxgVIAEoCzIVLnN3YXAudjEuU3dhcFByb2dyZXNzEjcKE2NhbmNlbF9yZXF1ZXN0ZWRfYXQYFiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIlMKEFF1b3RlU3dhcFJlcXVlc3QSIwoFdGVybXMYASABKAsyEi5zd2FwLnYxLlN3YXBUZXJtc0IAEhoKEG1heF9zbGlwcGFnZV9icHMYAiABKA1CACI2ChFRdW90ZVN3YXBSZXNwb25zZRIhCgVxdW90ZRgBIAEoCzISLnN3YXAudjEuU3dhcFF1b3RlIsIBChFDcmVhdGVTd2FwUmVxdWVzdBIZCg9pZGVtcG90ZW5jeV9rZXkYASABKAlCABIjCgV0ZXJtcxgCIAEoCzISLnN3YXAudjEuU3dhcFRlcm1zQgASNQoSbWluX2Ftb3VudF9vdXRfZTE4GAMgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOEIAEjYKEHF1b3RlX2V4cGlyZXNfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgAiMQoSQ3JlYXRlU3dhcFJlc3BvbnNlEhsKBHN3YXAYASABKAsyDS5zd2FwLnYxLlN3YXAiUAoOR2V0U3dhcFJlcXVlc3QSEwoHc3dhcF9pZBgBIAEoBkIASAASGwoPaWRlbXBvdGVuY3lfa2V5GAIgASgJQgBIAEIMCghzZWxlY3RvchIAIi4KD0dldFN3YXBSZXNwb25zZRIbCgRzd2FwGAEgASgLMg0uc3dhcC52MS5Td2FwIiYKEUNhbmNlbFN3YXBSZXF1ZXN0EhEKB3N3YXBfaWQYASABKAZCACIxChJDYW5jZWxTd2FwUmVzcG9uc2USGwoEc3dhcBgBIAEoCzINLnN3YXAudjEuU3dhcCJlChBMaXN0U3dhcHNSZXF1ZXN0EhcKDXN1YmFjY291bnRfaWQYASABKAZCABIRCglvcGVuX29ubHkYAiABKAgSDwoFbGltaXQYAyABKA1CABIUCgpwYWdlX3Rva2VuGAQgASgJQgAiSgoRTGlzdFN3YXBzUmVzcG9uc2USHAoFc3dhcHMYASADKAsyDS5zd2FwLnYxLlN3YXASFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIqIBCgtFcnJvckRldGFpbBIgCgRjb2RlGAEgASgOMhIuc3dhcC52MS5FcnJvckNvZGUSDwoHc3dhcF9pZBgCIAEoBhIvCg5taW5fYW1vdW50X2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLwoObWF4X2Ftb3VudF9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ki8KBFNpZGUSFAoQU0lERV9VTlNQRUNJRklFRBAAEgcKA0JVWRABEggKBFNFTEwQAiqVAQoKU3dhcFN0YXR1cxIWChJTVEFUVVNfVU5TUEVDSUZJRUQQABINCglFWEVDVVRJTkcQARINCglDT01QTEVURUQQAhIXChNQQVJUSUFMTFlfQ09NUExFVEVEEAMSCgoGRkFJTEVEEAQSDwoLUkVDT05DSUxJTkcQBRINCglDQU5DRUxJTkcQBhIMCghDQU5DRUxFRBAHKpwCCgpTd2FwUmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEhgKFElOU1VGRklDSUVOVF9CQUxBTkNFEAESFAoQUFJJQ0VfUFJPVEVDVElPThACEhYKEk1BUktFVF9VTkFWQUlMQUJMRRADEhsKF09SREVSX1NJWkVfT1VUX09GX1JBTkdFEAQSEAoMUkFURV9MSU1JVEVEEAUSEgoOT1JERVJfUkVKRUNURUQQBhILCgdFWFBJUkVEEAcSEwoPTUlOSU1VTV9OT1RfTUVUEAgSFgoSTUFYX09SREVSX1FVQU5USVRZEAkSHgoaSU5URVJNRURJQVRFX0JFTE9XX01JTklNVU0QChIRCg1VU0VSX0NBTkNFTEVEEAsqdgoPU3dhcE9yZGVyU3RhdHVzEhwKGE9SREVSX1NUQVRVU19VTlNQRUNJRklFRBAAEgsKB1BMQUNJTkcQARIKCgZQTEFDRUQQAhILCgdSRUZVU0VEEAMSDgoKTk9UX1BMQUNFRBAEEg8KC1VOQ09ORklSTUVEEAUqkgMKCUVycm9yQ29kZRIVChFFUlJPUl9VTlNQRUNJRklFRBAAEhUKEVJPVVRFX1VOU1VQUE9SVEVEEAESFwoTQU1PVU5UX09VVF9PRl9SQU5HRRACEhUKEVFVT1RFX1VOQVZBSUxBQkxFEAMSGwoXUFJPVEVDVElPTl9VTkFDSElFVkFCTEUQBBIRCg1RVU9URV9FWFBJUkVEEAUSGAoUSURFTVBPVEVOQ1lfQ09ORkxJQ1QQBhISCg5TV0FQX05PVF9GT1VORBAHEhkKFUlOVkFMSURfU1VCQUNDT1VOVF9JRBAIEhgKFFNVQkFDQ09VTlRfTk9UX0ZPVU5EEAkSFwoTU1VCQUNDT1VOVF9JTkFDVElWRRAKEhYKElNXQVBfTk9UX1BFUk1JVFRFRBALEhcKE1NFUlZJQ0VfVU5BVkFJTEFCTEUQDBIZChVESVJFQ1RJT05fVU5TVVBQT1JURUQQDRIWChJTV0FQX0FMUkVBRFlfRklOQUwQDhIXChNTV0FQX05PVF9DQU5DRUxBQkxFEA8y7QIKC1N3YXBTZXJ2aWNlEkQKCVF1b3RlU3dhcBIZLnN3YXAudjEuUXVvdGVTd2FwUmVxdWVzdBoaLnN3YXAudjEuUXVvdGVTd2FwUmVzcG9uc2UiABJHCgpDcmVhdGVTd2FwEhouc3dhcC52MS5DcmVhdGVTd2FwUmVxdWVzdBobLnN3YXAudjEuQ3JlYXRlU3dhcFJlc3BvbnNlIgASPgoHR2V0U3dhcBIXLnN3YXAudjEuR2V0U3dhcFJlcXVlc3QaGC5zd2FwLnYxLkdldFN3YXBSZXNwb25zZSIAEkcKCkNhbmNlbFN3YXASGi5zd2FwLnYxLkNhbmNlbFN3YXBSZXF1ZXN0Ghsuc3dhcC52MS5DYW5jZWxTd2FwUmVzcG9uc2UiABJECglMaXN0U3dhcHMSGS5zd2FwLnYxLkxpc3RTd2Fwc1JlcXVlc3QaGi5zd2FwLnYxLkxpc3RTd2Fwc1Jlc3BvbnNlIgAaAEI8WjpnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL3N3YXAvdjE7c3dhcHYxYgZwcm90bzM=", [file_google_protobuf_timestamp, file_polyester_api_options, file_polyester_type_v1_u128]);
+  fileDesc("ChJzd2FwL3YxL3N3YXAucHJvdG8SB3N3YXAudjEiwwEKCVN3YXBUZXJtcxIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASGQoPc291cmNlX2Fzc2V0X2lkGAIgASgNQgASHgoUZGVzdGluYXRpb25fYXNzZXRfaWQYAyABKA1CABItCgphbW91bnRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOEgAEiUKCWV4ZWN1dGlvbhgFIAEoCzISLnN3YXAudjEuRXhlY3V0aW9uOgBCCgoGYW1vdW50EgAiEQoPTWFya2V0RXhlY3V0aW9uIkUKDVR3YXBFeGVjdXRpb24SFQoLZHVyYXRpb25fbXMYASABKARCABIbChFzbGljZV9pbnRlcnZhbF9tcxgCIAEoBEIAOgAibQoJRXhlY3V0aW9uEioKBm1hcmtldBgBIAEoCzIYLnN3YXAudjEuTWFya2V0RXhlY3V0aW9uSAASJgoEdHdhcBgCIAEoCzIWLnN3YXAudjEuVHdhcEV4ZWN1dGlvbkgAQgwKCHN0cmF0ZWd5EgAizwEKDFN3YXBRdW90ZUxlZxIRCglzeW1ib2xfaWQYASABKA0SGwoEc2lkZRgCIAEoDjINLnN3YXAudjEuU2lkZRIVCg1hdmVyYWdlX3ByaWNlGAMgASgJEhgKEHByaWNlX2ltcGFjdF9icHMYBCABKA0SHgoWdGFrZXJfZmVlX3JhdGVfcGVyY2VudBgFIAEoCRIoCgdmZWVfZTE4GAYgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIUCgxmZWVfYXNzZXRfaWQYByABKA0i8AIKCVN3YXBRdW90ZRIhCgV0ZXJtcxgBIAEoCzISLnN3YXAudjEuU3dhcFRlcm1zEiMKBGxlZ3MYAiADKAsyFS5zd2FwLnYxLlN3YXBRdW90ZUxlZxI4ChdleHBlY3RlZF9hbW91bnRfb3V0X2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSMwoSbWluX2Ftb3VudF9vdXRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBItCglxdW90ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KFWludGVybWVkaWF0ZV9hc3NldF9pZBgHIAEoDRIYChBwcmljZV9pbXBhY3RfYnBzGAggASgNEhQKDHRvdGFsX3NsaWNlcxgJIAEoDSKzAgoJU3dhcE9yZGVyEhAKCG9yZGVyX2lkGAEgASgGEhEKCXN5bWJvbF9pZBgCIAEoDRIbCgRzaWRlGAMgASgOMg0uc3dhcC52MS5TaWRlEgsKA2xlZxgEIAEoDRIoCgZzdGF0dXMYBSABKA4yGC5zd2FwLnYxLlN3YXBPcmRlclN0YXR1cxIZChFsaW1pdF9wcmljZV90aWNrcxgGIAEoAxIqCglzcGVudF9lMTgYByABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei0KDHJlY2VpdmVkX2UxOBgIIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSKAoHZmVlX2UxOBgJIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSDQoFc2xpY2UYCiABKA0i4QEKB1N3YXBMZWcSCwoDbGVnGAEgASgNEhEKCXN5bWJvbF9pZBgCIAEoDRIbCgRzaWRlGAMgASgOMg0uc3dhcC52MS5TaWRlEioKCXNwZW50X2UxOBgEIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLQoMcmVjZWl2ZWRfZTE4GAUgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIoCgdmZWVfZTE4GAYgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIUCgxmZWVfYXNzZXRfaWQYByABKA0igAcKCVN3YXBTbGljZRINCgVpbmRleBgBIAEoDRIuCgpwbGFubmVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtleGVjdXRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLZmluaXNoZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKBXN0YXRlGAUgASgOMhguc3dhcC52MS5Td2FwU2xpY2UuU3RhdGUSKQoGcmVhc29uGAYgASgOMhkuc3dhcC52MS5Td2FwU2xpY2UuUmVhc29uEhEKCWNvbXBsZXRlZBgHIAEoCBIxChBpbnB1dF90cmFkZWRfZTE4GAggASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI0ChNvdXRwdXRfcmVjZWl2ZWRfZTE4GAkgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI1ChRzZWNvbmRfbGVnX2lucHV0X2UxOBgKIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSOQoYaW50ZXJtZWRpYXRlX2NhcnJpZWRfZTE4GAsgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIvCgxjYXJyeV9yZWFzb24YDCABKA4yGS5zd2FwLnYxLlN3YXBTbGljZS5SZWFzb24icgoFU3RhdGUSFQoRU1RBVEVfVU5TUEVDSUZJRUQQABILCgdQTEFOTkVEEAESDQoJRVhFQ1VUSU5HEAISCgoGVFJBREVEEAMSEQoNUEFSVExZX1RSQURFRBAEEgsKB1NLSVBQRUQQBRIKCgZGQUlMRUQQBiLqAQoGUmVhc29uEhwKGFNMSUNFX1JFQVNPTl9VTlNQRUNJRklFRBAAEg8KC1NMT1RfTUlTU0VEEAESFAoQREVBRExJTkVfUkVBQ0hFRBACEhEKDU1BUktFVF9DTE9TRUQQAxIRCg1CRUxPV19NSU5JTVVNEAQSEQoNQUJPVkVfTUFYSU1VTRAFEhYKElBST1RFQ1RJT05fTk9UX01FVBAGEgsKB1JFRlVTRUQQBxIaChZJTlNVRkZJQ0lFTlRfTElRVUlESVRZEAgSEwoPRVhFQ1VUSU9OX0VOREVEEAkSDAoIQ0FOQ0VMRUQQCiLaAQoMU3dhcFByb2dyZXNzEhgKEGNvbXBsZXRlZF9zbGljZXMYASABKA0SFAoMdG90YWxfc2xpY2VzGAIgASgNEi4KCnN0YXJ0ZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGRlYWRsaW5lGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIiCgZzbGljZXMYBSADKAsyEi5zd2FwLnYxLlN3YXBTbGljZRIYChBzbGljZXNfdHJ1bmNhdGVkGAYgASgIIuQGCgRTd2FwEg8KB3N3YXBfaWQYASABKAYSFwoPaWRlbXBvdGVuY3lfa2V5GAIgASgJEhUKDXN1YmFjY291bnRfaWQYAyABKAYSFwoPc291cmNlX2Fzc2V0X2lkGAQgASgNEhwKFGRlc3RpbmF0aW9uX2Fzc2V0X2lkGAUgASgNEisKCmFtb3VudF9lMTgYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjMKEm1pbl9hbW91bnRfb3V0X2UxOBgHIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSIwoGc3RhdHVzGAggASgOMhMuc3dhcC52MS5Td2FwU3RhdHVzEiMKBnJlYXNvbhgJIAEoDjITLnN3YXAudjEuU3dhcFJlYXNvbhITCgtpc190ZXJtaW5hbBgKIAEoCBI0ChNleGVjdXRlZF9hbW91bnRfZTE4GAsgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIzChJ1bnNwZW50X2Ftb3VudF9lMTgYDCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjQKE3JlY2VpdmVkX2Ftb3VudF9lMTgYDSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EiIKBm9yZGVycxgPIAMoCzISLnN3YXAudjEuU3dhcE9yZGVyEi4KCmNyZWF0ZWRfYXQYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiUKCWV4ZWN1dGlvbhgRIAEoCzISLnN3YXAudjEuRXhlY3V0aW9uEh0KFWludGVybWVkaWF0ZV9hc3NldF9pZBgSIAEoDRI7ChppbnRlcm1lZGlhdGVfcmVtYWluZGVyX2UxOBgTIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSHgoEbGVncxgUIAMoCzIQLnN3YXAudjEuU3dhcExlZxInCghwcm9ncmVzcxgVIAEoCzIVLnN3YXAudjEuU3dhcFByb2dyZXNzEjcKE2NhbmNlbF9yZXF1ZXN0ZWRfYXQYFiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKEG9yZGVyc190cnVuY2F0ZWQYFyABKAgSDwoHdmVyc2lvbhgYIAEoBCJTChBRdW90ZVN3YXBSZXF1ZXN0EiMKBXRlcm1zGAEgASgLMhIuc3dhcC52MS5Td2FwVGVybXNCABIaChBtYXhfc2xpcHBhZ2VfYnBzGAIgASgNQgAiNgoRUXVvdGVTd2FwUmVzcG9uc2USIQoFcXVvdGUYASABKAsyEi5zd2FwLnYxLlN3YXBRdW90ZSLCAQoRQ3JlYXRlU3dhcFJlcXVlc3QSGQoPaWRlbXBvdGVuY3lfa2V5GAEgASgJQgASIwoFdGVybXMYAiABKAsyEi5zd2FwLnYxLlN3YXBUZXJtc0IAEjUKEm1pbl9hbW91bnRfb3V0X2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjhCABI2ChBxdW90ZV9leHBpcmVzX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIAIjEKEkNyZWF0ZVN3YXBSZXNwb25zZRIbCgRzd2FwGAEgASgLMg0uc3dhcC52MS5Td2FwIlAKDkdldFN3YXBSZXF1ZXN0EhMKB3N3YXBfaWQYASABKAZCAEgAEhsKD2lkZW1wb3RlbmN5X2tleRgCIAEoCUIASABCDAoIc2VsZWN0b3ISACIuCg9HZXRTd2FwUmVzcG9uc2USGwoEc3dhcBgBIAEoCzINLnN3YXAudjEuU3dhcCImChFDYW5jZWxTd2FwUmVxdWVzdBIRCgdzd2FwX2lkGAEgASgGQgAiMQoSQ2FuY2VsU3dhcFJlc3BvbnNlEhsKBHN3YXAYASABKAsyDS5zd2FwLnYxLlN3YXAiZQoQTGlzdFN3YXBzUmVxdWVzdBIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASEQoJb3Blbl9vbmx5GAIgASgIEg8KBWxpbWl0GAMgASgNQgASFAoKcGFnZV90b2tlbhgEIAEoCUIAIkoKEUxpc3RTd2Fwc1Jlc3BvbnNlEhwKBXN3YXBzGAEgAygLMg0uc3dhcC52MS5Td2FwEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJRChVMaXN0U3dhcE9yZGVyc1JlcXVlc3QSEQoHc3dhcF9pZBgBIAEoBkIAEg8KBWxpbWl0GAIgASgNQgASFAoKcGFnZV90b2tlbhgDIAEoCUIAIlUKFkxpc3RTd2FwT3JkZXJzUmVzcG9uc2USIgoGb3JkZXJzGAEgAygLMhIuc3dhcC52MS5Td2FwT3JkZXISFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIroBCgtFcnJvckRldGFpbBIgCgRjb2RlGAEgASgOMhIuc3dhcC52MS5FcnJvckNvZGUSDwoHc3dhcF9pZBgCIAEoBhIvCg5taW5fYW1vdW50X2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLwoObWF4X2Ftb3VudF9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EhYKDm1heF9vcGVuX3N3YXBzGAUgASgNKi8KBFNpZGUSFAoQU0lERV9VTlNQRUNJRklFRBAAEgcKA0JVWRABEggKBFNFTEwQAiqVAQoKU3dhcFN0YXR1cxIWChJTVEFUVVNfVU5TUEVDSUZJRUQQABINCglFWEVDVVRJTkcQARINCglDT01QTEVURUQQAhIXChNQQVJUSUFMTFlfQ09NUExFVEVEEAMSCgoGRkFJTEVEEAQSDwoLUkVDT05DSUxJTkcQBRINCglDQU5DRUxJTkcQBhIMCghDQU5DRUxFRBAHKpwCCgpTd2FwUmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEhgKFElOU1VGRklDSUVOVF9CQUxBTkNFEAESFAoQUFJJQ0VfUFJPVEVDVElPThACEhYKEk1BUktFVF9VTkFWQUlMQUJMRRADEhsKF09SREVSX1NJWkVfT1VUX09GX1JBTkdFEAQSEAoMUkFURV9MSU1JVEVEEAUSEgoOT1JERVJfUkVKRUNURUQQBhILCgdFWFBJUkVEEAcSEwoPTUlOSU1VTV9OT1RfTUVUEAgSFgoSTUFYX09SREVSX1FVQU5USVRZEAkSHgoaSU5URVJNRURJQVRFX0JFTE9XX01JTklNVU0QChIRCg1VU0VSX0NBTkNFTEVEEAsqdgoPU3dhcE9yZGVyU3RhdHVzEhwKGE9SREVSX1NUQVRVU19VTlNQRUNJRklFRBAAEgsKB1BMQUNJTkcQARIKCgZQTEFDRUQQAhILCgdSRUZVU0VEEAMSDgoKTk9UX1BMQUNFRBAEEg8KC1VOQ09ORklSTUVEEAUqpwMKCUVycm9yQ29kZRIVChFFUlJPUl9VTlNQRUNJRklFRBAAEhUKEVJPVVRFX1VOU1VQUE9SVEVEEAESFwoTQU1PVU5UX09VVF9PRl9SQU5HRRACEhUKEVFVT1RFX1VOQVZBSUxBQkxFEAMSGwoXUFJPVEVDVElPTl9VTkFDSElFVkFCTEUQBBIRCg1RVU9URV9FWFBJUkVEEAUSGAoUSURFTVBPVEVOQ1lfQ09ORkxJQ1QQBhISCg5TV0FQX05PVF9GT1VORBAHEhkKFUlOVkFMSURfU1VCQUNDT1VOVF9JRBAIEhgKFFNVQkFDQ09VTlRfTk9UX0ZPVU5EEAkSFwoTU1VCQUNDT1VOVF9JTkFDVElWRRAKEhYKElNXQVBfTk9UX1BFUk1JVFRFRBALEhcKE1NFUlZJQ0VfVU5BVkFJTEFCTEUQDBIZChVESVJFQ1RJT05fVU5TVVBQT1JURUQQDRIWChJTV0FQX0FMUkVBRFlfRklOQUwQDhIXChNTV0FQX05PVF9DQU5DRUxBQkxFEA8SEwoPT1BFTl9TV0FQX0xJTUlUEBAywgMKC1N3YXBTZXJ2aWNlEkQKCVF1b3RlU3dhcBIZLnN3YXAudjEuUXVvdGVTd2FwUmVxdWVzdBoaLnN3YXAudjEuUXVvdGVTd2FwUmVzcG9uc2UiABJHCgpDcmVhdGVTd2FwEhouc3dhcC52MS5DcmVhdGVTd2FwUmVxdWVzdBobLnN3YXAudjEuQ3JlYXRlU3dhcFJlc3BvbnNlIgASPgoHR2V0U3dhcBIXLnN3YXAudjEuR2V0U3dhcFJlcXVlc3QaGC5zd2FwLnYxLkdldFN3YXBSZXNwb25zZSIAEkcKCkNhbmNlbFN3YXASGi5zd2FwLnYxLkNhbmNlbFN3YXBSZXF1ZXN0Ghsuc3dhcC52MS5DYW5jZWxTd2FwUmVzcG9uc2UiABJECglMaXN0U3dhcHMSGS5zd2FwLnYxLkxpc3RTd2Fwc1JlcXVlc3QaGi5zd2FwLnYxLkxpc3RTd2Fwc1Jlc3BvbnNlIgASUwoOTGlzdFN3YXBPcmRlcnMSHi5zd2FwLnYxLkxpc3RTd2FwT3JkZXJzUmVxdWVzdBofLnN3YXAudjEuTGlzdFN3YXBPcmRlcnNSZXNwb25zZSIAGgBCPFo6Z2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9zd2FwL3YxO3N3YXB2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_polyester_api_options, file_polyester_type_v1_u128]);
 
 /**
  * SwapTerms are the economic terms of one Swap: spend amount_e18 of the
@@ -815,15 +815,19 @@ export type SwapProgress = Message<"swap.v1.SwapProgress"> & {
 
   /**
    * A TWAP's slices in index order, at most 50, including future slices.
-   * Empty at market.
+   * A TWAP of 50 slices or fewer lists them all. Longer TWAPs list slices
+   * 0 through 49 until a later slice has executed_at set, then the 50
+   * consecutive slices ending at the highest index with executed_at set.
+   * Skipped slots without executed_at never move the window, including
+   * when the Swap ends. Empty at market.
    *
    * @generated from field: repeated swap.v1.SwapSlice slices = 5;
    */
   slices: SwapSlice[];
 
   /**
-   * True when the TWAP has more than 50 slices; only the first 50 are
-   * listed, and completed_slices still counts them all.
+   * True when the TWAP has more than 50 slices; only 50 of them are listed,
+   * and completed_slices still counts them all.
    *
    * @generated from field: bool slices_truncated = 6;
    */
@@ -940,7 +944,10 @@ export type Swap = Message<"swap.v1.Swap"> & {
   receivedAmountE18?: U128 | undefined;
 
   /**
-   * The Swap's spot orders, in placement order.
+   * The Swap's spot orders, in placement order, at most 50. A Swap that
+   * placed more lists its 50 most recent, with orders_truncated set;
+   * ListSwapOrders pages through all of them. The Swap's amounts, legs and
+   * progress always count every order.
    *
    * @generated from field: repeated swap.v1.SwapOrder orders = 15;
    */
@@ -1000,6 +1007,24 @@ export type Swap = Message<"swap.v1.Swap"> & {
    * @generated from field: google.protobuf.Timestamp cancel_requested_at = 22;
    */
   cancelRequestedAt?: Timestamp | undefined;
+
+  /**
+   * True when the Swap placed more than 50 orders; orders lists only the 50
+   * most recent.
+   *
+   * @generated from field: bool orders_truncated = 23;
+   */
+  ordersTruncated: boolean;
+
+  /**
+   * Positive version of this Swap. Every change to a field raises it. For
+   * the same swap_id, a higher version is newer and equal versions have
+   * identical fields. Later changes to market step sizes or asset scales
+   * leave an ended Swap's outcome unchanged. Versions may skip numbers.
+   *
+   * @generated from field: uint64 version = 24;
+   */
+  version: bigint;
 };
 
 /**
@@ -1314,6 +1339,73 @@ export const ListSwapsResponseSchema: GenMessage<ListSwapsResponse> = /*@__PURE_
   messageDesc(file_swap_v1_swap, 20);
 
 /**
+ * ListSwapOrdersRequest lists the spot orders of one of the caller's Swaps,
+ * newest first.
+ *
+ * @generated from message swap.v1.ListSwapOrdersRequest
+ */
+export type ListSwapOrdersRequest = Message<"swap.v1.ListSwapOrdersRequest"> & {
+  /**
+   * Swap ID.
+   *
+   * @generated from field: fixed64 swap_id = 1;
+   */
+  swapId: bigint;
+
+  /**
+   * Maximum number of orders to return: 0 means 50, at most 200.
+   *
+   * @generated from field: uint32 limit = 2;
+   */
+  limit: number;
+
+  /**
+   * Opaque, exclusive, keyset-backed cursor from a previous response's
+   * next_page_token. It is bound to the caller and swap_id; reuse it only
+   * with the same swap_id. Empty for the first page.
+   *
+   * @generated from field: string page_token = 3;
+   */
+  pageToken: string;
+};
+
+/**
+ * Describes the message swap.v1.ListSwapOrdersRequest.
+ * Use `create(ListSwapOrdersRequestSchema)` to create a new message.
+ */
+export const ListSwapOrdersRequestSchema: GenMessage<ListSwapOrdersRequest> = /*@__PURE__*/
+  messageDesc(file_swap_v1_swap, 21);
+
+/**
+ * ListSwapOrdersResponse returns one page of a Swap's orders, newest first.
+ *
+ * @generated from message swap.v1.ListSwapOrdersResponse
+ */
+export type ListSwapOrdersResponse = Message<"swap.v1.ListSwapOrdersResponse"> & {
+  /**
+   * Orders most recently placed first: by slice, then leg, then placement
+   * within the leg, all descending. Each is as GetSwap lists it.
+   *
+   * @generated from field: repeated swap.v1.SwapOrder orders = 1;
+   */
+  orders: SwapOrder[];
+
+  /**
+   * Cursor for the next, older page. Empty when no more orders exist.
+   *
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message swap.v1.ListSwapOrdersResponse.
+ * Use `create(ListSwapOrdersResponseSchema)` to create a new message.
+ */
+export const ListSwapOrdersResponseSchema: GenMessage<ListSwapOrdersResponse> = /*@__PURE__*/
+  messageDesc(file_swap_v1_swap, 22);
+
+/**
  * ErrorDetail is attached to Swap errors as an error detail of type
  * swap.v1.ErrorDetail.
  *
@@ -1352,6 +1444,13 @@ export type ErrorDetail = Message<"swap.v1.ErrorDetail"> & {
    * @generated from field: polyester.type.v1.U128 max_amount_e18 = 4;
    */
   maxAmountE18?: U128 | undefined;
+
+  /**
+   * OPEN_SWAP_LIMIT only: maximum number of concurrent open Swaps.
+   *
+   * @generated from field: uint32 max_open_swaps = 5;
+   */
+  maxOpenSwaps: number;
 };
 
 /**
@@ -1359,7 +1458,7 @@ export type ErrorDetail = Message<"swap.v1.ErrorDetail"> & {
  * Use `create(ErrorDetailSchema)` to create a new message.
  */
 export const ErrorDetailSchema: GenMessage<ErrorDetail> = /*@__PURE__*/
-  messageDesc(file_swap_v1_swap, 21);
+  messageDesc(file_swap_v1_swap, 23);
 
 /**
  * Side is a spot order side.
@@ -1766,6 +1865,13 @@ export enum ErrorCode {
    * @generated from enum value: SWAP_NOT_CANCELABLE = 15;
    */
   SWAP_NOT_CANCELABLE = 15,
+
+  /**
+   * The funding account has reached its open Swap limit.
+   *
+   * @generated from enum value: OPEN_SWAP_LIMIT = 16;
+   */
+  OPEN_SWAP_LIMIT = 16,
 }
 
 /**
@@ -1798,7 +1904,9 @@ export const ErrorCodeSchema: GenEnum<ErrorCode> = /*@__PURE__*/
  * completes within seconds, a TWAP by its deadline. CancelSwap stops a Swap
  * that has not ended: no further slice starts, and what already traded
  * stays traded. ListSwaps finds an account's Swaps again, those that have
- * not ended among them.
+ * not ended among them. Every Swap these return carries a version: keep
+ * the copy with the higher one. A Swap lists its 50 most recent orders;
+ * ListSwapOrders reads the rest.
  *
  * @generated from service swap.v1.SwapService
  */
@@ -1839,6 +1947,10 @@ export const SwapService: GenService<{
    *   PROTECTION_UNACHIEVABLE, QUOTE_EXPIRED or SUBACCOUNT_INACTIVE; nothing is
    *   created.
    * - ALREADY_EXISTS: IDEMPOTENCY_CONFLICT; the original Swap stands.
+   * - RESOURCE_EXHAUSTED: OPEN_SWAP_LIMIT. Each funding account may have
+   *   50 open Swaps, including market Swaps, TWAPs and auto-withdraw
+   *   conversions. Retry the same key once a Swap ends, refreshing an
+   *   expired quote. A previously accepted key still returns its Swap.
    * - NOT_FOUND: SUBACCOUNT_NOT_FOUND.
    * - PERMISSION_DENIED: SWAP_NOT_PERMITTED.
    * - UNAVAILABLE, DEADLINE_EXCEEDED: QUOTE_UNAVAILABLE, SERVICE_UNAVAILABLE
@@ -1948,6 +2060,31 @@ export const SwapService: GenService<{
     methodKind: "unary";
     input: typeof ListSwapsRequestSchema;
     output: typeof ListSwapsResponseSchema;
+  },
+  /**
+   * ListSwapOrders lists every spot order of one of the caller's Swaps,
+   * newest first, in pages: a Swap itself lists only its 50 most recent. It
+   * needs what GetSwap needs: the SWAP permission on the Swap's funding
+   * account, and it reads the Swaps of a sub-account that is not active too.
+   * Each page continues strictly after the last order of the page before
+   * it, so a listing never repeats an order and never skips one placed
+   * before it started; an order placed while a listing is under way appears
+   * only when listing starts again. Orders are as they are when their page
+   * is read.
+   *
+   * Errors:
+   * - INVALID_ARGUMENT: malformed request or page_token.
+   * - NOT_FOUND: SWAP_NOT_FOUND.
+   * - PERMISSION_DENIED: SWAP_NOT_PERMITTED.
+   * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry later.
+   * - UNAUTHENTICATED: missing or invalid credentials.
+   *
+   * @generated from rpc swap.v1.SwapService.ListSwapOrders
+   */
+  listSwapOrders: {
+    methodKind: "unary";
+    input: typeof ListSwapOrdersRequestSchema;
+    output: typeof ListSwapOrdersResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_swap_v1_swap, 0);

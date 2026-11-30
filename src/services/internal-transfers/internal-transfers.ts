@@ -19,6 +19,7 @@ import {
     AbandonInternalTransferBatchInputSchema,
     type AbandonInternalTransferBatchInput,
     BatchCreateInternalTransfersResultSchema,
+    computeInternalTransferBatchRequestHash,
     createBatchCreateInternalTransfersInputSchema,
     type BatchCreateInternalTransfersInput,
     type BatchCreateInternalTransfersResult,
@@ -65,8 +66,8 @@ export class InternalTransfersService {
         input: CreateInternalTransferInput,
         options?: PolyesterMutationOptions,
     ): Promise<CreateInternalTransferResult> {
-        const callOptions = await readyCallOptions(this.#scales, options);
         const resolvedInput = resolveAccountScopedInput(input, this.#resolver);
+        const callOptions = await readyCallOptions(this.#scales, options);
         const validatedInput = parse(this.#inputSchema, resolvedInput);
         const res = await this.#client.createInternalTransfer(
             removeUndefined(validatedInput),
@@ -86,21 +87,41 @@ export class InternalTransfersService {
      * challenge completed in the last 30 minutes) covers the root owner moving funds between its
      * own accounts or to allowlisted destinations; any other leg needs one fresh step-up for the
      * whole batch.
+     *
+     * Pass explicit `account` fields on every leg when hashing and submitting across async
+     * boundaries or retrying, so an active-subaccount switch cannot change which account is debited.
      */
+    #resolveLegs(legs: BatchCreateInternalTransfersInput["legs"]) {
+        return Array.isArray(legs)
+            ? legs.map((leg) => ({
+                  ...leg,
+                  account: resolveAccountScope(leg?.account, this.#resolver),
+              }))
+            : legs;
+    }
+
     async batchCreate(
         input: BatchCreateInternalTransfersInput,
         options?: PolyesterMutationOptions,
     ): Promise<BatchCreateInternalTransfersResult> {
+        // Resolve omitted leg accounts synchronously at call time so an active-subaccount switch
+        // while awaiting catalog readiness cannot diverge from `hashBatchRequest`.
+        const legs = this.#resolveLegs(input?.legs);
         const callOptions = await readyCallOptions(this.#scales, options);
-        const legs = Array.isArray(input?.legs)
-            ? input.legs.map((leg) => ({
-                  ...leg,
-                  account: resolveAccountScope(leg?.account, this.#resolver),
-              }))
-            : input?.legs;
         const request = parse(this.#batchInputSchema, { ...input, legs });
         const res = await this.#client.batchCreateInternalTransfers(request, callOptions);
         return parse(BatchCreateInternalTransfersResultSchema, res);
+    }
+
+    /**
+     * Computes the 32-byte SHA-256 fingerprint (64 lowercase hex characters) of a batch's legs,
+     * resolving omitted leg accounts with the client's active subaccount just like `batchCreate`.
+     * Pass the returned hex string as `expectedRequestHash` to `getBatch` or `abandonBatch`, or
+     * compare it against `result.requestHash`. Pass explicit `account` fields on every leg when
+     * hashing and submitting separately or retrying so an active-subaccount switch cannot drift.
+     */
+    hashBatchRequest(input: Pick<BatchCreateInternalTransfersInput, "legs">): string {
+        return computeInternalTransferBatchRequestHash(this.#resolveLegs(input?.legs));
     }
 
     /**
@@ -113,8 +134,11 @@ export class InternalTransfersService {
      * before it got a `requestId` reads its refusal, an abandoned key (`abandonBatch`) reads
      * `"abandoned"`, a caller who may not read a source gets `PermissionError`
      * (`ServiceUnavailableError` while that cannot be decided yet: retry), and
-     * `ResourceNotFoundError` means no batch was sent under that key. Does not submit or retry the
-     * batch and needs no step-up.
+     * `ResourceNotFoundError` means no batch was sent under that key. When reading by
+     * `idempotencyKey`, pass `expectedRequestHash` (from `hashBatchRequest`) to guard against
+     * reading a different request stored under the same key (`BATCH_REQUEST_HASH_MISMATCH`); the
+     * response also carries `requestHash` when stored. Does not submit or retry the batch and
+     * needs no step-up.
      */
     async getBatch(
         input: GetInternalTransferBatchInput,
@@ -122,7 +146,7 @@ export class InternalTransfersService {
     ): Promise<BatchCreateInternalTransfersResult> {
         const request = parse(GetInternalTransferBatchInputSchema, input);
         const res = await this.#client.getInternalTransferBatch(
-            request,
+            removeUndefined(request),
             toConnectCallOptions(options),
         );
         return parse(BatchCreateInternalTransfersResultSchema, res);
@@ -131,11 +155,12 @@ export class InternalTransfersService {
     /**
      * Makes the absence of a batch under `idempotencyKey` final. If a batch was already submitted
      * under the key, returns its outcome just like `getBatch({ idempotencyKey })` and changes
-     * nothing. Otherwise records the key as abandoned and returns `{ status: "abandoned",
-     * requestId: undefined, legs: [] }`: no funds moved under the key and none ever will. Every
-     * later `batchCreate` under that key throws `PreconditionFailedError`
-     * (`IDEMPOTENCY_KEY_ABANDONED`), and every later `getBatch` or `abandonBatch` returns
-     * `"abandoned"`. Requires no step-up.
+     * nothing (or throws `PreconditionFailedError` with `BATCH_REQUEST_HASH_MISMATCH` if
+     * `expectedRequestHash` does not match the stored batch). Otherwise records the key as
+     * abandoned and returns `{ status: "abandoned", requestId: undefined, legs: [] }`: no funds
+     * moved under the key and none ever will. Every later `batchCreate` under that key throws
+     * `PreconditionFailedError` (`IDEMPOTENCY_KEY_ABANDONED`), and every later `getBatch` or
+     * `abandonBatch` returns `"abandoned"`. Requires no step-up.
      */
     async abandonBatch(
         input: AbandonInternalTransferBatchInput,
@@ -143,7 +168,7 @@ export class InternalTransfersService {
     ): Promise<BatchCreateInternalTransfersResult> {
         const request = parse(AbandonInternalTransferBatchInputSchema, input);
         const res = await this.#client.abandonInternalTransferBatch(
-            request,
+            removeUndefined(request),
             toConnectCallOptions(options),
         );
         return parse(BatchCreateInternalTransfersResultSchema, res);

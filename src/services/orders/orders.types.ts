@@ -20,7 +20,10 @@ export type {
     GetOrderDetailsInput,
     GetBatchReplaceStatusInput,
     GetBatchReplaceStatusResult,
+    GetModifyOrderResult,
+    GetModifyOrderResultInput,
     ModifyOrderInput,
+    ModifyOrderRecordedOutcome,
     ModifyOrderResult,
     NewOrderInput,
     OpenOrdersInput,
@@ -37,3 +40,4 @@ export type {
     TakeProfitInput,
     TrailingStopInput,
 } from "./orders.schemas.js";
+export type { ModifyOrderResultPhaseValue } from "./orders.codecs.js";

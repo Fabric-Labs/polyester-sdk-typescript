@@ -20,6 +20,7 @@ export type {
 export type {
     AutoWithdrawCadence,
     AutoWithdrawConversionSkipReason,
+    AutoWithdrawConversionWaitReason,
     AutoWithdrawHoldReason,
     AutoWithdrawPauseReason,
     AutoWithdrawPreviewStatus,

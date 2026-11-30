@@ -72,6 +72,10 @@ import {
     GetBatchReplaceStatusResultSchema,
     type GetBatchReplaceStatusInput,
     type GetBatchReplaceStatusResult,
+    GetModifyOrderResultInputSchema,
+    GetModifyOrderResultSchema,
+    type GetModifyOrderResult,
+    type GetModifyOrderResultInput,
     assertKnownBatchReplaceOrderItemInputKeys,
     createBatchCreateOrdersInputSchema,
     createBatchReplaceOrdersInputSchema,
@@ -159,7 +163,7 @@ export class OrdersService {
     }
 
     /**
-     * Returns open orders for the resolved root account or subaccount, with optional symbol IDs, trigger ID, side, pagination, and attached-risk inclusion filters. Results are paginated with a server-determined page size: a single call is not the full set of open orders — keep calling with the returned nextPageToken until it is empty.
+     * Returns open orders for the resolved root account or subaccount, with optional symbol IDs, trigger ID, lineage ID, side, pagination, and attached-risk inclusion filters. Results are paginated with a server-determined page size: a single call is not the full set of open orders — keep calling with the returned nextPageToken until it is empty.
      */
     async listOpen(
         input: v.InferInput<typeof OpenOrdersInputSchema> = {},
@@ -181,7 +185,7 @@ export class OrdersService {
     }
 
     /**
-     * Returns historical orders for the resolved account scope, supporting symbol IDs, trigger ID, side, status, time range, pagination, and attached-risk filters. A page may hold fewer orders than requested, or none: keep calling with the returned nextPageToken until it is empty.
+     * Returns historical orders for the resolved account scope, ordered newest creation time first, supporting symbol IDs, trigger ID, lineage ID, side, status, terminal-time range (`startTsNs`/`endTsNs` filter `terminalTsNs`), pagination, and attached-risk filters. A page may hold fewer orders than requested, or none: keep calling with the returned nextPageToken until it is empty.
      */
     async listHistory(
         input: v.InferInput<typeof OrderHistoryInputSchema> = {},
@@ -204,6 +208,7 @@ export class OrdersService {
 
     /**
      * Evaluates one complete order intent against current market, policy, risk, and balance state without creating an order, reserving funds, or claiming its client order ID.
+     * A post-only limit is checked against a recent best opposite price, at a pegged order's set price rather than its cap; the check is skipped without a recent price, so `create()` may still reject with `POST_ONLY_CROSS`.
      */
     async preview(
         input: NewOrderInput,
@@ -241,7 +246,7 @@ export class OrdersService {
     }
 
     /**
-     * Places 1–20 spot orders in one best-effort request. Results preserve item order and report admission as accepted or rejected; accepted orders still require lifecycle reconciliation. requestId is the idempotency boundary for the ordered batch and is generated when omitted; supply and reuse it when an ambiguous batch may be retried. Reusing the account-scoped requestId with the same payload within 15 minutes returns each decided item's original result and result time and retries items still unresolved, never admitting an item twice; a different payload during that window returns CONFLICT_IDEMPOTENCY_KEY_REUSE. After 15 minutes the ID is free and a repeat can place its orders again, so read the items back instead of repeating an older batch. Per-item clientOrderId values are optional correlation identifiers and must be unique when supplied.
+     * Places 1–20 spot orders in one best-effort request. Results preserve item order and report admission as accepted or rejected; accepted orders still require lifecycle reconciliation. requestId is the idempotency boundary for the ordered batch and is generated when omitted; supply and reuse it when an ambiguous batch may be retried. Reusing the account-scoped requestId with the same payload within 15 minutes returns each decided item's original result and result time and retries items still unresolved, never admitting an item twice; a different payload during that window returns CONFLICT_IDEMPOTENCY_KEY_REUSE. A batch in which no item counted against the rate limit (every item was rate limited, or rejected before reaching admission) keeps no result, so a repeat of it is evaluated as a new request. After 15 minutes the ID is free and a repeat can place its orders again, so read the items back instead of repeating an older batch. Per-item clientOrderId values are optional correlation identifiers and must be unique when supplied.
      */
     async batchCreate(
         input: BatchCreateOrdersInput,
@@ -312,7 +317,11 @@ export class OrdersService {
     }
 
     /**
-     * Applies a price, quantity, client id, or attached-risk patch to one open order. The symbol ID routes policy checks and quantity scaling. A requestId is generated when omitted; provide a stable value when retrying the same logical modification.
+     * Applies a price, quantity, or attached-risk patch to one open order, with an optional
+     * `newClientOrderId` for the successor order if the order is replaced (`newClientOrderId` is
+     * not a patch on its own). The symbol ID routes policy checks and quantity scaling. A requestId
+     * is generated when omitted; provide a stable value when retrying the same logical
+     * modification.
      */
     async modify(
         input: ModifyOrderInput,
@@ -330,16 +339,41 @@ export class OrdersService {
     }
 
     /**
+     * Reads where one `modify` stands and its final recorded outcome by the `requestId` it was
+     * sent with, retained for 5 minutes after its answer (including after
+     * `ORDER_MODIFY_OUTCOME_UNKNOWN`). Identical `modify` retries only replay during the first 60
+     * seconds of that window: after 60 seconds, a reused `requestId` can execute a new
+     * modification, while a reuse rejected before acceptance leaves no result so this read still
+     * returns the earlier answer (compare `result.tsNs` with when the modification was sent). Retry
+     * `ServiceUnavailableError` with the same request; `ResourceNotFoundError` means no
+     * modification is in flight or retained, never that it was rejected: reconcile the order
+     * itself after the window.
+     */
+    async getModifyOrderResult(
+        input: GetModifyOrderResultInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<GetModifyOrderResult> {
+        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const request = parse(GetModifyOrderResultInputSchema, resolved);
+        const response = await this.#readClient.getModifyOrderResult(
+            removeUndefined(request),
+            toConnectCallOptions(options),
+        );
+        return parse(GetModifyOrderResultSchema, response);
+    }
+
+    /**
      * Replaces 1–50 same-symbol orders and returns an index-stable durable admission receipt. Reuse requestId only when retrying the same logical batch; use the returned batchRequestId for later status reads. An AMENDED actionTaken is cancel-only with no successor; keep tracking oldOrderId until its terminal state is confirmed.
      *
      * An item refused for its value (a price off the pair's tick size, or an invalid attached-risk price, distance or slippage) is rejected alone in `results`, with its `code` and an `error` whose violations name the item's own fields without its index (for example `new_price_ticks`), read against the request item at its `itemIndex`; the other items are processed. Resend only the corrected rejected items under a fresh `requestId`. A malformed batch still throws as a whole.
      *
-     * The receipt answers admission, before each admitted item's change completes. Until then, the next change of the same order is rejected with the retryable item `code` `ORDER_MODIFY_IN_PROGRESS`, or `ORDER_PLACEMENT_PENDING` when it names the returned `replacementOrderId`. Resend only those items, in a new batch under a fresh `requestId`, after a short jittered backoff (for example 50 ms doubling to 1 s). The rejected batch's `requestId` replays its rejection, admitted items must never be resent, and a batch whose outcome you did not receive is reconciled under its own `requestId`, never resent under a new one.
+     * The receipt answers admission, before each admitted item's change completes. Until then, the next change of the same order is rejected with the retryable item `code` `ORDER_MODIFY_IN_PROGRESS`, or `ORDER_PLACEMENT_PENDING` when it names the returned `replacementOrderId`. Resend only those items, in a new batch under a fresh `requestId`, after a short jittered backoff (for example 50 ms doubling to 1 s). A batch that admitted at least one item replays its admission result under its `requestId` for 60 seconds, whereas a batch in which every item was rejected retains no result and a repeat (or another payload under the same key) is evaluated as a new request; admitted items must never be resent, and a batch whose outcome you did not receive is reconciled under its own `requestId`, never resent under a new one.
      *
      * An admitted item can still be refused when it applies, and one not applied 2 seconds after
      * admission is refused with `MODIFY_APPLY_EXPIRED`; either way it changed nothing. For 60
-     * seconds, `getDetails` of a refused replacement's `replacementOrderId` reads `rejected` with
-     * `symbolId` 0 and `"0"` placeholder terms: take its terms from the batch sent.
+     * seconds, `getDetails` of a refused replacement's `replacementOrderId` (or its new
+     * `clientOrderId`, if one was named) reads `rejected` with `symbolId` 0 and `"0"` placeholder
+     * terms: take its terms from the batch sent.
      */
     async batchReplace(
         input: BatchReplaceOrdersInput,
@@ -368,8 +402,9 @@ export class OrdersService {
      * replacement. Status is retained for 60 seconds from acceptance and is readable as soon as
      * `batchReplace` returns. A `ServiceUnavailableError` means the status is not established
      * yet: retry the same request within the window. A `ResourceNotFoundError` means no batch is
-     * retained under this ID (none was accepted, or the window ended), never that the replacement
-     * was rejected: reconcile the individual orders and never resubmit an accepted batch. An
+     * retained under this ID (none was accepted, the batch admitted no item, or the window ended),
+     * never that the replacement was rejected: reconcile the individual orders and never resubmit
+     * an accepted batch. An
      * item's `updatedTsNs` can be a later recovery time, so do not use it to identify a refusal.
      * For cancel-only AMENDED items, orderStatus describes oldOrderId and replacementOrderId is
      * undefined.
@@ -429,7 +464,7 @@ export class OrdersService {
 
     /**
      * Fetches one physical order and a bounded page of lineage executions through its generation.
-     * Pass nextPageToken as pageToken with the same orderId to continue; deduplicate transfers by txId.
+     * Pass nextPageToken as pageToken with the same orderId to continue; deduplicate transfers by (txId, accountCode, isDebit).
      * Set includeExecutionHistory to false for state-only polling, omitting limit and pageToken.
      * Execution pages are eventually consistent and need not reconcile with cumulative order quantities.
      * `executionsComplete` is true once the trades across every page add up to the filled quantity; while false, read again for the rest.

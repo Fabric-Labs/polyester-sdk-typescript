@@ -37,7 +37,9 @@ function rawExport(overrides: Record<string, unknown> = {}) {
         readyAt: ts(1_705_000_060),
         expiresAt: ts(1_705_604_860),
         failureReason: Proto.StatementExportFailureReason.UNSPECIFIED,
+        format: Proto.StatementExportFormat.CSV,
         type: Proto.StatementExportType.LEDGER,
+        reportingCurrency: "",
         ...overrides,
     };
 }
@@ -80,6 +82,8 @@ describe("StatementExportsService", () => {
         expect(result).toEqual({
             exportId: formatId(EXPORT_ID),
             type: "ledger",
+            format: "csv",
+            reportingCurrency: null,
             subaccountId: formatId(7n),
             startTime: 1_700_000_000_000,
             endTime: 1_710_000_000_000,
@@ -148,10 +152,37 @@ describe("StatementExportsService", () => {
         });
     });
 
-    it("keeps an export of a type this build doesn't know", async () => {
-        const { service } = serviceWith({ export: rawExport({ type: 99 }) });
+    it("creates a PDF account statement export with a reporting currency", async () => {
+        const { transport, service } = serviceWith({
+            export: rawExport({
+                type: Proto.StatementExportType.ACCOUNT_STATEMENT,
+                format: Proto.StatementExportFormat.PDF,
+                reportingCurrency: "USD",
+            }),
+        });
+        const result = await service.create({
+            ...createInput,
+            type: "account_statement",
+            format: "pdf",
+            reportingCurrency: "USD",
+        });
+        expect(transport.lastCall()?.message).toMatchObject({
+            type: Proto.StatementExportType.ACCOUNT_STATEMENT,
+            format: Proto.StatementExportFormat.PDF,
+            reportingCurrency: "USD",
+        });
+        expect(result).toMatchObject({
+            type: "account_statement",
+            format: "pdf",
+            reportingCurrency: "USD",
+        });
+    });
+
+    it("keeps an export of a type or format this build doesn't know", async () => {
+        const { service } = serviceWith({ export: rawExport({ type: 99, format: 99 }) });
         await expect(service.get({ exportId: formatId(EXPORT_ID) })).resolves.toMatchObject({
             type: "unspecified",
+            format: "unspecified",
         });
     });
 
@@ -237,6 +268,9 @@ describe("StatementExportsService", () => {
         ["an asset ID over uint32", { assetId: 2 ** 32 }],
         ["a missing type", { type: undefined }],
         ["an unknown type", { type: "trades" }],
+        ["an unknown format", { format: "xlsx" }],
+        ["PDF format with ledger type", { type: "ledger", format: "pdf" }],
+        ["PDF format with balances type", { type: "balances", format: "pdf" }],
     ])("rejects %s before sending", async (_name, overrides) => {
         const { transport, service } = serviceWith({});
         await expect(

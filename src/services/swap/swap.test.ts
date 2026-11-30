@@ -17,6 +17,7 @@ import { toU128 } from "../../utils/u128.js";
 import type { SubaccountResolver } from "../subaccount-resolver.js";
 import { SwapExecutionSchema } from "./swap.schemas.js";
 import { SwapService } from "./swap.js";
+import { isSwapNewer } from "./swap-version.js";
 import {
     SWAP_TWAP_MAX_DURATION_MS,
     SWAP_TWAP_MIN_DURATION_MS,
@@ -342,6 +343,8 @@ describe("SwapService", () => {
                     slice: 0,
                 },
             ],
+            ordersTruncated: false,
+            version: "0",
             createdAt: 1_700_000_001_000,
             execution: { type: "market" },
             intermediateAssetId: null,
@@ -547,6 +550,12 @@ describe("SwapService", () => {
             { service: "swap", code: "SWAP_NOT_CANCELABLE" },
         ],
         [
+            Code.ResourceExhausted,
+            { code: Proto.ErrorCode.OPEN_SWAP_LIMIT, maxOpenSwaps: 50 },
+            PreconditionFailedError,
+            { service: "swap", code: "OPEN_SWAP_LIMIT", maxOpenSwaps: 50 },
+        ],
+        [
             Code.Unavailable,
             { code: Proto.ErrorCode.SERVICE_UNAVAILABLE },
             ServiceUnavailableError,
@@ -559,6 +568,103 @@ describe("SwapService", () => {
         const rejected = service.create(createInput);
         await expect(rejected).rejects.toBeInstanceOf(type);
         await expect(rejected).rejects.toMatchObject({ detail: mapped });
+    });
+
+    it("maps OPEN_SWAP_LIMIT to a non-retryable PreconditionFailedError with maxOpenSwaps", async () => {
+        const service = new SwapService({
+            authApi: createErrorMappingTransport(
+                rejectingUnaryTransport(
+                    errorWith(Code.ResourceExhausted, {
+                        code: Proto.ErrorCode.OPEN_SWAP_LIMIT,
+                        maxOpenSwaps: 50,
+                    }),
+                ),
+            ),
+        });
+        const rejected = service.create(createInput);
+        await expect(rejected).rejects.toBeInstanceOf(PreconditionFailedError);
+        await expect(rejected).rejects.toMatchObject({
+            retryable: false,
+            detail: { service: "swap", code: "OPEN_SWAP_LIMIT", maxOpenSwaps: 50 },
+        });
+    });
+
+    it("exposes ordersTruncated, JSON-serializable decimal version, and isSwapNewer", async () => {
+        const transport = unaryTransport({
+            swap: rawSwap({ ordersTruncated: true, version: 12n }),
+        });
+        const service = new SwapService({ authApi: transport.transport });
+        const swap = await service.get({ swapId: formatId(77n) });
+        expect(swap.ordersTruncated).toBe(true);
+        expect(swap.version).toBe("12");
+        expect(() => JSON.stringify(swap)).not.toThrow();
+        expect(isSwapNewer({ swapId: swap.swapId, version: "13" }, swap)).toBe(true);
+        expect(isSwapNewer({ swapId: swap.swapId, version: "100" }, swap)).toBe(true);
+        expect(isSwapNewer({ swapId: swap.swapId, version: "12" }, swap)).toBe(false);
+        expect(isSwapNewer({ swapId: swap.swapId, version: "9" }, swap)).toBe(false);
+        expect(isSwapNewer({ swapId: formatId(78n), version: "99" }, swap)).toBe(false);
+    });
+
+    it("lists a swap's orders newest first with pagination and validates limits", async () => {
+        const transport = unaryTransport({
+            orders: [
+                create(Proto.SwapOrderSchema, {
+                    orderId: 91n,
+                    symbolId: 9,
+                    side: Proto.Side.SELL,
+                    leg: 0,
+                    status: Proto.SwapOrderStatus.PLACED,
+                    limitPriceTicks: 245_500_000_000n,
+                    spentE18: toU128(E18 / 4n),
+                    receivedE18: toU128(62n * 10n ** 15n),
+                    feeE18: toU128(10n ** 14n),
+                    slice: 55,
+                }),
+            ],
+            nextPageToken: "older-page",
+        });
+        const service = new SwapService({ authApi: transport.transport });
+        const page = await service.listOrders({
+            swapId: formatId(77n),
+            limit: 200,
+            pageToken: " tok ",
+        });
+
+        expect(transport.lastCall()?.method.name).toBe("ListSwapOrders");
+        expect(transport.lastCall()?.message).toEqual({
+            swapId: 77n,
+            limit: 200,
+            pageToken: "tok",
+        });
+        expect(page).toEqual({
+            orders: [
+                {
+                    orderId: formatId(91n),
+                    symbolId: 9,
+                    side: "sell",
+                    leg: 0,
+                    status: "placed",
+                    limitPrice: "245.5",
+                    spent: "0.25",
+                    received: "0.062",
+                    fee: "0.0001",
+                    slice: 55,
+                },
+            ],
+            nextPageToken: "older-page",
+        });
+
+        await service.listOrders({ swapId: formatId(77n), limit: 0 });
+        expect(transport.lastCall()?.message).toEqual({ swapId: 77n, limit: 0 });
+
+        await expect(
+            service.listOrders({ swapId: formatId(77n), limit: 201 }),
+        ).rejects.toBeInstanceOf(ValidationError);
+        await expect(
+            service.listOrders({ swapId: formatId(77n), limit: -1 }),
+        ).rejects.toBeInstanceOf(ValidationError);
+        await expect(service.listOrders({ swapId: "" })).rejects.toBeInstanceOf(ValidationError);
+        expect(transport.calls).toHaveLength(2);
     });
 });
 
