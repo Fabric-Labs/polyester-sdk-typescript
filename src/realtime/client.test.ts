@@ -364,6 +364,40 @@ describe("RealtimeClient", () => {
         });
     });
 
+    it("reports blocked localStorage through onError instead of throwing from subscribe", async () => {
+        // Chrome with site data blocked throws on any localStorage read; Centrifuge reads it in its constructor.
+        const denied = new DOMException("Access is denied for this document.", "SecurityError");
+        Object.defineProperty(globalThis, "localStorage", {
+            configurable: true,
+            get() {
+                throw denied;
+            },
+        });
+        try {
+            vi.stubGlobal("WebSocket", JsonReplyWebSocket);
+            const Centrifuge = createTrackedRealCentrifugeCtor();
+            __setRealtimeCentrifugeLoaderForTests(async () => ({ Centrifuge }) as never);
+            // Already loaded, so subscribe() takes the synchronous attach path.
+            __setRealtimeCentrifugeForTests(Centrifuge as never);
+            const onError = vi.fn();
+
+            expect(() =>
+                createPublicRealtimeClient().subscribe("public:book", {
+                    onPublication: () => {},
+                    onError,
+                }),
+            ).not.toThrow();
+
+            await vi.waitFor(() => expect(onError).toHaveBeenCalledOnce());
+            expect(onError.mock.calls[0]?.[0]).toMatchObject({
+                type: "transport_load",
+                error: denied,
+            });
+        } finally {
+            delete (globalThis as { localStorage?: unknown }).localStorage;
+        }
+    });
+
     it("reports missing authentication through onError without throwing", async () => {
         const client = createPublicRealtimeClient();
         const onError = vi.fn();
