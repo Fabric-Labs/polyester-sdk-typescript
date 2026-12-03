@@ -317,7 +317,10 @@ export const HeatmapDeltaBucketSchema: GenMessage<HeatmapDeltaBucket> = /*@__PUR
  * Finalized buckets are delivered at least once: the same finalized payload
  * can arrive more than once, for example after a service restart; keep the
  * highest book_seq_end per ts_sec. Updates of a bucket still open are best
- * effort; a later update or the final payload supersedes them. A market's
+ * effort; a later update or the final payload supersedes them. At an equal
+ * book_seq_end, the final payload supersedes an update of the same ts_sec.
+ * A bucket's final payload can arrive after an update of a newer bucket:
+ * keep buckets per ts_sec, not only the newest one. A market's
  * buckets are published here only once the service projects the market
  * live: a bucket that holds only earlier updates is history, available
  * through GetOrderbookHeatmap and never published live.

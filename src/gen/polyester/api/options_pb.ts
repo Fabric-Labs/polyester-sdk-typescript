@@ -4,14 +4,14 @@
 
 import type { GenEnum, GenExtension, GenFile } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, extDesc, fileDesc } from "@bufbuild/protobuf/codegenv2";
-import type { MethodOptions, ServiceOptions } from "@bufbuild/protobuf/wkt";
+import type { EnumValueOptions, FieldOptions, MethodOptions, ServiceOptions } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_descriptor } from "@bufbuild/protobuf/wkt";
 
 /**
  * Describes the file polyester/api/options.proto.
  */
 export const file_polyester_api_options: GenFile = /*@__PURE__*/
-  fileDesc("Chtwb2x5ZXN0ZXIvYXBpL29wdGlvbnMucHJvdG8SDXBvbHllc3Rlci5hcGkqYQoOTUZBUmVxdWlyZW1lbnQSEwoPTUZBX1VOU1BFQ0lGSUVEEAASDgoKTUZBX1JFQ0VOVBABEhUKEU1GQV9GUkVTSF9TVEVQX1VQEAISEwoPTUZBX0NPTkRJVElPTkFMEAMqcwoUQXV0aGVudGljYXRpb25NZXRob2QSFAoQQVVUSF9VTlNQRUNJRklFRBAAEhEKDVNFU1NJT05fVE9LRU4QARILCgdBUElfS0VZEAISEgoOQlJPS0VSX0FQSV9LRVkQAxIRCg1BRE1JTl9BUElfS0VZEAQ6OAoGcHVibGljEh4uZ29vZ2xlLnByb3RvYnVmLk1ldGhvZE9wdGlvbnMY0YYDIAEoCFIGcHVibGljOjgKBmhpZGRlbhIeLmdvb2dsZS5wcm90b2J1Zi5NZXRob2RPcHRpb25zGNKGAyABKAhSBmhpZGRlbjpoCg9tZmFfcmVxdWlyZW1lbnQSHi5nb29nbGUucHJvdG9idWYuTWV0aG9kT3B0aW9ucxjThgMgASgOMh0ucG9seWVzdGVyLmFwaS5NRkFSZXF1aXJlbWVudFIObWZhUmVxdWlyZW1lbnQ6fAoWYXV0aGVudGljYXRpb25fbWV0aG9kcxIeLmdvb2dsZS5wcm90b2J1Zi5NZXRob2RPcHRpb25zGNSGAyADKA4yIy5wb2x5ZXN0ZXIuYXBpLkF1dGhlbnRpY2F0aW9uTWV0aG9kUhVhdXRoZW50aWNhdGlvbk1ldGhvZHM6QQoLZXJyb3JfY29kZXMSHi5nb29nbGUucHJvdG9idWYuTWV0aG9kT3B0aW9ucxjVhgMgAygJUgplcnJvckNvZGVzOkAKCmRvY3NfZ3JvdXASHy5nb29nbGUucHJvdG9idWYuU2VydmljZU9wdGlvbnMY0YYDIAEoCVIJZG9jc0dyb3VwQkpaSGdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vcG9seWVzdGVyL2FwaTtwb2x5ZXN0ZXJhcGl2MWIGcHJvdG8z", [file_google_protobuf_descriptor]);
+  fileDesc("Chtwb2x5ZXN0ZXIvYXBpL29wdGlvbnMucHJvdG8SDXBvbHllc3Rlci5hcGkqYQoOTUZBUmVxdWlyZW1lbnQSEwoPTUZBX1VOU1BFQ0lGSUVEEAASDgoKTUZBX1JFQ0VOVBABEhUKEU1GQV9GUkVTSF9TVEVQX1VQEAISEwoPTUZBX0NPTkRJVElPTkFMEAMqcwoUQXV0aGVudGljYXRpb25NZXRob2QSFAoQQVVUSF9VTlNQRUNJRklFRBAAEhEKDVNFU1NJT05fVE9LRU4QARILCgdBUElfS0VZEAISEgoOQlJPS0VSX0FQSV9LRVkQAxIRCg1BRE1JTl9BUElfS0VZEAQqiAkKBklkS2luZBIXChNJRF9LSU5EX1VOU1BFQ0lGSUVEEAASFQoPSURfS0lORF9BQ0NPVU5UEAEaABITCg1JRF9LSU5EX09SREVSEAIaABIVCg9JRF9LSU5EX1RSSUdHRVIQAxoAEhgKEklEX0tJTkRfT1JERVJfTElTVBAEGgASGwoVSURfS0lORF9CQVRDSF9SRVFVRVNUEAUaABIWChBJRF9LSU5EX1RSQU5TRkVSEAYaABIdChdJRF9LSU5EX0RVU1RfQ09OVkVSU0lPThAHGgASFAoOSURfS0lORF9QT0xJQ1kQCBoAEhQKDklEX0tJTkRfSU5WSVRFEAkaABIgChpJRF9LSU5EX0FERFJFU1NfQk9PS19FTlRSWRAKGgASHgoYSURfS0lORF9BRERSRVNTX0JPT0tfVEFHEAsaABIaChRJRF9LSU5EX0NPVU5URVJQQVJUWRAMGgASHQoXSURfS0lORF9XSElURUxJU1RfRU5UUlkQDRoAEhgKEklEX0tJTkRfUVVJQ0tfU1dBUBAOGgASEgoMSURfS0lORF9TV0FQEA8aABIeChhJRF9LSU5EX1JFRkVSUkFMX1BBUlRORVIQEBoAEh8KGUlEX0tJTkRfQVVUT19XSVRIRFJBV19SVU4QERoAEhgKEklEX0tJTkRfRkVFX0NSRURJVBASGgASHgoYSURfS0lORF9BTExPV0xJU1RfQ0hBTkdFEBMaABIZChNJRF9LSU5EX1BSSUNFX0FMRVJUEBQaABIaChRJRF9LSU5EX05PVElGSUNBVElPThAVGgASGgoUSURfS0lORF9TVEFUVVNfRVZFTlQQFhoAEh4KGElEX0tJTkRfQ0hBTkdFTE9HX0NIQU5HRRAXGgASHgoYSURfS0lORF9TVEFURU1FTlRfRVhQT1JUEBgaABIbChVJRF9LSU5EX0NPTk5FQ1RFRF9BUFAQGRoAEhYKEElEX0tJTkRfU1RSQVRFR1kQGhoAEhYKEElEX0tJTkRfUFJPUE9TQUwQGxoAEhYKEElEX0tJTkRfQkFDS1RFU1QQHBoAEhEKC0lEX0tJTkRfQk9UEB0aABIVCg9JRF9LSU5EX0xJU1RJTkcQHhoAEhoKFElEX0tJTkRfRlVORFNfUkVUVVJOEB8aABIaChRJRF9LSU5EX0NPTlZFUlNBVElPThAgGgASFQoPSURfS0lORF9NRVNTQUdFECEaABIbChVJRF9LSU5EX0FTU0lTVEFOVF9SVU4QIhoAEhYKEElEX0tJTkRfQVBQUk9WQUwQIxoAEhQKDklEX0tJTkRfTUVNT1JZECQaABITCg1JRF9LSU5EX0lNQUdFECUaABITCg1JRF9LSU5EX1NFVFVQECYaABISCgxJRF9LSU5EX0ZMT1cQJxoAEhUKD0lEX0tJTkRfQVBJX0tFWRAoGgASGAoSSURfS0lORF9EVVNUX1FVT1RFECkaABIcChZJRF9LSU5EX1dJVEhEUkFXX0JBVENIECoaABIZChNJRF9LSU5EX0RBSUxZX0NMQUlNECsaADo4CgZwdWJsaWMSHi5nb29nbGUucHJvdG9idWYuTWV0aG9kT3B0aW9ucxjRhgMgASgIUgZwdWJsaWM6OAoGaGlkZGVuEh4uZ29vZ2xlLnByb3RvYnVmLk1ldGhvZE9wdGlvbnMY0oYDIAEoCFIGaGlkZGVuOmgKD21mYV9yZXF1aXJlbWVudBIeLmdvb2dsZS5wcm90b2J1Zi5NZXRob2RPcHRpb25zGNOGAyABKA4yHS5wb2x5ZXN0ZXIuYXBpLk1GQVJlcXVpcmVtZW50Ug5tZmFSZXF1aXJlbWVudDp8ChZhdXRoZW50aWNhdGlvbl9tZXRob2RzEh4uZ29vZ2xlLnByb3RvYnVmLk1ldGhvZE9wdGlvbnMY1IYDIAMoDjIjLnBvbHllc3Rlci5hcGkuQXV0aGVudGljYXRpb25NZXRob2RSFWF1dGhlbnRpY2F0aW9uTWV0aG9kczpBCgtlcnJvcl9jb2RlcxIeLmdvb2dsZS5wcm90b2J1Zi5NZXRob2RPcHRpb25zGNWGAyADKAlSCmVycm9yQ29kZXM6QAoKZG9jc19ncm91cBIfLmdvb2dsZS5wcm90b2J1Zi5TZXJ2aWNlT3B0aW9ucxjRhgMgASgJUglkb2NzR3JvdXA6QAoJaWRfcHJlZml4EiEuZ29vZ2xlLnByb3RvYnVmLkVudW1WYWx1ZU9wdGlvbnMY0YYDIAEoCVIIaWRQcmVmaXg6TwoHaWRfa2luZBIdLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE9wdGlvbnMY0YYDIAEoDjIVLnBvbHllc3Rlci5hcGkuSWRLaW5kUgZpZEtpbmRCSlpIZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9wb2x5ZXN0ZXIvYXBpO3BvbHllc3RlcmFwaXYxYgZwcm90bzM=", [file_google_protobuf_descriptor]);
 
 /**
  * MFARequirement describes the interactive MFA assurance documented for an RPC.
@@ -107,6 +107,327 @@ export const AuthenticationMethodSchema: GenEnum<AuthenticationMethod> = /*@__PU
   enumDesc(file_polyester_api_options, 1);
 
 /**
+ * IdKind identifies the resource named by a public ID field.
+ *
+ * @generated from enum polyester.api.IdKind
+ */
+export enum IdKind {
+  /**
+   * The field has no public ID kind.
+   *
+   * @generated from enum value: ID_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Root account or subaccount identifier.
+   *
+   * @generated from enum value: ID_KIND_ACCOUNT = 1;
+   */
+  ACCOUNT = 1,
+
+  /**
+   * Order or order lineage identifier.
+   *
+   * @generated from enum value: ID_KIND_ORDER = 2;
+   */
+  ORDER = 2,
+
+  /**
+   * Trigger identifier.
+   *
+   * @generated from enum value: ID_KIND_TRIGGER = 3;
+   */
+  TRIGGER = 3,
+
+  /**
+   * Order list identifier.
+   *
+   * @generated from enum value: ID_KIND_ORDER_LIST = 4;
+   */
+  ORDER_LIST = 4,
+
+  /**
+   * Batch request identifier.
+   *
+   * @generated from enum value: ID_KIND_BATCH_REQUEST = 5;
+   */
+  BATCH_REQUEST = 5,
+
+  /**
+   * Unsigned 128-bit transfer identifier, carried as decimal text.
+   *
+   * @generated from enum value: ID_KIND_TRANSFER = 6;
+   */
+  TRANSFER = 6,
+
+  /**
+   * Unsigned 128-bit dust conversion identifier, carried as decimal text.
+   *
+   * @generated from enum value: ID_KIND_DUST_CONVERSION = 7;
+   */
+  DUST_CONVERSION = 7,
+
+  /**
+   * API key policy or subaccount policy identifier.
+   *
+   * @generated from enum value: ID_KIND_POLICY = 8;
+   */
+  POLICY = 8,
+
+  /**
+   * Invite identifier.
+   *
+   * @generated from enum value: ID_KIND_INVITE = 9;
+   */
+  INVITE = 9,
+
+  /**
+   * Address book entry identifier.
+   *
+   * @generated from enum value: ID_KIND_ADDRESS_BOOK_ENTRY = 10;
+   */
+  ADDRESS_BOOK_ENTRY = 10,
+
+  /**
+   * Address book tag identifier.
+   *
+   * @generated from enum value: ID_KIND_ADDRESS_BOOK_TAG = 11;
+   */
+  ADDRESS_BOOK_TAG = 11,
+
+  /**
+   * Counterparty identifier.
+   *
+   * @generated from enum value: ID_KIND_COUNTERPARTY = 12;
+   */
+  COUNTERPARTY = 12,
+
+  /**
+   * Whitelist entry identifier.
+   *
+   * @generated from enum value: ID_KIND_WHITELIST_ENTRY = 13;
+   */
+  WHITELIST_ENTRY = 13,
+
+  /**
+   * QuickSwap identifier.
+   *
+   * @generated from enum value: ID_KIND_QUICK_SWAP = 14;
+   */
+  QUICK_SWAP = 14,
+
+  /**
+   * Swap identifier.
+   *
+   * @generated from enum value: ID_KIND_SWAP = 15;
+   */
+  SWAP = 15,
+
+  /**
+   * Referral partner identifier.
+   *
+   * @generated from enum value: ID_KIND_REFERRAL_PARTNER = 16;
+   */
+  REFERRAL_PARTNER = 16,
+
+  /**
+   * Auto-withdraw payout run identifier.
+   *
+   * @generated from enum value: ID_KIND_AUTO_WITHDRAW_RUN = 17;
+   */
+  AUTO_WITHDRAW_RUN = 17,
+
+  /**
+   * Fee credit identifier.
+   *
+   * @generated from enum value: ID_KIND_FEE_CREDIT = 18;
+   */
+  FEE_CREDIT = 18,
+
+  /**
+   * Allowlist change identifier.
+   *
+   * @generated from enum value: ID_KIND_ALLOWLIST_CHANGE = 19;
+   */
+  ALLOWLIST_CHANGE = 19,
+
+  /**
+   * Price alert identifier.
+   *
+   * @generated from enum value: ID_KIND_PRICE_ALERT = 20;
+   */
+  PRICE_ALERT = 20,
+
+  /**
+   * Notification identifier.
+   *
+   * @generated from enum value: ID_KIND_NOTIFICATION = 21;
+   */
+  NOTIFICATION = 21,
+
+  /**
+   * Status event identifier.
+   *
+   * @generated from enum value: ID_KIND_STATUS_EVENT = 22;
+   */
+  STATUS_EVENT = 22,
+
+  /**
+   * Changelog change identifier.
+   *
+   * @generated from enum value: ID_KIND_CHANGELOG_CHANGE = 23;
+   */
+  CHANGELOG_CHANGE = 23,
+
+  /**
+   * Statement export identifier.
+   *
+   * @generated from enum value: ID_KIND_STATEMENT_EXPORT = 24;
+   */
+  STATEMENT_EXPORT = 24,
+
+  /**
+   * Connected app identifier.
+   *
+   * @generated from enum value: ID_KIND_CONNECTED_APP = 25;
+   */
+  CONNECTED_APP = 25,
+
+  /**
+   * Strategy identifier.
+   *
+   * @generated from enum value: ID_KIND_STRATEGY = 26;
+   */
+  STRATEGY = 26,
+
+  /**
+   * Proposal identifier.
+   *
+   * @generated from enum value: ID_KIND_PROPOSAL = 27;
+   */
+  PROPOSAL = 27,
+
+  /**
+   * Backtest identifier.
+   *
+   * @generated from enum value: ID_KIND_BACKTEST = 28;
+   */
+  BACKTEST = 28,
+
+  /**
+   * Bot identifier.
+   *
+   * @generated from enum value: ID_KIND_BOT = 29;
+   */
+  BOT = 29,
+
+  /**
+   * Listing identifier.
+   *
+   * @generated from enum value: ID_KIND_LISTING = 30;
+   */
+  LISTING = 30,
+
+  /**
+   * Funds return identifier.
+   *
+   * @generated from enum value: ID_KIND_FUNDS_RETURN = 31;
+   */
+  FUNDS_RETURN = 31,
+
+  /**
+   * Conversation identifier.
+   *
+   * @generated from enum value: ID_KIND_CONVERSATION = 32;
+   */
+  CONVERSATION = 32,
+
+  /**
+   * Message identifier.
+   *
+   * @generated from enum value: ID_KIND_MESSAGE = 33;
+   */
+  MESSAGE = 33,
+
+  /**
+   * Assistant run identifier.
+   *
+   * @generated from enum value: ID_KIND_ASSISTANT_RUN = 34;
+   */
+  ASSISTANT_RUN = 34,
+
+  /**
+   * Approval identifier.
+   *
+   * @generated from enum value: ID_KIND_APPROVAL = 35;
+   */
+  APPROVAL = 35,
+
+  /**
+   * Memory identifier.
+   *
+   * @generated from enum value: ID_KIND_MEMORY = 36;
+   */
+  MEMORY = 36,
+
+  /**
+   * Image identifier.
+   *
+   * @generated from enum value: ID_KIND_IMAGE = 37;
+   */
+  IMAGE = 37,
+
+  /**
+   * Setup identifier.
+   *
+   * @generated from enum value: ID_KIND_SETUP = 38;
+   */
+  SETUP = 38,
+
+  /**
+   * Lifecycle flow identifier, already carried as flow_ followed by base58.
+   *
+   * @generated from enum value: ID_KIND_FLOW = 39;
+   */
+  FLOW = 39,
+
+  /**
+   * Public identifier of an API key, carried as ak_ followed by 32 lowercase hex digits.
+   *
+   * @generated from enum value: ID_KIND_API_KEY = 40;
+   */
+  API_KEY = 40,
+
+  /**
+   * Dust quote identifier, carried as dq_ followed by 32 lowercase hex digits.
+   *
+   * @generated from enum value: ID_KIND_DUST_QUOTE = 41;
+   */
+  DUST_QUOTE = 41,
+
+  /**
+   * Withdrawal batch identifier, carried as twb_ followed by 32 lowercase hex digits.
+   *
+   * @generated from enum value: ID_KIND_WITHDRAW_BATCH = 42;
+   */
+  WITHDRAW_BATCH = 42,
+
+  /**
+   * Daily claim identifier, carried as dcl_ followed by 32 lowercase hex digits.
+   *
+   * @generated from enum value: ID_KIND_DAILY_CLAIM = 43;
+   */
+  DAILY_CLAIM = 43,
+}
+
+/**
+ * Describes the enum polyester.api.IdKind.
+ */
+export const IdKindSchema: GenEnum<IdKind> = /*@__PURE__*/
+  enumDesc(file_polyester_api_options, 2);
+
+/**
  * When true, this RPC is publicly accessible (no auth required).
  *
  * @generated from extension: bool public = 50001;
@@ -161,4 +482,20 @@ export const error_codes: GenExtension<MethodOptions, string[]> = /*@__PURE__*/
  */
 export const docs_group: GenExtension<ServiceOptions, string> = /*@__PURE__*/
   extDesc(file_polyester_api_options, 5);
+
+/**
+ * Lowercase text prefix for this kind, excluding the separating underscore.
+ *
+ * @generated from extension: string id_prefix = 50001;
+ */
+export const id_prefix: GenExtension<EnumValueOptions, string> = /*@__PURE__*/
+  extDesc(file_polyester_api_options, 6);
+
+/**
+ * Resource identified by the value or by each element of a repeated field.
+ *
+ * @generated from extension: polyester.api.IdKind id_kind = 50001;
+ */
+export const id_kind: GenExtension<FieldOptions, IdKind> = /*@__PURE__*/
+  extDesc(file_polyester_api_options, 7);
 

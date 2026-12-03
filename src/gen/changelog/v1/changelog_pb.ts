@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file changelog/v1/changelog.proto.
  */
 export const file_changelog_v1_changelog: GenFile = /*@__PURE__*/
-  fileDesc("ChxjaGFuZ2Vsb2cvdjEvY2hhbmdlbG9nLnByb3RvEgxjaGFuZ2Vsb2cudjEicAoRRW52aXJvbm1lbnRTdGF0dXMSLgoLZW52aXJvbm1lbnQYASABKA4yGS5jaGFuZ2Vsb2cudjEuRW52aXJvbm1lbnQSKwoHbGl2ZV9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAipgEKD0NoYW5nZUV4Y2VwdGlvbhIuCgtlbnZpcm9ubWVudBgBIAEoDjIZLmNoYW5nZWxvZy52MS5FbnZpcm9ubWVudBI2CgxhdmFpbGFiaWxpdHkYAiABKA4yIC5jaGFuZ2Vsb2cudjEuQ2hhbmdlQXZhaWxhYmlsaXR5EisKB2xpdmVfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIuoCCgZDaGFuZ2USCgoCaWQYASABKAYSDQoFdGl0bGUYAiABKAkSDwoHc3VtbWFyeRgDIAEoCRIUCgdkZXRhaWxzGAQgASgJSACIAQESLgoIY2F0ZWdvcnkYBSABKA4yHC5jaGFuZ2Vsb2cudjEuQ2hhbmdlQ2F0ZWdvcnkSFwoPYWN0aW9uX3JlcXVpcmVkGAYgASgIEh8KEm1pZ3JhdGlvbl9ndWlkYW5jZRgHIAEoCUgBiAEBEikKCWF1ZGllbmNlcxgIIAMoDjIWLmNoYW5nZWxvZy52MS5BdWRpZW5jZRInCghzdXJmYWNlcxgJIAMoDjIVLmNoYW5nZWxvZy52MS5TdXJmYWNlEj0KFmVudmlyb25tZW50X2V4Y2VwdGlvbnMYCiADKAsyHS5jaGFuZ2Vsb2cudjEuQ2hhbmdlRXhjZXB0aW9uQgoKCF9kZXRhaWxzQhUKE19taWdyYXRpb25fZ3VpZGFuY2UiiwEKB1NlY3Rpb24SDwoHaGVhZGluZxgBIAEoCRIUCgdzdW1tYXJ5GAIgASgJSACIAQESJQoHY2hhbmdlcxgDIAMoCzIULmNoYW5nZWxvZy52MS5DaGFuZ2USJgoHc3VyZmFjZRgEIAEoDjIVLmNoYW5nZWxvZy52MS5TdXJmYWNlQgoKCF9zdW1tYXJ5IrEECgtQb3N0U3VtbWFyeRIMCgRzbHVnGAEgASgJEg0KBXRpdGxlGAIgASgJEhQKDGludHJvZHVjdGlvbhgDIAEoCRIwCgxwdWJsaXNoZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjMKD2NvdmVyYWdlX2N1dG9mZhgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFAoMY2hhbmdlX2NvdW50GAYgASgNEh0KFWJyZWFraW5nX2NoYW5nZV9jb3VudBgHIAEoDRIdChVhY3Rpb25fcmVxdWlyZWRfY291bnQYCCABKA0SGQoRbmV3X2ZlYXR1cmVfY291bnQYCSABKA0SGQoRaW1wcm92ZW1lbnRfY291bnQYCiABKA0SFQoNYnVnX2ZpeF9jb3VudBgLIAEoDRIuCgp1cGRhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghyZXZpc2lvbhgNIAEoDRIcCg9yZWxlYXNlX3ZlcnNpb24YDiABKAlIAIgBARI1CgxlbnZpcm9ubWVudHMYDyADKAsyHy5jaGFuZ2Vsb2cudjEuRW52aXJvbm1lbnRTdGF0dXMSIgoVZGVwbG95bWVudF9ncm91cF9zbHVnGBAgASgJSAGIAQFCEgoQX3JlbGVhc2VfdmVyc2lvbkIYChZfZGVwbG95bWVudF9ncm91cF9zbHVnIlsKBFBvc3QSKgoHc3VtbWFyeRgBIAEoCzIZLmNoYW5nZWxvZy52MS5Qb3N0U3VtbWFyeRInCghzZWN0aW9ucxgCIAMoCzIVLmNoYW5nZWxvZy52MS5TZWN0aW9uIjkKEExpc3RQb3N0c1JlcXVlc3QSDwoFbGltaXQYASABKA1CABIUCgpwYWdlX3Rva2VuGAIgASgJQgAiVgoRTGlzdFBvc3RzUmVzcG9uc2USKAoFcG9zdHMYASADKAsyGS5jaGFuZ2Vsb2cudjEuUG9zdFN1bW1hcnkSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIiAKDkdldFBvc3RSZXF1ZXN0Eg4KBHNsdWcYASABKAlCACIzCg9HZXRQb3N0UmVzcG9uc2USIAoEcG9zdBgBIAEoCzISLmNoYW5nZWxvZy52MS5Qb3N0IpsDChJMaXN0Q2hhbmdlc1JlcXVlc3QSMgoKY2F0ZWdvcmllcxgBIAMoDjIcLmNoYW5nZWxvZy52MS5DaGFuZ2VDYXRlZ29yeUIAEhwKD2FjdGlvbl9yZXF1aXJlZBgCIAEoCEgAiAEBEikKCHN1cmZhY2VzGAMgAygOMhUuY2hhbmdlbG9nLnYxLlN1cmZhY2VCABIrCglhdWRpZW5jZXMYBCADKA4yFi5jaGFuZ2Vsb2cudjEuQXVkaWVuY2VCABIuCgpzdGFydF90aW1lGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghlbmRfdGltZRgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoJcG9zdF9zbHVnGAcgASgJQgASKwoEc29ydBgIIAEoDjIbLmNoYW5nZWxvZy52MS5Tb3J0RGlyZWN0aW9uQgASDwoFbGltaXQYCSABKA1CABIUCgpwYWdlX3Rva2VuGAogASgJQgA6AEISChBfYWN0aW9uX3JlcXVpcmVkIpEBCgtDaGFuZ2VFbnRyeRIkCgZjaGFuZ2UYASABKAsyFC5jaGFuZ2Vsb2cudjEuQ2hhbmdlEhEKCXBvc3Rfc2x1ZxgCIAEoCRIwCgxwdWJsaXNoZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhcKD3NlY3Rpb25faGVhZGluZxgEIAEoCSJaChNMaXN0Q2hhbmdlc1Jlc3BvbnNlEioKB2NoYW5nZXMYASADKAsyGS5jaGFuZ2Vsb2cudjEuQ2hhbmdlRW50cnkSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIr8BChNEZXBsb3ltZW50R3JvdXBQb3N0EgwKBHNsdWcYASABKAkSFwoPcmVsZWFzZV92ZXJzaW9uGAIgASgJEg0KBXRpdGxlGAMgASgJEjAKDHB1Ymxpc2hlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEAoIcmV2aXNpb24YBSABKA0SLgoKdXBkYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi0gIKFkRlcGxveW1lbnRHcm91cFN1bW1hcnkSDAoEc2x1ZxgBIAEoCRIuCgtlbnZpcm9ubWVudBgCIAEoDjIZLmNoYW5nZWxvZy52MS5FbnZpcm9ubWVudBIvCgtvY2N1cnJlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFwoPcmVsZWFzZV92ZXJzaW9uGAQgASgJEhgKC3JlbGVhc2VfdGFnGAUgASgJSACIAQESJQoYcHJldmlvdXNfcmVsZWFzZV92ZXJzaW9uGAYgASgJSAGIAQESEAoIdmVyc2lvbnMYByADKAkSMAoFcG9zdHMYCCADKAsyIS5jaGFuZ2Vsb2cudjEuRGVwbG95bWVudEdyb3VwUG9zdEIOCgxfcmVsZWFzZV90YWdCGwoZX3ByZXZpb3VzX3JlbGVhc2VfdmVyc2lvbiJsChhEZXBsb3ltZW50R3JvdXBBdHRlbnRpb24SEQoJcG9zdF9zbHVnGAEgASgJEhcKD3JlbGVhc2VfdmVyc2lvbhgCIAEoCRIkCgZjaGFuZ2UYAyABKAsyFC5jaGFuZ2Vsb2cudjEuQ2hhbmdlIlQKGERlcGxveW1lbnRHcm91cEhpZ2hsaWdodBIRCglwb3N0X3NsdWcYASABKAkSFwoPcmVsZWFzZV92ZXJzaW9uGAIgASgJEgwKBHRleHQYAyABKAkivwEKD0RlcGxveW1lbnRHcm91cBI1CgdzdW1tYXJ5GAEgASgLMiQuY2hhbmdlbG9nLnYxLkRlcGxveW1lbnRHcm91cFN1bW1hcnkSOQoJYXR0ZW50aW9uGAIgAygLMiYuY2hhbmdlbG9nLnYxLkRlcGxveW1lbnRHcm91cEF0dGVudGlvbhI6CgpoaWdobGlnaHRzGAMgAygLMiYuY2hhbmdlbG9nLnYxLkRlcGxveW1lbnRHcm91cEhpZ2hsaWdodCJEChtMaXN0RGVwbG95bWVudEdyb3Vwc1JlcXVlc3QSDwoFbGltaXQYASABKA1CABIUCgpwYWdlX3Rva2VuGAIgASgJQgAibQocTGlzdERlcGxveW1lbnRHcm91cHNSZXNwb25zZRI0CgZncm91cHMYASADKAsyJC5jaGFuZ2Vsb2cudjEuRGVwbG95bWVudEdyb3VwU3VtbWFyeRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiKwoZR2V0RGVwbG95bWVudEdyb3VwUmVxdWVzdBIOCgRzbHVnGAEgASgJQgAiSgoaR2V0RGVwbG95bWVudEdyb3VwUmVzcG9uc2USLAoFZ3JvdXAYASABKAsyHS5jaGFuZ2Vsb2cudjEuRGVwbG95bWVudEdyb3VwKm4KDkNoYW5nZUNhdGVnb3J5EhgKFENBVEVHT1JZX1VOU1BFQ0lGSUVEEAASEwoPQlJFQUtJTkdfQ0hBTkdFEAESDwoLTkVXX0ZFQVRVUkUQAhIPCgtJTVBST1ZFTUVOVBADEgsKB0JVR19GSVgQBCpjCghBdWRpZW5jZRIYChRBVURJRU5DRV9VTlNQRUNJRklFRBAAEg0KCUFMTF9VU0VSUxABEgsKB1RSQURFUlMQAhIRCg1NQVJLRVRfTUFLRVJTEAMSDgoKREVWRUxPUEVSUxAEKtABCgdTdXJmYWNlEhcKE1NVUkZBQ0VfVU5TUEVDSUZJRUQQABILCgdUUkFESU5HEAESCwoHRlVORElORxACEgwKCEFDQ09VTlRTEAMSBwoDQVBJEAQSDAoIRVhQTE9SRVIQBRIRCg1ET0NVTUVOVEFUSU9OEAYSDAoIUExBVEZPUk0QBxIPCgtNQVJLRVRfREFUQRAIEg0KCVFVSUNLU1dBUBAJEgsKB1JFV0FSRFMQChINCglBU1NJU1RBTlQQCxIQCgxUUkFESU5HX0JPVFMQDCpQCgtFbnZpcm9ubWVudBIbChdFTlZJUk9OTUVOVF9VTlNQRUNJRklFRBAAEgoKBkRFVk5FVBABEgsKB1RFU1RORVQQAhILCgdNQUlOTkVUEAMqWwoSQ2hhbmdlQXZhaWxhYmlsaXR5EhwKGEFWQUlMQUJJTElUWV9VTlNQRUNJRklFRBAAEgkKBUFIRUFEEAESCwoHUEVORElORxACEg8KC1VOQVZBSUxBQkxFEAMqTAoNU29ydERpcmVjdGlvbhIeChpTT1JUX0RJUkVDVElPTl9VTlNQRUNJRklFRBAAEgwKCFNPUlRfQVNDEAESDQoJU09SVF9ERVNDEAIy7wMKEENoYW5nZWxvZ1NlcnZpY2USUQoJTGlzdFBvc3RzEh4uY2hhbmdlbG9nLnYxLkxpc3RQb3N0c1JlcXVlc3QaHy5jaGFuZ2Vsb2cudjEuTGlzdFBvc3RzUmVzcG9uc2UiA5ACARJLCgdHZXRQb3N0EhwuY2hhbmdlbG9nLnYxLkdldFBvc3RSZXF1ZXN0Gh0uY2hhbmdlbG9nLnYxLkdldFBvc3RSZXNwb25zZSIDkAIBElcKC0xpc3RDaGFuZ2VzEiAuY2hhbmdlbG9nLnYxLkxpc3RDaGFuZ2VzUmVxdWVzdBohLmNoYW5nZWxvZy52MS5MaXN0Q2hhbmdlc1Jlc3BvbnNlIgOQAgEScgoUTGlzdERlcGxveW1lbnRHcm91cHMSKS5jaGFuZ2Vsb2cudjEuTGlzdERlcGxveW1lbnRHcm91cHNSZXF1ZXN0GiouY2hhbmdlbG9nLnYxLkxpc3REZXBsb3ltZW50R3JvdXBzUmVzcG9uc2UiA5ACARJsChJHZXREZXBsb3ltZW50R3JvdXASJy5jaGFuZ2Vsb2cudjEuR2V0RGVwbG95bWVudEdyb3VwUmVxdWVzdBooLmNoYW5nZWxvZy52MS5HZXREZXBsb3ltZW50R3JvdXBSZXNwb25zZSIDkAIBGgBCRlpEZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9jaGFuZ2Vsb2cvdjE7Y2hhbmdlbG9ndjFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_polyester_api_options]);
+  fileDesc("ChxjaGFuZ2Vsb2cvdjEvY2hhbmdlbG9nLnByb3RvEgxjaGFuZ2Vsb2cudjEicAoRRW52aXJvbm1lbnRTdGF0dXMSLgoLZW52aXJvbm1lbnQYASABKA4yGS5jaGFuZ2Vsb2cudjEuRW52aXJvbm1lbnQSKwoHbGl2ZV9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAipgEKD0NoYW5nZUV4Y2VwdGlvbhIuCgtlbnZpcm9ubWVudBgBIAEoDjIZLmNoYW5nZWxvZy52MS5FbnZpcm9ubWVudBI2CgxhdmFpbGFiaWxpdHkYAiABKA4yIC5jaGFuZ2Vsb2cudjEuQ2hhbmdlQXZhaWxhYmlsaXR5EisKB2xpdmVfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIuwCCgZDaGFuZ2USDAoCaWQYASABKAZCABINCgV0aXRsZRgCIAEoCRIPCgdzdW1tYXJ5GAMgASgJEhQKB2RldGFpbHMYBCABKAlIAIgBARIuCghjYXRlZ29yeRgFIAEoDjIcLmNoYW5nZWxvZy52MS5DaGFuZ2VDYXRlZ29yeRIXCg9hY3Rpb25fcmVxdWlyZWQYBiABKAgSHwoSbWlncmF0aW9uX2d1aWRhbmNlGAcgASgJSAGIAQESKQoJYXVkaWVuY2VzGAggAygOMhYuY2hhbmdlbG9nLnYxLkF1ZGllbmNlEicKCHN1cmZhY2VzGAkgAygOMhUuY2hhbmdlbG9nLnYxLlN1cmZhY2USPQoWZW52aXJvbm1lbnRfZXhjZXB0aW9ucxgKIAMoCzIdLmNoYW5nZWxvZy52MS5DaGFuZ2VFeGNlcHRpb25CCgoIX2RldGFpbHNCFQoTX21pZ3JhdGlvbl9ndWlkYW5jZSKLAQoHU2VjdGlvbhIPCgdoZWFkaW5nGAEgASgJEhQKB3N1bW1hcnkYAiABKAlIAIgBARIlCgdjaGFuZ2VzGAMgAygLMhQuY2hhbmdlbG9nLnYxLkNoYW5nZRImCgdzdXJmYWNlGAQgASgOMhUuY2hhbmdlbG9nLnYxLlN1cmZhY2VCCgoIX3N1bW1hcnkirgEKC1Bvc3RBcnR3b3JrEhEKCXByZXNldF9pZBgBIAEoCRIMCgRzZWVkGAIgASgJEhoKDWRvY3VtZW50X2pzb24YAyABKAlIAIgBARIWCglpbWFnZV91cmwYBCABKAlIAYgBARIZCgxvZ19pbWFnZV91cmwYBSABKAlIAogBAUIQCg5fZG9jdW1lbnRfanNvbkIMCgpfaW1hZ2VfdXJsQg8KDV9vZ19pbWFnZV91cmwi3QQKC1Bvc3RTdW1tYXJ5EgwKBHNsdWcYASABKAkSDQoFdGl0bGUYAiABKAkSFAoMaW50cm9kdWN0aW9uGAMgASgJEjAKDHB1Ymxpc2hlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMwoPY292ZXJhZ2VfY3V0b2ZmGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgxjaGFuZ2VfY291bnQYBiABKA0SHQoVYnJlYWtpbmdfY2hhbmdlX2NvdW50GAcgASgNEh0KFWFjdGlvbl9yZXF1aXJlZF9jb3VudBgIIAEoDRIZChFuZXdfZmVhdHVyZV9jb3VudBgJIAEoDRIZChFpbXByb3ZlbWVudF9jb3VudBgKIAEoDRIVCg1idWdfZml4X2NvdW50GAsgASgNEi4KCnVwZGF0ZWRfYXQYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCHJldmlzaW9uGA0gASgNEhwKD3JlbGVhc2VfdmVyc2lvbhgOIAEoCUgAiAEBEjUKDGVudmlyb25tZW50cxgPIAMoCzIfLmNoYW5nZWxvZy52MS5FbnZpcm9ubWVudFN0YXR1cxIiChVkZXBsb3ltZW50X2dyb3VwX3NsdWcYECABKAlIAYgBARIqCgdhcnR3b3JrGBEgASgLMhkuY2hhbmdlbG9nLnYxLlBvc3RBcnR3b3JrQhIKEF9yZWxlYXNlX3ZlcnNpb25CGAoWX2RlcGxveW1lbnRfZ3JvdXBfc2x1ZyJbCgRQb3N0EioKB3N1bW1hcnkYASABKAsyGS5jaGFuZ2Vsb2cudjEuUG9zdFN1bW1hcnkSJwoIc2VjdGlvbnMYAiADKAsyFS5jaGFuZ2Vsb2cudjEuU2VjdGlvbiI5ChBMaXN0UG9zdHNSZXF1ZXN0Eg8KBWxpbWl0GAEgASgNQgASFAoKcGFnZV90b2tlbhgCIAEoCUIAIlYKEUxpc3RQb3N0c1Jlc3BvbnNlEigKBXBvc3RzGAEgAygLMhkuY2hhbmdlbG9nLnYxLlBvc3RTdW1tYXJ5EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIgCg5HZXRQb3N0UmVxdWVzdBIOCgRzbHVnGAEgASgJQgAiMwoPR2V0UG9zdFJlc3BvbnNlEiAKBHBvc3QYASABKAsyEi5jaGFuZ2Vsb2cudjEuUG9zdCKbAwoSTGlzdENoYW5nZXNSZXF1ZXN0EjIKCmNhdGVnb3JpZXMYASADKA4yHC5jaGFuZ2Vsb2cudjEuQ2hhbmdlQ2F0ZWdvcnlCABIcCg9hY3Rpb25fcmVxdWlyZWQYAiABKAhIAIgBARIpCghzdXJmYWNlcxgDIAMoDjIVLmNoYW5nZWxvZy52MS5TdXJmYWNlQgASKwoJYXVkaWVuY2VzGAQgAygOMhYuY2hhbmdlbG9nLnYxLkF1ZGllbmNlQgASLgoKc3RhcnRfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZW5kX3RpbWUYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhMKCXBvc3Rfc2x1ZxgHIAEoCUIAEisKBHNvcnQYCCABKA4yGy5jaGFuZ2Vsb2cudjEuU29ydERpcmVjdGlvbkIAEg8KBWxpbWl0GAkgASgNQgASFAoKcGFnZV90b2tlbhgKIAEoCUIAOgBCEgoQX2FjdGlvbl9yZXF1aXJlZCKRAQoLQ2hhbmdlRW50cnkSJAoGY2hhbmdlGAEgASgLMhQuY2hhbmdlbG9nLnYxLkNoYW5nZRIRCglwb3N0X3NsdWcYAiABKAkSMAoMcHVibGlzaGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIXCg9zZWN0aW9uX2hlYWRpbmcYBCABKAkiWgoTTGlzdENoYW5nZXNSZXNwb25zZRIqCgdjaGFuZ2VzGAEgAygLMhkuY2hhbmdlbG9nLnYxLkNoYW5nZUVudHJ5EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSK/AQoTRGVwbG95bWVudEdyb3VwUG9zdBIMCgRzbHVnGAEgASgJEhcKD3JlbGVhc2VfdmVyc2lvbhgCIAEoCRINCgV0aXRsZRgDIAEoCRIwCgxwdWJsaXNoZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCHJldmlzaW9uGAUgASgNEi4KCnVwZGF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wItICChZEZXBsb3ltZW50R3JvdXBTdW1tYXJ5EgwKBHNsdWcYASABKAkSLgoLZW52aXJvbm1lbnQYAiABKA4yGS5jaGFuZ2Vsb2cudjEuRW52aXJvbm1lbnQSLwoLb2NjdXJyZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhcKD3JlbGVhc2VfdmVyc2lvbhgEIAEoCRIYCgtyZWxlYXNlX3RhZxgFIAEoCUgAiAEBEiUKGHByZXZpb3VzX3JlbGVhc2VfdmVyc2lvbhgGIAEoCUgBiAEBEhAKCHZlcnNpb25zGAcgAygJEjAKBXBvc3RzGAggAygLMiEuY2hhbmdlbG9nLnYxLkRlcGxveW1lbnRHcm91cFBvc3RCDgoMX3JlbGVhc2VfdGFnQhsKGV9wcmV2aW91c19yZWxlYXNlX3ZlcnNpb24ibAoYRGVwbG95bWVudEdyb3VwQXR0ZW50aW9uEhEKCXBvc3Rfc2x1ZxgBIAEoCRIXCg9yZWxlYXNlX3ZlcnNpb24YAiABKAkSJAoGY2hhbmdlGAMgASgLMhQuY2hhbmdlbG9nLnYxLkNoYW5nZSJUChhEZXBsb3ltZW50R3JvdXBIaWdobGlnaHQSEQoJcG9zdF9zbHVnGAEgASgJEhcKD3JlbGVhc2VfdmVyc2lvbhgCIAEoCRIMCgR0ZXh0GAMgASgJIr8BCg9EZXBsb3ltZW50R3JvdXASNQoHc3VtbWFyeRgBIAEoCzIkLmNoYW5nZWxvZy52MS5EZXBsb3ltZW50R3JvdXBTdW1tYXJ5EjkKCWF0dGVudGlvbhgCIAMoCzImLmNoYW5nZWxvZy52MS5EZXBsb3ltZW50R3JvdXBBdHRlbnRpb24SOgoKaGlnaGxpZ2h0cxgDIAMoCzImLmNoYW5nZWxvZy52MS5EZXBsb3ltZW50R3JvdXBIaWdobGlnaHQiRAobTGlzdERlcGxveW1lbnRHcm91cHNSZXF1ZXN0Eg8KBWxpbWl0GAEgASgNQgASFAoKcGFnZV90b2tlbhgCIAEoCUIAIm0KHExpc3REZXBsb3ltZW50R3JvdXBzUmVzcG9uc2USNAoGZ3JvdXBzGAEgAygLMiQuY2hhbmdlbG9nLnYxLkRlcGxveW1lbnRHcm91cFN1bW1hcnkSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIisKGUdldERlcGxveW1lbnRHcm91cFJlcXVlc3QSDgoEc2x1ZxgBIAEoCUIAIkoKGkdldERlcGxveW1lbnRHcm91cFJlc3BvbnNlEiwKBWdyb3VwGAEgASgLMh0uY2hhbmdlbG9nLnYxLkRlcGxveW1lbnRHcm91cCpuCg5DaGFuZ2VDYXRlZ29yeRIYChRDQVRFR09SWV9VTlNQRUNJRklFRBAAEhMKD0JSRUFLSU5HX0NIQU5HRRABEg8KC05FV19GRUFUVVJFEAISDwoLSU1QUk9WRU1FTlQQAxILCgdCVUdfRklYEAQqYwoIQXVkaWVuY2USGAoUQVVESUVOQ0VfVU5TUEVDSUZJRUQQABINCglBTExfVVNFUlMQARILCgdUUkFERVJTEAISEQoNTUFSS0VUX01BS0VSUxADEg4KCkRFVkVMT1BFUlMQBCrQAQoHU3VyZmFjZRIXChNTVVJGQUNFX1VOU1BFQ0lGSUVEEAASCwoHVFJBRElORxABEgsKB0ZVTkRJTkcQAhIMCghBQ0NPVU5UUxADEgcKA0FQSRAEEgwKCEVYUExPUkVSEAUSEQoNRE9DVU1FTlRBVElPThAGEgwKCFBMQVRGT1JNEAcSDwoLTUFSS0VUX0RBVEEQCBINCglRVUlDS1NXQVAQCRILCgdSRVdBUkRTEAoSDQoJQVNTSVNUQU5UEAsSEAoMVFJBRElOR19CT1RTEAwqUAoLRW52aXJvbm1lbnQSGwoXRU5WSVJPTk1FTlRfVU5TUEVDSUZJRUQQABIKCgZERVZORVQQARILCgdURVNUTkVUEAISCwoHTUFJTk5FVBADKlsKEkNoYW5nZUF2YWlsYWJpbGl0eRIcChhBVkFJTEFCSUxJVFlfVU5TUEVDSUZJRUQQABIJCgVBSEVBRBABEgsKB1BFTkRJTkcQAhIPCgtVTkFWQUlMQUJMRRADKkwKDVNvcnREaXJlY3Rpb24SHgoaU09SVF9ESVJFQ1RJT05fVU5TUEVDSUZJRUQQABIMCghTT1JUX0FTQxABEg0KCVNPUlRfREVTQxACMu8DChBDaGFuZ2Vsb2dTZXJ2aWNlElEKCUxpc3RQb3N0cxIeLmNoYW5nZWxvZy52MS5MaXN0UG9zdHNSZXF1ZXN0Gh8uY2hhbmdlbG9nLnYxLkxpc3RQb3N0c1Jlc3BvbnNlIgOQAgESSwoHR2V0UG9zdBIcLmNoYW5nZWxvZy52MS5HZXRQb3N0UmVxdWVzdBodLmNoYW5nZWxvZy52MS5HZXRQb3N0UmVzcG9uc2UiA5ACARJXCgtMaXN0Q2hhbmdlcxIgLmNoYW5nZWxvZy52MS5MaXN0Q2hhbmdlc1JlcXVlc3QaIS5jaGFuZ2Vsb2cudjEuTGlzdENoYW5nZXNSZXNwb25zZSIDkAIBEnIKFExpc3REZXBsb3ltZW50R3JvdXBzEikuY2hhbmdlbG9nLnYxLkxpc3REZXBsb3ltZW50R3JvdXBzUmVxdWVzdBoqLmNoYW5nZWxvZy52MS5MaXN0RGVwbG95bWVudEdyb3Vwc1Jlc3BvbnNlIgOQAgESbAoSR2V0RGVwbG95bWVudEdyb3VwEicuY2hhbmdlbG9nLnYxLkdldERlcGxveW1lbnRHcm91cFJlcXVlc3QaKC5jaGFuZ2Vsb2cudjEuR2V0RGVwbG95bWVudEdyb3VwUmVzcG9uc2UiA5ACARoAQkZaRGdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vY2hhbmdlbG9nL3YxO2NoYW5nZWxvZ3YxYgZwcm90bzM=", [file_google_protobuf_timestamp, file_polyester_api_options]);
 
 /**
  * EnvironmentStatus says whether a release is live in one environment.
@@ -211,6 +211,65 @@ export const SectionSchema: GenMessage<Section> = /*@__PURE__*/
   messageDesc(file_changelog_v1_changelog, 3);
 
 /**
+ * PostArtwork is the banner artwork of a post. Draw document_json when it is
+ * set and can be drawn, otherwise the preset preset_id with seed. image_url,
+ * when set, is a picture of the same artwork to show until it is drawn and
+ * whenever it cannot be. og_image_url, when set, is a picture of it cropped
+ * for link previews.
+ *
+ * @generated from message changelog.v1.PostArtwork
+ */
+export type PostArtwork = Message<"changelog.v1.PostArtwork"> & {
+  /**
+   * Artwork preset, for example "vortex". Lowercase letters, digits and
+   * hyphens, at most 64 characters.
+   *
+   * @generated from field: string preset_id = 1;
+   */
+  presetId: string;
+
+  /**
+   * Seed the preset is drawn with: a whole number from 0 to 4294967295, in
+   * decimal digits without leading zeros.
+   *
+   * @generated from field: string seed = 2;
+   */
+  seed: string;
+
+  /**
+   * Scene document of the artwork, a JSON object serialized as a JSON string
+   * of at most 262144 bytes. Parse it to draw it; its version key says which
+   * scene format it uses. Omitted when the artwork is only a preset.
+   *
+   * @generated from field: optional string document_json = 3;
+   */
+  documentJson?: string | undefined;
+
+  /**
+   * Absolute https URL of a picture of the artwork, cropped as the banner.
+   * Omitted when absent.
+   *
+   * @generated from field: optional string image_url = 4;
+   */
+  imageUrl?: string | undefined;
+
+  /**
+   * Absolute https URL of a picture of the artwork cropped for link previews.
+   * Omitted when absent.
+   *
+   * @generated from field: optional string og_image_url = 5;
+   */
+  ogImageUrl?: string | undefined;
+};
+
+/**
+ * Describes the message changelog.v1.PostArtwork.
+ * Use `create(PostArtworkSchema)` to create a new message.
+ */
+export const PostArtworkSchema: GenMessage<PostArtwork> = /*@__PURE__*/
+  messageDesc(file_changelog_v1_changelog, 4);
+
+/**
  * PostSummary describes one published post without its changes.
  *
  * @generated from message changelog.v1.PostSummary
@@ -347,6 +406,15 @@ export type PostSummary = Message<"changelog.v1.PostSummary"> & {
    * @generated from field: optional string deployment_group_slug = 16;
    */
   deploymentGroupSlug?: string | undefined;
+
+  /**
+   * Banner artwork of the post. Omitted when the post has none; only release
+   * posts carry one. It can be set, replaced or removed without a new
+   * revision.
+   *
+   * @generated from field: changelog.v1.PostArtwork artwork = 17;
+   */
+  artwork?: PostArtwork | undefined;
 };
 
 /**
@@ -354,7 +422,7 @@ export type PostSummary = Message<"changelog.v1.PostSummary"> & {
  * Use `create(PostSummarySchema)` to create a new message.
  */
 export const PostSummarySchema: GenMessage<PostSummary> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 4);
+  messageDesc(file_changelog_v1_changelog, 5);
 
 /**
  * Post is one complete published post at its current revision.
@@ -382,7 +450,7 @@ export type Post = Message<"changelog.v1.Post"> & {
  * Use `create(PostSchema)` to create a new message.
  */
 export const PostSchema: GenMessage<Post> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 5);
+  messageDesc(file_changelog_v1_changelog, 6);
 
 /**
  * ListPostsRequest pages through published posts, newest first.
@@ -411,7 +479,7 @@ export type ListPostsRequest = Message<"changelog.v1.ListPostsRequest"> & {
  * Use `create(ListPostsRequestSchema)` to create a new message.
  */
 export const ListPostsRequestSchema: GenMessage<ListPostsRequest> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 6);
+  messageDesc(file_changelog_v1_changelog, 7);
 
 /**
  * ListPostsResponse returns post summaries, newest first.
@@ -441,7 +509,7 @@ export type ListPostsResponse = Message<"changelog.v1.ListPostsResponse"> & {
  * Use `create(ListPostsResponseSchema)` to create a new message.
  */
 export const ListPostsResponseSchema: GenMessage<ListPostsResponse> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 7);
+  messageDesc(file_changelog_v1_changelog, 8);
 
 /**
  * GetPostRequest selects one post.
@@ -462,7 +530,7 @@ export type GetPostRequest = Message<"changelog.v1.GetPostRequest"> & {
  * Use `create(GetPostRequestSchema)` to create a new message.
  */
 export const GetPostRequestSchema: GenMessage<GetPostRequest> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 8);
+  messageDesc(file_changelog_v1_changelog, 9);
 
 /**
  * GetPostResponse returns one complete post.
@@ -484,7 +552,7 @@ export type GetPostResponse = Message<"changelog.v1.GetPostResponse"> & {
  * Use `create(GetPostResponseSchema)` to create a new message.
  */
 export const GetPostResponseSchema: GenMessage<GetPostResponse> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 9);
+  messageDesc(file_changelog_v1_changelog, 10);
 
 /**
  * ListChangesRequest queries changes across posts. Filters on different fields
@@ -575,7 +643,7 @@ export type ListChangesRequest = Message<"changelog.v1.ListChangesRequest"> & {
  * Use `create(ListChangesRequestSchema)` to create a new message.
  */
 export const ListChangesRequestSchema: GenMessage<ListChangesRequest> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 10);
+  messageDesc(file_changelog_v1_changelog, 11);
 
 /**
  * ChangeEntry is one change with the post that announced it.
@@ -618,7 +686,7 @@ export type ChangeEntry = Message<"changelog.v1.ChangeEntry"> & {
  * Use `create(ChangeEntrySchema)` to create a new message.
  */
 export const ChangeEntrySchema: GenMessage<ChangeEntry> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 11);
+  messageDesc(file_changelog_v1_changelog, 12);
 
 /**
  * ListChangesResponse returns matching changes.
@@ -646,7 +714,7 @@ export type ListChangesResponse = Message<"changelog.v1.ListChangesResponse"> & 
  * Use `create(ListChangesResponseSchema)` to create a new message.
  */
 export const ListChangesResponseSchema: GenMessage<ListChangesResponse> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 12);
+  messageDesc(file_changelog_v1_changelog, 13);
 
 /**
  * DeploymentGroupPost is one published release post a deployment group
@@ -704,7 +772,7 @@ export type DeploymentGroupPost = Message<"changelog.v1.DeploymentGroupPost"> & 
  * Use `create(DeploymentGroupPostSchema)` to create a new message.
  */
 export const DeploymentGroupPostSchema: GenMessage<DeploymentGroupPost> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 13);
+  messageDesc(file_changelog_v1_changelog, 14);
 
 /**
  * DeploymentGroupSummary describes one deployment group without its details.
@@ -781,7 +849,7 @@ export type DeploymentGroupSummary = Message<"changelog.v1.DeploymentGroupSummar
  * Use `create(DeploymentGroupSummarySchema)` to create a new message.
  */
 export const DeploymentGroupSummarySchema: GenMessage<DeploymentGroupSummary> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 14);
+  messageDesc(file_changelog_v1_changelog, 15);
 
 /**
  * DeploymentGroupAttention is one change of a deployment group that needs
@@ -817,7 +885,7 @@ export type DeploymentGroupAttention = Message<"changelog.v1.DeploymentGroupAtte
  * Use `create(DeploymentGroupAttentionSchema)` to create a new message.
  */
 export const DeploymentGroupAttentionSchema: GenMessage<DeploymentGroupAttention> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 15);
+  messageDesc(file_changelog_v1_changelog, 16);
 
 /**
  * DeploymentGroupHighlight is one highlight of a release post in a deployment
@@ -853,7 +921,7 @@ export type DeploymentGroupHighlight = Message<"changelog.v1.DeploymentGroupHigh
  * Use `create(DeploymentGroupHighlightSchema)` to create a new message.
  */
 export const DeploymentGroupHighlightSchema: GenMessage<DeploymentGroupHighlight> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 16);
+  messageDesc(file_changelog_v1_changelog, 17);
 
 /**
  * DeploymentGroup is one complete deployment group.
@@ -889,7 +957,7 @@ export type DeploymentGroup = Message<"changelog.v1.DeploymentGroup"> & {
  * Use `create(DeploymentGroupSchema)` to create a new message.
  */
 export const DeploymentGroupSchema: GenMessage<DeploymentGroup> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 17);
+  messageDesc(file_changelog_v1_changelog, 18);
 
 /**
  * ListDeploymentGroupsRequest pages through this environment's deployment
@@ -919,7 +987,7 @@ export type ListDeploymentGroupsRequest = Message<"changelog.v1.ListDeploymentGr
  * Use `create(ListDeploymentGroupsRequestSchema)` to create a new message.
  */
 export const ListDeploymentGroupsRequestSchema: GenMessage<ListDeploymentGroupsRequest> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 18);
+  messageDesc(file_changelog_v1_changelog, 19);
 
 /**
  * ListDeploymentGroupsResponse returns deployment group summaries, newest
@@ -949,7 +1017,7 @@ export type ListDeploymentGroupsResponse = Message<"changelog.v1.ListDeploymentG
  * Use `create(ListDeploymentGroupsResponseSchema)` to create a new message.
  */
 export const ListDeploymentGroupsResponseSchema: GenMessage<ListDeploymentGroupsResponse> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 19);
+  messageDesc(file_changelog_v1_changelog, 20);
 
 /**
  * GetDeploymentGroupRequest selects one deployment group.
@@ -970,7 +1038,7 @@ export type GetDeploymentGroupRequest = Message<"changelog.v1.GetDeploymentGroup
  * Use `create(GetDeploymentGroupRequestSchema)` to create a new message.
  */
 export const GetDeploymentGroupRequestSchema: GenMessage<GetDeploymentGroupRequest> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 20);
+  messageDesc(file_changelog_v1_changelog, 21);
 
 /**
  * GetDeploymentGroupResponse returns one complete deployment group.
@@ -991,7 +1059,7 @@ export type GetDeploymentGroupResponse = Message<"changelog.v1.GetDeploymentGrou
  * Use `create(GetDeploymentGroupResponseSchema)` to create a new message.
  */
 export const GetDeploymentGroupResponseSchema: GenMessage<GetDeploymentGroupResponse> = /*@__PURE__*/
-  messageDesc(file_changelog_v1_changelog, 21);
+  messageDesc(file_changelog_v1_changelog, 22);
 
 /**
  * ChangeCategory classifies one change.
