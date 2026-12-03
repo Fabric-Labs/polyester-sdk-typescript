@@ -47,6 +47,7 @@ export * as polyesterOptionsPb from "./polyester/api/options_pb.js";
 export * as requestErrorPb from "./polyester/api/v1/request_error_pb.js";
 export * as rateLimitPb from "./polyester/ratelimit/v1/types_pb.js";
 export * as depthTierPb from "./polyester/type/v1/depth_tier_pb.js";
+export * as swapPurposePb from "./polyester/type/v1/swap_purpose_pb.js";
 export * as u128Pb from "./polyester/type/v1/u128_pb.js";
 export * as privateWsPb from "./privatews/v1/private_ws_pb.js";
 export * as tradingRateLimitPb from "./ratelimit/v1/ratelimit_pb.js";

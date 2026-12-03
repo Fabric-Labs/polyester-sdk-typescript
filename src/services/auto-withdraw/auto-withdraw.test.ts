@@ -416,7 +416,12 @@ describe("AutoWithdrawService payout asset", () => {
                 sourceAssetId: 1,
                 amount: "0.5",
                 swapId: formatId(77n),
-                execution: { type: "twap", durationMs: 600_000, sliceIntervalMs: 60_000 },
+                execution: {
+                    type: "twap",
+                    durationMs: 600_000,
+                    sliceIntervalMs: 60_000,
+                    jitterEnabled: false,
+                },
                 status: "partially_completed",
                 reason: "intermediate_below_minimum",
                 isTerminal: true,

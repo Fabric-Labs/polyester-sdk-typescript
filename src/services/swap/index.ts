@@ -7,6 +7,7 @@ export {
 } from "./swap.constants.js";
 export {
     SWAP_ORDER_STATUS_VALUES,
+    SWAP_PURPOSE_VALUES,
     SWAP_REASON_VALUES,
     SWAP_SLICE_REASON_VALUES,
     SWAP_SLICE_STATE_VALUES,

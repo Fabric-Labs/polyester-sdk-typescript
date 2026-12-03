@@ -43,7 +43,7 @@ import {
 } from "./orders-risk.schemas.js";
 import {
     ClientOrderIdInputSchema,
-    OptionalClientOrderIdInputSchema,
+    optionalNewClientOrderIdInputSchema,
     OrderIdInputSchema,
     OrderRequestIdInputSchema,
 } from "./orders-identifiers.schemas.js";
@@ -175,7 +175,7 @@ function createOrderIntentBaseEntries(scales: SdkScales) {
             v.transform((v) => OrderSideCodec.inputToProto[v]),
         ),
         execution: createOrderExecutionInputSchema(scales),
-        clientOrderId: OptionalClientOrderIdInputSchema,
+        clientOrderId: optionalNewClientOrderIdInputSchema("clientOrderId"),
         feeAsset: v.pipe(
             v.optional(FeeAssetSchema),
             v.transform((v) => (v ? FeeAssetCodec.inputToProto[v] : undefined)),

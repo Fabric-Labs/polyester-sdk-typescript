@@ -17,8 +17,10 @@ import { formatId } from "../../utils/base58-id.js";
 import { formatOrder } from "./orders-output.schemas.js";
 import {
     BaseOrdersFilterInputSchema,
+    BatchCancelOrdersInputSchema,
     CancelAllOrdersInputSchema,
     CancelOrderInputSchema,
+    createBatchReplaceOrdersInputSchema,
     createCreateOrderResultSchema,
     createModifyOrderInputSchema,
     createNewOrderInputSchema,
@@ -29,6 +31,7 @@ import {
     type ModifyOrderInput,
     type NewOrderInput,
     OpenOrdersInputSchema,
+    OrderErrorDetailSchema,
     OrderHistoryInputSchema,
 } from "./orders.schemas.js";
 
@@ -2528,5 +2531,113 @@ describe("OrderTransferSchema", () => {
         });
 
         expect(transfer.type).toBe("trading_withdraw_request_fee");
+    });
+
+    it("refuses the reserved trg: prefix on new client order IDs while allowing it for lookup, cancel, and targets", () => {
+        const scales = testScales();
+        const createSchema = createNewOrderInputSchema(scales);
+        const modifySchema = createModifyOrderInputSchema(scales);
+        const batchReplaceSchema = createBatchReplaceOrdersInputSchema(scales);
+
+        expect(() =>
+            parse(createSchema, {
+                symbolId: 1,
+                side: "buy",
+                qty: "1",
+                execution: { type: "limit_gtc", price: "100" },
+                clientOrderId: "trg:opaque-1",
+            }),
+        ).toThrow(/trg:/);
+
+        expect(() =>
+            parse(modifySchema, {
+                symbolId: 1,
+                orderId: formatId(10n),
+                newPrice: "101",
+                newClientOrderId: "trg:replacement",
+            }),
+        ).toThrow(/trg:/);
+
+        expect(() =>
+            parse(batchReplaceSchema, {
+                symbolId: 1,
+                items: [
+                    {
+                        orderId: formatId(10n),
+                        newPrice: "101",
+                        newClientOrderId: "trg:replacement",
+                    },
+                ],
+            }),
+        ).toThrow(/trg:/);
+
+        // Trigger-placed orders carry opaque `trg:` names that must work for lookup, cancel, and targeting.
+        const triggerClientOrderId = "trg:opaque-name-1";
+        expect(
+            parse(GetOrderDetailsInputSchema, { clientOrderId: triggerClientOrderId }).key,
+        ).toEqual({ case: "clientOrderId", value: triggerClientOrderId });
+        expect(parse(CancelOrderInputSchema, { clientOrderId: triggerClientOrderId }).key).toEqual({
+            case: "clientOrderId",
+            value: triggerClientOrderId,
+        });
+        expect(
+            parse(BatchCancelOrdersInputSchema, {
+                items: [{ clientOrderId: triggerClientOrderId }],
+            }).items[0],
+        ).toEqual({ clientOrderId: triggerClientOrderId, symbolId: undefined });
+        expect(
+            parse(modifySchema, {
+                symbolId: 1,
+                clientOrderId: triggerClientOrderId,
+                newPrice: "101",
+            }).key,
+        ).toEqual({ case: "clientOrderId", value: triggerClientOrderId });
+        expect(
+            parse(batchReplaceSchema, {
+                symbolId: 1,
+                items: [{ clientOrderId: triggerClientOrderId, newPrice: "101" }],
+            }).items[0]?.key,
+        ).toEqual({ case: "clientOrderId", value: triggerClientOrderId });
+    });
+
+    it("decodes OrderTriggerType.POV and POV error detail codes", () => {
+        const orderSchema = createOrderSchema(testScales());
+        const order = v.parse(
+            orderSchema,
+            create(ProtoRead.OrderSchema, {
+                orderId: 55n,
+                symbolId: 1,
+                clientOrderId: "trg:opaque-pov-slice",
+                side: ProtoWrite.Side.BUY,
+                status: ProtoRead.OrderStatus.FILLED,
+                orderType: ProtoWrite.OrderType.LIMIT,
+                timeInForce: ProtoWrite.TimeInForce.IOC,
+                origin: {
+                    scope: ProtoRead.OrderOriginScope.STANDALONE_TRIGGER,
+                    triggerType: ProtoRead.OrderTriggerType.POV,
+                    triggerId: 12n,
+                    childSeq: 3,
+                },
+            }),
+        );
+        expect(order.origin).toMatchObject({
+            scope: "standalone_trigger",
+            triggerType: "pov",
+            triggerId: formatId(12n),
+            childSeq: 3,
+        });
+
+        for (const [wireCode, name] of [
+            [ProtoWrite.ErrorCode.POV_RATE_INVALID, "POV_RATE_INVALID"],
+            [ProtoWrite.ErrorCode.POV_DURATION_INVALID, "POV_DURATION_INVALID"],
+            [ProtoWrite.ErrorCode.POV_LIMIT_PRICE_REQUIRED, "POV_LIMIT_PRICE_REQUIRED"],
+        ] as const) {
+            expect(
+                v.parse(
+                    OrderErrorDetailSchema,
+                    create(ProtoWrite.ErrorDetailSchema, { code: wireCode }),
+                ).code,
+            ).toBe(name);
+        }
     });
 });

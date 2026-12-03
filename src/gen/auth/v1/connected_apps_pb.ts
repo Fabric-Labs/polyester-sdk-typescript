@@ -13,28 +13,42 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file auth/v1/connected_apps.proto.
  */
 export const file_auth_v1_connected_apps: GenFile = /*@__PURE__*/
-  fileDesc("ChxhdXRoL3YxL2Nvbm5lY3RlZF9hcHBzLnByb3RvEgdhdXRoLnYxIjUKEkNvbm5lY3RlZEFwcENsaWVudBIRCgljbGllbnRfaWQYASABKAkSDAoEbmFtZRgCIAEoCSKsAQoUQXBwQ29ubmVjdGlvblJlcXVlc3QSKwoGY2xpZW50GAEgASgLMhsuYXV0aC52MS5Db25uZWN0ZWRBcHBDbGllbnQSDgoGc2NvcGVzGAIgAygJEhAKCHJlc291cmNlGAMgASgJEhUKDXJlZGlyZWN0X2hvc3QYBCABKAkSLgoKZXhwaXJlc19hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiiwIKDENvbm5lY3RlZEFwcBIYChBjb25uZWN0ZWRfYXBwX2lkGAEgASgGEisKBmNsaWVudBgCIAEoCzIbLmF1dGgudjEuQ29ubmVjdGVkQXBwQ2xpZW50Eg4KBnNjb3BlcxgDIAMoCRIQCghyZXNvdXJjZRgEIAEoCRIwCgxjb25uZWN0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDGxhc3RfdXNlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKZXhwaXJlc19hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiNgoeR2V0QXBwQ29ubmVjdGlvblJlcXVlc3RSZXF1ZXN0EhQKCnJlcXVlc3RfaWQYASABKAlCACJcCh9HZXRBcHBDb25uZWN0aW9uUmVxdWVzdFJlc3BvbnNlEjkKEmNvbm5lY3Rpb25fcmVxdWVzdBgBIAEoCzIdLmF1dGgudjEuQXBwQ29ubmVjdGlvblJlcXVlc3QiOgoiQXBwcm92ZUFwcENvbm5lY3Rpb25SZXF1ZXN0UmVxdWVzdBIUCgpyZXF1ZXN0X2lkGAEgASgJQgAiOwojQXBwcm92ZUFwcENvbm5lY3Rpb25SZXF1ZXN0UmVzcG9uc2USFAoMcmVkaXJlY3RfdXJsGAEgASgJIjcKH0RlbnlBcHBDb25uZWN0aW9uUmVxdWVzdFJlcXVlc3QSFAoKcmVxdWVzdF9pZBgBIAEoCUIAIjgKIERlbnlBcHBDb25uZWN0aW9uUmVxdWVzdFJlc3BvbnNlEhQKDHJlZGlyZWN0X3VybBgBIAEoCSIaChhMaXN0Q29ubmVjdGVkQXBwc1JlcXVlc3QiQAoZTGlzdENvbm5lY3RlZEFwcHNSZXNwb25zZRIjCgRhcHBzGAEgAygLMhUuYXV0aC52MS5Db25uZWN0ZWRBcHAiNwoZUmV2b2tlQ29ubmVjdGVkQXBwUmVxdWVzdBIaChBjb25uZWN0ZWRfYXBwX2lkGAEgASgGQgAiHAoaUmV2b2tlQ29ubmVjdGVkQXBwUmVzcG9uc2UyvgQKE0Nvbm5lY3RlZEFwcFNlcnZpY2UScQoXR2V0QXBwQ29ubmVjdGlvblJlcXVlc3QSJy5hdXRoLnYxLkdldEFwcENvbm5lY3Rpb25SZXF1ZXN0UmVxdWVzdBooLmF1dGgudjEuR2V0QXBwQ29ubmVjdGlvblJlcXVlc3RSZXNwb25zZSIDkAIBEnoKG0FwcHJvdmVBcHBDb25uZWN0aW9uUmVxdWVzdBIrLmF1dGgudjEuQXBwcm92ZUFwcENvbm5lY3Rpb25SZXF1ZXN0UmVxdWVzdBosLmF1dGgudjEuQXBwcm92ZUFwcENvbm5lY3Rpb25SZXF1ZXN0UmVzcG9uc2UiABJxChhEZW55QXBwQ29ubmVjdGlvblJlcXVlc3QSKC5hdXRoLnYxLkRlbnlBcHBDb25uZWN0aW9uUmVxdWVzdFJlcXVlc3QaKS5hdXRoLnYxLkRlbnlBcHBDb25uZWN0aW9uUmVxdWVzdFJlc3BvbnNlIgASXwoRTGlzdENvbm5lY3RlZEFwcHMSIS5hdXRoLnYxLkxpc3RDb25uZWN0ZWRBcHBzUmVxdWVzdBoiLmF1dGgudjEuTGlzdENvbm5lY3RlZEFwcHNSZXNwb25zZSIDkAIBEmIKElJldm9rZUNvbm5lY3RlZEFwcBIiLmF1dGgudjEuUmV2b2tlQ29ubmVjdGVkQXBwUmVxdWVzdBojLmF1dGgudjEuUmV2b2tlQ29ubmVjdGVkQXBwUmVzcG9uc2UiA5ACAhoAQjxaOmdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vYXV0aC92MTthdXRodjFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_polyester_api_options]);
+  fileDesc("ChxhdXRoL3YxL2Nvbm5lY3RlZF9hcHBzLnByb3RvEgdhdXRoLnYxIk0KEkNvbm5lY3RlZEFwcENsaWVudBIRCgljbGllbnRfaWQYASABKAkSDAoEbmFtZRgCIAEoCRIWCg5jbGllbnRfaWRfaG9zdBgDIAEoCSLHAQoUQXBwQ29ubmVjdGlvblJlcXVlc3QSKwoGY2xpZW50GAEgASgLMhsuYXV0aC52MS5Db25uZWN0ZWRBcHBDbGllbnQSDgoGc2NvcGVzGAIgAygJEhAKCHJlc291cmNlGAMgASgJEhUKDXJlZGlyZWN0X2hvc3QYBCABKAkSLgoKZXhwaXJlc19hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGQoRcmVkaXJlY3RfbG9vcGJhY2sYBiABKAgivwIKDENvbm5lY3RlZEFwcBIaChBjb25uZWN0ZWRfYXBwX2lkGAEgASgGQgASKwoGY2xpZW50GAIgASgLMhsuYXV0aC52MS5Db25uZWN0ZWRBcHBDbGllbnQSDgoGc2NvcGVzGAMgAygJEhAKCHJlc291cmNlGAQgASgJEjAKDGNvbm5lY3RlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoMbGFzdF91c2VkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1yZWRpcmVjdF9ob3N0GAggASgJEhkKEXJlZGlyZWN0X2xvb3BiYWNrGAkgASgIIjYKHkdldEFwcENvbm5lY3Rpb25SZXF1ZXN0UmVxdWVzdBIUCgpyZXF1ZXN0X2lkGAEgASgJQgAiXAofR2V0QXBwQ29ubmVjdGlvblJlcXVlc3RSZXNwb25zZRI5ChJjb25uZWN0aW9uX3JlcXVlc3QYASABKAsyHS5hdXRoLnYxLkFwcENvbm5lY3Rpb25SZXF1ZXN0IjoKIkFwcHJvdmVBcHBDb25uZWN0aW9uUmVxdWVzdFJlcXVlc3QSFAoKcmVxdWVzdF9pZBgBIAEoCUIAIjsKI0FwcHJvdmVBcHBDb25uZWN0aW9uUmVxdWVzdFJlc3BvbnNlEhQKDHJlZGlyZWN0X3VybBgBIAEoCSI3Ch9EZW55QXBwQ29ubmVjdGlvblJlcXVlc3RSZXF1ZXN0EhQKCnJlcXVlc3RfaWQYASABKAlCACI4CiBEZW55QXBwQ29ubmVjdGlvblJlcXVlc3RSZXNwb25zZRIUCgxyZWRpcmVjdF91cmwYASABKAkiGgoYTGlzdENvbm5lY3RlZEFwcHNSZXF1ZXN0IkAKGUxpc3RDb25uZWN0ZWRBcHBzUmVzcG9uc2USIwoEYXBwcxgBIAMoCzIVLmF1dGgudjEuQ29ubmVjdGVkQXBwIjcKGVJldm9rZUNvbm5lY3RlZEFwcFJlcXVlc3QSGgoQY29ubmVjdGVkX2FwcF9pZBgBIAEoBkIAIhwKGlJldm9rZUNvbm5lY3RlZEFwcFJlc3BvbnNlMr4EChNDb25uZWN0ZWRBcHBTZXJ2aWNlEnEKF0dldEFwcENvbm5lY3Rpb25SZXF1ZXN0EicuYXV0aC52MS5HZXRBcHBDb25uZWN0aW9uUmVxdWVzdFJlcXVlc3QaKC5hdXRoLnYxLkdldEFwcENvbm5lY3Rpb25SZXF1ZXN0UmVzcG9uc2UiA5ACARJ6ChtBcHByb3ZlQXBwQ29ubmVjdGlvblJlcXVlc3QSKy5hdXRoLnYxLkFwcHJvdmVBcHBDb25uZWN0aW9uUmVxdWVzdFJlcXVlc3QaLC5hdXRoLnYxLkFwcHJvdmVBcHBDb25uZWN0aW9uUmVxdWVzdFJlc3BvbnNlIgAScQoYRGVueUFwcENvbm5lY3Rpb25SZXF1ZXN0EiguYXV0aC52MS5EZW55QXBwQ29ubmVjdGlvblJlcXVlc3RSZXF1ZXN0GikuYXV0aC52MS5EZW55QXBwQ29ubmVjdGlvblJlcXVlc3RSZXNwb25zZSIAEl8KEUxpc3RDb25uZWN0ZWRBcHBzEiEuYXV0aC52MS5MaXN0Q29ubmVjdGVkQXBwc1JlcXVlc3QaIi5hdXRoLnYxLkxpc3RDb25uZWN0ZWRBcHBzUmVzcG9uc2UiA5ACARJiChJSZXZva2VDb25uZWN0ZWRBcHASIi5hdXRoLnYxLlJldm9rZUNvbm5lY3RlZEFwcFJlcXVlc3QaIy5hdXRoLnYxLlJldm9rZUNvbm5lY3RlZEFwcFJlc3BvbnNlIgOQAgIaAEI8WjpnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL2F1dGgvdjE7YXV0aHYxYgZwcm90bzM=", [file_google_protobuf_timestamp, file_polyester_api_options]);
 
 /**
- * An app that asks to use the account, as the OAuth client that registered
- * with Polyester presents itself.
+ * An app that asks to use the account, as its OAuth client presents itself:
+ * an app registered with Polyester, or an app that describes itself in a
+ * client metadata document it publishes at an https URL, which is then its
+ * client ID.
  *
  * @generated from message auth.v1.ConnectedAppClient
  */
 export type ConnectedAppClient = Message<"auth.v1.ConnectedAppClient"> & {
   /**
-   * OAuth client identifier of the app.
+   * OAuth client identifier of the app: a name Polyester registered, or the
+   * https URL of the app's client metadata document.
    *
    * @generated from field: string client_id = 1;
    */
   clientId: string;
 
   /**
-   * Name of the app, as shown on the consent page.
+   * Name of the app, as shown on the consent page. An app that describes
+   * itself chooses this name, so show it together with `client_id_host` and
+   * the redirect host.
    *
    * @generated from field: string name = 2;
    */
   name: string;
+
+  /**
+   * Host of `client_id` when it is an https URL, such as "chatgpt.com": where
+   * the app publishes its own description. Empty for an app registered with
+   * Polyester.
+   *
+   * @generated from field: string client_id_host = 3;
+   */
+  clientIdHost: string;
 };
 
 /**
@@ -78,7 +92,9 @@ export type AppConnectionRequest = Message<"auth.v1.AppConnectionRequest"> & {
   resource: string;
 
   /**
-   * Host the app receives the answer on, from its registered redirect URL.
+   * Host the app receives the answer on, with its port when the redirect URL
+   * names one: the host of the redirect URL the app asked for, which is one it
+   * registered.
    *
    * @generated from field: string redirect_host = 4;
    */
@@ -90,6 +106,14 @@ export type AppConnectionRequest = Message<"auth.v1.AppConnectionRequest"> & {
    * @generated from field: google.protobuf.Timestamp expires_at = 5;
    */
   expiresAt?: Timestamp | undefined;
+
+  /**
+   * Whether the app receives the answer on the user's own computer, at a
+   * loopback address, as a desktop or command-line app does.
+   *
+   * @generated from field: bool redirect_loopback = 6;
+   */
+  redirectLoopback: boolean;
 };
 
 /**
@@ -155,6 +179,22 @@ export type ConnectedApp = Message<"auth.v1.ConnectedApp"> & {
    * @generated from field: google.protobuf.Timestamp expires_at = 7;
    */
   expiresAt?: Timestamp | undefined;
+
+  /**
+   * Host the app received the answer on when the account connected it, with
+   * its port when the redirect URL names one. Empty when it is not known.
+   *
+   * @generated from field: string redirect_host = 8;
+   */
+  redirectHost: string;
+
+  /**
+   * Whether `redirect_host` is a loopback address on the user's own
+   * computer, as for a desktop or command-line app.
+   *
+   * @generated from field: bool redirect_loopback = 9;
+   */
+  redirectLoopback: boolean;
 };
 
 /**

@@ -4,21 +4,24 @@
 
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import { file_polyester_api_options } from "../../polyester/api/options_pb.js";
 import type { ErrorCode } from "../../orders/v1/orders_pb.js";
 import { file_orders_v1_orders } from "../../orders/v1/orders_pb.js";
 import type { CancelReason, Order } from "../../orders/v1/orders_read_pb.js";
 import { file_orders_v1_orders_read } from "../../orders/v1/orders_read_pb.js";
+import type { Swap } from "../../swap/v1/swap_pb.js";
+import { file_swap_v1_swap } from "../../swap/v1/swap_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file privatews/v1/private_ws.proto.
  */
 export const file_privatews_v1_private_ws: GenFile = /*@__PURE__*/
-  fileDesc("Ch1wcml2YXRld3MvdjEvcHJpdmF0ZV93cy5wcm90bxIMcHJpdmF0ZXdzLnYxIp4CCg1DbGllbnRNZXNzYWdlEiIKBGF1dGgYASABKAsyEi5wcml2YXRld3MudjEuQXV0aEgAEiwKCXN1YnNjcmliZRgCIAEoCzIXLnByaXZhdGV3cy52MS5TdWJzY3JpYmVIABI7ChFzdWJzY3JpYmVfcmVmcmVzaBgDIAEoCzIeLnByaXZhdGV3cy52MS5TdWJzY3JpYmVSZWZyZXNoSAASMAoLdW5zdWJzY3JpYmUYBCABKAsyGS5wcml2YXRld3MudjEuVW5zdWJzY3JpYmVIABIiCgRzeW5jGAUgASgLMhIucHJpdmF0ZXdzLnYxLlN5bmNIABIiCgRwaW5nGAYgASgLMhIucHJpdmF0ZXdzLnYxLlBpbmdIAEIECgJvcCIVCgRBdXRoEg0KBXRva2VuGAEgASgJInEKCVN1YnNjcmliZRIKCgJpZBgBIAEoCRIoCgdjaGFubmVsGAIgASgOMhUucHJpdmF0ZXdzLnYxLkNoYW5uZWxCABIPCgdhY2NvdW50GAMgASgGEg0KBXRva2VuGAQgASgJEg4KBmN1cnNvchgFIAEoCSI6ChBTdWJzY3JpYmVSZWZyZXNoEgoKAmlkGAEgASgJEgsKA3N1YhgCIAEoCRINCgV0b2tlbhgDIAEoCSImCgtVbnN1YnNjcmliZRIKCgJpZBgBIAEoCRILCgNzdWIYAiABKAkiHwoEU3luYxIKCgJpZBgBIAEoCRILCgNzdWIYAiABKAkiEgoEUGluZxIKCgJpZBgBIAEoCSLWBwoNU2VydmVyTWVzc2FnZRILCgNzdWIYASABKAkSCwoDc2VxGAIgASgEEjQKDWF1dGhlbnRpY2F0ZWQYCiABKAsyGy5wcml2YXRld3MudjEuQXV0aGVudGljYXRlZEgAEjUKDnRva2VuX2V4cGlyaW5nGAsgASgLMhsucHJpdmF0ZXdzLnYxLlRva2VuRXhwaXJpbmdIABIuCgpzdWJzY3JpYmVkGAwgASgLMhgucHJpdmF0ZXdzLnYxLlN1YnNjcmliZWRIABI/ChNzdWJzY3JpYmVfcmVmcmVzaGVkGA0gASgLMiAucHJpdmF0ZXdzLnYxLlN1YnNjcmliZVJlZnJlc2hlZEgAEjIKDHVuc3Vic2NyaWJlZBgOIAEoCzIaLnByaXZhdGV3cy52MS5VbnN1YnNjcmliZWRIABI9ChJzdWJzY3JpYmVfZXhwaXJpbmcYDyABKAsyHy5wcml2YXRld3MudjEuU3Vic2NyaWJlRXhwaXJpbmdIABI1Cg5zbmFwc2hvdF9iZWdpbhgQIAEoCzIbLnByaXZhdGV3cy52MS5TbmFwc2hvdEJlZ2luSAASMwoNc25hcHNob3RfcGFnZRgRIAEoCzIaLnByaXZhdGV3cy52MS5TbmFwc2hvdFBhZ2VIABIxCgxzbmFwc2hvdF9lbmQYEiABKAsyGS5wcml2YXRld3MudjEuU25hcHNob3RFbmRIABIiCgR1bml0GBMgASgLMhIucHJpdmF0ZXdzLnYxLlVuaXRIABIoCgdjb3ZlcmVkGBQgASgLMhUucHJpdmF0ZXdzLnYxLkNvdmVyZWRIABIkCgVyZWFkeRgVIAEoCzITLnByaXZhdGV3cy52MS5SZWFkeUgAEiYKBnN5bmNlZBgWIAEoCzIULnByaXZhdGV3cy52MS5TeW5jZWRIABI3Cg9yZXN5bmNfcmVxdWlyZWQYFyABKAsyHC5wcml2YXRld3MudjEuUmVzeW5jUmVxdWlyZWRIABIwCgt1bmF2YWlsYWJsZRgYIAEoCzIZLnByaXZhdGV3cy52MS5VbmF2YWlsYWJsZUgAEiwKCWF2YWlsYWJsZRgZIAEoCzIXLnByaXZhdGV3cy52MS5BdmFpbGFibGVIABIrCgVlcnJvchgaIAEoCzIaLnByaXZhdGV3cy52MS5SZXF1ZXN0RXJyb3JIABIsCgloZWFydGJlYXQYGyABKAsyFy5wcml2YXRld3MudjEuSGVhcnRiZWF0SAASIgoEcG9uZxgcIAEoCzISLnByaXZhdGV3cy52MS5Qb25nSABCBwoFZnJhbWUiJwoNQXV0aGVudGljYXRlZBIWCg5leHBpcmVzX3RzX3NlYxgBIAEoAyInCg1Ub2tlbkV4cGlyaW5nEhYKDmV4cGlyZXNfdHNfc2VjGAEgASgDIkEKClN1YnNjcmliZWQSCgoCaWQYASABKAkSDwoHYWNjb3VudBgCIAEoBhIWCg5leHBpcmVzX3RzX3NlYxgDIAEoAyI4ChJTdWJzY3JpYmVSZWZyZXNoZWQSCgoCaWQYASABKAkSFgoOZXhwaXJlc190c19zZWMYAiABKAMikQEKDFVuc3Vic2NyaWJlZBIKCgJpZBgBIAEoCRIxCgZyZWFzb24YAiABKA4yIS5wcml2YXRld3MudjEuVW5zdWJzY3JpYmVkLlJlYXNvbiJCCgZSZWFzb24SFgoSUkVBU09OX1VOU1BFQ0lGSUVEEAASDQoJUkVRVUVTVEVEEAESEQoNVE9LRU5fRVhQSVJFRBACIisKEVN1YnNjcmliZUV4cGlyaW5nEhYKDmV4cGlyZXNfdHNfc2VjGAEgASgDIh4KDVNuYXBzaG90QmVnaW4SDQoFZXBvY2gYASABKAQiMAoMU25hcHNob3RQYWdlEiAKBm9yZGVycxgBIAMoCzIQLm9yZGVycy52MS5PcmRlciI8CgtTbmFwc2hvdEVuZBIOCgZjdXJzb3IYASABKAkSDQoFY291bnQYAiABKA0SDgoGZGlnZXN0GAMgASgGIpYBCgRVbml0EhMKC3ByZXZfY3Vyc29yGAEgASgJEhMKC25leHRfY3Vyc29yGAIgASgJEiAKBm9yZGVycxgDIAMoCzIQLm9yZGVycy52MS5PcmRlchIZChFyZW1vdmVkX29yZGVyX2lkcxgEIAMoBhInCgZldmVudHMYBSADKAsyFy5wcml2YXRld3MudjEuVW5pdEV2ZW50IhkKB0NvdmVyZWQSDgoGY3Vyc29yGAEgASgJIgcKBVJlYWR5IhQKBlN5bmNlZBIKCgJpZBgBIAEoCSKiAQoOUmVzeW5jUmVxdWlyZWQSMwoGcmVhc29uGAEgASgOMiMucHJpdmF0ZXdzLnYxLlJlc3luY1JlcXVpcmVkLlJlYXNvbiJbCgZSZWFzb24SFgoSUkVBU09OX1VOU1BFQ0lGSUVEEAASEgoOQ1VSU09SX1VOS05PV04QARISCg5DVVJTT1JfRVhQSVJFRBACEhEKDUhJU1RPUllfUkVTRVQQAyJRCgtVbmF2YWlsYWJsZRIvCgZyZWFzb24YASABKA4yHy5wcml2YXRld3MudjEuVW5hdmFpbGFibGVSZWFzb24SEQoJb3JkZXJfaWRzGAIgAygGIgsKCUF2YWlsYWJsZSLzAQoMUmVxdWVzdEVycm9yEgoKAmlkGAEgASgJEi0KBGNvZGUYAiABKA4yHy5wcml2YXRld3MudjEuUmVxdWVzdEVycm9yLkNvZGUSDwoHbWVzc2FnZRgDIAEoCSKWAQoEQ29kZRIUChBDT0RFX1VOU1BFQ0lGSUVEEAASDQoJRk9SQklEREVOEAESEwoPSU5WQUxJRF9SRVFVRVNUEAISGAoUU1VCU0NSSVBUSU9OX1VOS05PV04QAxISCg5DVVJTT1JfSU5WQUxJRBAEEhoKFlRPT19NQU5ZX1NVQlNDUklQVElPTlMQBRIKCgZCRUhJTkQQBiIhCglIZWFydGJlYXQSFAoMc2VydmVyX3RzX25zGAEgASgDIhIKBFBvbmcSCgoCaWQYASABKAkibwoJVW5pdEV2ZW50EikKBW9yZGVyGAEgASgLMhgucHJpdmF0ZXdzLnYxLk9yZGVyRXZlbnRIABIvCgdvdXRjb21lGAIgASgLMhwucHJpdmF0ZXdzLnYxLkNvbW1hbmRPdXRjb21lSABCBgoEa2luZCLuAgoKT3JkZXJFdmVudBIQCghvcmRlcl9pZBgBIAEoBhIPCgd2ZXJzaW9uGAIgASgNEisKBGtpbmQYAyABKA4yHS5wcml2YXRld3MudjEuT3JkZXJFdmVudC5LaW5kEisKDXJlamVjdF9yZWFzb24YByABKA4yFC5vcmRlcnMudjEuRXJyb3JDb2RlEi4KDWNhbmNlbF9yZWFzb24YCCABKA4yFy5vcmRlcnMudjEuQ2FuY2VsUmVhc29uEhwKFHJlcGxhY2VtZW50X29yZGVyX2lkGAUgASgGEiAKBGZpbGwYBiABKAsyEi5wcml2YXRld3MudjEuRmlsbCJzCgRLaW5kEhQKEEtJTkRfVU5TUEVDSUZJRUQQABIMCghBQ0NFUFRFRBABEgoKBkZJTExFRBACEgwKCENBTkNFTEVEEAMSDAoIUkVKRUNURUQQBBIMCghSRVBMQUNFRBAFEhEKDUFUVEFDSEVEX1JJU0sQBiKtAQoERmlsbBIQCghtYXRjaF9pZBgBIAEoBBIPCgdvcmRpbmFsGAIgASgNEiUKBHJvbGUYAyABKA4yFy5wcml2YXRld3MudjEuRmlsbC5Sb2xlEhIKCnF0eV9zY2FsZWQYBCABKAMSEwoLcHJpY2VfdGlja3MYBSABKAMiMgoEUm9sZRIUChBST0xFX1VOU1BFQ0lGSUVEEAASCQoFTUFLRVIQARIJCgVUQUtFUhACIqgCCg5Db21tYW5kT3V0Y29tZRIvCgRraW5kGAEgASgOMiEucHJpdmF0ZXdzLnYxLkNvbW1hbmRPdXRjb21lLktpbmQSEAoIb3JkZXJfaWQYAiABKAYSFAoMbmV3X29yZGVyX2lkGAMgASgGEhcKD2NsaWVudF9vcmRlcl9pZBgEIAEoCRIkCgZyZWFzb24YBSABKA4yFC5vcmRlcnMudjEuRXJyb3JDb2RlIn4KBEtpbmQSFAoQS0lORF9VTlNQRUNJRklFRBAAEhIKDkFNRU5EX1JFSkVDVEVEEAESEwoPQ0FOQ0VMX1JFSkVDVEVEEAISFAoQUkVQTEFDRV9SRUpFQ1RFRBADEgwKCFJFSkVDVEVEEAQSEwoPQ0FOQ0VMX0FMTF9ET05FEAUqLgoHQ2hhbm5lbBIXChNDSEFOTkVMX1VOU1BFQ0lGSUVEEAASCgoGT1JERVJTEAEqlgEKEVVuYXZhaWxhYmxlUmVhc29uEiIKHlVOQVZBSUxBQkxFX1JFQVNPTl9VTlNQRUNJRklFRBAAEg8KC1ZJRVdfQkVISU5EEAESDQoJTk9UX1JFQURZEAISDAoIRkFJTE9WRVIQAxIYChRCT1VOREFSWV9VTkFWQUlMQUJMRRAEEhUKEU9SREVSX1VOQVZBSUxBQkxFEAVCRlpEZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9wcml2YXRld3MvdjE7cHJpdmF0ZXdzdjFiBnByb3RvMw==", [file_orders_v1_orders, file_orders_v1_orders_read]);
+  fileDesc("Ch1wcml2YXRld3MvdjEvcHJpdmF0ZV93cy5wcm90bxIMcHJpdmF0ZXdzLnYxIp4CCg1DbGllbnRNZXNzYWdlEiIKBGF1dGgYASABKAsyEi5wcml2YXRld3MudjEuQXV0aEgAEiwKCXN1YnNjcmliZRgCIAEoCzIXLnByaXZhdGV3cy52MS5TdWJzY3JpYmVIABI7ChFzdWJzY3JpYmVfcmVmcmVzaBgDIAEoCzIeLnByaXZhdGV3cy52MS5TdWJzY3JpYmVSZWZyZXNoSAASMAoLdW5zdWJzY3JpYmUYBCABKAsyGS5wcml2YXRld3MudjEuVW5zdWJzY3JpYmVIABIiCgRzeW5jGAUgASgLMhIucHJpdmF0ZXdzLnYxLlN5bmNIABIiCgRwaW5nGAYgASgLMhIucHJpdmF0ZXdzLnYxLlBpbmdIAEIECgJvcCIVCgRBdXRoEg0KBXRva2VuGAEgASgJInMKCVN1YnNjcmliZRIKCgJpZBgBIAEoCRIoCgdjaGFubmVsGAIgASgOMhUucHJpdmF0ZXdzLnYxLkNoYW5uZWxCABIRCgdhY2NvdW50GAMgASgGQgASDQoFdG9rZW4YBCABKAkSDgoGY3Vyc29yGAUgASgJIjoKEFN1YnNjcmliZVJlZnJlc2gSCgoCaWQYASABKAkSCwoDc3ViGAIgASgJEg0KBXRva2VuGAMgASgJIiYKC1Vuc3Vic2NyaWJlEgoKAmlkGAEgASgJEgsKA3N1YhgCIAEoCSIfCgRTeW5jEgoKAmlkGAEgASgJEgsKA3N1YhgCIAEoCSISCgRQaW5nEgoKAmlkGAEgASgJItYHCg1TZXJ2ZXJNZXNzYWdlEgsKA3N1YhgBIAEoCRILCgNzZXEYAiABKAQSNAoNYXV0aGVudGljYXRlZBgKIAEoCzIbLnByaXZhdGV3cy52MS5BdXRoZW50aWNhdGVkSAASNQoOdG9rZW5fZXhwaXJpbmcYCyABKAsyGy5wcml2YXRld3MudjEuVG9rZW5FeHBpcmluZ0gAEi4KCnN1YnNjcmliZWQYDCABKAsyGC5wcml2YXRld3MudjEuU3Vic2NyaWJlZEgAEj8KE3N1YnNjcmliZV9yZWZyZXNoZWQYDSABKAsyIC5wcml2YXRld3MudjEuU3Vic2NyaWJlUmVmcmVzaGVkSAASMgoMdW5zdWJzY3JpYmVkGA4gASgLMhoucHJpdmF0ZXdzLnYxLlVuc3Vic2NyaWJlZEgAEj0KEnN1YnNjcmliZV9leHBpcmluZxgPIAEoCzIfLnByaXZhdGV3cy52MS5TdWJzY3JpYmVFeHBpcmluZ0gAEjUKDnNuYXBzaG90X2JlZ2luGBAgASgLMhsucHJpdmF0ZXdzLnYxLlNuYXBzaG90QmVnaW5IABIzCg1zbmFwc2hvdF9wYWdlGBEgASgLMhoucHJpdmF0ZXdzLnYxLlNuYXBzaG90UGFnZUgAEjEKDHNuYXBzaG90X2VuZBgSIAEoCzIZLnByaXZhdGV3cy52MS5TbmFwc2hvdEVuZEgAEiIKBHVuaXQYEyABKAsyEi5wcml2YXRld3MudjEuVW5pdEgAEigKB2NvdmVyZWQYFCABKAsyFS5wcml2YXRld3MudjEuQ292ZXJlZEgAEiQKBXJlYWR5GBUgASgLMhMucHJpdmF0ZXdzLnYxLlJlYWR5SAASJgoGc3luY2VkGBYgASgLMhQucHJpdmF0ZXdzLnYxLlN5bmNlZEgAEjcKD3Jlc3luY19yZXF1aXJlZBgXIAEoCzIcLnByaXZhdGV3cy52MS5SZXN5bmNSZXF1aXJlZEgAEjAKC3VuYXZhaWxhYmxlGBggASgLMhkucHJpdmF0ZXdzLnYxLlVuYXZhaWxhYmxlSAASLAoJYXZhaWxhYmxlGBkgASgLMhcucHJpdmF0ZXdzLnYxLkF2YWlsYWJsZUgAEisKBWVycm9yGBogASgLMhoucHJpdmF0ZXdzLnYxLlJlcXVlc3RFcnJvckgAEiwKCWhlYXJ0YmVhdBgbIAEoCzIXLnByaXZhdGV3cy52MS5IZWFydGJlYXRIABIiCgRwb25nGBwgASgLMhIucHJpdmF0ZXdzLnYxLlBvbmdIAEIHCgVmcmFtZSInCg1BdXRoZW50aWNhdGVkEhYKDmV4cGlyZXNfdHNfc2VjGAEgASgDIicKDVRva2VuRXhwaXJpbmcSFgoOZXhwaXJlc190c19zZWMYASABKAMiQwoKU3Vic2NyaWJlZBIKCgJpZBgBIAEoCRIRCgdhY2NvdW50GAIgASgGQgASFgoOZXhwaXJlc190c19zZWMYAyABKAMiOAoSU3Vic2NyaWJlUmVmcmVzaGVkEgoKAmlkGAEgASgJEhYKDmV4cGlyZXNfdHNfc2VjGAIgASgDIpEBCgxVbnN1YnNjcmliZWQSCgoCaWQYASABKAkSMQoGcmVhc29uGAIgASgOMiEucHJpdmF0ZXdzLnYxLlVuc3Vic2NyaWJlZC5SZWFzb24iQgoGUmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEg0KCVJFUVVFU1RFRBABEhEKDVRPS0VOX0VYUElSRUQQAiIrChFTdWJzY3JpYmVFeHBpcmluZxIWCg5leHBpcmVzX3RzX3NlYxgBIAEoAyIeCg1TbmFwc2hvdEJlZ2luEg0KBWVwb2NoGAEgASgEIk4KDFNuYXBzaG90UGFnZRIgCgZvcmRlcnMYASADKAsyEC5vcmRlcnMudjEuT3JkZXISHAoFc3dhcHMYAiADKAsyDS5zd2FwLnYxLlN3YXAiPAoLU25hcHNob3RFbmQSDgoGY3Vyc29yGAEgASgJEg0KBWNvdW50GAIgASgNEg4KBmRpZ2VzdBgDIAEoBiLSAQoEVW5pdBITCgtwcmV2X2N1cnNvchgBIAEoCRITCgtuZXh0X2N1cnNvchgCIAEoCRIgCgZvcmRlcnMYAyADKAsyEC5vcmRlcnMudjEuT3JkZXISGwoRcmVtb3ZlZF9vcmRlcl9pZHMYBCADKAZCABInCgZldmVudHMYBSADKAsyFy5wcml2YXRld3MudjEuVW5pdEV2ZW50EhwKBXN3YXBzGAYgAygLMg0uc3dhcC52MS5Td2FwEhoKEHJlbW92ZWRfc3dhcF9pZHMYByADKAZCACIZCgdDb3ZlcmVkEg4KBmN1cnNvchgBIAEoCSIHCgVSZWFkeSIUCgZTeW5jZWQSCgoCaWQYASABKAkiogEKDlJlc3luY1JlcXVpcmVkEjMKBnJlYXNvbhgBIAEoDjIjLnByaXZhdGV3cy52MS5SZXN5bmNSZXF1aXJlZC5SZWFzb24iWwoGUmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEhIKDkNVUlNPUl9VTktOT1dOEAESEgoOQ1VSU09SX0VYUElSRUQQAhIRCg1ISVNUT1JZX1JFU0VUEAMiUwoLVW5hdmFpbGFibGUSLwoGcmVhc29uGAEgASgOMh8ucHJpdmF0ZXdzLnYxLlVuYXZhaWxhYmxlUmVhc29uEhMKCW9yZGVyX2lkcxgCIAMoBkIAIgsKCUF2YWlsYWJsZSLzAQoMUmVxdWVzdEVycm9yEgoKAmlkGAEgASgJEi0KBGNvZGUYAiABKA4yHy5wcml2YXRld3MudjEuUmVxdWVzdEVycm9yLkNvZGUSDwoHbWVzc2FnZRgDIAEoCSKWAQoEQ29kZRIUChBDT0RFX1VOU1BFQ0lGSUVEEAASDQoJRk9SQklEREVOEAESEwoPSU5WQUxJRF9SRVFVRVNUEAISGAoUU1VCU0NSSVBUSU9OX1VOS05PV04QAxISCg5DVVJTT1JfSU5WQUxJRBAEEhoKFlRPT19NQU5ZX1NVQlNDUklQVElPTlMQBRIKCgZCRUhJTkQQBiIhCglIZWFydGJlYXQSFAoMc2VydmVyX3RzX25zGAEgASgDIhIKBFBvbmcSCgoCaWQYASABKAkibwoJVW5pdEV2ZW50EikKBW9yZGVyGAEgASgLMhgucHJpdmF0ZXdzLnYxLk9yZGVyRXZlbnRIABIvCgdvdXRjb21lGAIgASgLMhwucHJpdmF0ZXdzLnYxLkNvbW1hbmRPdXRjb21lSABCBgoEa2luZCLyAgoKT3JkZXJFdmVudBISCghvcmRlcl9pZBgBIAEoBkIAEg8KB3ZlcnNpb24YAiABKA0SKwoEa2luZBgDIAEoDjIdLnByaXZhdGV3cy52MS5PcmRlckV2ZW50LktpbmQSKwoNcmVqZWN0X3JlYXNvbhgHIAEoDjIULm9yZGVycy52MS5FcnJvckNvZGUSLgoNY2FuY2VsX3JlYXNvbhgIIAEoDjIXLm9yZGVycy52MS5DYW5jZWxSZWFzb24SHgoUcmVwbGFjZW1lbnRfb3JkZXJfaWQYBSABKAZCABIgCgRmaWxsGAYgASgLMhIucHJpdmF0ZXdzLnYxLkZpbGwicwoES2luZBIUChBLSU5EX1VOU1BFQ0lGSUVEEAASDAoIQUNDRVBURUQQARIKCgZGSUxMRUQQAhIMCghDQU5DRUxFRBADEgwKCFJFSkVDVEVEEAQSDAoIUkVQTEFDRUQQBRIRCg1BVFRBQ0hFRF9SSVNLEAYirQEKBEZpbGwSEAoIbWF0Y2hfaWQYASABKAQSDwoHb3JkaW5hbBgCIAEoDRIlCgRyb2xlGAMgASgOMhcucHJpdmF0ZXdzLnYxLkZpbGwuUm9sZRISCgpxdHlfc2NhbGVkGAQgASgDEhMKC3ByaWNlX3RpY2tzGAUgASgDIjIKBFJvbGUSFAoQUk9MRV9VTlNQRUNJRklFRBAAEgkKBU1BS0VSEAESCQoFVEFLRVIQAiKsAgoOQ29tbWFuZE91dGNvbWUSLwoEa2luZBgBIAEoDjIhLnByaXZhdGV3cy52MS5Db21tYW5kT3V0Y29tZS5LaW5kEhIKCG9yZGVyX2lkGAIgASgGQgASFgoMbmV3X29yZGVyX2lkGAMgASgGQgASFwoPY2xpZW50X29yZGVyX2lkGAQgASgJEiQKBnJlYXNvbhgFIAEoDjIULm9yZGVycy52MS5FcnJvckNvZGUifgoES2luZBIUChBLSU5EX1VOU1BFQ0lGSUVEEAASEgoOQU1FTkRfUkVKRUNURUQQARITCg9DQU5DRUxfUkVKRUNURUQQAhIUChBSRVBMQUNFX1JFSkVDVEVEEAMSDAoIUkVKRUNURUQQBBITCg9DQU5DRUxfQUxMX0RPTkUQBSo5CgdDaGFubmVsEhcKE0NIQU5ORUxfVU5TUEVDSUZJRUQQABIKCgZPUkRFUlMQARIJCgVTV0FQUxACKpYBChFVbmF2YWlsYWJsZVJlYXNvbhIiCh5VTkFWQUlMQUJMRV9SRUFTT05fVU5TUEVDSUZJRUQQABIPCgtWSUVXX0JFSElORBABEg0KCU5PVF9SRUFEWRACEgwKCEZBSUxPVkVSEAMSGAoUQk9VTkRBUllfVU5BVkFJTEFCTEUQBBIVChFPUkRFUl9VTkFWQUlMQUJMRRAFQkZaRGdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vcHJpdmF0ZXdzL3YxO3ByaXZhdGV3c3YxYgZwcm90bzM=", [file_polyester_api_options, file_orders_v1_orders, file_orders_v1_orders_read, file_swap_v1_swap]);
 
 /**
  * ClientMessage is one frame a client sends on the private WebSocket,
- * `GET /v1/ws/private`, which streams the client's own orders.
+ * `GET /v1/ws/private`, which streams the client's own orders and swaps.
  *
  * Encoding: the client offers one WebSocket subprotocol.
  * `polyester.v1.proto` (the default when none is offered) sends one binary
@@ -28,10 +31,9 @@ export const file_privatews_v1_private_ws: GenFile = /*@__PURE__*/
  * connection with code 4400.
  *
  * Authentication: the first frame is an Auth with the connect token from
- * `GET /v1/rt/token`, within 5 seconds. Each account subscription carries a
- * subscribe token from
- * `GET /v1/rt/subscribe?channel=private:spot:orders:<account>`, where access
- * to the account is checked. `<account>` is the account's public ID written
+ * `GET /v1/rt/token`, within 5 seconds. Each subscription carries a token from
+ * `GET /v1/rt/subscribe?channel=<channel>`, where access to the selected
+ * channel and account is checked. Subscribe describes both channel names. `<account>` is the account's public ID written
  * in base58: its integer value in the Bitcoin alphabet
  * (`123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz`), most
  * significant digit first, with no padding; the same string the REST API
@@ -55,7 +57,7 @@ export type ClientMessage = Message<"privatews.v1.ClientMessage"> & {
     case: "auth";
   } | {
     /**
-     * Subscribes one account's orders.
+     * Subscribes to one channel on one account.
      *
      * @generated from field: privatews.v1.Subscribe subscribe = 2;
      */
@@ -79,8 +81,7 @@ export type ClientMessage = Message<"privatews.v1.ClientMessage"> & {
     case: "unsubscribe";
   } | {
     /**
-     * Asks a subscription to confirm it reflects every acknowledgement given
-     * before the request.
+     * Asks a subscription to reach its channel's read boundary at the request.
      *
      * @generated from field: privatews.v1.Sync sync = 5;
      */
@@ -127,7 +128,7 @@ export const AuthSchema: GenMessage<Auth> = /*@__PURE__*/
   messageDesc(file_privatews_v1_private_ws, 1);
 
 /**
- * Subscribe subscribes one account's orders.
+ * Subscribe subscribes to one channel on one account.
  *
  * @generated from message privatews.v1.Subscribe
  */
@@ -149,8 +150,8 @@ export type Subscribe = Message<"privatews.v1.Subscribe"> & {
   /**
    * The sub-account's public ID, or the root account's. The subscribe token
    * must be for exactly this account's channel,
-   * `private:spot:orders:<account>`, with the ID in base58 as ClientMessage
-   * describes.
+   * `private:spot:orders:<account>` for ORDERS or `private:swap:swaps:<account>`
+   * for SWAPS, with the ID in base58 as ClientMessage describes.
    *
    * @generated from field: fixed64 account = 3;
    */
@@ -158,7 +159,7 @@ export type Subscribe = Message<"privatews.v1.Subscribe"> & {
 
   /**
    * The subscribe token from
-   * `GET /v1/rt/subscribe?channel=private:spot:orders:<account>`, valid for
+   * `GET /v1/rt/subscribe?channel=<channel>`, valid for
    * 1 minute.
    *
    * @generated from field: string token = 4;
@@ -245,8 +246,8 @@ export const UnsubscribeSchema: GenMessage<Unsubscribe> = /*@__PURE__*/
   messageDesc(file_privatews_v1_private_ws, 4);
 
 /**
- * Sync asks a subscription to catch up with every acknowledgement given
- * before the request.
+ * Sync asks an ORDERS subscription to cover prior acknowledgements, or a SWAPS
+ * subscription to cover swaps published before the request.
  *
  * @generated from message privatews.v1.Sync
  */
@@ -431,8 +432,7 @@ export type ServerMessage = Message<"privatews.v1.ServerMessage"> & {
     case: "covered";
   } | {
     /**
-     * The subscription reflects every acknowledgement given before it
-     * subscribed.
+     * The subscription has reached its channel's Ready boundary.
      *
      * @generated from field: privatews.v1.Ready ready = 21;
      */
@@ -708,7 +708,7 @@ export const SubscribeExpiringSchema: GenMessage<SubscribeExpiring> = /*@__PURE_
 export type SnapshotBegin = Message<"privatews.v1.SnapshotBegin"> & {
   /**
    * The account history's generation. A new value means the account's
-   * history restarted.
+   * history restarted. Zero on SWAPS.
    *
    * @generated from field: uint64 epoch = 1;
    */
@@ -723,8 +723,8 @@ export const SnapshotBeginSchema: GenMessage<SnapshotBegin> = /*@__PURE__*/
   messageDesc(file_privatews_v1_private_ws, 14);
 
 /**
- * SnapshotPage carries up to 256 of a snapshot's orders, ascending by
- * order ID across pages.
+ * SnapshotPage carries only orders fields on ORDERS and only swaps fields on SWAPS.
+ * ORDERS pages contain up to 256 orders, ascending by order ID.
  *
  * @generated from message privatews.v1.SnapshotPage
  */
@@ -737,6 +737,14 @@ export type SnapshotPage = Message<"privatews.v1.SnapshotPage"> & {
    * @generated from field: repeated orders.v1.Order orders = 1;
    */
   orders: Order[];
+
+  /**
+   * Up to 50 complete swaps per page, in ListSwaps order across pages:
+   * creation time descending, then the same swap ID tie-break as ListSwaps.
+   *
+   * @generated from field: repeated swap.v1.Swap swaps = 2;
+   */
+  swaps: Swap[];
 };
 
 /**
@@ -760,7 +768,7 @@ export type SnapshotEnd = Message<"privatews.v1.SnapshotEnd"> & {
   cursor: string;
 
   /**
-   * The number of orders in the snapshot's pages.
+   * Total orders on ORDERS or swaps on SWAPS across all staged pages.
    *
    * @generated from field: uint32 count = 2;
    */
@@ -782,7 +790,8 @@ export const SnapshotEndSchema: GenMessage<SnapshotEnd> = /*@__PURE__*/
   messageDesc(file_privatews_v1_private_ws, 16);
 
 /**
- * Unit is one change to the account, applied whole.
+ * Unit is one change to the account, applied whole. ORDERS carries only
+ * order fields and events. SWAPS carries only swap fields.
  *
  * @generated from message privatews.v1.Unit
  */
@@ -831,6 +840,23 @@ export type Unit = Message<"privatews.v1.Unit"> & {
    * @generated from field: repeated privatews.v1.UnitEvent events = 5;
    */
   events: UnitEvent[];
+
+  /**
+   * Each changed Swap is complete. Apply it only if its version is higher
+   * than the one held. Versions can skip as each copy is cumulative.
+   *
+   * @generated from field: repeated swap.v1.Swap swaps = 6;
+   */
+  swaps: Swap[];
+
+  /**
+   * IDs leaving the live view after their final state was sent. The view
+   * retains up to 50 ended swaps for about five minutes, oldest ended first
+   * to leave. ListSwaps retains their history.
+   *
+   * @generated from field: repeated fixed64 removed_swap_ids = 7;
+   */
+  removedSwapIds: bigint[];
 };
 
 /**
@@ -862,8 +888,9 @@ export const CoveredSchema: GenMessage<Covered> = /*@__PURE__*/
   messageDesc(file_privatews_v1_private_ws, 18);
 
 /**
- * Ready says the subscription reflects every acknowledgement given before
- * it subscribed, including every order read made before it.
+ * Ready on ORDERS covers every acknowledgement and order read before subscribe.
+ * On SWAPS it covers everything published when the subscribe arrived. A CreateSwap
+ * that just returned may still be awaiting publication and arrive after Ready.
  *
  * @generated from message privatews.v1.Ready
  */
@@ -900,7 +927,7 @@ export const SyncedSchema: GenMessage<Synced> = /*@__PURE__*/
 
 /**
  * ResyncRequired replaces the subscription's state with the snapshot that
- * follows it.
+ * follows it. On SWAPS install the staged replacement at SnapshotEnd.
  *
  * @generated from message privatews.v1.ResyncRequired
  */
@@ -969,8 +996,9 @@ export const ResyncRequired_ReasonSchema: GenEnum<ResyncRequired_Reason> = /*@__
  * Unavailable says the account's live view, or some of its orders, is not
  * current for now. Show what it names as stale until Available. A later
  * Unavailable replaces this one's reason and `order_ids`. The subscription
- * stays and always recovers by itself; the client does nothing.
- * Ready and Synced may still arrive meanwhile: they describe the position
+ * stays registered while the server recovers.
+ * SWAPS reports NOT_READY while loading and VIEW_BEHIND when stale or over capacity.
+ * On ORDERS, Ready and Synced may still arrive meanwhile: they describe the position
  * already delivered, which is unchanged.
  *
  * @generated from message privatews.v1.Unavailable
@@ -1543,6 +1571,13 @@ export enum Channel {
    * @generated from enum value: ORDERS = 1;
    */
   ORDERS = 1,
+
+  /**
+   * The caller's swaps on the selected funding account.
+   *
+   * @generated from enum value: SWAPS = 2;
+   */
+  SWAPS = 2,
 }
 
 /**

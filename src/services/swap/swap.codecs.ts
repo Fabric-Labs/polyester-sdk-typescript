@@ -1,3 +1,4 @@
+import * as SwapPurposeProto from "../../gen/polyester/type/v1/swap_purpose_pb.js";
 import * as Proto from "../../gen/swap/v1/swap_pb.js";
 import type { ProtoToOutput } from "../../utils/types.js";
 
@@ -79,6 +80,15 @@ export type SwapSliceReason = (typeof SWAP_SLICE_REASON_VALUES)[number];
 /** Swap API error code on a rejected call's `detail` (service `swap`), e.g. `QUOTE_EXPIRED`. */
 export type SwapErrorCode = keyof typeof Proto.ErrorCode;
 
+export const SWAP_PURPOSE_VALUES = ["user", "yield_routing", "emergency_fund_disposal"] as const;
+/**
+ * Activity that owns a swap. `user` covers swaps placed for the account, including automatic
+ * withdrawal conversions; `yield_routing` and `emergency_fund_disposal` are read-only and
+ * cannot be canceled. Older swaps with no purpose field decode as `"unspecified"` and represent
+ * `"user"`.
+ */
+export type SwapPurpose = (typeof SWAP_PURPOSE_VALUES)[number];
+
 export const SwapStatusCodec = {
     protoToOutput: {
         [Proto.SwapStatus.STATUS_UNSPECIFIED]: "unspecified",
@@ -154,4 +164,13 @@ export const SwapSideCodec = {
         [Proto.Side.BUY]: "buy",
         [Proto.Side.SELL]: "sell",
     } satisfies ProtoToOutput<Proto.Side, "buy" | "sell">,
+} as const;
+
+export const SwapPurposeCodec = {
+    protoToOutput: {
+        [SwapPurposeProto.SwapPurpose.UNSPECIFIED]: "unspecified",
+        [SwapPurposeProto.SwapPurpose.USER]: "user",
+        [SwapPurposeProto.SwapPurpose.YIELD_ROUTING]: "yield_routing",
+        [SwapPurposeProto.SwapPurpose.EMERGENCY_FUND_DISPOSAL]: "emergency_fund_disposal",
+    } satisfies ProtoToOutput<SwapPurposeProto.SwapPurpose, SwapPurpose>,
 } as const;

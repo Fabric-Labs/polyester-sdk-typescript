@@ -52,6 +52,7 @@ export type {
     ListTriggerEventsResult,
     ModifyTriggerResult,
     PauseTriggerResult,
+    PovDetailsOutput,
     ResumeTriggerResult,
     StopDetailsOutput,
     TrailingDetailsOutput,

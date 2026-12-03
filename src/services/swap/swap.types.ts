@@ -20,8 +20,10 @@ export type {
 export type {
     SwapErrorCode,
     SwapOrderStatus,
+    SwapPurpose,
     SwapReason,
     SwapSliceReason,
     SwapSliceState,
     SwapStatus,
 } from "./swap.codecs.js";
+export type { SubscribeSwapsInput } from "./swap.js";

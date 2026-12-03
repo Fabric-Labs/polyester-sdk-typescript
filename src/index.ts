@@ -41,6 +41,17 @@ export {
     resolveAuthCookieName,
 } from "./services/auth/cookie-constants.js";
 export {
+    parseChangelogArtworkDocument,
+    parseChangelogArtworkSeed,
+} from "./services/changelog/artwork.js";
+export {
+    POV_MAX_DURATION_MS,
+    POV_MAX_PARTICIPATION_RATE_BPS,
+    POV_MIN_DURATION_MS,
+    POV_MIN_PARTICIPATION_RATE_BPS,
+    povParticipation,
+} from "./services/triggers/pov.js";
+export {
     SWAP_TWAP_MAX_DURATION_MS,
     SWAP_TWAP_MIN_DURATION_MS,
     SWAP_TWAP_MIN_SLICE_INTERVAL_MS,
@@ -94,8 +105,10 @@ export type {
 export type {
     ConnectChannelParams,
     ConnectPrivateOrdersParams,
+    ConnectPrivateSwapsParams,
     PolyesterRealtime,
     PrivateOrdersEvent,
+    PrivateSwapsEvent,
     RealtimeConnection,
     RealtimeConnectionState,
     RealtimeConnectionStatus,

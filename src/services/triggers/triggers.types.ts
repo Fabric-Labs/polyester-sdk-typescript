@@ -21,6 +21,7 @@ export type {
     ModifyTriggerResult,
     PauseTriggerInput,
     PauseTriggerResult,
+    PovDetailsOutput,
     ResumeTriggerInput,
     ResumeTriggerResult,
     StopDetailsOutput,

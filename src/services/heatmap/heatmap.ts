@@ -93,7 +93,9 @@ export class HeatmapService implements OrderbookHeatmapProvider {
     /**
      * Subscribes to live heatmap buckets on public:spot:market:heatmap:{interval}:{symbolId}:proto and emits parsed bid/ask delta buckets for the selected interval.
      * A bucket, final or not, can arrive again with more updates: keep the one with the highest
-     * `bookSeqEnd` per `tsSec`.
+     * `bookSeqEnd` per `tsSec`, and at an equal `bookSeqEnd` let `isFinal: true` supersede an open
+     * update. A bucket's final payload can arrive after an update of a newer bucket, so track
+     * buckets per `tsSec` rather than keeping only the newest one.
      */
     subscribeLive(input: SubscribeHeatmapLiveInput): () => void {
         const params = parse(SubscribeHeatmapLiveParamsSchema, {

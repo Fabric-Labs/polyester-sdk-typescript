@@ -4,6 +4,7 @@ export type {
     ChangelogDeploymentGroup,
     ChangelogDeploymentGroupSummary,
     ChangelogPost,
+    ChangelogPostArtwork,
     ChangelogPostSummary,
     ChangelogSection,
     GetChangelogDeploymentGroupInput,

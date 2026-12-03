@@ -4,6 +4,7 @@ import * as Proto from "../../gen/changelog/v1/changelog_pb.js";
 import { ValidationError } from "../../shared/errors.js";
 import { unaryTransport } from "../../testing/service-harness.js";
 import { formatId } from "../../utils/base58-id.js";
+import { parseChangelogArtworkDocument, parseChangelogArtworkSeed } from "./artwork.js";
 import { ChangelogService } from "./changelog.js";
 
 type ChangeInit = Exclude<MessageInitShape<typeof Proto.ChangeSchema>, Proto.Change>;
@@ -328,5 +329,49 @@ describe("ChangelogService", () => {
 
         await expect(call(service)).rejects.toThrow(ValidationError);
         expect(publicApi.calls).toEqual([]);
+    });
+
+    it("decodes release post banner artwork and parses document_json and uint32 seed", async () => {
+        const artwork = create(Proto.PostArtworkSchema, {
+            presetId: "vortex",
+            seed: "4294967295",
+            documentJson: '{"version":1,"layers":[]}',
+            imageUrl: "https://cdn.polyester.exchange/banners/v0.94.1.png",
+            ogImageUrl: "https://cdn.polyester.exchange/banners/v0.94.1-og.png",
+        });
+        const { service } = serviceReturning({
+            post: {
+                summary: create(Proto.PostSummarySchema, {
+                    ...summary,
+                    slug: "v0.94.1",
+                    releaseVersion: "0.94.1",
+                    artwork,
+                }),
+                sections: [],
+            },
+        });
+
+        const post = await service.getPost({ slug: "v0.94.1" });
+        expect(post.artwork).toEqual({
+            presetId: "vortex",
+            seed: "4294967295",
+            documentJson: '{"version":1,"layers":[]}',
+            imageUrl: "https://cdn.polyester.exchange/banners/v0.94.1.png",
+            ogImageUrl: "https://cdn.polyester.exchange/banners/v0.94.1-og.png",
+        });
+        expect(parseChangelogArtworkDocument(post.artwork!)).toEqual({ version: 1, layers: [] });
+        expect(parseChangelogArtworkSeed(post.artwork!)).toBe(4_294_967_295);
+
+        expect(parseChangelogArtworkDocument({})).toBeNull();
+        expect(parseChangelogArtworkSeed({ seed: "0" })).toBe(0);
+        expect(() => parseChangelogArtworkDocument({ documentJson: "[]" })).toThrow(
+            ValidationError,
+        );
+        expect(() => parseChangelogArtworkDocument({ documentJson: "not-json" })).toThrow(
+            ValidationError,
+        );
+        expect(() => parseChangelogArtworkSeed({ seed: "01" })).toThrow(ValidationError);
+        expect(() => parseChangelogArtworkSeed({ seed: "4294967296" })).toThrow(ValidationError);
+        expect(() => parseChangelogArtworkSeed({ seed: "-1" })).toThrow(ValidationError);
     });
 });
