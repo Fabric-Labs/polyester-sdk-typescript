@@ -13,12 +13,14 @@ import { tsNsToMs } from "../../utils/time.js";
 import { timestampToMs, tsNsToTimestamp } from "../../utils/timestamp.js";
 import {
     OptionalTimestampMsSchema,
+    TimestampMsSchema,
     optionalUint64DecimalFilterSchema,
 } from "../../shared/schemas.js";
 import { scaledToDecimalOutput, type SdkScales } from "../../shared/decimal-surface.js";
 import { PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
+import { AssetDataSource } from "../../gen/marketdata/v1/asset_info_pb.js";
 import type * as Proto from "../../gen/marketdata/v1/marketdata_pb.js";
-import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
+import { enumLabel } from "../../shared/proto-enum-codec.js";
 import {
     AssetDataSourceCodec,
     PairStatusCodec,
@@ -410,23 +412,48 @@ const AssetEditorialInfoSchema = v.pipe(
     })),
 );
 
-const AssetDataSourceSchema = v.optional(enumLabelSchema(AssetDataSourceCodec.protoToOutput), 0);
+const AssetDataSourceSchema = v.pipe(
+    v.number(),
+    v.integer(),
+    v.check(
+        (source) => source !== AssetDataSource.SOURCE_UNSPECIFIED,
+        "Asset market stat source must be specified",
+    ),
+    v.transform((source) => enumLabel(AssetDataSourceCodec.protoToOutput, source)),
+);
+
+const AssetMarketDecimalSchema = v.pipe(
+    v.string(),
+    v.maxLength(64, "Asset market stat value must be at most 64 characters"),
+    v.regex(/^\d+(\.\d+)?$/, "Asset market stat value must be a nonnegative decimal string"),
+);
+
+const AssetMarketRankValueSchema = v.pipe(
+    v.string(),
+    v.maxLength(64, "Asset market rank must be at most 64 characters"),
+    v.regex(/^[1-9]\d*$/, "Asset market rank must be a positive integer string"),
+);
 
 /** A market value as a nonnegative decimal string; keep it exact, not a float. */
-const AssetMarketValueSchema = v.pipe(
-    v.object({ value: v.string(), source: AssetDataSourceSchema, asOf: OptionalTimestampMsSchema }),
-    v.transform(({ value, source, asOf }) => ({
-        value,
-        source,
-        /** Epoch ms the source last observed or set the value; show it with the value. */
-        asOf: asOf ?? null,
-    })),
-);
+const AssetMarketValueSchema = v.object({
+    value: AssetMarketDecimalSchema,
+    source: AssetDataSourceSchema,
+    /** Epoch ms the source last observed or set the value; show it with the value. */
+    asOf: TimestampMsSchema,
+});
 
-const AssetMarketFlagSchema = v.pipe(
-    v.object({ source: AssetDataSourceSchema, asOf: OptionalTimestampMsSchema }),
-    v.transform(({ source, asOf }) => ({ source, asOf: asOf ?? null })),
-);
+const AssetMarketRankSchema = v.object({
+    value: AssetMarketRankValueSchema,
+    source: AssetDataSourceSchema,
+    /** Epoch ms the source last observed or set the value; show it with the value. */
+    asOf: TimestampMsSchema,
+});
+
+const AssetMarketFlagSchema = v.object({
+    source: AssetDataSourceSchema,
+    /** Epoch ms the source last observed the fact. */
+    asOf: TimestampMsSchema,
+});
 
 /** Market datapoints; each is null when unknown. */
 const AssetMarketStatsSchema = v.pipe(
@@ -437,7 +464,7 @@ const AssetMarketStatsSchema = v.pipe(
         maxSupplyUnlimited: v.optional(AssetMarketFlagSchema),
         marketCapUsd: v.optional(AssetMarketValueSchema),
         fullyDilutedMarketCapUsd: v.optional(AssetMarketValueSchema),
-        rank: v.optional(AssetMarketValueSchema),
+        rank: v.optional(AssetMarketRankSchema),
     }),
     v.transform((stats) => ({
         /** Coins circulating in public hands, in asset units. */

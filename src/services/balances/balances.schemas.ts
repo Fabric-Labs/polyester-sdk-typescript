@@ -15,8 +15,16 @@ import {
     accountScopeToSubaccountId,
 } from "../../shared/account-scope.js";
 import { PublicIdSchema, U128Schema } from "../../shared/schemas.js";
+import { PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
 import { AccountCode } from "../../gen/ledger/v1/catalog_pb.js";
 import { LedgerTransferSchema, type LedgerTransfer } from "../transfers/transfers.schemas.js";
+
+const NonNegativeUint32Schema = v.pipe(
+    v.number(),
+    v.integer(),
+    v.minValue(0),
+    v.maxValue(PROTOBUF_UINT32_MAX),
+);
 
 /**
  * Equity history values are quoted in the response's quote currency at a fixed
@@ -214,11 +222,19 @@ export function createBalanceHistoryResponseSchema() {
         v.object({
             range: enumLabelSchema(BalanceRangeCodec.protoToOutput),
             bucket: v.string(),
-            startTsSec: v.number(),
-            endTsSec: v.number(),
-            points: v.number(),
+            startTsSec: NonNegativeUint32Schema,
+            endTsSec: NonNegativeUint32Schema,
+            points: NonNegativeUint32Schema,
             series: v.array(BalanceSeriesSchema),
         }),
+        v.check(
+            (data) => data.endTsSec >= data.startTsSec,
+            "endTsSec must be greater than or equal to startTsSec",
+        ),
+        v.check(
+            (data) => data.series.every((s) => s.balance.length === data.points),
+            "points must match each balance series length",
+        ),
         v.transform((data) => ({
             range: data.range,
             bucket: data.bucket,
@@ -338,13 +354,25 @@ export function createEquityHistoryResponseSchema(scales: SdkScales) {
         v.object({
             range: enumLabelSchema(BalanceRangeCodec.protoToOutput),
             bucket: v.string(),
-            startTsSec: v.number(),
-            endTsSec: v.number(),
+            startTsSec: NonNegativeUint32Schema,
+            endTsSec: NonNegativeUint32Schema,
             quoteAsset: v.string(),
-            points: v.number(),
+            points: NonNegativeUint32Schema,
             series: v.array(EquitySeriesSchema),
             btcPricesQ: v.optional(v.array(v.bigint()), []),
         }),
+        v.check(
+            (data) => data.endTsSec >= data.startTsSec,
+            "endTsSec must be greater than or equal to startTsSec",
+        ),
+        v.check(
+            (data) => data.series.every((s) => s.equity.length === data.points),
+            "points must match each equity series length",
+        ),
+        v.check(
+            (data) => data.btcPricesQ.length === 0 || data.btcPricesQ.length === data.points,
+            "points must match btcPrices length when present",
+        ),
         v.transform((data) => ({
             range: data.range,
             bucket: data.bucket,
@@ -404,13 +432,25 @@ export function createPortfolioEquityHistoryResponseSchema(scales: SdkScales) {
         v.object({
             range: enumLabelSchema(BalanceRangeCodec.protoToOutput),
             bucket: v.string(),
-            startTsSec: v.number(),
-            endTsSec: v.number(),
+            startTsSec: NonNegativeUint32Schema,
+            endTsSec: NonNegativeUint32Schema,
             quoteAsset: v.string(),
-            points: v.number(),
+            points: NonNegativeUint32Schema,
             series: v.array(PortfolioEquitySeriesSchema),
             btcPricesQ: v.optional(v.array(v.bigint()), []),
         }),
+        v.check(
+            (data) => data.endTsSec >= data.startTsSec,
+            "endTsSec must be greater than or equal to startTsSec",
+        ),
+        v.check(
+            (data) => data.series.every((s) => s.equity.length === data.points),
+            "points must match each equity series length",
+        ),
+        v.check(
+            (data) => data.btcPricesQ.length === 0 || data.btcPricesQ.length === data.points,
+            "points must match btcPrices length when present",
+        ),
         v.transform((data) => ({
             range: data.range,
             bucket: data.bucket,

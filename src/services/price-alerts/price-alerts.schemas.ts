@@ -77,7 +77,15 @@ export type CreatePriceAlertInput = v.InferInput<typeof CreatePriceAlertInputSch
 export const ListPriceAlertsInputSchema = v.pipe(
     v.strictObject({
         /** Only alerts in these states; omit or empty for every state. */
-        statuses: v.optional(v.array(v.picklist(PRICE_ALERT_STATUS_VALUES))),
+        statuses: v.optional(
+            v.pipe(
+                v.array(v.picklist(PRICE_ALERT_STATUS_VALUES)),
+                v.check(
+                    (statuses) => new Set(statuses).size === statuses.length,
+                    "Statuses must be distinct.",
+                ),
+            ),
+        ),
         /** Only alerts on this market. */
         symbolId: v.optional(SymbolIdInputSchema),
         /** Page size: default 50, at most 200. */

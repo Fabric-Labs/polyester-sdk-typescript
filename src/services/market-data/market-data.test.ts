@@ -547,6 +547,154 @@ describe("MarketDataService", () => {
         });
     });
 
+    it.each([
+        [
+            "marketCapUsd with SOURCE_UNSPECIFIED",
+            {
+                marketCapUsd: {
+                    value: "1000000",
+                    source: AssetDataSource.SOURCE_UNSPECIFIED,
+                    asOf: { seconds: 1_700_000_000n, nanos: 0 },
+                },
+            },
+        ],
+        [
+            "marketCapUsd with absent source",
+            {
+                marketCapUsd: {
+                    value: "1000000",
+                    asOf: { seconds: 1_700_000_000n, nanos: 0 },
+                },
+            },
+        ],
+        [
+            "marketCapUsd with absent asOf",
+            {
+                marketCapUsd: {
+                    value: "1000000",
+                    source: AssetDataSource.COINMARKETCAP,
+                },
+            },
+        ],
+        [
+            "marketCapUsd with empty value",
+            {
+                marketCapUsd: {
+                    value: "",
+                    source: AssetDataSource.COINMARKETCAP,
+                    asOf: { seconds: 1_700_000_000n, nanos: 0 },
+                },
+            },
+        ],
+        [
+            "marketCapUsd with negative value",
+            {
+                marketCapUsd: {
+                    value: "-1",
+                    source: AssetDataSource.COINMARKETCAP,
+                    asOf: { seconds: 1_700_000_000n, nanos: 0 },
+                },
+            },
+        ],
+        [
+            "marketCapUsd with scientific notation value",
+            {
+                marketCapUsd: {
+                    value: "1e9",
+                    source: AssetDataSource.COINMARKETCAP,
+                    asOf: { seconds: 1_700_000_000n, nanos: 0 },
+                },
+            },
+        ],
+        [
+            "circulatingSupply with empty value",
+            {
+                circulatingSupply: {
+                    value: "",
+                    source: AssetDataSource.COINMARKETCAP,
+                    asOf: { seconds: 1_700_000_000n, nanos: 0 },
+                },
+            },
+        ],
+        [
+            "totalSupply with absent asOf",
+            {
+                totalSupply: {
+                    value: "21000000",
+                    source: AssetDataSource.POLYESTER,
+                },
+            },
+        ],
+        [
+            "maxSupply with SOURCE_UNSPECIFIED",
+            {
+                maxSupply: {
+                    value: "21000000",
+                    source: AssetDataSource.SOURCE_UNSPECIFIED,
+                    asOf: { seconds: 1_700_000_000n, nanos: 0 },
+                },
+            },
+        ],
+        [
+            "fullyDilutedMarketCapUsd with empty value",
+            {
+                fullyDilutedMarketCapUsd: {
+                    value: "",
+                    source: AssetDataSource.COINMARKETCAP,
+                    asOf: { seconds: 1_700_000_000n, nanos: 0 },
+                },
+            },
+        ],
+        [
+            "rank with zero value",
+            {
+                rank: {
+                    value: "0",
+                    source: AssetDataSource.COINMARKETCAP,
+                    asOf: { seconds: 1_700_000_000n, nanos: 0 },
+                },
+            },
+        ],
+        [
+            "rank with fractional value",
+            {
+                rank: {
+                    value: "1.5",
+                    source: AssetDataSource.COINMARKETCAP,
+                    asOf: { seconds: 1_700_000_000n, nanos: 0 },
+                },
+            },
+        ],
+        [
+            "maxSupplyUnlimited with SOURCE_UNSPECIFIED",
+            {
+                maxSupplyUnlimited: {
+                    source: AssetDataSource.SOURCE_UNSPECIFIED,
+                    asOf: { seconds: 1_700_000_000n, nanos: 0 },
+                },
+            },
+        ],
+        [
+            "maxSupplyUnlimited with absent asOf",
+            {
+                maxSupplyUnlimited: {
+                    source: AssetDataSource.POLYESTER,
+                },
+            },
+        ],
+    ])("rejects incomplete asset market stat: %s", async (_name, marketStats) => {
+        const transport = unaryTransport({
+            assetInfo: [{ assetId: 1, marketStats }],
+        });
+        const service = new MarketDataService(
+            { publicApi: transport.transport },
+            realtimeClientStub().realtime,
+            testScales(),
+        );
+
+        await expect(service.listAssetInfo()).rejects.toBeInstanceOf(ValidationError);
+    });
+
     it("rejects more than 1000 asset IDs before sending", async () => {
         const transport = unaryTransport({});
         const service = new MarketDataService(

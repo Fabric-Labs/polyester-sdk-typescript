@@ -11,6 +11,7 @@ import {
     createBalanceHistoryResponseSchema,
     createEquityHistoryResponseSchema,
     createLedgerBalanceSchema,
+    createPortfolioEquityHistoryResponseSchema,
     EquityHistoryInputSchema,
     formatLedgerBalanceUpdate,
 } from "./balances.schemas.js";
@@ -117,6 +118,54 @@ describe("balance history response schema", () => {
             { assetId: 1, accountCode: "unspecified", balance: ["10"] },
         ]);
     });
+
+    it.each([0, 1, 3])(
+        "rejects a two-point balance series with %d balance values",
+        (valueCount) => {
+            expect(() =>
+                v.parse(createBalanceHistoryResponseSchema(), {
+                    range: Proto.BalanceRange.DAY_7,
+                    bucket: "1h",
+                    startTsSec: 100,
+                    endTsSec: 200,
+                    points: 2,
+                    series: [
+                        {
+                            assetId: 1,
+                            accountCode: AccountCode.TRADING,
+                            balance: Array.from({ length: valueCount }, () =>
+                                toU128(10n * 10n ** 18n),
+                            ),
+                        },
+                    ],
+                }),
+            ).toThrow("points must match each balance series length");
+        },
+    );
+
+    it("rejects inverted timestamps or negative points", () => {
+        expect(() =>
+            v.parse(createBalanceHistoryResponseSchema(), {
+                range: Proto.BalanceRange.DAY_7,
+                bucket: "1h",
+                startTsSec: 200,
+                endTsSec: 100,
+                points: 0,
+                series: [],
+            }),
+        ).toThrow("endTsSec must be greater than or equal to startTsSec");
+
+        expect(() =>
+            v.parse(createBalanceHistoryResponseSchema(), {
+                range: Proto.BalanceRange.DAY_7,
+                bucket: "1h",
+                startTsSec: 100,
+                endTsSec: 200,
+                points: -1,
+                series: [],
+            }),
+        ).toThrow();
+    });
 });
 
 describe("equity history response schema", () => {
@@ -134,7 +183,7 @@ describe("equity history response schema", () => {
                     equityQ: [12_345n, -100n],
                 },
             ],
-            btcPricesQ: [65_000_123_456_000n],
+            btcPricesQ: [65_000_123_456_000n, 66_000_000_000_000n],
         });
 
         expect(history.series).toEqual([
@@ -143,7 +192,111 @@ describe("equity history response schema", () => {
                 equity: ["1.2345", "-0.01"],
             },
         ]);
-        expect(history.btcPrices).toEqual(["65000.123456"]);
+        expect(history.btcPrices).toEqual(["65000.123456", "66000"]);
+    });
+
+    it("allows omitted btcPrices on non-empty equity history and rejects misaligned series or btcPrices", () => {
+        const schema = createEquityHistoryResponseSchema(testScales());
+
+        const withoutBtcPrices = v.parse(schema, {
+            range: Proto.BalanceRange.DAY_30,
+            bucket: "1d",
+            startTsSec: 100,
+            endTsSec: 200,
+            quoteAsset: "USDT",
+            points: 2,
+            series: [
+                {
+                    grouping: { case: "asset", value: { id: 7, symbol: "BTC" } },
+                    equityQ: [12_345n, -100n],
+                },
+            ],
+        });
+        expect(withoutBtcPrices.btcPrices).toEqual([]);
+
+        for (const equityQ of [[], [12_345n], [12_345n, -100n, 50n]]) {
+            expect(() =>
+                v.parse(schema, {
+                    range: Proto.BalanceRange.DAY_30,
+                    bucket: "1d",
+                    startTsSec: 100,
+                    endTsSec: 200,
+                    quoteAsset: "USDT",
+                    points: 2,
+                    series: [
+                        {
+                            grouping: { case: "asset", value: { id: 7, symbol: "BTC" } },
+                            equityQ,
+                        },
+                    ],
+                }),
+            ).toThrow("points must match each equity series length");
+        }
+
+        expect(() =>
+            v.parse(schema, {
+                range: Proto.BalanceRange.DAY_30,
+                bucket: "1d",
+                startTsSec: 100,
+                endTsSec: 200,
+                quoteAsset: "USDT",
+                points: 2,
+                series: [
+                    {
+                        grouping: { case: "asset", value: { id: 7, symbol: "BTC" } },
+                        equityQ: [12_345n, -100n],
+                    },
+                ],
+                btcPricesQ: [65_000_123_456_000n],
+            }),
+        ).toThrow("points must match btcPrices length when present");
+    });
+
+    it("rejects misaligned portfolio equity history series and btcPrices", () => {
+        const schema = createPortfolioEquityHistoryResponseSchema(testScales());
+
+        for (const equityQ of [[], [12_345n], [12_345n, -100n, 50n]]) {
+            expect(() =>
+                v.parse(schema, {
+                    range: Proto.BalanceRange.DAY_7,
+                    bucket: "1h",
+                    startTsSec: 100,
+                    endTsSec: 200,
+                    quoteAsset: "USDT",
+                    points: 2,
+                    series: [
+                        {
+                            grouping: {
+                                case: "portfolioAccount",
+                                value: { accountId: 42n, remaining: false },
+                            },
+                            equityQ,
+                        },
+                    ],
+                }),
+            ).toThrow("points must match each equity series length");
+        }
+
+        expect(() =>
+            v.parse(schema, {
+                range: Proto.BalanceRange.DAY_7,
+                bucket: "1h",
+                startTsSec: 100,
+                endTsSec: 200,
+                quoteAsset: "USDT",
+                points: 2,
+                series: [
+                    {
+                        grouping: {
+                            case: "portfolioAccount",
+                            value: { accountId: 42n, remaining: false },
+                        },
+                        equityQ: [12_345n, -100n],
+                    },
+                ],
+                btcPricesQ: [65_000_123_456_000n],
+            }),
+        ).toThrow("points must match btcPrices length when present");
     });
 });
 
