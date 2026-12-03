@@ -1,17 +1,24 @@
 import { create, type MessageInitShape } from "@bufbuild/protobuf";
 import { Code, ConnectError } from "@connectrpc/connect";
 import * as v from "valibot";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { SwapPurpose } from "../../gen/polyester/type/v1/swap_purpose_pb.js";
 import * as Proto from "../../gen/swap/v1/swap_pb.js";
+import { UnitSchema } from "../../gen/privatews/v1/private_ws_pb.js";
 import { createErrorMappingTransport } from "../../shared/connect-error-mapping.js";
 import {
     AlreadyExistsError,
+    ConfigurationError,
     PreconditionFailedError,
     ServiceUnavailableError,
     TimeoutError,
     ValidationError,
 } from "../../shared/errors.js";
-import { rejectingUnaryTransport, unaryTransport } from "../../testing/service-harness.js";
+import {
+    realtimeClientStub,
+    rejectingUnaryTransport,
+    unaryTransport,
+} from "../../testing/service-harness.js";
 import { formatId } from "../../utils/base58-id.js";
 import { toU128 } from "../../utils/u128.js";
 import type { SubaccountResolver } from "../subaccount-resolver.js";
@@ -345,6 +352,7 @@ describe("SwapService", () => {
             ],
             ordersTruncated: false,
             version: "0",
+            purpose: "unspecified",
             createdAt: 1_700_000_001_000,
             execution: { type: "market" },
             intermediateAssetId: null,
@@ -665,6 +673,161 @@ describe("SwapService", () => {
         ).rejects.toBeInstanceOf(ValidationError);
         await expect(service.listOrders({ swapId: "" })).rejects.toBeInstanceOf(ValidationError);
         expect(transport.calls).toHaveLength(2);
+    });
+
+    it("encodes TWAP jitterEnabled and decodes SwapPurpose labels", async () => {
+        const transport = unaryTransport({
+            swap: rawSwap({
+                purpose: SwapPurpose.YIELD_ROUTING,
+                execution: {
+                    strategy: {
+                        case: "twap",
+                        value: {
+                            durationMs: 600_000n,
+                            sliceIntervalMs: 60_000n,
+                            jitterEnabled: true,
+                        },
+                    },
+                },
+            }),
+        });
+        const service = new SwapService({ authApi: transport.transport });
+
+        const swap = await service.create({
+            ...createInput,
+            execution: {
+                type: "twap",
+                durationMs: 600_000,
+                sliceIntervalMs: 60_000,
+                jitterEnabled: true,
+            },
+        });
+
+        expect(transport.lastCall()?.message).toMatchObject({
+            terms: {
+                execution: {
+                    strategy: {
+                        case: "twap",
+                        value: {
+                            durationMs: 600_000n,
+                            sliceIntervalMs: 60_000n,
+                            jitterEnabled: true,
+                        },
+                    },
+                },
+            },
+        });
+        expect(swap.purpose).toBe("yield_routing");
+        expect(swap.execution).toEqual({
+            type: "twap",
+            durationMs: 600_000,
+            sliceIntervalMs: 60_000,
+            jitterEnabled: true,
+        });
+
+        const disposalTransport = unaryTransport({
+            swap: rawSwap({ purpose: SwapPurpose.EMERGENCY_FUND_DISPOSAL }),
+        });
+        const disposalService = new SwapService({ authApi: disposalTransport.transport });
+        await expect(disposalService.get({ swapId: formatId(77n) })).resolves.toMatchObject({
+            purpose: "emergency_fund_disposal",
+        });
+    });
+
+    it("subscribes to live swaps, filters stale versions, and reports removals and lifecycle", () => {
+        const transport = unaryTransport({});
+        const rt = realtimeClientStub();
+        const service = new SwapService({ authApi: transport.transport }, undefined, rt.realtime);
+
+        const onEvent = vi.fn();
+        const onSnapshot = vi.fn();
+        const onRemoved = vi.fn();
+        const onStale = vi.fn();
+        const onReady = vi.fn();
+        const onOpen = vi.fn();
+        const onClose = vi.fn();
+        const accountId = formatId(42n);
+
+        const stop = service.subscribe({
+            accountId: ` ${accountId} `,
+            onEvent,
+            onSnapshot,
+            onRemoved,
+            onStale,
+            onReady,
+            onOpen,
+            onClose,
+        });
+
+        const params = rt.privateSwapsParams;
+        expect(params?.accountId).toBe(accountId);
+
+        params?.onConnected?.();
+        expect(onOpen).toHaveBeenCalledOnce();
+
+        const initial = rawSwap({ swapId: 77n, version: 2n, purpose: SwapPurpose.USER });
+        params?.onEvent({ type: "snapshot", swaps: [initial] });
+        expect(onSnapshot).toHaveBeenCalledWith([
+            expect.objectContaining({
+                swapId: formatId(77n),
+                version: "2",
+                purpose: "user",
+            }),
+        ]);
+
+        params?.onEvent({ type: "ready" });
+        expect(onReady).toHaveBeenCalledOnce();
+
+        params?.onEvent({ type: "stale", stale: true });
+        params?.onEvent({ type: "stale", stale: false });
+        expect(onStale.mock.calls).toEqual([[true], [false]]);
+
+        // Equal or lower versions are ignored; strictly higher versions emit.
+        params?.onEvent({
+            type: "unit",
+            unit: create(UnitSchema, {
+                swaps: [
+                    rawSwap({ swapId: 77n, version: 2n, status: Proto.SwapStatus.EXECUTING }),
+                    rawSwap({ swapId: 77n, version: 1n, status: Proto.SwapStatus.EXECUTING }),
+                    rawSwap({
+                        swapId: 77n,
+                        version: 5n,
+                        status: Proto.SwapStatus.COMPLETED,
+                        isTerminal: true,
+                    }),
+                ],
+                removedSwapIds: [88n],
+            }),
+        });
+        expect(onEvent).toHaveBeenCalledTimes(1);
+        expect(onEvent).toHaveBeenCalledWith(
+            expect.objectContaining({
+                swapId: formatId(77n),
+                version: "5",
+                status: "completed",
+                isTerminal: true,
+            }),
+        );
+        expect(onRemoved).toHaveBeenCalledWith([formatId(88n)]);
+
+        params?.onDisconnected?.();
+        expect(onClose).toHaveBeenCalledOnce();
+        stop();
+        expect(rt.unsubscribe).toHaveBeenCalledOnce();
+    });
+
+    it("requires a realtime client and valid base58 accountId for subscribe", () => {
+        const transport = unaryTransport({});
+        const noRt = new SwapService({ authApi: transport.transport });
+        expect(() => noRt.subscribe({ accountId: formatId(1n), onEvent: vi.fn() })).toThrow(
+            ConfigurationError,
+        );
+
+        const rt = realtimeClientStub();
+        const service = new SwapService({ authApi: transport.transport }, undefined, rt.realtime);
+        expect(() => service.subscribe({ accountId: "0OIl", onEvent: vi.fn() })).toThrow(
+            ValidationError,
+        );
     });
 });
 

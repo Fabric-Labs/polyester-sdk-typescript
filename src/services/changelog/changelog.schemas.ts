@@ -123,6 +123,27 @@ export const ChangelogSectionSchema = v.object({
 export type ChangelogSection = v.InferOutput<typeof ChangelogSectionSchema>;
 
 /**
+ * Banner artwork of a release post. Draw `documentJson` when it is set and can be drawn,
+ * otherwise the preset `presetId` with `seed`. `imageUrl`, when set, is a picture of the
+ * artwork to show until it is drawn and whenever it cannot be; `ogImageUrl`, when set, is
+ * cropped for link previews.
+ */
+export const ChangelogPostArtworkSchema = v.object({
+    /** Artwork preset, for example `"vortex"`. */
+    presetId: v.string(),
+    /** Seed the preset is drawn with: canonical decimal uint32 (`"0"` to `"4294967295"`). */
+    seed: v.string(),
+    /** Opaque scene document JSON object serialized as a string. Omitted for preset-only artwork. */
+    documentJson: v.optional(v.string()),
+    /** Absolute https URL of a banner image of the artwork. Omitted when absent. */
+    imageUrl: v.optional(v.string()),
+    /** Absolute https URL of an Open Graph link-preview image of the artwork. Omitted when absent. */
+    ogImageUrl: v.optional(v.string()),
+});
+
+export type ChangelogPostArtwork = v.InferOutput<typeof ChangelogPostArtworkSchema>;
+
+/**
  * `coverageCutoff` is the exclusive end of the covered period, `undefined` when unknown.
  * A post can be republished to correct its copy or withdraw a change: `revision` starts at 1
  * and increases with each republication, and `updatedAt` is when the current revision was
@@ -158,6 +179,8 @@ export const ChangelogPostSummarySchema = v.object({
     releaseVersion: v.optional(v.string()),
     environments: v.optional(v.array(ChangelogEnvironmentStatusSchema), []),
     deploymentGroupSlug: v.optional(v.string()),
+    /** Banner artwork of a release post; omitted when absent. Can change without a new revision. */
+    artwork: v.optional(ChangelogPostArtworkSchema),
 });
 
 export type ChangelogPostSummary = v.InferOutput<typeof ChangelogPostSummarySchema>;

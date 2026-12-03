@@ -31,7 +31,11 @@ import type {
     RealtimeConnectionStatus,
     SubscribeHandlers,
 } from "./types.js";
-import type { ConnectPrivateOrdersParams, PrivateOrderStream } from "./private-orders.js";
+import type {
+    ConnectPrivateOrdersParams,
+    ConnectPrivateSwapsParams,
+    PrivateOrderStream,
+} from "./private-orders.js";
 
 // ponytail: caps a bogus or huge Retry-After; a longer server window just answers 429 again with a new hint.
 const MAX_RETRY_AFTER_MS = 60_000;
@@ -974,10 +978,39 @@ export class RealtimeClient implements PolyesterRealtime {
      * Throws ValidationError when `accountId` is not a base58 public ID.
      */
     connectPrivateOrders(input: ConnectPrivateOrdersParams): () => void {
-        // The base58 check trims, so the stream must use the trimmed ID too.
         const params = { ...input, accountId: input.accountId.trim() };
+        return this.#connectPrivateStream(
+            `private:spot:orders:${params.accountId}`,
+            params,
+            (stream) => stream.connect(params),
+        );
+    }
+
+    /**
+     * Streams one account's swaps over the private WebSocket. Missing authentication
+     * is reported to `onError`, or thrown synchronously when no error observer is provided.
+     * Throws ValidationError when `accountId` is not a base58 public ID.
+     */
+    connectPrivateSwaps(input: ConnectPrivateSwapsParams): () => void {
+        const params = { ...input, accountId: input.accountId.trim() };
+        return this.#connectPrivateStream(
+            `private:swap:swaps:${params.accountId}`,
+            params,
+            (stream) => stream.connectSwaps(params),
+        );
+    }
+
+    #connectPrivateStream(
+        channel: string,
+        params: {
+            accountId: string;
+            onDisconnected?: () => void;
+            onError?: (ctx: SdkSubscriptionErrorContext) => void;
+        },
+        attach: (stream: PrivateOrderStream) => () => void,
+    ): () => void {
+        // The base58 check trims, so the stream must use the trimmed ID too.
         idToBigInt(params.accountId, "accountId");
-        const channel = `private:spot:orders:${params.accountId}`;
         if (!this.#hasAuth()) {
             const error = new AuthenticationError(
                 `Cannot subscribe to private channel "${channel}" without authentication`,
@@ -986,7 +1019,7 @@ export class RealtimeClient implements PolyesterRealtime {
             return this.#reportAuthErrorLater(channel, error, params.onError);
         }
         // Once loaded, connect at once: an unsubscribe and resubscribe in one tick keeps the stream.
-        if (this.#privateOrders) return this.#privateOrders.connect(params);
+        if (this.#privateOrders) return attach(this.#privateOrders);
         const loading = (this.#privateOrdersLoading ??= import("./private-orders.js").then(
             ({ PrivateOrderStream }) =>
                 (this.#privateOrders = new PrivateOrderStream({
@@ -1001,7 +1034,7 @@ export class RealtimeClient implements PolyesterRealtime {
         let stop: (() => void) | undefined;
         loading.then(
             (stream) => {
-                if (!closed && epoch === this.#privateOrdersEpoch) stop = stream.connect(params);
+                if (!closed && epoch === this.#privateOrdersEpoch) stop = attach(stream);
             },
             (error) => {
                 if (this.#privateOrdersLoading === loading) this.#privateOrdersLoading = null;

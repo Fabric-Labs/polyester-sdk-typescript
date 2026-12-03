@@ -21,11 +21,20 @@ export type RevokeConnectedAppInput = v.InferInput<typeof RevokeConnectedAppInpu
 export const ConnectedAppClientSchema = v.object({
     clientId: v.string(),
     name: v.string(),
+    /**
+     * Host of `clientId` when it is an https URL (e.g. `"chatgpt.com"`): where the app publishes
+     * its own client metadata document. Empty for an app registered with Polyester.
+     */
+    clientIdHost: v.optional(v.string(), ""),
 });
 
 export type ConnectedAppClient = v.InferOutput<typeof ConnectedAppClientSchema>;
 
-const ClientSchema = v.optional(ConnectedAppClientSchema, { clientId: "", name: "" });
+const ClientSchema = v.optional(ConnectedAppClientSchema, {
+    clientId: "",
+    name: "",
+    clientIdHost: "",
+});
 
 /** A pending request from an app to connect to the account. Times are epoch milliseconds. */
 export const AppConnectionRequestSchema = v.pipe(
@@ -34,6 +43,7 @@ export const AppConnectionRequestSchema = v.pipe(
         scopes: v.array(v.string()),
         resource: v.string(),
         redirectHost: v.string(),
+        redirectLoopback: v.optional(v.boolean(), false),
         expiresAt: OptionalTimestampMsSchema,
     }),
     v.transform((request) => ({
@@ -42,8 +52,10 @@ export const AppConnectionRequestSchema = v.pipe(
         scopes: request.scopes,
         /** Absolute URL of the server the app will use the account through. */
         resource: request.resource,
-        /** Host the app receives the answer on. */
+        /** Host the app receives the answer on, with its port when named. */
         redirectHost: request.redirectHost,
+        /** Whether the app receives the answer at a loopback address on the user's own computer. */
+        redirectLoopback: request.redirectLoopback,
         /** After this the request can no longer be approved or denied. */
         expiresAt: request.expiresAt ?? null,
     })),
@@ -61,6 +73,8 @@ export const ConnectedAppSchema = v.pipe(
         connectedAt: OptionalTimestampMsSchema,
         lastUsedAt: OptionalTimestampMsSchema,
         expiresAt: OptionalTimestampMsSchema,
+        redirectHost: v.optional(v.string(), ""),
+        redirectLoopback: v.optional(v.boolean(), false),
     }),
     v.transform((app) => ({
         /** Pass to `connectedApps.revoke`. */
@@ -75,6 +89,10 @@ export const ConnectedAppSchema = v.pipe(
         lastUsedAt: app.lastUsedAt ?? null,
         /** The connection ends then unless it is disconnected first. */
         expiresAt: app.expiresAt ?? null,
+        /** Host the app received the answer on when connected, with port when named; empty if unknown. */
+        redirectHost: app.redirectHost,
+        /** Whether `redirectHost` is a loopback address on the user's own computer. */
+        redirectLoopback: app.redirectLoopback,
     })),
 );
 

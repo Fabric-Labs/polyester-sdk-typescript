@@ -46,7 +46,17 @@ import {
     type MaxSlippageOneof,
     type TrailingDistanceOneof,
 } from "./trigger-child-order.schemas.js";
-import { MAX_SELLING_SLIPPAGE_BPS, parseTrailingDistanceInput } from "../trailing-oneof-inputs.js";
+import {
+    MAX_SELLING_SLIPPAGE_BPS,
+    MAX_SELLING_TRAILING_DISTANCE_BPS,
+    parseTrailingDistanceInput,
+} from "../trailing-oneof-inputs.js";
+import {
+    POV_MAX_DURATION_MS,
+    POV_MAX_PARTICIPATION_RATE_BPS,
+    POV_MIN_DURATION_MS,
+    POV_MIN_PARTICIPATION_RATE_BPS,
+} from "./pov.js";
 
 const TriggerTypeSchema = v.picklist(TRIGGER_TYPE_VALUES);
 const TriggerStatusFilterSchema = v.picklist(TRIGGER_STATUS_FILTER_VALUES);
@@ -91,8 +101,9 @@ const ActivationPricePatchInputSchema = v.union([DecimalInputStringSchema, NoneI
 function parseTrailingDistance(
     scales: SdkScales,
     distance: v.InferOutput<typeof TrailingDistanceInputSchema>,
+    maxBps?: number,
 ): TrailingDistanceOneof {
-    return parseTrailingDistanceInput(scales, distance, "trailingDistance");
+    return parseTrailingDistanceInput(scales, distance, "trailingDistance", maxBps);
 }
 
 function parseTwapMilliseconds(
@@ -219,7 +230,11 @@ function createTrailingStopTriggerInputSchema(scales: SdkScales) {
                 strategy: {
                     case: "trailingStop",
                     value: {
-                        trailingDistance: parseTrailingDistance(scales, input.trailingDistance),
+                        trailingDistance: parseTrailingDistance(
+                            scales,
+                            input.trailingDistance,
+                            input.side === "sell" ? MAX_SELLING_TRAILING_DISTANCE_BPS : undefined,
+                        ),
                         activationPriceTicks:
                             input.activationPrice === undefined
                                 ? 0n
@@ -379,6 +394,84 @@ function createLadderTriggerInputSchema(scales: SdkScales) {
     );
 }
 
+function parsePovParticipationRateBps(value: string | number): number {
+    const rate = parseOptionalPositiveIntLike(value);
+    if (
+        rate === undefined ||
+        rate < POV_MIN_PARTICIPATION_RATE_BPS ||
+        rate > POV_MAX_PARTICIPATION_RATE_BPS
+    ) {
+        throw new ValidationError(
+            `participationRateBps must be between ${POV_MIN_PARTICIPATION_RATE_BPS} and ${POV_MAX_PARTICIPATION_RATE_BPS}`,
+        );
+    }
+    return rate;
+}
+
+function parsePovDurationMs(value: string | number): bigint {
+    const parsed = parseOptionalPositiveBigIntLike(value);
+    if (
+        parsed === undefined ||
+        parsed < BigInt(POV_MIN_DURATION_MS) ||
+        parsed > BigInt(POV_MAX_DURATION_MS)
+    ) {
+        throw new ValidationError(
+            `durationMs must be between ${POV_MIN_DURATION_MS} and ${POV_MAX_DURATION_MS} milliseconds`,
+        );
+    }
+    return parsed;
+}
+
+function createPovTriggerInputSchema(scales: SdkScales) {
+    return v.pipe(
+        v.strictObject({
+            ...BaseTriggerFieldsSchema.entries,
+            triggerType: v.literal("pov"),
+            side: TriggerSideInputSchema,
+            /** Required positive limit price: a BUY never pays more and a SELL never takes less. */
+            limitPrice: DecimalInputStringSchema,
+            /** Target share of eligible market volume in basis points (100 to 5000, i.e. 1% to 50%). */
+            participationRateBps: v.pipe(
+                v.union([v.pipe(v.string(), v.trim()), v.pipe(v.number(), v.integer())]),
+                v.transform(parsePovParticipationRateBps),
+            ),
+            /** Execution window in milliseconds from creation (60000 to 86400000, i.e. 1 min to 24 h). */
+            durationMs: v.pipe(
+                v.union([v.pipe(v.string(), v.trim()), v.number()]),
+                v.transform(parsePovDurationMs),
+            ),
+        }),
+        v.check(
+            (input) =>
+                input.side !== ProtoOrders.Side.SELL ||
+                input.feeAsset === ProtoOrders.FeeAsset.QUOTE,
+            "SELL triggers must use the quote fee asset",
+        ),
+        v.transform((input) => {
+            const { subaccountId, intent } = buildTriggerIntentBase(input, scales);
+            return {
+                subaccountId,
+                trigger: {
+                    ...intent,
+                    strategy: {
+                        case: "pov",
+                        value: {
+                            side: input.side,
+                            limitPriceTicks: positiveDecimalInputToScaled(
+                                "limitPrice",
+                                input.limitPrice,
+                                scales.price(),
+                            ),
+                            participationRateBps: input.participationRateBps,
+                            durationMs: input.durationMs,
+                        },
+                    } as const,
+                },
+            };
+        }),
+    );
+}
+
 type AnySchema = v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>;
 
 function fieldOf(input: unknown, key: string): unknown {
@@ -408,6 +501,7 @@ export function createCreateTriggerInputSchema(scales: SdkScales) {
         trailing_stop: bySide(createTrailingStopTriggerInputSchema(scales)),
         twap: createTwapTriggerInputSchema(scales),
         ladder: createLadderTriggerInputSchema(scales),
+        pov: createPovTriggerInputSchema(scales),
     } satisfies Record<(typeof TRIGGER_TYPE_VALUES)[number], AnySchema>;
     const unknownVariant = v.never(`triggerType must be one of ${TRIGGER_TYPE_VALUES.join(", ")}`);
     return v.lazy((input) => {
@@ -629,6 +723,8 @@ export function createModifyTriggerInputSchema(scales: SdkScales) {
                           input.triggerPrice,
                           scales.price(),
                       ),
+            // The patch carries no side, so it allows up to 10000 bps (BUY's cap);
+            // the server rejects 10000 on SELL trailing stops with TRAILING_DISTANCE_INVALID.
             trailingDistance:
                 input.trailingDistance === undefined
                     ? ({ case: undefined, value: undefined } as const)

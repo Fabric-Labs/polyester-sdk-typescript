@@ -10,4 +10,9 @@ export type {
     RealtimeConnectionState,
     RealtimeConnectionStatus,
 } from "./types.js";
-export type { ConnectPrivateOrdersParams, PrivateOrdersEvent } from "./private-orders.js";
+export type {
+    ConnectPrivateOrdersParams,
+    ConnectPrivateSwapsParams,
+    PrivateOrdersEvent,
+    PrivateSwapsEvent,
+} from "./private-orders.js";

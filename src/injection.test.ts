@@ -24,6 +24,7 @@ function stubRealtime(): PolyesterRealtime {
         connectChannel: vi.fn(() => () => {}),
         connectProtoChannel: vi.fn(() => () => {}),
         connectPrivateOrders: vi.fn(() => () => {}),
+        connectPrivateSwaps: vi.fn(() => () => {}),
         disconnect: vi.fn(),
         disconnectPrivate: vi.fn(),
         connection: {

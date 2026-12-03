@@ -13,7 +13,10 @@ export const MAX_SLIPPAGE_BPS = 10_000;
  */
 export const MAX_SELLING_SLIPPAGE_BPS = MAX_SLIPPAGE_BPS - 1;
 
-const MAX_TRAILING_DISTANCE_BPS = 10_000;
+export const MAX_TRAILING_DISTANCE_BPS = 10_000;
+
+/** Cap for standalone SELL trailing stops, where 10000 bps (100%) would yield a zero trigger price. */
+export const MAX_SELLING_TRAILING_DISTANCE_BPS = MAX_TRAILING_DISTANCE_BPS - 1;
 
 /**
  * Trailing distance and slippage inputs: absolute price distances and
@@ -53,6 +56,7 @@ export function parseTrailingDistanceInput(
     scales: SdkScales,
     distance: TrailingDistanceInput,
     fieldName: string,
+    maxBps = MAX_TRAILING_DISTANCE_BPS,
 ): TrailingDistanceOneof {
     if (distance.kind === "none") {
         return { case: undefined, value: undefined };
@@ -69,10 +73,10 @@ export function parseTrailingDistanceInput(
     }
 
     const bps = parseOptionalPositiveIntLike(distance.bps);
-    if (bps === undefined || bps > MAX_TRAILING_DISTANCE_BPS) {
+    if (bps === undefined || bps > maxBps) {
         throw new CatalogConversionError(
             `${fieldName}.bps`,
-            `${fieldName}Bps must be between 1 and ${MAX_TRAILING_DISTANCE_BPS}`,
+            `${fieldName}Bps must be between 1 and ${maxBps}`,
         );
     }
     return { case: "trailingDistanceBps", value: bps };

@@ -104,6 +104,7 @@ export const ORDER_TRIGGER_TYPE_VALUES = [
     "trailing_stop",
     "twap",
     "ladder",
+    "pov",
 ] as const;
 export type OrderTriggerType = (typeof ORDER_TRIGGER_TYPE_VALUES)[number];
 
@@ -224,6 +225,7 @@ export const OrderTriggerTypeCodec = {
         [ProtoRead.OrderTriggerType.TRAILING_STOP]: "trailing_stop",
         [ProtoRead.OrderTriggerType.TWAP]: "twap",
         [ProtoRead.OrderTriggerType.LADDER]: "ladder",
+        [ProtoRead.OrderTriggerType.POV]: "pov",
     } satisfies Record<ProtoRead.OrderTriggerType, OrderTriggerType>,
 } as const;
 

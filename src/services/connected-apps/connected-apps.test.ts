@@ -34,10 +34,40 @@ describe("ConnectedAppsService", () => {
         expect(transport.lastCall()?.method.name).toBe("GetAppConnectionRequest");
         expect(transport.lastCall()?.message).toEqual({ requestId: "req-1" });
         expect(authorization).toEqual({
-            client,
+            client: { ...client, clientIdHost: "" },
             scopes: ["account:read"],
             resource: "https://mcp.polyester.test/",
             redirectHost: "claude.ai",
+            redirectLoopback: false,
+            expiresAt: 1_700_000_600_000,
+        });
+    });
+
+    it("reads self-describing client metadata host and loopback redirect flags", async () => {
+        const { service } = serviceWith({
+            connectionRequest: {
+                client: {
+                    clientId: "https://chatgpt.com/oauth/client.json",
+                    name: "ChatGPT",
+                    clientIdHost: "chatgpt.com",
+                },
+                scopes: ["account:read"],
+                resource: "https://mcp.polyester.test/",
+                redirectHost: "127.0.0.1:4321",
+                redirectLoopback: true,
+                expiresAt: ts(1_700_000_600),
+            },
+        });
+        await expect(service.getConnectionRequest({ requestId: "req-mcp" })).resolves.toEqual({
+            client: {
+                clientId: "https://chatgpt.com/oauth/client.json",
+                name: "ChatGPT",
+                clientIdHost: "chatgpt.com",
+            },
+            scopes: ["account:read"],
+            resource: "https://mcp.polyester.test/",
+            redirectHost: "127.0.0.1:4321",
+            redirectLoopback: true,
             expiresAt: 1_700_000_600_000,
         });
     });
@@ -81,12 +111,52 @@ describe("ConnectedAppsService", () => {
         await expect(service.list()).resolves.toEqual([
             {
                 connectedAppId: formatId(APP_ID),
-                client,
+                client: { ...client, clientIdHost: "" },
                 scopes: ["account:read"],
                 resource: "https://mcp.polyester.test/",
                 connectedAt: 1_700_000_000_000,
                 lastUsedAt: null,
                 expiresAt: 1_702_592_000_000,
+                redirectHost: "",
+                redirectLoopback: false,
+            },
+        ]);
+    });
+
+    it("preserves clientIdHost, redirectHost, and redirectLoopback when listing connected apps", async () => {
+        const { service } = serviceWith({
+            apps: [
+                {
+                    connectedAppId: APP_ID,
+                    client: {
+                        clientId: "https://cli.example.com/client.json",
+                        name: "Polyester CLI",
+                        clientIdHost: "cli.example.com",
+                    },
+                    scopes: ["account:read"],
+                    resource: "https://mcp.polyester.test/",
+                    connectedAt: ts(1_700_000_000),
+                    expiresAt: ts(1_702_592_000),
+                    redirectHost: "127.0.0.1:51234",
+                    redirectLoopback: true,
+                },
+            ],
+        });
+        await expect(service.list()).resolves.toEqual([
+            {
+                connectedAppId: formatId(APP_ID),
+                client: {
+                    clientId: "https://cli.example.com/client.json",
+                    name: "Polyester CLI",
+                    clientIdHost: "cli.example.com",
+                },
+                scopes: ["account:read"],
+                resource: "https://mcp.polyester.test/",
+                connectedAt: 1_700_000_000_000,
+                lastUsedAt: null,
+                expiresAt: 1_702_592_000_000,
+                redirectHost: "127.0.0.1:51234",
+                redirectLoopback: true,
             },
         ]);
     });

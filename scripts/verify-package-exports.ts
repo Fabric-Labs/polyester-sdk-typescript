@@ -97,12 +97,21 @@ try {
     AUTO_WITHDRAW_CONVERSION_TWAP_DEFAULT_DURATION_MS,
     AUTO_WITHDRAW_CONVERSION_TWAP_MAX_DURATION_MS,
     AUTO_WITHDRAW_CONVERSION_TWAP_MIN_DURATION_MS,
+    POV_MAX_DURATION_MS,
+    POV_MAX_PARTICIPATION_RATE_BPS,
+    POV_MIN_DURATION_MS,
+    POV_MIN_PARTICIPATION_RATE_BPS,
     SWAP_TWAP_MAX_DURATION_MS,
     SWAP_TWAP_MIN_DURATION_MS,
     SWAP_TWAP_MIN_SLICE_INTERVAL_MS,
     ValidationError,
     computeInternalTransferBatchRequestHash,
     isSwapNewer,
+    parseChangelogArtworkDocument,
+    parseChangelogArtworkSeed,
+    povParticipation,
+    type ChangelogPostArtwork,
+    type ConnectPrivateSwapsParams,
     type CurrencyConversionConfig,
     type CurrencyConversionRates,
     type AddressBookView,
@@ -123,10 +132,14 @@ try {
     type PolyesterErrorDetail,
     type PortfolioEquityHistoryResponse,
     type PortfolioEquitySnapshotResponse,
+    type PovDetailsOutput,
+    type PrivateSwapsEvent,
     type ResumeTriggerInput,
     type ResumeTriggerResult,
     type SpotPairVolumeSeries,
     type SpotVolumeHistoryResponse,
+    type SubscribeSwapsInput,
+    type SwapPurpose,
 } from "@polyester/sdk";
 import {
     autoWithdrawPb,
@@ -143,6 +156,7 @@ import {
     rewardsPb,
     subaccountsPb,
     swapPb,
+    swapPurposePb,
     tradingRateLimitPb,
     vipPb,
 } from "@polyester/sdk/unstable/gen";
@@ -229,6 +243,13 @@ async function verifyServiceInference(): Promise<void> {
     );
     const changelogPost = await client.changelog.getPost({ slug: "2026-11-02" });
     expectType<import("@polyester/sdk").ChangelogPost>(changelogPost);
+    expectType<ChangelogPostArtwork | undefined>(changelogPost.artwork);
+    if (changelogPost.artwork) {
+        expectType<Record<string, unknown> | null>(
+            parseChangelogArtworkDocument(changelogPost.artwork),
+        );
+        expectType<number>(parseChangelogArtworkSeed(changelogPost.artwork));
+    }
     expectType<import("@polyester/sdk").ChangelogSection[]>(changelogPost.sections);
     expectType<import("@polyester/sdk").ChangelogSurface | "unspecified" | undefined>(
         changelogPost.sections[0]?.surface,
@@ -327,6 +348,8 @@ async function verifyServiceInference(): Promise<void> {
         requestId: "request",
     } satisfies import("@polyester/sdk").AppConnectionRequestInput);
     expectType<import("@polyester/sdk").AppConnectionRequest>(appConnectionRequest);
+    expectType<string>(appConnectionRequest.client.clientIdHost);
+    expectType<boolean>(appConnectionRequest.redirectLoopback);
     expectNotAny(appConnectionRequest, true);
     expectType<import("@polyester/sdk").AppConnectionRequestRedirect>(
         await client.connectedApps.approveConnectionRequest(
@@ -338,6 +361,8 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").ConnectedApp[]>(connectedApps);
     expectNotAny(connectedApps[0], true);
     expectType<number | null | undefined>(connectedApps[0]?.lastUsedAt);
+    expectType<string | undefined>(connectedApps[0]?.redirectHost);
+    expectType<boolean | undefined>(connectedApps[0]?.redirectLoopback);
     await client.connectedApps.revoke({
         connectedAppId: "P",
     } satisfies import("@polyester/sdk").RevokeConnectedAppInput);
@@ -587,7 +612,43 @@ async function verifyServiceInference(): Promise<void> {
     expectType<number | null>(swap.cancelRequestedAt);
     expectType<boolean>(swap.ordersTruncated);
     expectType<string>(swap.version);
+    expectType<SwapPurpose | "unspecified">(swap.purpose);
     expectType<boolean>(isSwapNewer(swap, swap));
+    expectNotAny(swapPurposePb.SwapPurpose, true);
+    const stopSwapSub = client.swap.subscribe({
+        accountId: "1",
+        onEvent: (nextSwap) => expectType<import("@polyester/sdk").Swap>(nextSwap),
+    } satisfies SubscribeSwapsInput);
+    expectType<() => void>(stopSwapSub);
+    const privateSwapsParams: ConnectPrivateSwapsParams = {
+        accountId: "1",
+        onEvent: (event: PrivateSwapsEvent) => {
+            expectNotAny(event, true);
+        },
+    };
+    expectType<ConnectPrivateSwapsParams>(privateSwapsParams);
+    expectType<number>(POV_MIN_PARTICIPATION_RATE_BPS);
+    expectType<number>(POV_MAX_PARTICIPATION_RATE_BPS);
+    expectType<number>(POV_MIN_DURATION_MS);
+    expectType<number>(POV_MAX_DURATION_MS);
+    const povDetails: PovDetailsOutput = {
+        case: "pov",
+        executedQty: "1",
+        eligibleVolume: "3",
+        slicesPlaced: 2,
+        beyondLimit: false,
+        expiresAt: 1_700_000_000_000,
+    };
+    expectType<number | null>(povParticipation(povDetails));
+    await client.triggers.create({
+        triggerType: "pov",
+        symbolId: 1,
+        side: "buy",
+        qty: "1",
+        limitPrice: "100",
+        participationRateBps: 1000,
+        durationMs: 60_000,
+    });
     const swapOrdersPage = await client.swap.listOrders({
         swapId: swap.swapId,
         limit: 50,

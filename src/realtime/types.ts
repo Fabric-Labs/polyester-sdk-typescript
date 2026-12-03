@@ -1,6 +1,6 @@
 import type { DescMessage, MessageShape } from "@bufbuild/protobuf";
 import type { SdkSubscriptionErrorContext } from "../shared/subscription-errors.js";
-import type { ConnectPrivateOrdersParams } from "./private-orders.js";
+import type { ConnectPrivateOrdersParams, ConnectPrivateSwapsParams } from "./private-orders.js";
 
 export interface SubscribeHandlers<T> {
     onPublication: (data: T) => void;
@@ -54,6 +54,8 @@ export interface PolyesterRealtime {
     connectProtoChannel<T extends DescMessage>(params: ConnectChannelParams<T>): () => void;
     /** Streams one account's orders over the private WebSocket. */
     connectPrivateOrders(params: ConnectPrivateOrdersParams): () => void;
+    /** Streams one account's swaps over the private WebSocket. */
+    connectPrivateSwaps?(params: ConnectPrivateSwapsParams): () => void;
     /** Disconnects from all active channels. */
     disconnect(): void;
     /** Disconnects authenticated realtime state without touching public channels. */

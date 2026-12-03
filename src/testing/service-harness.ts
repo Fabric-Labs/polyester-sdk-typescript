@@ -106,6 +106,7 @@ export function realtimeClientStub(): {
     connectProtoChannel: ReturnType<typeof vi.fn>;
     params: Parameters<RealtimeClient["connectProtoChannel"]>[0] | undefined;
     privateOrdersParams: Parameters<RealtimeClient["connectPrivateOrders"]>[0] | undefined;
+    privateSwapsParams: Parameters<RealtimeClient["connectPrivateSwaps"]>[0] | undefined;
     unsubscribe: ReturnType<typeof vi.fn>;
     /** Sets the private socket state; `notify: false` changes it without telling listeners yet. */
     setPrivateState: (state: "connected" | "connecting" | "disconnected", notify?: boolean) => void;
@@ -113,6 +114,7 @@ export function realtimeClientStub(): {
 } {
     let params: Parameters<RealtimeClient["connectProtoChannel"]>[0] | undefined;
     let privateOrdersParams: Parameters<RealtimeClient["connectPrivateOrders"]>[0] | undefined;
+    let privateSwapsParams: Parameters<RealtimeClient["connectPrivateSwaps"]>[0] | undefined;
     const unsubscribe = vi.fn();
     const connectProtoChannel = vi.fn(
         (nextParams: Parameters<RealtimeClient["connectProtoChannel"]>[0]) => {
@@ -123,6 +125,12 @@ export function realtimeClientStub(): {
     const connectPrivateOrders = vi.fn(
         (nextParams: Parameters<RealtimeClient["connectPrivateOrders"]>[0]) => {
             privateOrdersParams = nextParams;
+            return unsubscribe;
+        },
+    );
+    const connectPrivateSwaps = vi.fn(
+        (nextParams: Parameters<RealtimeClient["connectPrivateSwaps"]>[0]) => {
+            privateSwapsParams = nextParams;
             return unsubscribe;
         },
     );
@@ -146,6 +154,7 @@ export function realtimeClientStub(): {
         realtime: {
             connectProtoChannel,
             connectPrivateOrders,
+            connectPrivateSwaps,
             onConnectionChange,
             connection,
         } as unknown as RealtimeClient,
@@ -155,6 +164,9 @@ export function realtimeClientStub(): {
         },
         get privateOrdersParams() {
             return privateOrdersParams;
+        },
+        get privateSwapsParams() {
+            return privateSwapsParams;
         },
         setPrivateState(state: "connected" | "connecting" | "disconnected", notify = true) {
             connection.private = { state, error: null };

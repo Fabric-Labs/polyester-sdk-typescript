@@ -13,8 +13,16 @@ import {
     PROTOBUF_UINT32_MAX,
 } from "../../shared/wire-bounds.js";
 import { formatId } from "../../utils/base58-id.js";
+import { toU128 } from "../../utils/u128.js";
 import { parse } from "../../shared/validation.js";
 import { ValidationError } from "../../shared/errors.js";
+import {
+    POV_MAX_DURATION_MS,
+    POV_MAX_PARTICIPATION_RATE_BPS,
+    POV_MIN_DURATION_MS,
+    POV_MIN_PARTICIPATION_RATE_BPS,
+    povParticipation,
+} from "./pov.js";
 import {
     BatchCancelTriggersInputSchema,
     CreateTriggerResultSchema,
@@ -1738,5 +1746,207 @@ describe("OCO and batch cancel schemas", () => {
             clientTriggerId: "",
             failureReason: "quote_size_too_small",
         });
+    });
+
+    it("encodes POV trigger creation and enforces participation rate, duration, limit price, and feeAsset bounds", () => {
+        const schema = createCreateTriggerInputSchema(testScales());
+        const basePov = {
+            triggerType: "pov" as const,
+            symbolId: 1,
+            side: "buy" as const,
+            qty: "2.5",
+            limitPrice: "95000.5",
+            participationRateBps: 1500,
+            durationMs: 3_600_000,
+            clientTriggerId: "pov-1",
+        };
+
+        const parsed = parse(schema, basePov);
+        expect(parsed.trigger.strategy).toEqual({
+            case: "pov",
+            value: {
+                side: ProtoOrders.Side.BUY,
+                limitPriceTicks: 95_000_500_000_000n,
+                participationRateBps: 1500,
+                durationMs: 3_600_000n,
+            },
+        });
+
+        // Inclusive bounds pass.
+        expect(
+            parse(schema, {
+                ...basePov,
+                participationRateBps: POV_MIN_PARTICIPATION_RATE_BPS,
+                durationMs: POV_MIN_DURATION_MS,
+            }).trigger.strategy.value,
+        ).toMatchObject({ participationRateBps: 100, durationMs: 60_000n });
+        expect(
+            parse(schema, {
+                ...basePov,
+                participationRateBps: String(POV_MAX_PARTICIPATION_RATE_BPS),
+                durationMs: String(POV_MAX_DURATION_MS),
+            }).trigger.strategy.value,
+        ).toMatchObject({ participationRateBps: 5_000, durationMs: 86_400_000n });
+
+        // Out-of-range participation rates and durations reject before sending.
+        for (const badRate of [0, 99, 5_001, "99", "5001"]) {
+            expect(() => parse(schema, { ...basePov, participationRateBps: badRate })).toThrow(
+                ValidationError,
+            );
+        }
+        for (const badDuration of [0, 59_999, 86_400_001, "59999", "86400001"]) {
+            expect(() => parse(schema, { ...basePov, durationMs: badDuration })).toThrow(
+                ValidationError,
+            );
+        }
+        // Positive limitPrice is required for both sides, and SELL requires quote feeAsset.
+        expect(() => parse(schema, { ...basePov, limitPrice: "0" })).toThrow();
+        expect(() =>
+            parse(schema, { ...basePov, side: "sell" as const, feeAsset: "base" as const }),
+        ).toThrow(ValidationError);
+
+        // POV is accepted in list and cancel-all triggerType filters.
+        expect(v.parse(ListTriggersInputSchema, { triggerType: "pov" }).triggerType).toBe(
+            Proto.TriggerType.POV,
+        );
+    });
+
+    it("decodes POV configuration, >64-bit U128 eligibleVolume, POV terminal reasons, and computes participation", () => {
+        const schema = createTriggerSchema(testScales());
+        const hugeEligibleScaled = (1n << 70n) * 100_000_000n;
+        const wire = baseWireTrigger({
+            status: Proto.TriggerStatus.STATUS_RUNNING,
+            configuration: {
+                case: "pov",
+                value: create(Proto.PovTriggerSchema, {
+                    side: ProtoOrders.Side.BUY,
+                    limitPriceTicks: 100_000_000_000n,
+                    participationRateBps: 1250,
+                    durationMs: 300_000n,
+                }),
+            },
+            runtimeDetails: {
+                case: "povState",
+                value: create(Proto.PovDetailsSchema, {
+                    executedQtyScaled: 500_000_000n,
+                    eligibleVolumeScaled: toU128(hugeEligibleScaled),
+                    slicesPlaced: 7,
+                    beyondLimit: true,
+                    expiresAt: create(TimestampSchema, { seconds: 1_700_000_300n, nanos: 0 }),
+                }),
+            },
+            terminalReason: {
+                case: "cancelReason",
+                value: Proto.TriggerCancelReason.EXPIRED,
+            },
+        });
+
+        const trigger = v.parse(schema, wire);
+        expect(trigger.configuration).toEqual({
+            type: "pov",
+            side: "buy",
+            limitPrice: "100",
+            participationRateBps: 1250,
+            durationMs: 300_000,
+        });
+        expect(trigger.runtimeDetails).toEqual({
+            case: "pov",
+            executedQty: "5",
+            eligibleVolume: (1n << 70n).toString(),
+            slicesPlaced: 7,
+            beyondLimit: true,
+            expiresAt: 1_700_000_300_000,
+        });
+        expect(trigger.cancelReason).toBe("expired");
+
+        expect(
+            v.parse(
+                schema,
+                baseWireTrigger({
+                    terminalReason: {
+                        case: "cancelReason",
+                        value: Proto.TriggerCancelReason.PAIR_DRAIN_POV,
+                    },
+                }),
+            ).cancelReason,
+        ).toBe("pair_drain_pov");
+
+        expect(
+            v.parse(
+                schema,
+                baseWireTrigger({
+                    terminalReason: {
+                        case: "failureReason",
+                        value: Proto.TriggerFailureReason.POV_RATE_INVALID,
+                    },
+                }),
+            ).failureReason,
+        ).toBe("pov_rate_invalid");
+
+        expect(
+            v.parse(
+                schema,
+                baseWireTrigger({
+                    terminalReason: {
+                        case: "failureReason",
+                        value: Proto.TriggerFailureReason.POV_DURATION_INVALID,
+                    },
+                }),
+            ).failureReason,
+        ).toBe("pov_duration_invalid");
+
+        // Participation helper handles normal, zero, and >64-bit values cleanly.
+        expect(povParticipation({ executedQty: "2.5", eligibleVolume: "7.5" })).toBe(0.25);
+        expect(povParticipation({ executedQty: "0", eligibleVolume: "0" })).toBeNull();
+        expect(
+            povParticipation({
+                executedQty: (1n << 70n).toString(),
+                eligibleVolume: (3n * (1n << 70n)).toString(),
+            }),
+        ).toBe(0.25);
+    });
+
+    it("caps standalone SELL trailingDistance bps at 9999 while allowing 10000 for BUY and modify", () => {
+        const createSchema = createCreateTriggerInputSchema(testScales());
+        const modifySchema = createModifyTriggerInputSchema(testScales());
+
+        expect(
+            parse(createSchema, {
+                triggerType: "trailing_stop",
+                symbolId: 1,
+                side: "sell",
+                qty: "1",
+                trailingDistance: { kind: "bps", bps: 9_999 },
+            }).trigger.strategy.value,
+        ).toMatchObject({ trailingDistance: { case: "trailingDistanceBps", value: 9_999 } });
+
+        expect(() =>
+            parse(createSchema, {
+                triggerType: "trailing_stop",
+                symbolId: 1,
+                side: "sell",
+                qty: "1",
+                trailingDistance: { kind: "bps", bps: 10_000 },
+            }),
+        ).toThrow(/9999/);
+
+        expect(
+            parse(createSchema, {
+                triggerType: "trailing_stop",
+                symbolId: 1,
+                side: "buy",
+                qty: "1",
+                limitPrice: "100",
+                trailingDistance: { kind: "bps", bps: 10_000 },
+            }).trigger.strategy.value,
+        ).toMatchObject({ trailingDistance: { case: "trailingDistanceBps", value: 10_000 } });
+
+        // ModifyTrigger carries no side, so it permits up to 10000 bps and lets the server enforce SELL's cap.
+        expect(
+            parse(modifySchema, {
+                triggerId: formatId(11n),
+                trailingDistance: { kind: "bps", bps: 10_000 },
+            }).trailingDistance,
+        ).toEqual({ case: "trailingDistanceBps", value: 10_000 });
     });
 });

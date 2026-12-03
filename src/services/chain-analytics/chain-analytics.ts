@@ -20,7 +20,10 @@ import {
 } from "./chain-analytics.schemas.js";
 
 /**
- * Reads public chain analytics chart series.
+ * Reads public chain analytics chart series. Returned columns cover every UTC-aligned bucket from
+ * `startTsSec` to `endTsSec` inclusive (use `expandColumnarTimestampsSec` to derive timestamps).
+ * Each value is the level at the end of its bucket, repeating the prior recorded value across
+ * empty buckets; `"0"` before the first recorded value means no recorded value yet.
  */
 export class ChainAnalyticsService {
     #client: Client<typeof Proto.ChainAnalyticsService>;

@@ -1,5 +1,6 @@
 import { create, fromBinary, toBinary, type MessageInitShape } from "@bufbuild/protobuf";
 import type { Order } from "../gen/orders/v1/orders_read_pb.js";
+import type { Swap } from "../gen/swap/v1/swap_pb.js";
 import {
     Channel,
     ClientMessageSchema,
@@ -33,6 +34,7 @@ export const MAX_PRIVATE_FRAME_BYTES = 4 * 1024 * 1024;
 /** A snapshot staging more pages than this ends its subscription, so a snapshot never ending stays bounded. */
 export const MAX_SNAPSHOT_BYTES = 64 * 1024 * 1024;
 export const MAX_SNAPSHOT_ORDERS = 100_000;
+export const MAX_SNAPSHOT_SWAPS = 100_000;
 
 /** One delivery of an account's order stream. */
 export type PrivateOrdersEvent =
@@ -52,10 +54,36 @@ export type PrivateOrdersEvent =
      */
     | { type: "ready" };
 
+/** One delivery of an account's swap stream. */
+export type PrivateSwapsEvent =
+    /** The account's full live swap view in `list` order; replace local state with it. */
+    | { type: "snapshot"; swaps: Swap[] }
+    /** One change, applied whole. */
+    | { type: "unit"; unit: Unit }
+    /** The account's live swap view is loading or temporarily behind (`true`) or caught up (`false`). */
+    | { type: "stale"; stale: boolean }
+    /**
+     * The stream covers every swap published when it subscribed. A `create` that just returned
+     * may still be awaiting publication and arrive after `ready`. Sent once per server
+     * subscription, so again after each resubscribe or reconnect.
+     */
+    | { type: "ready" };
+
 export interface ConnectPrivateOrdersParams {
     /** The account's base58 public ID. */
     accountId: string;
     onEvent: (event: PrivateOrdersEvent) => void;
+    /** Called when the server confirms the subscription, again after each reconnect. */
+    onConnected?: () => void;
+    /** Called when the connection carrying the subscription drops. */
+    onDisconnected?: () => void;
+    onError?: (ctx: SdkSubscriptionErrorContext) => void;
+}
+
+export interface ConnectPrivateSwapsParams {
+    /** The funding account's base58 public ID. */
+    accountId: string;
+    onEvent: (event: PrivateSwapsEvent) => void;
     /** Called when the server confirms the subscription, again after each reconnect. */
     onConnected?: () => void;
     /** Called when the connection carrying the subscription drops. */
@@ -71,15 +99,20 @@ export interface PrivateOrderStreamConfig {
 
 type ClientOp = MessageInitShape<typeof ClientMessageSchema>["op"];
 
-interface Consumer {
-    params: ConnectPrivateOrdersParams;
+interface BaseConsumerParams {
+    accountId: string;
+    onConnected?: () => void;
+    onDisconnected?: () => void;
+    onError?: (ctx: SdkSubscriptionErrorContext) => void;
+}
+
+interface Consumer<TParams extends BaseConsumerParams = BaseConsumerParams> {
+    params: TParams;
     /** False until a consumer that joined a running subscription received its current state. */
     caughtUp: boolean;
 }
 
-/** One server subscription per account, shared by every consumer of that account. */
-interface StreamSubscription {
-    consumers: Set<Consumer>;
+interface BaseStreamSubscription {
     channel: string;
     account: bigint;
     /** Server subscription ID; empty until Subscribed. */
@@ -87,21 +120,47 @@ interface StreamSubscription {
     seq: bigint;
     /** Last applied resume position, carried across resubscribes and reconnects. */
     cursor: string;
-    staged: Order[] | null;
     /** Frame bytes of the staged pages. */
     stagedBytes: number;
-    /** The account's live view as last applied, for consumers that join later; null before the first snapshot. */
-    orders: Map<bigint, Order> | null;
     /** The last connection state consumers were told about. */
     state: "pending" | "connected" | "disconnected";
-    /** What consumers were last told is stale, until they are told it caught up. */
-    stale: { orderIds?: bigint[] } | null;
     /** The current server subscription sent Ready. */
     ready: boolean;
     /** Subscribe attempts since the subscription last delivered data; drives retry backoff. */
     retries: number;
     retryTimer: ReturnType<typeof setTimeout> | null;
 }
+
+interface OrdersSubscription extends BaseStreamSubscription {
+    kind: "orders";
+    protoChannel: Channel.ORDERS;
+    consumers: Set<Consumer<ConnectPrivateOrdersParams>>;
+    staged: Order[] | null;
+    /** The account's live view as last applied, for consumers that join later; null before the first snapshot. */
+    orders: Map<bigint, Order> | null;
+    /** What consumers were last told is stale, until they are told it caught up. */
+    stale: { orderIds?: bigint[] } | null;
+}
+
+interface StagedSwaps {
+    items: Map<bigint, Swap>;
+    count: number;
+}
+
+interface SwapsSubscription extends BaseStreamSubscription {
+    kind: "swaps";
+    protoChannel: Channel.SWAPS;
+    consumers: Set<Consumer<ConnectPrivateSwapsParams>>;
+    /** Separate from `swaps` so a resync snapshot installs atomically at SnapshotEnd. */
+    staged: StagedSwaps | null;
+    /** The account's installed live swap view, for consumers that join later; null before the first snapshot. */
+    swaps: Map<bigint, Swap> | null;
+    /** Whether consumers were last told the swap view is stale, until Available. */
+    stale: boolean;
+}
+
+/** One server subscription per account and channel, shared by every consumer of that channel. */
+type StreamSubscription = OrdersSubscription | SwapsSubscription;
 
 type PendingRequest = {
     kind: "subscribe" | "refresh";
@@ -178,14 +237,16 @@ export class PrivateOrderStream {
         const channel = `private:spot:orders:${params.accountId}`;
         const account = idToBigInt(params.accountId, "accountId");
         const existing = this.#subs.get(channel);
-        if (existing) {
-            const consumer: Consumer = { params, caughtUp: false };
+        if (existing?.kind === "orders") {
+            const consumer: Consumer<ConnectPrivateOrdersParams> = { params, caughtUp: false };
             existing.consumers.add(consumer);
             queueMicrotask(() => this.#catchUp(existing, consumer));
             return () => this.#remove(existing, consumer);
         }
-        const consumer: Consumer = { params, caughtUp: true };
-        const s: StreamSubscription = {
+        const consumer: Consumer<ConnectPrivateOrdersParams> = { params, caughtUp: true };
+        const s: OrdersSubscription = {
+            kind: "orders",
+            protoChannel: Channel.ORDERS,
             consumers: new Set([consumer]),
             channel,
             account,
@@ -201,7 +262,47 @@ export class PrivateOrderStream {
             retries: 0,
             retryTimer: null,
         };
-        this.#subs.set(channel, s);
+        return this.#register(s, consumer);
+    }
+
+    /** Throws ValidationError when accountId is not a base58 public ID. */
+    connectSwaps(params: ConnectPrivateSwapsParams): () => void {
+        const channel = `private:swap:swaps:${params.accountId}`;
+        const account = idToBigInt(params.accountId, "accountId");
+        const existing = this.#subs.get(channel);
+        if (existing?.kind === "swaps") {
+            const consumer: Consumer<ConnectPrivateSwapsParams> = { params, caughtUp: false };
+            existing.consumers.add(consumer);
+            queueMicrotask(() => this.#catchUp(existing, consumer));
+            return () => this.#remove(existing, consumer);
+        }
+        const consumer: Consumer<ConnectPrivateSwapsParams> = { params, caughtUp: true };
+        const s: SwapsSubscription = {
+            kind: "swaps",
+            protoChannel: Channel.SWAPS,
+            consumers: new Set([consumer]),
+            channel,
+            account,
+            sub: "",
+            seq: 0n,
+            cursor: "",
+            staged: null,
+            stagedBytes: 0,
+            swaps: null,
+            state: "pending",
+            stale: false,
+            ready: false,
+            retries: 0,
+            retryTimer: null,
+        };
+        return this.#register(s, consumer);
+    }
+
+    #register<TSub extends StreamSubscription, TParams extends BaseConsumerParams>(
+        s: TSub,
+        consumer: Consumer<TParams>,
+    ): () => void {
+        this.#subs.set(s.channel, s);
         if (this.#ws && this.#authSent) void this.#subscribe(this.#ws, s);
         else if (!this.#ws && !this.#connecting && !this.#reconnectTimer) this.#open();
         else if (this.#outageError) {
@@ -210,13 +311,17 @@ export class PrivateOrderStream {
                 if (
                     this.#outageError === outage &&
                     this.#isCurrent(s) &&
-                    s.consumers.has(consumer)
+                    this.#hasConsumer(s, consumer)
                 ) {
                     this.#reportConsumer(s.channel, consumer, "transport", outage);
                 }
             });
         }
         return () => this.#remove(s, consumer);
+    }
+
+    #hasConsumer(s: StreamSubscription, c: Consumer): boolean {
+        return (s.consumers as Set<Consumer>).has(c);
     }
 
     /** Closes the connection and drops every subscription without callbacks. */
@@ -244,17 +349,32 @@ export class PrivateOrderStream {
     }
 
     /** Gives a consumer that joined a running subscription what the others already know. */
+    #catchUp(s: OrdersSubscription, c: Consumer<ConnectPrivateOrdersParams>): void;
+    #catchUp(s: SwapsSubscription, c: Consumer<ConnectPrivateSwapsParams>): void;
     #catchUp(s: StreamSubscription, c: Consumer): void {
-        if (!this.#isCurrent(s) || !s.consumers.has(c)) return;
+        if (!this.#isCurrent(s) || !this.#hasConsumer(s, c)) return;
         c.caughtUp = true;
-        const { params } = c;
-        if (s.state === "connected") this.#deliverTo(s, c, () => params.onConnected?.());
-        const orders = s.orders && [...s.orders.values()];
-        if (orders) this.#deliverTo(s, c, () => params.onEvent({ type: "snapshot", orders }));
-        if (s.ready) this.#deliverTo(s, c, () => params.onEvent({ type: "ready" }));
-        const { stale } = s;
-        if (stale)
-            this.#deliverTo(s, c, () => params.onEvent({ type: "stale", stale: true, ...stale }));
+        if (s.state === "connected") this.#deliverTo(s, c, () => c.params.onConnected?.());
+        if (s.kind === "orders") {
+            const params = (c as Consumer<ConnectPrivateOrdersParams>).params;
+            const orders = s.orders && [...s.orders.values()];
+            if (orders) this.#deliverTo(s, c, () => params.onEvent({ type: "snapshot", orders }));
+            if (s.ready) this.#deliverTo(s, c, () => params.onEvent({ type: "ready" }));
+            const { stale } = s;
+            if (stale) {
+                this.#deliverTo(s, c, () =>
+                    params.onEvent({ type: "stale", stale: true, ...stale }),
+                );
+            }
+        } else {
+            const params = (c as Consumer<ConnectPrivateSwapsParams>).params;
+            const swaps = s.swaps && [...s.swaps.values()];
+            if (swaps) this.#deliverTo(s, c, () => params.onEvent({ type: "snapshot", swaps }));
+            if (s.ready) this.#deliverTo(s, c, () => params.onEvent({ type: "ready" }));
+            if (s.stale) {
+                this.#deliverTo(s, c, () => params.onEvent({ type: "stale", stale: true }));
+            }
+        }
         if (this.#outageError && s.state !== "connected") {
             this.#reportConsumer(s.channel, c, "transport", this.#outageError);
         }
@@ -358,7 +478,13 @@ export class PrivateOrderStream {
         if (this.#ws !== ws || this.#pending.get(id)?.s !== s) return;
         this.#send(ws, {
             case: "subscribe",
-            value: { id, channel: Channel.ORDERS, account: s.account, token, cursor: s.cursor },
+            value: {
+                id,
+                channel: s.protoChannel,
+                account: s.account,
+                token,
+                cursor: s.cursor,
+            },
         });
         request.timer = setTimeout(() => this.#expireSubscribe(ws, id), SUBSCRIBE_ACK_TIMEOUT_MS);
     }
@@ -434,6 +560,7 @@ export class PrivateOrderStream {
         s.sub = "";
         s.seq = 0n;
         s.staged = null;
+        s.stagedBytes = 0;
         s.ready = false;
         if (s.retries > 0) {
             this.#retrySubscribe(ws, s);
@@ -502,8 +629,11 @@ export class PrivateOrderStream {
                     this.#deliver(s, (p) => p.onConnected?.());
                 }
                 // A new subscription reports Unavailable itself if its view is still behind.
-                if (s.stale) {
+                if (s.kind === "orders" && s.stale) {
                     s.stale = null;
+                    this.#deliver(s, (p) => p.onEvent({ type: "stale", stale: false }));
+                } else if (s.kind === "swaps" && s.stale) {
+                    s.stale = false;
                     this.#deliver(s, (p) => p.onEvent({ type: "stale", stale: false }));
                 }
                 return;
@@ -534,48 +664,96 @@ export class PrivateOrderStream {
 
         switch (frame.case) {
             case "snapshotBegin":
-                s.staged = [];
+                if (s.kind === "orders") s.staged = [];
+                else s.staged = { items: new Map(), count: 0 };
                 s.stagedBytes = 0;
                 return;
             case "snapshotPage": {
                 if (!s.staged) return;
                 s.stagedBytes += data.byteLength;
-                const count = s.staged.length + frame.value.orders.length;
-                if (s.stagedBytes > MAX_SNAPSHOT_BYTES || count > MAX_SNAPSHOT_ORDERS) {
+                if (s.kind === "orders") {
+                    const count = s.staged.length + frame.value.orders.length;
+                    if (s.stagedBytes > MAX_SNAPSHOT_BYTES || count > MAX_SNAPSHOT_ORDERS) {
+                        s.staged = null;
+                        // The same account sends the same snapshot again, so retrying cannot help.
+                        this.#terminate(
+                            s,
+                            "snapshot",
+                            new RealtimeError(
+                                `Private order snapshot exceeds ${MAX_SNAPSHOT_ORDERS} orders or ${MAX_SNAPSHOT_BYTES} bytes`,
+                            ),
+                        );
+                        return;
+                    }
+                    s.staged.push(...frame.value.orders);
+                    return;
+                }
+                const count = s.staged.count + frame.value.swaps.length;
+                if (s.stagedBytes > MAX_SNAPSHOT_BYTES || count > MAX_SNAPSHOT_SWAPS) {
                     s.staged = null;
                     // The same account sends the same snapshot again, so retrying cannot help.
                     this.#terminate(
                         s,
                         "snapshot",
                         new RealtimeError(
-                            `Private order snapshot exceeds ${MAX_SNAPSHOT_ORDERS} orders or ${MAX_SNAPSHOT_BYTES} bytes`,
+                            `Private swap snapshot exceeds ${MAX_SNAPSHOT_SWAPS} swaps or ${MAX_SNAPSHOT_BYTES} bytes`,
                         ),
                     );
                     return;
                 }
-                s.staged.push(...frame.value.orders);
+                for (const swap of frame.value.swaps) {
+                    const prev = s.staged.items.get(swap.swapId);
+                    if (!prev || swap.version > prev.version) s.staged.items.set(swap.swapId, swap);
+                }
+                s.staged.count = count;
                 return;
             }
             case "snapshotEnd": {
-                const orders = s.staged;
+                if (s.kind === "orders") {
+                    const orders = s.staged;
+                    s.staged = null;
+                    if (!orders || orders.length !== frame.value.count) {
+                        s.cursor = "";
+                        this.#resubscribe(ws, s);
+                        return;
+                    }
+                    s.cursor = frame.value.cursor;
+                    s.retries = 0;
+                    s.orders = new Map(orders.map((o) => [o.orderId, o]));
+                    this.#deliver(s, (p) => p.onEvent({ type: "snapshot", orders }));
+                    return;
+                }
+                const staged = s.staged;
                 s.staged = null;
-                if (!orders || orders.length !== frame.value.count) {
+                if (!staged || staged.count !== frame.value.count) {
                     s.cursor = "";
                     this.#resubscribe(ws, s);
                     return;
                 }
                 s.cursor = frame.value.cursor;
                 s.retries = 0;
-                s.orders = new Map(orders.map((o) => [o.orderId, o]));
-                this.#deliver(s, (p) => p.onEvent({ type: "snapshot", orders }));
+                s.swaps = staged.items;
+                const swaps = [...staged.items.values()];
+                this.#deliver(s, (p) => p.onEvent({ type: "snapshot", swaps }));
                 return;
             }
             case "unit": {
                 const unit = frame.value;
                 s.cursor = unit.nextCursor;
                 s.retries = 0;
-                for (const o of unit.orders) s.orders?.set(o.orderId, o);
-                for (const id of unit.removedOrderIds) s.orders?.delete(id);
+                if (s.kind === "orders") {
+                    for (const o of unit.orders) s.orders?.set(o.orderId, o);
+                    for (const id of unit.removedOrderIds) s.orders?.delete(id);
+                    this.#deliver(s, (p) => p.onEvent({ type: "unit", unit }));
+                    return;
+                }
+                if (s.swaps) {
+                    for (const swap of unit.swaps) {
+                        const prev = s.swaps.get(swap.swapId);
+                        if (!prev || swap.version > prev.version) s.swaps.set(swap.swapId, swap);
+                    }
+                    for (const id of unit.removedSwapIds) s.swaps.delete(id);
+                }
                 this.#deliver(s, (p) => p.onEvent({ type: "unit", unit }));
                 return;
             }
@@ -587,18 +765,29 @@ export class PrivateOrderStream {
                 // A resumed subscription on a quiet account delivers no data, only this.
                 s.retries = 0;
                 s.ready = true;
-                this.#deliver(s, (p) => p.onEvent({ type: "ready" }));
+                if (s.kind === "orders") this.#deliver(s, (p) => p.onEvent({ type: "ready" }));
+                else this.#deliver(s, (p) => p.onEvent({ type: "ready" }));
                 return;
             case "unavailable": {
-                // A later Unavailable replaces the earlier one; order IDs narrow it to those orders.
-                const { orderIds } = frame.value;
-                const stale = orderIds.length > 0 ? { orderIds } : {};
-                s.stale = stale;
-                this.#deliver(s, (p) => p.onEvent({ type: "stale", stale: true, ...stale }));
+                if (s.kind === "orders") {
+                    // A later Unavailable replaces the earlier one; order IDs narrow it to those orders.
+                    const { orderIds } = frame.value;
+                    const stale = orderIds.length > 0 ? { orderIds } : {};
+                    s.stale = stale;
+                    this.#deliver(s, (p) => p.onEvent({ type: "stale", stale: true, ...stale }));
+                    return;
+                }
+                s.stale = true;
+                this.#deliver(s, (p) => p.onEvent({ type: "stale", stale: true }));
                 return;
             }
             case "available":
-                s.stale = null;
+                if (s.kind === "orders") {
+                    s.stale = null;
+                    this.#deliver(s, (p) => p.onEvent({ type: "stale", stale: false }));
+                    return;
+                }
+                s.stale = false;
                 this.#deliver(s, (p) => p.onEvent({ type: "stale", stale: false }));
                 return;
             case "subscribeExpiring":
@@ -750,6 +939,7 @@ export class PrivateOrderStream {
             s.sub = "";
             s.seq = 0n;
             s.staged = null;
+            s.stagedBytes = 0;
             s.ready = false;
         }
         if (ws) {
@@ -778,7 +968,7 @@ export class PrivateOrderStream {
 
     /** Drops a consumer; the server subscription goes a microtask later unless another joined. */
     #remove(s: StreamSubscription, c: Consumer): void {
-        if (!s.consumers.delete(c) || s.consumers.size > 0) return;
+        if (!(s.consumers as Set<Consumer>).delete(c) || s.consumers.size > 0) return;
         queueMicrotask(() => {
             if (s.consumers.size === 0) this.#teardown(s);
         });
@@ -838,8 +1028,8 @@ export class PrivateOrderStream {
     #report(s: StreamSubscription, type: string, error: unknown): void {
         const ctx = createSdkSubscriptionErrorContext(s.channel, type, error);
         // Only consumers present when the error happened, and still attached.
-        for (const c of [...s.consumers]) {
-            if (!s.consumers.has(c)) continue;
+        for (const c of [...(s.consumers as Set<Consumer>)]) {
+            if (!this.#hasConsumer(s, c)) continue;
             try {
                 c.params.onError?.(ctx);
             } catch {
@@ -853,14 +1043,17 @@ export class PrivateOrderStream {
     }
 
     /** Delivers to each caught-up consumer still attached when its turn comes. */
-    #deliver(s: StreamSubscription, deliver: (params: ConnectPrivateOrdersParams) => void): void {
-        for (const c of s.consumers) {
-            if (c.caughtUp) this.#deliverTo(s, c, () => deliver(c.params));
+    #deliver(s: OrdersSubscription, deliver: (params: ConnectPrivateOrdersParams) => void): void;
+    #deliver(s: SwapsSubscription, deliver: (params: ConnectPrivateSwapsParams) => void): void;
+    #deliver(s: StreamSubscription, deliver: (params: BaseConsumerParams) => void): void;
+    #deliver(s: StreamSubscription, deliver: (params: never) => void): void {
+        for (const c of s.consumers as Set<Consumer>) {
+            if (c.caughtUp) this.#deliverTo(s, c, () => deliver(c.params as never));
         }
     }
 
     #deliverTo(s: StreamSubscription, c: Consumer, deliver: () => void): void {
-        if (s.consumers.has(c)) this.#call(s.channel, c, deliver);
+        if (this.#hasConsumer(s, c)) this.#call(s.channel, c, deliver);
     }
 
     #call(channel: string, c: Consumer, deliver: () => void): void {

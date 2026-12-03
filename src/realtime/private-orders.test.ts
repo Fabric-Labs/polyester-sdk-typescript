@@ -2,6 +2,8 @@ import { create, fromBinary, toBinary, type MessageInitShape } from "@bufbuild/p
 import { BinaryWriter, WireType } from "@bufbuild/protobuf/wire";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OrderSchema } from "../gen/orders/v1/orders_read_pb.js";
+import { SwapPurpose } from "../gen/polyester/type/v1/swap_purpose_pb.js";
+import { SwapSchema } from "../gen/swap/v1/swap_pb.js";
 import {
     Channel,
     ClientMessageSchema,
@@ -1431,5 +1433,119 @@ describe("RealtimeClient.connectPrivateOrders", () => {
             vi.doUnmock("./private-orders.js");
             vi.resetModules();
         }
+    });
+});
+
+describe("PrivateOrderStream SWAPS channel", () => {
+    beforeEach(() => {
+        FakeWebSocket.instances = [];
+        vi.stubGlobal("WebSocket", FakeWebSocket);
+    });
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("multiplexes SWAPS and ORDERS on one private WebSocket and keeps staged/installed swap maps separate", async () => {
+        const fetchMock = vi.fn(async (_url: URL | string) => Response.json({ token: "token" }));
+        vi.stubGlobal("fetch", fetchMock);
+        const client = new RealtimeClient({
+            wsUrl: "wss://api.test",
+            tokenEndpoint: "https://api.test/v1/rt/token",
+            subscribeEndpoint: "https://api.test/v1/rt/subscribe",
+            privateWsUrl: "wss://api.test/v1/ws/private",
+            hasAuth: () => true,
+        });
+
+        const swapEvents: unknown[] = [];
+        const orderEvents: unknown[] = [];
+        const stopSwaps = client.connectPrivateSwaps({
+            accountId: ` ${ACCOUNT} `,
+            onEvent: (event) => swapEvents.push(event),
+        });
+        const stopOrders = client.connectPrivateOrders({
+            accountId: ACCOUNT,
+            onEvent: (event) => orderEvents.push(event),
+        });
+
+        await vi.waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
+        const ws = FakeWebSocket.instances[0]!;
+        ws.open();
+        await vi.waitFor(() => expect(ws.ops("subscribe")).toHaveLength(2));
+
+        const subRequests = ws.ops("subscribe") as Array<{ id: string; channel: Channel }>;
+        const swapsSub = subRequests.find((req) => req.channel === Channel.SWAPS)!;
+        const ordersSub = subRequests.find((req) => req.channel === Channel.ORDERS)!;
+        expect(swapsSub).toBeDefined();
+        expect(ordersSub).toBeDefined();
+        expect(fetchMock.mock.calls.map(([url]) => String(url))).toContain(
+            `https://api.test/v1/rt/subscribe?channel=private%3Aswap%3Aswaps%3A${ACCOUNT}`,
+        );
+        expect(client.activeChannels).toBe(2);
+        expect(client.totalConsumers).toBe(2);
+
+        ws.receive("sw1", 0n, { case: "subscribed", value: { id: swapsSub.id, account: 42n } });
+        const bigSwapId = (1n << 62n) + 7n;
+        const bigVersion = (1n << 60n) + 2n;
+        const swapV2 = create(SwapSchema, {
+            swapId: bigSwapId,
+            version: bigVersion,
+            purpose: SwapPurpose.USER,
+        });
+        ws.receive("sw1", 1n, { case: "snapshotBegin", value: { epoch: 0n } });
+        ws.receive("sw1", 2n, { case: "snapshotPage", value: { swaps: [swapV2] } });
+        ws.receive("sw1", 3n, { case: "snapshotEnd", value: { cursor: "c1", count: 1 } });
+        ws.receive("sw1", 4n, { case: "ready", value: {} });
+
+        // During a resync, staged swaps stay separate from installed swaps until SnapshotEnd.
+        const swapV3 = create(SwapSchema, {
+            swapId: bigSwapId,
+            version: bigVersion + 1n,
+            purpose: SwapPurpose.YIELD_ROUTING,
+        });
+        ws.receive("sw1", 5n, { case: "resyncRequired", value: {} });
+        ws.receive("sw1", 6n, { case: "snapshotBegin", value: { epoch: 0n } });
+        ws.receive("sw1", 7n, { case: "snapshotPage", value: { swaps: [swapV3] } });
+
+        // Late consumer joining mid-resync still sees the installed v2 snapshot, not staged v3.
+        const lateEvents: unknown[] = [];
+        const stopLate = client.connectPrivateSwaps({
+            accountId: ACCOUNT,
+            onEvent: (event) => lateEvents.push(event),
+        });
+        await Promise.resolve();
+        expect(lateEvents).toEqual([{ type: "snapshot", swaps: [swapV2] }, { type: "ready" }]);
+
+        // SnapshotEnd installs v3 atomically for all consumers.
+        ws.receive("sw1", 8n, { case: "snapshotEnd", value: { cursor: "c2", count: 1 } });
+        expect(swapEvents).toContainEqual({ type: "snapshot", swaps: [swapV3] });
+        expect(lateEvents).toContainEqual({ type: "snapshot", swaps: [swapV3] });
+
+        // Unit updates preserve 64-bit swapId and version and ignore stale versions in installed state.
+        const staleV2 = create(SwapSchema, { swapId: bigSwapId, version: bigVersion });
+        ws.receive("sw1", 9n, {
+            case: "unit",
+            value: { nextCursor: "c3", swaps: [staleV2], removedSwapIds: [] },
+        });
+        const lateAfterStale: unknown[] = [];
+        const stopLate2 = client.connectPrivateSwaps({
+            accountId: ACCOUNT,
+            onEvent: (event) => lateAfterStale.push(event),
+        });
+        await Promise.resolve();
+        expect(lateAfterStale[0]).toEqual({ type: "snapshot", swaps: [swapV3] });
+
+        ws.receive("sw1", 10n, {
+            case: "unavailable",
+            value: { reason: UnavailableReason.NOT_READY },
+        });
+        ws.receive("sw1", 11n, { case: "available", value: {} });
+        expect(swapEvents).toContainEqual({ type: "stale", stale: true });
+        expect(swapEvents).toContainEqual({ type: "stale", stale: false });
+
+        stopLate2();
+        stopLate();
+        stopSwaps();
+        stopOrders();
+        await Promise.resolve();
+        expect(ws.closed).toMatchObject({ code: 1000 });
     });
 });

@@ -4,11 +4,13 @@ import {
     OptionalTimestampMsSchema,
     TimestampSchema,
     PublicIdSchema,
+    U128Schema,
 } from "../../shared/schemas.js";
 import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import { scaledToDecimalOutput, type SdkScales } from "../../shared/decimal-surface.js";
 import { tsNsToMs, tsObjToMs } from "../../utils/time.js";
 import { formatId } from "../../utils/base58-id.js";
+import { fromU128 } from "../../utils/u128.js";
 import { OrderErrorDetailSchema } from "../orders/order-errors.schemas.js";
 import {
     BatchCancelTriggerStatusCodec,
@@ -232,12 +234,20 @@ const LadderConfigurationRawSchema = v.object({
     postOnly: v.boolean(),
 });
 
+const PovConfigurationRawSchema = v.object({
+    side: v.number(),
+    limitPriceTicks: v.bigint(),
+    participationRateBps: v.number(),
+    durationMs: v.bigint(),
+});
+
 const TriggerConfigurationRawSchema = v.variant("case", [
     v.object({ case: v.literal("stopLoss"), value: ConditionalConfigurationRawSchema }),
     v.object({ case: v.literal("takeProfit"), value: ConditionalConfigurationRawSchema }),
     v.object({ case: v.literal("trailingStop"), value: TrailingConfigurationRawSchema }),
     v.object({ case: v.literal("twap"), value: TwapConfigurationRawSchema }),
     v.object({ case: v.literal("ladder"), value: LadderConfigurationRawSchema }),
+    v.object({ case: v.literal("pov"), value: PovConfigurationRawSchema }),
     v.object({ case: v.undefined(), value: v.optional(v.undefined()) }),
 ]);
 
@@ -368,6 +378,17 @@ function transformTriggerConfiguration(
                 levels: configuration.value.levels,
                 postOnly: configuration.value.postOnly,
             };
+        case "pov":
+            return {
+                type: "pov" as const,
+                side: enumLabel(TriggerSideCodec.protoToOutput, configuration.value.side),
+                limitPrice: scaledToDecimalOutput(
+                    configuration.value.limitPriceTicks,
+                    scales.price(),
+                ),
+                participationRateBps: configuration.value.participationRateBps,
+                durationMs: Number(configuration.value.durationMs),
+            };
         default:
             return { type: "unspecified" as const };
     }
@@ -451,11 +472,20 @@ const LadderDetailsRawSchema = v.object({
     outcome: v.number(),
 });
 
+const PovDetailsRawSchema = v.object({
+    executedQtyScaled: v.bigint(),
+    eligibleVolumeScaled: v.optional(U128Schema),
+    slicesPlaced: v.number(),
+    beyondLimit: v.boolean(),
+    expiresAt: v.optional(TimestampSchema),
+});
+
 const TriggerDetailsRawSchema = v.variant("case", [
     v.object({ case: v.literal("stop"), value: StopDetailsRawSchema }),
     v.object({ case: v.literal("trailing"), value: TrailingDetailsRawSchema }),
     v.object({ case: v.literal("twapState"), value: TwapDetailsRawSchema }),
     v.object({ case: v.literal("ladderState"), value: LadderDetailsRawSchema }),
+    v.object({ case: v.literal("povState"), value: PovDetailsRawSchema }),
     v.object({ case: v.undefined(), value: v.optional(v.undefined()) }),
 ]);
 
@@ -518,11 +548,26 @@ export type LadderDetailsOutput = {
     outcome: LadderOutcomeValue | "unspecified";
 };
 
+export type PovDetailsOutput = {
+    case: "pov";
+    /** Cumulative filled child-order base quantity. */
+    executedQty: string;
+    /** Exact eligible market volume since the POV's creation, in base units. */
+    eligibleVolume: string;
+    /** Number of slices the POV placed. */
+    slicesPlaced: number;
+    /** True while the market's last eligible price is beyond the limit price. */
+    beyondLimit: boolean;
+    /** When the POV's duration ends (epoch ms). */
+    expiresAt: number | undefined;
+};
+
 export type TriggerDetailsOutput =
     | StopDetailsOutput
     | TrailingDetailsOutput
     | TwapDetailsOutput
     | LadderDetailsOutput
+    | PovDetailsOutput
     | { case: undefined };
 
 function transformTriggerDetails(
@@ -625,6 +670,20 @@ function transformTriggerDetails(
                 canceledLevels: details.value.canceledLevels,
                 outcome: enumLabel(LadderOutcomeCodec.protoToOutput, details.value.outcome),
             };
+        case "povState": {
+            const baseScale = scales.baseQty(symbolId);
+            return {
+                case: "pov",
+                executedQty: scaledToDecimalOutput(details.value.executedQtyScaled, baseScale),
+                eligibleVolume: scaledToDecimalOutput(
+                    fromU128(details.value.eligibleVolumeScaled),
+                    baseScale,
+                ),
+                slicesPlaced: details.value.slicesPlaced,
+                beyondLimit: details.value.beyondLimit,
+                expiresAt: details.value.expiresAt ? tsObjToMs(details.value.expiresAt) : undefined,
+            };
+        }
         default:
             return { case: undefined };
     }

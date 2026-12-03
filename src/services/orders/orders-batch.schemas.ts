@@ -31,7 +31,7 @@ import type { createRequiredRiskPolicyInputSchema } from "./orders-risk.schemas.
 import { createModifyOrderPatchInputSchema } from "./orders-modify.schemas.js";
 import {
     ClientOrderIdInputSchema,
-    OptionalClientOrderIdInputSchema,
+    optionalNewClientOrderIdInputSchema,
     positiveOrderIdInputSchema,
     OrderRequestIdInputSchema,
 } from "./orders-identifiers.schemas.js";
@@ -280,7 +280,7 @@ function createBatchReplaceOrderItemInputSchema(scales: SdkScales) {
         BatchReplaceTargetInputSchema,
         createModifyOrderPatchInputSchema(scales),
         v.object({
-            newClientOrderId: OptionalClientOrderIdInputSchema,
+            newClientOrderId: optionalNewClientOrderIdInputSchema("newClientOrderId"),
         }),
     ]);
 }

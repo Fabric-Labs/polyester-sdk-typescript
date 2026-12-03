@@ -27,6 +27,7 @@ import { fromU128, toU128, type U128Value } from "../../utils/u128.js";
 import { PositiveUint32InputSchema } from "../shared.js";
 import {
     SwapOrderStatusCodec,
+    SwapPurposeCodec,
     SwapReasonCodec,
     SwapSideCodec,
     SwapSliceReasonCodec,
@@ -63,6 +64,8 @@ export const SwapExecutionInputSchema = v.pipe(
             type: v.literal("twap"),
             durationMs: MillisecondsInputSchema,
             sliceIntervalMs: MillisecondsInputSchema,
+            /** Randomize each slice's earliest start within its own interval. Defaults to `false`. */
+            jitterEnabled: v.optional(v.boolean()),
         }),
     ]),
     v.transform(
@@ -75,6 +78,7 @@ export const SwapExecutionInputSchema = v.pipe(
                           value: {
                               durationMs: BigInt(execution.durationMs),
                               sliceIntervalMs: BigInt(execution.sliceIntervalMs),
+                              jitterEnabled: execution.jitterEnabled ?? false,
                           },
                       },
         }),
@@ -254,7 +258,10 @@ function e18ToDecimal(value: U128Value | undefined): string {
 const AmountE18Schema = v.optional(U128Schema);
 
 /** An execution as read back: `unspecified` is a strategy this SDK build does not know. */
-export type SwapExecutionOutput = SwapExecution | { type: "unspecified" };
+export type SwapExecutionOutput =
+    | { type: "market" }
+    | { type: "twap"; durationMs: number; sliceIntervalMs: number; jitterEnabled: boolean }
+    | { type: "unspecified" };
 
 /**
  * Wire `Execution` → {@link SwapExecutionOutput}; `undefined` only when unset, so callers apply
@@ -267,7 +274,11 @@ export const SwapExecutionSchema = v.pipe(
                 v.object({ case: v.literal("market") }),
                 v.object({
                     case: v.literal("twap"),
-                    value: v.object({ durationMs: v.bigint(), sliceIntervalMs: v.bigint() }),
+                    value: v.object({
+                        durationMs: v.bigint(),
+                        sliceIntervalMs: v.bigint(),
+                        jitterEnabled: v.optional(v.boolean(), false),
+                    }),
                 }),
                 v.object({ case: v.undefined() }),
             ]),
@@ -282,6 +293,7 @@ export const SwapExecutionSchema = v.pipe(
                 type: "twap",
                 durationMs: Number(strategy.value.durationMs),
                 sliceIntervalMs: Number(strategy.value.sliceIntervalMs),
+                jitterEnabled: strategy.value.jitterEnabled,
             };
         }
         return { type: "unspecified" };
@@ -562,6 +574,7 @@ export const SwapSchema = v.pipe(
             v.optional(v.bigint(), 0n),
             v.transform((value) => value.toString()),
         ),
+        purpose: v.optional(enumLabelSchema(SwapPurposeCodec.protoToOutput), 0),
     }),
     v.transform((swap) => ({
         swapId: swap.swapId,
@@ -594,6 +607,12 @@ export const SwapSchema = v.pipe(
          * version is newer and equal versions have identical fields. Compare with `isSwapNewer`.
          */
         version: swap.version,
+        /**
+         * Activity that owns this swap. `yield_routing` and `emergency_fund_disposal` are
+         * read-only; older swaps with no purpose field decode as `"unspecified"` and represent
+         * `"user"`.
+         */
+        purpose: swap.purpose,
         createdAt: swap.createdAt ?? null,
         execution: swap.execution ?? marketExecution(),
         /** A two-leg route's intermediate asset; `null` for a direct route. */

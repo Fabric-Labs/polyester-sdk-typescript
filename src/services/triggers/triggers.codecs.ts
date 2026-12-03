@@ -30,6 +30,7 @@ export const TRIGGER_TYPE_VALUES = [
     "trailing_stop",
     "twap",
     "ladder",
+    "pov",
 ] as const;
 export type TriggerTypeValue = (typeof TRIGGER_TYPE_VALUES)[number];
 
@@ -74,6 +75,8 @@ export const TRIGGER_CANCEL_REASON_LABEL_VALUES = [
     "pair_drain_twap",
     "pair_drain_ladder",
     "pair_drain_attached_leg",
+    "expired",
+    "pair_drain_pov",
     "market_halted",
     "cancel_all",
     "missing_reason_code",
@@ -177,6 +180,8 @@ export const TRIGGER_FAILURE_REASON_LABEL_VALUES = [
     "account_repairing",
     "self_trade_prevented",
     "trigger_stopping",
+    "pov_rate_invalid",
+    "pov_duration_invalid",
     "missing_reason_code",
     "internal_error",
 ] as const;
@@ -210,6 +215,7 @@ export const TriggerTypeCodec = {
         trailing_stop: Proto.TriggerType.TRAILING_STOP,
         twap: Proto.TriggerType.TWAP,
         ladder: Proto.TriggerType.LADDER,
+        pov: Proto.TriggerType.POV,
     } satisfies InputToProto<TriggerTypeValue, Proto.TriggerType>,
     protoToOutput: {
         [Proto.TriggerType.TRIGGER_TYPE_UNSPECIFIED]: "unspecified",
@@ -218,6 +224,7 @@ export const TriggerTypeCodec = {
         [Proto.TriggerType.TRAILING_STOP]: "trailing_stop",
         [Proto.TriggerType.TWAP]: "twap",
         [Proto.TriggerType.LADDER]: "ladder",
+        [Proto.TriggerType.POV]: "pov",
     } satisfies ProtoToOutput<Proto.TriggerType, TriggerTypeLabelValue>,
 } as const;
 
@@ -277,6 +284,8 @@ export const TriggerCancelReasonCodec = {
         [Proto.TriggerCancelReason.PAIR_DRAIN_TWAP]: "pair_drain_twap",
         [Proto.TriggerCancelReason.PAIR_DRAIN_LADDER]: "pair_drain_ladder",
         [Proto.TriggerCancelReason.PAIR_DRAIN_ATTACHED_LEG]: "pair_drain_attached_leg",
+        [Proto.TriggerCancelReason.EXPIRED]: "expired",
+        [Proto.TriggerCancelReason.PAIR_DRAIN_POV]: "pair_drain_pov",
         [Proto.TriggerCancelReason.MARKET_HALTED]: "market_halted",
         [Proto.TriggerCancelReason.CANCEL_ALL]: "cancel_all",
         [Proto.TriggerCancelReason.MISSING_REASON_CODE]: "missing_reason_code",
@@ -387,6 +396,8 @@ export const TriggerFailureReasonCodec = {
         [Proto.TriggerFailureReason.ACCOUNT_REPAIRING]: "account_repairing",
         [Proto.TriggerFailureReason.SELF_TRADE_PREVENTED]: "self_trade_prevented",
         [Proto.TriggerFailureReason.TRIGGER_STOPPING]: "trigger_stopping",
+        [Proto.TriggerFailureReason.POV_RATE_INVALID]: "pov_rate_invalid",
+        [Proto.TriggerFailureReason.POV_DURATION_INVALID]: "pov_duration_invalid",
         [Proto.TriggerFailureReason.MISSING_REASON_CODE]: "missing_reason_code",
         [Proto.TriggerFailureReason.INTERNAL_ERROR]: "internal_error",
     } satisfies ProtoToOutput<Proto.TriggerFailureReason, TriggerFailureReasonLabelValue>,
