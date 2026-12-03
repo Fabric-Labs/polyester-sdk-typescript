@@ -218,7 +218,7 @@ describe("BalancesService", () => {
             startTsSec: 100,
             endTsSec: 200,
             quoteAsset: "USDT",
-            points: 1,
+            points: 2,
             series: [
                 {
                     grouping: {
@@ -228,7 +228,7 @@ describe("BalancesService", () => {
                     equityQ: [100n, -25_000n],
                 },
             ],
-            btcPricesQ: [65_000_123_456_000n],
+            btcPricesQ: [65_000_123_456_000n, 64_500_000_000_000n],
         });
         const service = new BalancesService(
             { authApi: transport.transport },
@@ -257,7 +257,7 @@ describe("BalancesService", () => {
             },
         ]);
         // Price-tick scale (1e9).
-        expect(history.btcPrices).toEqual(["65000.123456"]);
+        expect(history.btcPrices).toEqual(["65000.123456", "64500"]);
     });
 
     it("defaults missing btc prices to an empty array", async () => {
@@ -386,6 +386,94 @@ describe("BalancesService", () => {
 
         await expect(service.getBalanceHistory({ range: "1d" })).resolves.toMatchObject({
             range: "unspecified",
+        });
+    });
+
+    it.each([0, 1, 3])(
+        "rejects balance history responses when a series has %d values for 2 points",
+        async (valueCount) => {
+            const transport = unaryTransport({
+                range: Proto.BalanceRange.DAY_7,
+                bucket: "1h",
+                startTsSec: 100,
+                endTsSec: 200,
+                points: 2,
+                series: [
+                    {
+                        assetId: 1,
+                        accountCode: AccountCode.TRADING,
+                        balance: Array.from({ length: valueCount }, () => toU128(10n * E18)),
+                    },
+                ],
+            });
+            const service = new BalancesService(
+                { authApi: transport.transport },
+                realtimeClientStub().realtime,
+                undefined,
+                testScales(),
+            );
+
+            await expect(service.getBalanceHistory({ range: "7d" })).rejects.toMatchObject({
+                name: "ValidationError",
+            });
+        },
+    );
+
+    it("rejects misaligned account and portfolio equity history responses", async () => {
+        const accountTransport = unaryTransport({
+            range: Proto.BalanceRange.DAY_30,
+            bucket: "1d",
+            startTsSec: 100,
+            endTsSec: 200,
+            quoteAsset: "USDT",
+            points: 2,
+            series: [
+                {
+                    grouping: {
+                        case: "account",
+                        value: { accountCode: AccountCode.TRADING, name: "trading" },
+                    },
+                    equityQ: [100n],
+                },
+            ],
+        });
+        const accountService = new BalancesService(
+            { authApi: accountTransport.transport },
+            realtimeClientStub().realtime,
+            undefined,
+            testScales(),
+        );
+        await expect(accountService.getEquityHistory({ range: "30d" })).rejects.toMatchObject({
+            name: "ValidationError",
+        });
+
+        const portfolioTransport = unaryTransport({
+            range: Proto.BalanceRange.DAY_7,
+            bucket: "1h",
+            startTsSec: 100,
+            endTsSec: 200,
+            quoteAsset: "USDT",
+            points: 2,
+            series: [
+                {
+                    grouping: {
+                        case: "portfolioAccount",
+                        value: { accountId: 42n, remaining: false },
+                    },
+                    equityQ: [12_345n, -100n, 50n],
+                },
+            ],
+        });
+        const portfolioService = new BalancesService(
+            { authApi: portfolioTransport.transport },
+            realtimeClientStub().realtime,
+            undefined,
+            testScales(),
+        );
+        await expect(
+            portfolioService.getPortfolioEquityHistory({ range: "7d" }),
+        ).rejects.toMatchObject({
+            name: "ValidationError",
         });
     });
 

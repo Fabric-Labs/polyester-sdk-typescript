@@ -162,6 +162,33 @@ describe("PriceAlertsService", () => {
         await expect(service.list({ limit: 201 })).rejects.toBeInstanceOf(ValidationError);
     });
 
+    it("rejects duplicate statuses before sending while allowing empty and distinct filters", async () => {
+        const { transport, service } = serviceWith({ alerts: [] });
+
+        await service.list({ statuses: [] });
+        expect(transport.lastCall()?.message).toEqual({ statuses: [] });
+
+        await service.list({ statuses: ["active", "triggered", "canceled"] });
+        expect(transport.lastCall()?.message).toEqual({
+            statuses: [
+                Proto.AlertStatus.ACTIVE,
+                Proto.AlertStatus.TRIGGERED,
+                Proto.AlertStatus.CANCELLED,
+            ],
+        });
+
+        const callsBefore = transport.calls.length;
+        for (const statuses of [
+            ["active", "active"],
+            ["active", "triggered", "active"],
+        ] as const) {
+            await expect(service.list({ statuses: [...statuses] })).rejects.toBeInstanceOf(
+                ValidationError,
+            );
+        }
+        expect(transport.calls).toHaveLength(callsBefore);
+    });
+
     it("degrades unknown enum values to unspecified", async () => {
         const { service } = serviceWith({ alerts: [rawAlert({ status: 99, channels: [9] })] });
         const { alerts } = await service.list();
