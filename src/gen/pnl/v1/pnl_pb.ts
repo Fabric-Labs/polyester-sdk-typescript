@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file pnl/v1/pnl.proto.
  */
 export const file_pnl_v1_pnl: GenFile = /*@__PURE__*/
-  fileDesc("ChBwbmwvdjEvcG5sLnByb3RvEgZwbmwudjEirAEKE01hcmtldFByb2ZpdEFuZExvc3MSEQoJc3ltYm9sX2lkGAEgASgNEi0KB3Byb2R1Y3QYAiABKA4yHC5wbmwudjEuUHJvZml0QW5kTG9zc1Byb2R1Y3QSGAoQcmVhbGl6ZWRfcG5sX3VzZBgDIAEoCRIQCghmZWVzX3VzZBgEIAEoCRISCgp2b2x1bWVfdXNkGAUgASgJEhMKC3RyYWRlX2NvdW50GAYgASgEIosCChRIb2xkaW5nUHJvZml0QW5kTG9zcxIQCghhc3NldF9pZBgBIAEoDRIZChFwb3NpdGlvbl9xdWFudGl0eRgCIAEoCRIaChJ1bnRyYWNrZWRfcXVhbnRpdHkYAyABKAkSEAoIY29zdF91c2QYBCABKAkSHAoPZW50cnlfcHJpY2VfdXNkGAUgASgJSACIAQESGwoObWFya19wcmljZV91c2QYBiABKAlIAYgBARIfChJ1bnJlYWxpemVkX3BubF91c2QYByABKAlIAogBAUISChBfZW50cnlfcHJpY2VfdXNkQhEKD19tYXJrX3ByaWNlX3VzZEIVChNfdW5yZWFsaXplZF9wbmxfdXNkIoUBChRQcm9kdWN0UHJvZml0QW5kTG9zcxItCgdwcm9kdWN0GAEgASgOMhwucG5sLnYxLlByb2ZpdEFuZExvc3NQcm9kdWN0EhgKEHJlYWxpemVkX3BubF91c2QYAiABKAkSEAoIZmVlc191c2QYAyABKAkSEgoKdm9sdW1lX3VzZBgEIAEoCSK8AQoXR2V0UHJvZml0QW5kTG9zc1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESLQoGd2luZG93GAIgASgOMhsucG5sLnYxLlByb2ZpdEFuZExvc3NXaW5kb3dCABIvCgdwcm9kdWN0GAMgASgOMhwucG5sLnYxLlByb2ZpdEFuZExvc3NQcm9kdWN0QgASEQoJc3ltYm9sX2lkGAQgASgNQhAKDl9zdWJhY2NvdW50X2lkIsIEChhHZXRQcm9maXRBbmRMb3NzUmVzcG9uc2USMAoMd2luZG93X3N0YXJ0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIpCgVhc19vZhgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLQoJbWFya190aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgdwbmxfdXNkGAQgASgJSACIAQESGAoQcmVhbGl6ZWRfcG5sX3VzZBgFIAEoCRImChl1bnJlYWxpemVkX3BubF9jaGFuZ2VfdXNkGAYgASgJSAGIAQESHwoSdW5yZWFsaXplZF9wbmxfdXNkGAcgASgJSAKIAQESEAoIZmVlc191c2QYCCABKAkSEgoKdm9sdW1lX3VzZBgJIAEoCRIuCghwcm9kdWN0cxgKIAMoCzIcLnBubC52MS5Qcm9kdWN0UHJvZml0QW5kTG9zcxIsCgdtYXJrZXRzGAsgAygLMhsucG5sLnYxLk1hcmtldFByb2ZpdEFuZExvc3MSLgoIaG9sZGluZ3MYDCADKAsyHC5wbmwudjEuSG9sZGluZ1Byb2ZpdEFuZExvc3MSLAoHbm90aWNlcxgNIAMoDjIbLnBubC52MS5Qcm9maXRBbmRMb3NzTm90aWNlQgoKCF9wbmxfdXNkQhwKGl91bnJlYWxpemVkX3BubF9jaGFuZ2VfdXNkQhUKE191bnJlYWxpemVkX3BubF91c2QivAMKEkRhaWx5UHJvZml0QW5kTG9zcxInCgNkYXkYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhQKB3BubF91c2QYAiABKAlIAIgBARIYChByZWFsaXplZF9wbmxfdXNkGAMgASgJEigKG3VucmVhbGl6ZWRfcG5sX2F0X2Nsb3NlX3VzZBgEIAEoCUgBiAEBEhAKCGZlZXNfdXNkGAUgASgJEhIKCnZvbHVtZV91c2QYBiABKAkSEwoLdHJhZGVfY291bnQYByABKAQSLAoHbm90aWNlcxgIIAMoDjIbLnBubC52MS5Qcm9maXRBbmRMb3NzTm90aWNlEh0KEHN0YXJ0X2VxdWl0eV91c2QYCSABKAlIAogBARIbCg5lbmRfZXF1aXR5X3VzZBgKIAEoCUgDiAEBEhkKDG5ldF9mbG93X3VzZBgLIAEoCUgEiAEBQgoKCF9wbmxfdXNkQh4KHF91bnJlYWxpemVkX3BubF9hdF9jbG9zZV91c2RCEwoRX3N0YXJ0X2VxdWl0eV91c2RCEQoPX2VuZF9lcXVpdHlfdXNkQg8KDV9uZXRfZmxvd191c2Qi2AEKHUxpc3REYWlseVByb2ZpdEFuZExvc3NSZXF1ZXN0EhwKDXN1YmFjY291bnRfaWQYASABKAZCAEgAiAEBEjAKCnN0YXJ0X3RpbWUYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgASLgoIZW5kX3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgASDwoFbGltaXQYBCABKA1CABIUCgpwYWdlX3Rva2VuGAUgASgJQgBCEAoOX3N1YmFjY291bnRfaWQikAEKHkxpc3REYWlseVByb2ZpdEFuZExvc3NSZXNwb25zZRIoCgRkYXlzGAEgAygLMhoucG5sLnYxLkRhaWx5UHJvZml0QW5kTG9zcxIZCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlCABIpCgVhc19vZhgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiwAEKG0dldFRyYWRpbmdTdGF0aXN0aWNzUmVxdWVzdBIcCg1zdWJhY2NvdW50X2lkGAEgASgGQgBIAIgBARItCgZ3aW5kb3cYAiABKA4yGy5wbmwudjEuUHJvZml0QW5kTG9zc1dpbmRvd0IAEi8KB3Byb2R1Y3QYAyABKA4yHC5wbmwudjEuUHJvZml0QW5kTG9zc1Byb2R1Y3RCABIRCglzeW1ib2xfaWQYBCABKA1CEAoOX3N1YmFjY291bnRfaWQijwMKHEdldFRyYWRpbmdTdGF0aXN0aWNzUmVzcG9uc2USMAoMd2luZG93X3N0YXJ0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIpCgVhc19vZhgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLdHJhZGVfY291bnQYAyABKAQSEgoKdm9sdW1lX3VzZBgEIAEoCRIQCghmZWVzX3VzZBgFIAEoCRIYChByZWFsaXplZF9wbmxfdXNkGAYgASgJEiwKB25vdGljZXMYByADKA4yGy5wbmwudjEuUHJvZml0QW5kTG9zc05vdGljZRIXCgpyZXR1cm5fcGN0GAggASgJSACIAQESHQoQbWF4X2RyYXdkb3duX3BjdBgJIAEoCUgBiAEBEhMKBnNoYXJwZRgKIAEoCUgCiAEBEhMKC3JldHVybl9kYXlzGAsgASgNQg0KC19yZXR1cm5fcGN0QhMKEV9tYXhfZHJhd2Rvd25fcGN0QgkKB19zaGFycGUqywEKE1Byb2ZpdEFuZExvc3NXaW5kb3cSJgoiUFJPRklUX0FORF9MT1NTX1dJTkRPV19VTlNQRUNJRklFRBAAEiAKHFBST0ZJVF9BTkRfTE9TU19XSU5ET1dfVE9EQVkQARIhCh1QUk9GSVRfQU5EX0xPU1NfV0lORE9XX0RBWVNfNxACEiIKHlBST0ZJVF9BTkRfTE9TU19XSU5ET1dfREFZU18zMBADEiMKH1BST0ZJVF9BTkRfTE9TU19XSU5ET1dfTElGRVRJTUUQBCphChRQcm9maXRBbmRMb3NzUHJvZHVjdBInCiNQUk9GSVRfQU5EX0xPU1NfUFJPRFVDVF9VTlNQRUNJRklFRBAAEiAKHFBST0ZJVF9BTkRfTE9TU19QUk9EVUNUX1NQT1QQASqHAwoTUHJvZml0QW5kTG9zc05vdGljZRImCiJQUk9GSVRfQU5EX0xPU1NfTk9USUNFX1VOU1BFQ0lGSUVEEAASLAooUFJPRklUX0FORF9MT1NTX05PVElDRV9QUklDRV9VTkFWQUlMQUJMRRABEisKJ1BST0ZJVF9BTkRfTE9TU19OT1RJQ0VfTUFSS19VTkFWQUlMQUJMRRACEjAKLFBST0ZJVF9BTkRfTE9TU19OT1RJQ0VfVU5DTEFTU0lGSUVEX1RSQU5TRkVSEAMSLQopUFJPRklUX0FORF9MT1NTX05PVElDRV9RVUFOVElUWV9TSE9SVEZBTEwQBBItCilQUk9GSVRfQU5EX0xPU1NfTk9USUNFX0VRVUlUWV9VTkFWQUlMQUJMRRAFEigKJFBST0ZJVF9BTkRfTE9TU19OT1RJQ0VfRkxPV19VTlZBTFVFRBAGEjMKL1BST0ZJVF9BTkRfTE9TU19OT1RJQ0VfU0hBUlBFX0lOU1VGRklDSUVOVF9EQVlTEAcyygIKFFByb2ZpdEFuZExvc3NTZXJ2aWNlEloKEEdldFByb2ZpdEFuZExvc3MSHy5wbmwudjEuR2V0UHJvZml0QW5kTG9zc1JlcXVlc3QaIC5wbmwudjEuR2V0UHJvZml0QW5kTG9zc1Jlc3BvbnNlIgOQAgESbAoWTGlzdERhaWx5UHJvZml0QW5kTG9zcxIlLnBubC52MS5MaXN0RGFpbHlQcm9maXRBbmRMb3NzUmVxdWVzdBomLnBubC52MS5MaXN0RGFpbHlQcm9maXRBbmRMb3NzUmVzcG9uc2UiA5ACARJmChRHZXRUcmFkaW5nU3RhdGlzdGljcxIjLnBubC52MS5HZXRUcmFkaW5nU3RhdGlzdGljc1JlcXVlc3QaJC5wbmwudjEuR2V0VHJhZGluZ1N0YXRpc3RpY3NSZXNwb25zZSIDkAIBGgBCOlo4Z2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9wbmwvdjE7cG5sdjFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_polyester_api_options]);
+  fileDesc("ChBwbmwvdjEvcG5sLnByb3RvEgZwbmwudjEirAEKE01hcmtldFByb2ZpdEFuZExvc3MSEQoJc3ltYm9sX2lkGAEgASgNEi0KB3Byb2R1Y3QYAiABKA4yHC5wbmwudjEuUHJvZml0QW5kTG9zc1Byb2R1Y3QSGAoQcmVhbGl6ZWRfcG5sX3VzZBgDIAEoCRIQCghmZWVzX3VzZBgEIAEoCRISCgp2b2x1bWVfdXNkGAUgASgJEhMKC3RyYWRlX2NvdW50GAYgASgEIosCChRIb2xkaW5nUHJvZml0QW5kTG9zcxIQCghhc3NldF9pZBgBIAEoDRIZChFwb3NpdGlvbl9xdWFudGl0eRgCIAEoCRIaChJ1bnRyYWNrZWRfcXVhbnRpdHkYAyABKAkSEAoIY29zdF91c2QYBCABKAkSHAoPZW50cnlfcHJpY2VfdXNkGAUgASgJSACIAQESGwoObWFya19wcmljZV91c2QYBiABKAlIAYgBARIfChJ1bnJlYWxpemVkX3BubF91c2QYByABKAlIAogBAUISChBfZW50cnlfcHJpY2VfdXNkQhEKD19tYXJrX3ByaWNlX3VzZEIVChNfdW5yZWFsaXplZF9wbmxfdXNkIoUBChRQcm9kdWN0UHJvZml0QW5kTG9zcxItCgdwcm9kdWN0GAEgASgOMhwucG5sLnYxLlByb2ZpdEFuZExvc3NQcm9kdWN0EhgKEHJlYWxpemVkX3BubF91c2QYAiABKAkSEAoIZmVlc191c2QYAyABKAkSEgoKdm9sdW1lX3VzZBgEIAEoCSK8AQoXR2V0UHJvZml0QW5kTG9zc1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESLQoGd2luZG93GAIgASgOMhsucG5sLnYxLlByb2ZpdEFuZExvc3NXaW5kb3dCABIvCgdwcm9kdWN0GAMgASgOMhwucG5sLnYxLlByb2ZpdEFuZExvc3NQcm9kdWN0QgASEQoJc3ltYm9sX2lkGAQgASgNQhAKDl9zdWJhY2NvdW50X2lkIsIEChhHZXRQcm9maXRBbmRMb3NzUmVzcG9uc2USMAoMd2luZG93X3N0YXJ0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIpCgVhc19vZhgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLQoJbWFya190aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgdwbmxfdXNkGAQgASgJSACIAQESGAoQcmVhbGl6ZWRfcG5sX3VzZBgFIAEoCRImChl1bnJlYWxpemVkX3BubF9jaGFuZ2VfdXNkGAYgASgJSAGIAQESHwoSdW5yZWFsaXplZF9wbmxfdXNkGAcgASgJSAKIAQESEAoIZmVlc191c2QYCCABKAkSEgoKdm9sdW1lX3VzZBgJIAEoCRIuCghwcm9kdWN0cxgKIAMoCzIcLnBubC52MS5Qcm9kdWN0UHJvZml0QW5kTG9zcxIsCgdtYXJrZXRzGAsgAygLMhsucG5sLnYxLk1hcmtldFByb2ZpdEFuZExvc3MSLgoIaG9sZGluZ3MYDCADKAsyHC5wbmwudjEuSG9sZGluZ1Byb2ZpdEFuZExvc3MSLAoHbm90aWNlcxgNIAMoDjIbLnBubC52MS5Qcm9maXRBbmRMb3NzTm90aWNlQgoKCF9wbmxfdXNkQhwKGl91bnJlYWxpemVkX3BubF9jaGFuZ2VfdXNkQhUKE191bnJlYWxpemVkX3BubF91c2QiqwcKEkRhaWx5UHJvZml0QW5kTG9zcxInCgNkYXkYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhQKB3BubF91c2QYAiABKAlIAIgBARIYChByZWFsaXplZF9wbmxfdXNkGAMgASgJEigKG3VucmVhbGl6ZWRfcG5sX2F0X2Nsb3NlX3VzZBgEIAEoCUgBiAEBEhAKCGZlZXNfdXNkGAUgASgJEhIKCnZvbHVtZV91c2QYBiABKAkSEwoLdHJhZGVfY291bnQYByABKAQSLAoHbm90aWNlcxgIIAMoDjIbLnBubC52MS5Qcm9maXRBbmRMb3NzTm90aWNlEh0KEHN0YXJ0X2VxdWl0eV91c2QYCSABKAlIAogBARIbCg5lbmRfZXF1aXR5X3VzZBgKIAEoCUgDiAEBEhkKDG5ldF9mbG93X3VzZBgLIAEoCUgEiAEBEh8KEmNsb3NlZF90cmFkZV9jb3VudBgMIAEoBEgFiAEBEiAKE3dpbm5pbmdfdHJhZGVfY291bnQYDSABKARIBogBARIpChx1bnRyYWNrZWRfY2xvc2VkX3RyYWRlX2NvdW50GA4gASgESAeIAQESLAofcHJlX2NvdmVyYWdlX2Nsb3NlZF90cmFkZV9jb3VudBgPIAEoBEgIiAEBEigKG3VudmFsdWVkX2Nsb3NlZF90cmFkZV9jb3VudBgQIAEoBEgJiAEBEhkKDHdpbl9yYXRlX3BjdBgRIAEoCUgKiAEBEh0KEG1heF9kcmF3ZG93bl9wY3QYEiABKAlIC4gBARITCgZzaGFycGUYEyABKAlIDIgBARITCgtzaGFycGVfZGF5cxgUIAEoDUIKCghfcG5sX3VzZEIeChxfdW5yZWFsaXplZF9wbmxfYXRfY2xvc2VfdXNkQhMKEV9zdGFydF9lcXVpdHlfdXNkQhEKD19lbmRfZXF1aXR5X3VzZEIPCg1fbmV0X2Zsb3dfdXNkQhUKE19jbG9zZWRfdHJhZGVfY291bnRCFgoUX3dpbm5pbmdfdHJhZGVfY291bnRCHwodX3VudHJhY2tlZF9jbG9zZWRfdHJhZGVfY291bnRCIgogX3ByZV9jb3ZlcmFnZV9jbG9zZWRfdHJhZGVfY291bnRCHgocX3VudmFsdWVkX2Nsb3NlZF90cmFkZV9jb3VudEIPCg1fd2luX3JhdGVfcGN0QhMKEV9tYXhfZHJhd2Rvd25fcGN0QgkKB19zaGFycGUi2AEKHUxpc3REYWlseVByb2ZpdEFuZExvc3NSZXF1ZXN0EhwKDXN1YmFjY291bnRfaWQYASABKAZCAEgAiAEBEjAKCnN0YXJ0X3RpbWUYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgASLgoIZW5kX3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgASDwoFbGltaXQYBCABKA1CABIUCgpwYWdlX3Rva2VuGAUgASgJQgBCEAoOX3N1YmFjY291bnRfaWQiyQEKHkxpc3REYWlseVByb2ZpdEFuZExvc3NSZXNwb25zZRIoCgRkYXlzGAEgAygLMhoucG5sLnYxLkRhaWx5UHJvZml0QW5kTG9zcxIZCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlCABIpCgVhc19vZhgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNwoTY2xvc2VkX3RyYWRlc19hc19vZhgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAieAoWVHJhZGluZ1N0YXRpc3RpY3NSYW5nZRIwCgpzdGFydF90aW1lGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIAEiwKCGVuZF90aW1lGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCL/AQobR2V0VHJhZGluZ1N0YXRpc3RpY3NSZXF1ZXN0EhwKDXN1YmFjY291bnRfaWQYASABKAZCAEgBiAEBEi8KBndpbmRvdxgCIAEoDjIbLnBubC52MS5Qcm9maXRBbmRMb3NzV2luZG93QgBIABIvCgVyYW5nZRgFIAEoCzIeLnBubC52MS5UcmFkaW5nU3RhdGlzdGljc1JhbmdlSAASLwoHcHJvZHVjdBgDIAEoDjIcLnBubC52MS5Qcm9maXRBbmRMb3NzUHJvZHVjdEIAEhEKCXN5bWJvbF9pZBgEIAEoDUIKCgZwZXJpb2QSAEIQCg5fc3ViYWNjb3VudF9pZCKqCAocR2V0VHJhZGluZ1N0YXRpc3RpY3NSZXNwb25zZRIwCgx3aW5kb3dfc3RhcnQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEikKBWFzX29mGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBITCgt0cmFkZV9jb3VudBgDIAEoBBISCgp2b2x1bWVfdXNkGAQgASgJEhAKCGZlZXNfdXNkGAUgASgJEhgKEHJlYWxpemVkX3BubF91c2QYBiABKAkSLAoHbm90aWNlcxgHIAMoDjIbLnBubC52MS5Qcm9maXRBbmRMb3NzTm90aWNlEhcKCnJldHVybl9wY3QYCCABKAlIAIgBARIdChBtYXhfZHJhd2Rvd25fcGN0GAkgASgJSAGIAQESEwoGc2hhcnBlGAogASgJSAKIAQESEwoLcmV0dXJuX2RheXMYCyABKA0SHwoSY2xvc2VkX3RyYWRlX2NvdW50GAwgASgESAOIAQESIAoTd2lubmluZ190cmFkZV9jb3VudBgNIAEoBEgEiAEBEikKHHVudHJhY2tlZF9jbG9zZWRfdHJhZGVfY291bnQYDiABKARIBYgBARIsCh9wcmVfY292ZXJhZ2VfY2xvc2VkX3RyYWRlX2NvdW50GA8gASgESAaIAQESKAobdW52YWx1ZWRfY2xvc2VkX3RyYWRlX2NvdW50GBAgASgESAeIAQESGQoMd2luX3JhdGVfcGN0GBEgASgJSAiIAQESJgoZYmVzdF9jbG9zZWRfdHJhZGVfcG5sX3VzZBgSIAEoCUgJiAEBEicKGndvcnN0X2Nsb3NlZF90cmFkZV9wbmxfdXNkGBMgASgJSAqIAQESNwoTY2xvc2VkX3RyYWRlc19hc19vZhgUIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNwoTY292ZXJhZ2Vfc3RhcnRfdGltZRgVIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLc2hhcnBlX2RheXMYFiABKA1CDQoLX3JldHVybl9wY3RCEwoRX21heF9kcmF3ZG93bl9wY3RCCQoHX3NoYXJwZUIVChNfY2xvc2VkX3RyYWRlX2NvdW50QhYKFF93aW5uaW5nX3RyYWRlX2NvdW50Qh8KHV91bnRyYWNrZWRfY2xvc2VkX3RyYWRlX2NvdW50QiIKIF9wcmVfY292ZXJhZ2VfY2xvc2VkX3RyYWRlX2NvdW50Qh4KHF91bnZhbHVlZF9jbG9zZWRfdHJhZGVfY291bnRCDwoNX3dpbl9yYXRlX3BjdEIcChpfYmVzdF9jbG9zZWRfdHJhZGVfcG5sX3VzZEIdChtfd29yc3RfY2xvc2VkX3RyYWRlX3BubF91c2QqywEKE1Byb2ZpdEFuZExvc3NXaW5kb3cSJgoiUFJPRklUX0FORF9MT1NTX1dJTkRPV19VTlNQRUNJRklFRBAAEiAKHFBST0ZJVF9BTkRfTE9TU19XSU5ET1dfVE9EQVkQARIhCh1QUk9GSVRfQU5EX0xPU1NfV0lORE9XX0RBWVNfNxACEiIKHlBST0ZJVF9BTkRfTE9TU19XSU5ET1dfREFZU18zMBADEiMKH1BST0ZJVF9BTkRfTE9TU19XSU5ET1dfTElGRVRJTUUQBCphChRQcm9maXRBbmRMb3NzUHJvZHVjdBInCiNQUk9GSVRfQU5EX0xPU1NfUFJPRFVDVF9VTlNQRUNJRklFRBAAEiAKHFBST0ZJVF9BTkRfTE9TU19QUk9EVUNUX1NQT1QQASqDBAoTUHJvZml0QW5kTG9zc05vdGljZRImCiJQUk9GSVRfQU5EX0xPU1NfTk9USUNFX1VOU1BFQ0lGSUVEEAASLAooUFJPRklUX0FORF9MT1NTX05PVElDRV9QUklDRV9VTkFWQUlMQUJMRRABEisKJ1BST0ZJVF9BTkRfTE9TU19OT1RJQ0VfTUFSS19VTkFWQUlMQUJMRRACEjAKLFBST0ZJVF9BTkRfTE9TU19OT1RJQ0VfVU5DTEFTU0lGSUVEX1RSQU5TRkVSEAMSLQopUFJPRklUX0FORF9MT1NTX05PVElDRV9RVUFOVElUWV9TSE9SVEZBTEwQBBItCilQUk9GSVRfQU5EX0xPU1NfTk9USUNFX0VRVUlUWV9VTkFWQUlMQUJMRRAFEigKJFBST0ZJVF9BTkRfTE9TU19OT1RJQ0VfRkxPV19VTlZBTFVFRBAGEjMKL1BST0ZJVF9BTkRfTE9TU19OT1RJQ0VfU0hBUlBFX0lOU1VGRklDSUVOVF9EQVlTEAcSPAo4UFJPRklUX0FORF9MT1NTX05PVElDRV9DTE9TRURfVFJBREVfQ09WRVJBR0VfVU5BVkFJTEFCTEUQCBI8CjhQUk9GSVRfQU5EX0xPU1NfTk9USUNFX0NMT1NFRF9UUkFERVNfUEVORElOR19QVUJMSUNBVElPThAJMsoCChRQcm9maXRBbmRMb3NzU2VydmljZRJaChBHZXRQcm9maXRBbmRMb3NzEh8ucG5sLnYxLkdldFByb2ZpdEFuZExvc3NSZXF1ZXN0GiAucG5sLnYxLkdldFByb2ZpdEFuZExvc3NSZXNwb25zZSIDkAIBEmwKFkxpc3REYWlseVByb2ZpdEFuZExvc3MSJS5wbmwudjEuTGlzdERhaWx5UHJvZml0QW5kTG9zc1JlcXVlc3QaJi5wbmwudjEuTGlzdERhaWx5UHJvZml0QW5kTG9zc1Jlc3BvbnNlIgOQAgESZgoUR2V0VHJhZGluZ1N0YXRpc3RpY3MSIy5wbmwudjEuR2V0VHJhZGluZ1N0YXRpc3RpY3NSZXF1ZXN0GiQucG5sLnYxLkdldFRyYWRpbmdTdGF0aXN0aWNzUmVzcG9uc2UiA5ACARoAQjpaOGdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vcG5sL3YxO3BubHYxYgZwcm90bzM=", [file_google_protobuf_timestamp, file_polyester_api_options]);
 
 /**
  * MarketProfitAndLoss is the realized side of one spot market in a period.
@@ -454,6 +454,72 @@ export type DailyProfitAndLoss = Message<"pnl.v1.DailyProfitAndLoss"> & {
    * @generated from field: optional string net_flow_usd = 11;
    */
   netFlowUsd?: string | undefined;
+
+  /**
+   * Closed sells with known cost and a USD value, including break-even sells.
+   *
+   * @generated from field: optional uint64 closed_trade_count = 12;
+   */
+  closedTradeCount?: bigint | undefined;
+
+  /**
+   * Closed sells with strictly positive profit after their share of fees.
+   *
+   * @generated from field: optional uint64 winning_trade_count = 13;
+   */
+  winningTradeCount?: bigint | undefined;
+
+  /**
+   * Completed sells for which every unit had unknown cost.
+   *
+   * @generated from field: optional uint64 untracked_closed_trade_count = 14;
+   */
+  untrackedClosedTradeCount?: bigint | undefined;
+
+  /**
+   * Completed sells whose earlier orders precede available order history.
+   *
+   * @generated from field: optional uint64 pre_coverage_closed_trade_count = 15;
+   */
+  preCoverageClosedTradeCount?: bigint | undefined;
+
+  /**
+   * Completed known-cost sells for which a USD price was unavailable.
+   *
+   * @generated from field: optional uint64 unvalued_closed_trade_count = 16;
+   */
+  unvaluedClosedTradeCount?: bigint | undefined;
+
+  /**
+   * Winning sells as a percentage of closed_trade_count. Decimal string, absent when the count is zero or unavailable.
+   *
+   * @generated from field: optional string win_rate_pct = 17;
+   */
+  winRatePct?: string | undefined;
+
+  /**
+   * Largest percentage decline in the flow-adjusted return since the first
+   * requested day, through this UTC close. Omitted before a final close,
+   * before funding, or when equity or net flow is unavailable in the period.
+   *
+   * @generated from field: optional string max_drawdown_pct = 18;
+   */
+  maxDrawdownPct?: string | undefined;
+
+  /**
+   * Annualized Sharpe ratio at this final close, using the trailing 30 UTC
+   * days from start_time onward. See GetTradingStatisticsResponse.sharpe.
+   *
+   * @generated from field: optional string sharpe = 19;
+   */
+  sharpe?: string | undefined;
+
+  /**
+   * Usable daily returns in this close's Sharpe sample (0 to 30).
+   *
+   * @generated from field: uint32 sharpe_days = 20;
+   */
+  sharpeDays: number;
 };
 
 /**
@@ -538,12 +604,24 @@ export type ListDailyProfitAndLossResponse = Message<"pnl.v1.ListDailyProfitAndL
   nextPageToken: string;
 
   /**
-   * When the figures were last published (UTC). Trades and transfers settled
-   * shortly before may not be included yet.
+   * Time through which the inputs of the latest PnL publication were observed
+   * (UTC). A sell closing can advance it after settlement and transfers are
+   * verified, even when amounts stay the same. A burst can share one update.
+   * Unchanged input positions keep the same timestamp for a history-only update.
    *
    * @generated from field: google.protobuf.Timestamp as_of = 3;
    */
   asOf?: Timestamp | undefined;
+
+  /**
+   * Time through which inputs for the closed sells were observed (UTC). Present
+   * exactly when closed counts are present, at or before as_of. Compare both
+   * timestamps: sells closed between them can affect realized PnL and win rate
+   * differently.
+   *
+   * @generated from field: google.protobuf.Timestamp closed_trades_as_of = 4;
+   */
+  closedTradesAsOf?: Timestamp | undefined;
 };
 
 /**
@@ -552,6 +630,35 @@ export type ListDailyProfitAndLossResponse = Message<"pnl.v1.ListDailyProfitAndL
  */
 export const ListDailyProfitAndLossResponseSchema: GenMessage<ListDailyProfitAndLossResponse> = /*@__PURE__*/
   messageDesc(file_pnl_v1_pnl, 7);
+
+/**
+ * TradingStatisticsRange selects UTC days for one run of a trading strategy.
+ *
+ * @generated from message pnl.v1.TradingStatisticsRange
+ */
+export type TradingStatisticsRange = Message<"pnl.v1.TradingStatisticsRange"> & {
+  /**
+   * First UTC day, inclusive, at 00:00 UTC. Must be today or earlier.
+   *
+   * @generated from field: google.protobuf.Timestamp start_time = 1;
+   */
+  startTime?: Timestamp | undefined;
+
+  /**
+   * First UTC day to leave out, at 00:00 UTC and after start_time.
+   * Omit to include the latest published day. A later end is capped there.
+   *
+   * @generated from field: google.protobuf.Timestamp end_time = 2;
+   */
+  endTime?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message pnl.v1.TradingStatisticsRange.
+ * Use `create(TradingStatisticsRangeSchema)` to create a new message.
+ */
+export const TradingStatisticsRangeSchema: GenMessage<TradingStatisticsRange> = /*@__PURE__*/
+  messageDesc(file_pnl_v1_pnl, 8);
 
 /**
  * GetTradingStatisticsRequest selects the account and period.
@@ -568,11 +675,27 @@ export type GetTradingStatisticsRequest = Message<"pnl.v1.GetTradingStatisticsRe
   subaccountId?: bigint | undefined;
 
   /**
-   * Period to report.
+   * Exactly one fixed window or explicit UTC interval is required.
    *
-   * @generated from field: pnl.v1.ProfitAndLossWindow window = 2;
+   * @generated from oneof pnl.v1.GetTradingStatisticsRequest.period
    */
-  window: ProfitAndLossWindow;
+  period: {
+    /**
+     * Fixed period ending on the latest day.
+     *
+     * @generated from field: pnl.v1.ProfitAndLossWindow window = 2;
+     */
+    value: ProfitAndLossWindow;
+    case: "window";
+  } | {
+    /**
+     * Explicit interval for both trading activity and daily returns.
+     *
+     * @generated from field: pnl.v1.TradingStatisticsRange range = 5;
+     */
+    value: TradingStatisticsRange;
+    case: "range";
+  } | { case: undefined; value?: undefined };
 
   /**
    * Optional product filter; PROFIT_AND_LOSS_PRODUCT_UNSPECIFIED means every
@@ -595,7 +718,7 @@ export type GetTradingStatisticsRequest = Message<"pnl.v1.GetTradingStatisticsRe
  * Use `create(GetTradingStatisticsRequestSchema)` to create a new message.
  */
 export const GetTradingStatisticsRequestSchema: GenMessage<GetTradingStatisticsRequest> = /*@__PURE__*/
-  messageDesc(file_pnl_v1_pnl, 8);
+  messageDesc(file_pnl_v1_pnl, 9);
 
 /**
  * GetTradingStatisticsResponse summarizes the account's trading in the
@@ -612,8 +735,10 @@ export type GetTradingStatisticsResponse = Message<"pnl.v1.GetTradingStatisticsR
   windowStart?: Timestamp | undefined;
 
   /**
-   * When the figures were last published (UTC). Trades settled shortly
-   * before may not be included yet.
+   * Time through which the inputs of the latest PnL publication were observed
+   * (UTC). A sell closing can advance it after settlement and transfers are
+   * verified, even when amounts stay the same. A burst can share one update.
+   * Unchanged input positions keep the same timestamp for a history-only update.
    *
    * @generated from field: google.protobuf.Timestamp as_of = 2;
    */
@@ -681,23 +806,105 @@ export type GetTradingStatisticsResponse = Message<"pnl.v1.GetTradingStatisticsR
   maxDrawdownPct?: string | undefined;
 
   /**
-   * Annualized Sharpe ratio of the daily returns: their mean divided by
-   * their sample standard deviation, times the square root of 365, with no
-   * risk-free rate. Signed base-10 decimal string. Omitted with notice
-   * SHARPE_INSUFFICIENT_DAYS for fewer than 7 daily returns; omitted also
-   * when the returns do not vary, or as return_pct is.
+   * Annualized Sharpe ratio for the trailing 30 UTC days ending at the last
+   * final close. Explicit ranges exclude days before start_time. The ratio
+   * is the mean daily return divided by the sample standard deviation,
+   * multiplied by the square root of 365 (zero risk-free rate). Signed
+   * decimal string. Fewer than 14 usable returns give SHARPE_INSUFFICIENT_DAYS.
+   * Missing equity or flow, zero deviation, and TODAY also omit the ratio.
    *
    * @generated from field: optional string sharpe = 10;
    */
   sharpe?: string | undefined;
 
   /**
-   * Daily returns the return figures are based on: the closed days of their
-   * period from the account's first deposit on. Today never counts.
+   * Daily returns used for the requested period's return and drawdown.
    *
    * @generated from field: uint32 return_days = 11;
    */
   returnDays: number;
+
+  /**
+   * Closed sells with known cost and a USD value, including break-even sells.
+   *
+   * @generated from field: optional uint64 closed_trade_count = 12;
+   */
+  closedTradeCount?: bigint | undefined;
+
+  /**
+   * Closed sells with strictly positive profit after their share of fees.
+   *
+   * @generated from field: optional uint64 winning_trade_count = 13;
+   */
+  winningTradeCount?: bigint | undefined;
+
+  /**
+   * Completed sells for which every unit had unknown cost.
+   *
+   * @generated from field: optional uint64 untracked_closed_trade_count = 14;
+   */
+  untrackedClosedTradeCount?: bigint | undefined;
+
+  /**
+   * Completed sells whose earlier orders precede available order history.
+   *
+   * @generated from field: optional uint64 pre_coverage_closed_trade_count = 15;
+   */
+  preCoverageClosedTradeCount?: bigint | undefined;
+
+  /**
+   * Completed known-cost sells for which a USD price was unavailable.
+   *
+   * @generated from field: optional uint64 unvalued_closed_trade_count = 16;
+   */
+  unvaluedClosedTradeCount?: bigint | undefined;
+
+  /**
+   * Winning sells as a percentage of closed_trade_count. Decimal string, absent when the count is zero or unavailable.
+   *
+   * @generated from field: optional string win_rate_pct = 17;
+   */
+  winRatePct?: string | undefined;
+
+  /**
+   * Highest realized profit after fees among qualifying sells. Signed decimal USD, absent when there were none.
+   *
+   * @generated from field: optional string best_closed_trade_pnl_usd = 18;
+   */
+  bestClosedTradePnlUsd?: string | undefined;
+
+  /**
+   * Lowest realized profit after fees among qualifying sells. Signed decimal USD, absent when there were none.
+   *
+   * @generated from field: optional string worst_closed_trade_pnl_usd = 19;
+   */
+  worstClosedTradePnlUsd?: string | undefined;
+
+  /**
+   * Time through which inputs for the closed sells were observed (UTC). Present
+   * exactly when closed counts are present, at or before as_of. Compare both
+   * timestamps: sells closed between them can affect realized PnL and win rate
+   * differently.
+   *
+   * @generated from field: google.protobuf.Timestamp closed_trades_as_of = 20;
+   */
+  closedTradesAsOf?: Timestamp | undefined;
+
+  /**
+   * Earliest covered time for the requested market when the interval starts
+   * before coverage. Absent for every-market reads or an unknown start.
+   *
+   * @generated from field: google.protobuf.Timestamp coverage_start_time = 21;
+   */
+  coverageStartTime?: Timestamp | undefined;
+
+  /**
+   * Usable returns in the Sharpe sample (0 to 30). Funded days with zero
+   * return count. Days before first funding do not.
+   *
+   * @generated from field: uint32 sharpe_days = 22;
+   */
+  sharpeDays: number;
 };
 
 /**
@@ -705,7 +912,7 @@ export type GetTradingStatisticsResponse = Message<"pnl.v1.GetTradingStatisticsR
  * Use `create(GetTradingStatisticsResponseSchema)` to create a new message.
  */
 export const GetTradingStatisticsResponseSchema: GenMessage<GetTradingStatisticsResponse> = /*@__PURE__*/
-  messageDesc(file_pnl_v1_pnl, 9);
+  messageDesc(file_pnl_v1_pnl, 10);
 
 /**
  * ProfitAndLossWindow is the period a PnL read covers. Every window ends now
@@ -845,12 +1052,26 @@ export enum ProfitAndLossNotice {
   FLOW_UNVALUED = 6,
 
   /**
-   * Fewer than 7 daily returns are available in the period, so the Sharpe
-   * ratio is omitted. return_days says how many there are.
+   * Fewer than 14 usable daily returns are available for the Sharpe ratio.
+   * The ratio is omitted; sharpe_days gives its sample size.
    *
    * @generated from enum value: PROFIT_AND_LOSS_NOTICE_SHARPE_INSUFFICIENT_DAYS = 7;
    */
   SHARPE_INSUFFICIENT_DAYS = 7,
+
+  /**
+   * Order history does not cover the period. Closed-sell figures are omitted.
+   *
+   * @generated from enum value: PROFIT_AND_LOSS_NOTICE_CLOSED_TRADE_COVERAGE_UNAVAILABLE = 8;
+   */
+  CLOSED_TRADE_COVERAGE_UNAVAILABLE = 8,
+
+  /**
+   * Closed-sell figures are awaiting their first publication.
+   *
+   * @generated from enum value: PROFIT_AND_LOSS_NOTICE_CLOSED_TRADES_PENDING_PUBLICATION = 9;
+   */
+  CLOSED_TRADES_PENDING_PUBLICATION = 9,
 }
 
 /**
@@ -914,7 +1135,8 @@ export const ProfitAndLossService: GenService<{
    * ratio of its closed days.
    *
    * Errors:
-   * - INVALID_ARGUMENT: the window or subaccount is invalid.
+   * - INVALID_ARGUMENT: the period selector is missing, the UTC interval
+   *   has invalid boundaries, or the window or subaccount is invalid.
    * - PERMISSION_DENIED, NOT_FOUND: the account cannot be read.
    * - UNAVAILABLE: retry the same request.
    *

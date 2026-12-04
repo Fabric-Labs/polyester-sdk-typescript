@@ -76,16 +76,20 @@ export type AppConnectionRequest = Message<"auth.v1.AppConnectionRequest"> & {
    * account as the signed-in website does: balances, orders, trades and
    * account settings. "strategies:manage", which an app asks for only
    * together with "account:read": Build, test and propose trading bots, and
-   * stop running bots. It can't deploy a bot or move funds. A connected app
-   * never moves money out of the account and never changes its security
-   * settings.
+   * stop running bots. It can't deploy a bot or move funds. "orders:trade"
+   * lets the app place, modify and cancel spot orders, including trigger
+   * and one-cancels-the-other (OCO) orders. It can pause or resume triggers
+   * and cancel all orders. This scope requires "account:read" and is available
+   * only on /mcp/trade. Connected apps cannot withdraw, transfer funds or
+   * change account security settings.
    *
    * @generated from field: repeated string scopes = 2;
    */
   scopes: string[];
 
   /**
-   * The server the app will use the account through, as an absolute URL.
+   * Absolute URL the app requests access to. The /mcp resource offers account
+   * reads and strategy management. Only /mcp/trade offers spot trading.
    *
    * @generated from field: string resource = 3;
    */
@@ -144,14 +148,18 @@ export type ConnectedApp = Message<"auth.v1.ConnectedApp"> & {
   client?: ConnectedAppClient | undefined;
 
   /**
-   * OAuth scopes the account granted the app.
+   * Permissions granted to this app: "account:read" for account reads,
+   * "strategies:manage" for strategy management, and "orders:trade" to place,
+   * modify and cancel spot orders, including trigger and OCO orders and
+   * cancel-all. Both management and trading require "account:read".
    *
    * @generated from field: repeated string scopes = 3;
    */
   scopes: string[];
 
   /**
-   * The server the app uses the account through, as an absolute URL.
+   * Absolute URL covered by this connection. Only /mcp/trade can carry
+   * "orders:trade". A connection to /mcp cannot trade.
    *
    * @generated from field: string resource = 4;
    */

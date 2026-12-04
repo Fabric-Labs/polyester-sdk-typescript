@@ -17,7 +17,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file swap/quickswap/v1/quickswap_referral.proto.
  */
 export const file_swap_quickswap_v1_quickswap_referral: GenFile = /*@__PURE__*/
-  fileDesc("Cipzd2FwL3F1aWNrc3dhcC92MS9xdWlja3N3YXBfcmVmZXJyYWwucHJvdG8SEXN3YXAucXVpY2tzd2FwLnYxIj0KDVJlZmVycmFsUmF0ZXMSFAoMZGlzY291bnRfYnBzGAEgASgNEhYKDmNvbW1pc3Npb25fYnBzGAIgASgNIq0BCg9SZWZlcnJhbFByb2dyYW0SMAoGbm9ybWFsGAEgASgLMiAuc3dhcC5xdWlja3N3YXAudjEuUmVmZXJyYWxSYXRlcxI0CgpzdGFibGVjb2luGAIgASgLMiAuc3dhcC5xdWlja3N3YXAudjEuUmVmZXJyYWxSYXRlcxIyCghicmlkZ2luZxgDIAEoCzIgLnN3YXAucXVpY2tzd2FwLnYxLlJlZmVycmFsUmF0ZXMivwIKD1JlZmVycmFsUGFydG5lchIUCgpwYXJ0bmVyX2lkGAEgASgGQgASFAoMZGlzcGxheV9uYW1lGAIgASgJEjgKBnN0YXR1cxgDIAEoDjIoLnN3YXAucXVpY2tzd2FwLnYxLlJlZmVycmFsUGFydG5lclN0YXR1cxIgChZlYXJuaW5nc19zdWJhY2NvdW50X2lkGAQgASgGQgASDAoEY29kZRgFIAEoCRIRCglsaW5rX3BhdGgYBiABKAkSMwoHcHJvZ3JhbRgHIAEoCzIiLnN3YXAucXVpY2tzd2FwLnYxLlJlZmVycmFsUHJvZ3JhbRIuCgpjcmVhdGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIeChZjb2RlX2NoYW5nZXNfcmVtYWluaW5nGAkgASgNIlgKHEVucm9sbFJlZmVycmFsUGFydG5lclJlcXVlc3QSIAoWZWFybmluZ3Nfc3ViYWNjb3VudF9pZBgBIAEoBkIAEhYKDGRpc3BsYXlfbmFtZRgCIAEoCUIAIlQKHUVucm9sbFJlZmVycmFsUGFydG5lclJlc3BvbnNlEjMKB3BhcnRuZXIYASABKAsyIi5zd2FwLnF1aWNrc3dhcC52MS5SZWZlcnJhbFBhcnRuZXIiGwoZR2V0UmVmZXJyYWxQYXJ0bmVyUmVxdWVzdCJRChpHZXRSZWZlcnJhbFBhcnRuZXJSZXNwb25zZRIzCgdwYXJ0bmVyGAEgASgLMiIuc3dhcC5xdWlja3N3YXAudjEuUmVmZXJyYWxQYXJ0bmVyIioKGENoZWNrUmVmZXJyYWxDb2RlUmVxdWVzdBIOCgRjb2RlGAEgASgJQgAibAoZQ2hlY2tSZWZlcnJhbENvZGVSZXNwb25zZRIMCgRjb2RlGAEgASgJEkEKDGF2YWlsYWJpbGl0eRgCIAEoDjIrLnN3YXAucXVpY2tzd2FwLnYxLlJlZmVycmFsQ29kZUF2YWlsYWJpbGl0eSIoChZTZXRSZWZlcnJhbENvZGVSZXF1ZXN0Eg4KBGNvZGUYASABKAlCACJOChdTZXRSZWZlcnJhbENvZGVSZXNwb25zZRIzCgdwYXJ0bmVyGAEgASgLMiIuc3dhcC5xdWlja3N3YXAudjEuUmVmZXJyYWxQYXJ0bmVyIlYKElJlZmVycmFsQ29tbWlzc2lvbhIQCghhc3NldF9pZBgBIAEoDRIuCgZhbW91bnQYAiABKAsyHi5zd2FwLnF1aWNrc3dhcC52MS5Ub2tlbkFtb3VudCKCAQoOUmVmZXJyYWxDcmVkaXQSEAoIYXNzZXRfaWQYASABKA0SLgoGYW1vdW50GAIgASgLMh4uc3dhcC5xdWlja3N3YXAudjEuVG9rZW5BbW91bnQSLgoKYWNjcnVlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiiwUKEVJlZmVycmVkUXVpY2tTd2FwEhEKB3N3YXBfaWQYASABKAZCABIyCgZzdGF0dXMYAiABKA4yIi5zd2FwLnF1aWNrc3dhcC52MS5RdWlja1N3YXBTdGF0dXMSEwoLaXNfdGVybWluYWwYAyABKAgSLgoKY3JlYXRlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLdGVybWluYWxfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh4KFnNvdXJjZV96aXBwZWRfYXNzZXRfaWQYBiABKA0SIwobZGVzdGluYXRpb25femlwcGVkX2Fzc2V0X2lkGAcgASgNEjwKFHF1b3RlZF9zb3VyY2VfYW1vdW50GAggASgLMh4uc3dhcC5xdWlja3N3YXAudjEuVG9rZW5BbW91bnQSQQoZcXVvdGVkX2Rlc3RpbmF0aW9uX2Ftb3VudBgJIAEoCzIeLnN3YXAucXVpY2tzd2FwLnYxLlRva2VuQW1vdW50EjUKDXNvdXJjZV9hbW91bnQYCiABKAsyHi5zd2FwLnF1aWNrc3dhcC52MS5Ub2tlbkFtb3VudBI6ChJkZXN0aW5hdGlvbl9hbW91bnQYCyABKAsyHi5zd2FwLnF1aWNrc3dhcC52MS5Ub2tlbkFtb3VudBIUCgxiYXNlX2ZlZV9icHMYDCABKA0SFwoPY2hhcmdlZF9mZWVfYnBzGA0gASgNEhYKDmNvbW1pc3Npb25fYnBzGA4gASgNEjkKCmNvbW1pc3Npb24YDyADKAsyJS5zd2FwLnF1aWNrc3dhcC52MS5SZWZlcnJhbENvbW1pc3Npb24iUQoXUmVmZXJyYWxDb21taXNzaW9uVmFsdWUSCwoDdXNkGAEgASgJEikKBWFzX29mGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLCAgoRUmVmZXJyYWxCcmVha2Rvd24SFAoMYmFzZV9mZWVfYnBzGAEgASgNEhcKD2NoYXJnZWRfZmVlX2JwcxgCIAEoDRIUCgxkaXNjb3VudF9icHMYAyABKA0SFgoOY29tbWlzc2lvbl9icHMYBCABKA0SOQoFYmFzaXMYBSABKA4yKi5zd2FwLnF1aWNrc3dhcC52MS5SZWZlcnJhbENvbW1pc3Npb25CYXNpcxIzCghjcmVkaXRlZBgGIAMoCzIhLnN3YXAucXVpY2tzd2FwLnYxLlJlZmVycmFsQ3JlZGl0EhoKEmNyZWRpdGVkX3RydW5jYXRlZBgHIAEoCBJEChBjb21taXNzaW9uX3ZhbHVlGAggASgLMiouc3dhcC5xdWlja3N3YXAudjEuUmVmZXJyYWxDb21taXNzaW9uVmFsdWUi3gEKHUxpc3RSZWZlcnJlZFF1aWNrU3dhcHNSZXF1ZXN0Ei4KCnN0YXJ0X3RpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGVuZF90aW1lGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI2CghzdGF0dXNlcxgDIAMoDjIiLnN3YXAucXVpY2tzd2FwLnYxLlF1aWNrU3dhcFN0YXR1c0IAEg8KBWxpbWl0GAQgASgNQgASFAoKcGFnZV90b2tlbhgFIAEoCUIAOgAidAoeTGlzdFJlZmVycmVkUXVpY2tTd2Fwc1Jlc3BvbnNlEjkKC3F1aWNrX3N3YXBzGAEgAygLMiQuc3dhcC5xdWlja3N3YXAudjEuUmVmZXJyZWRRdWlja1N3YXASFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIjAKG0dldFJlZmVycmVkUXVpY2tTd2FwUmVxdWVzdBIRCgdzd2FwX2lkGAEgASgGQgAikQEKHEdldFJlZmVycmVkUXVpY2tTd2FwUmVzcG9uc2USOAoKcXVpY2tfc3dhcBgBIAEoCzIkLnN3YXAucXVpY2tzd2FwLnYxLlJlZmVycmVkUXVpY2tTd2FwEjcKCWJyZWFrZG93bhgCIAEoCzIkLnN3YXAucXVpY2tzd2FwLnYxLlJlZmVycmFsQnJlYWtkb3duIqIBChlMaXN0UmVmZXJyYWxMZWRnZXJSZXF1ZXN0Ei4KCnN0YXJ0X3RpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGVuZF90aW1lGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgVsaW1pdBgDIAEoDUIAEhQKCnBhZ2VfdG9rZW4YBCABKAlCADoAImsKGkxpc3RSZWZlcnJhbExlZGdlclJlc3BvbnNlEjQKB2VudHJpZXMYASADKAsyIy5zd2FwLnF1aWNrc3dhcC52MS5WYXVsdExlZGdlckVudHJ5EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSKHAwoXR2V0UmVmZXJyYWxTdGF0c1JlcXVlc3QSMgoIZ3JvdXBfYnkYASABKA4yHi5zd2FwLnF1aWNrc3dhcC52MS5TdGF0c1BlcmlvZEIAEjAKCnN0YXJ0X3RpbWUYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgASLgoIZW5kX3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgASNgoJYnJlYWtkb3duGAQgASgOMiEuc3dhcC5xdWlja3N3YXAudjEuU3RhdHNCcmVha2Rvd25CABIuCgVyb3V0ZRgFIAEoCzIdLnN3YXAucXVpY2tzd2FwLnYxLlN0YXRzUm91dGVIABIgChZzb3VyY2VfemlwcGVkX2Fzc2V0X2lkGAYgASgNSAASJQobZGVzdGluYXRpb25femlwcGVkX2Fzc2V0X2lkGAcgASgNSAASFQoNaW5jbHVkZV9jZWxscxgIIAEoCDoAQgwKCmRyaWxsX2Rvd24iVAoYR2V0UmVmZXJyYWxTdGF0c1Jlc3BvbnNlEjgKBXN0YXRzGAEgASgLMikuc3dhcC5xdWlja3N3YXAudjEuR2V0QnJva2VyU3RhdHNSZXNwb25zZSp2ChVSZWZlcnJhbFBhcnRuZXJTdGF0dXMSHgoaUEFSVE5FUl9TVEFUVVNfVU5TUEVDSUZJRUQQABITCg9QQVJUTkVSX1BFTkRJTkcQARISCg5QQVJUTkVSX0FDVElWRRACEhQKEFBBUlRORVJfRElTQUJMRUQQAyqYAQoYUmVmZXJyYWxDb2RlQXZhaWxhYmlsaXR5EiEKHUNPREVfQVZBSUxBQklMSVRZX1VOU1BFQ0lGSUVEEAASEgoOQ09ERV9BVkFJTEFCTEUQARIQCgxDT0RFX0NVUlJFTlQQAhIOCgpDT0RFX1RBS0VOEAMSEQoNQ09ERV9SRVNFUlZFRBAEEhAKDENPREVfSU5WQUxJRBAFKlEKF1JlZmVycmFsQ29tbWlzc2lvbkJhc2lzEiAKHENPTU1JU1NJT05fQkFTSVNfVU5TUEVDSUZJRUQQABIUChBQUkVfRElTQ09VTlRfRkVFEAEyzQcKGFF1aWNrU3dhcFJlZmVycmFsU2VydmljZRJ8ChVFbnJvbGxSZWZlcnJhbFBhcnRuZXISLy5zd2FwLnF1aWNrc3dhcC52MS5FbnJvbGxSZWZlcnJhbFBhcnRuZXJSZXF1ZXN0GjAuc3dhcC5xdWlja3N3YXAudjEuRW5yb2xsUmVmZXJyYWxQYXJ0bmVyUmVzcG9uc2UiABJzChJHZXRSZWZlcnJhbFBhcnRuZXISLC5zd2FwLnF1aWNrc3dhcC52MS5HZXRSZWZlcnJhbFBhcnRuZXJSZXF1ZXN0Gi0uc3dhcC5xdWlja3N3YXAudjEuR2V0UmVmZXJyYWxQYXJ0bmVyUmVzcG9uc2UiABJwChFDaGVja1JlZmVycmFsQ29kZRIrLnN3YXAucXVpY2tzd2FwLnYxLkNoZWNrUmVmZXJyYWxDb2RlUmVxdWVzdBosLnN3YXAucXVpY2tzd2FwLnYxLkNoZWNrUmVmZXJyYWxDb2RlUmVzcG9uc2UiABJqCg9TZXRSZWZlcnJhbENvZGUSKS5zd2FwLnF1aWNrc3dhcC52MS5TZXRSZWZlcnJhbENvZGVSZXF1ZXN0Giouc3dhcC5xdWlja3N3YXAudjEuU2V0UmVmZXJyYWxDb2RlUmVzcG9uc2UiABJ/ChZMaXN0UmVmZXJyZWRRdWlja1N3YXBzEjAuc3dhcC5xdWlja3N3YXAudjEuTGlzdFJlZmVycmVkUXVpY2tTd2Fwc1JlcXVlc3QaMS5zd2FwLnF1aWNrc3dhcC52MS5MaXN0UmVmZXJyZWRRdWlja1N3YXBzUmVzcG9uc2UiABJ5ChRHZXRSZWZlcnJlZFF1aWNrU3dhcBIuLnN3YXAucXVpY2tzd2FwLnYxLkdldFJlZmVycmVkUXVpY2tTd2FwUmVxdWVzdBovLnN3YXAucXVpY2tzd2FwLnYxLkdldFJlZmVycmVkUXVpY2tTd2FwUmVzcG9uc2UiABJzChJMaXN0UmVmZXJyYWxMZWRnZXISLC5zd2FwLnF1aWNrc3dhcC52MS5MaXN0UmVmZXJyYWxMZWRnZXJSZXF1ZXN0Gi0uc3dhcC5xdWlja3N3YXAudjEuTGlzdFJlZmVycmFsTGVkZ2VyUmVzcG9uc2UiABJtChBHZXRSZWZlcnJhbFN0YXRzEiouc3dhcC5xdWlja3N3YXAudjEuR2V0UmVmZXJyYWxTdGF0c1JlcXVlc3QaKy5zd2FwLnF1aWNrc3dhcC52MS5HZXRSZWZlcnJhbFN0YXRzUmVzcG9uc2UiABoAQktaSWdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vc3dhcC9xdWlja3N3YXAvdjE7cXVpY2tzd2FwdjFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_polyester_api_options, file_swap_quickswap_v1_quickswap, file_swap_quickswap_v1_quickswap_broker]);
+  fileDesc("Cipzd2FwL3F1aWNrc3dhcC92MS9xdWlja3N3YXBfcmVmZXJyYWwucHJvdG8SEXN3YXAucXVpY2tzd2FwLnYxIj0KDVJlZmVycmFsUmF0ZXMSFAoMZGlzY291bnRfYnBzGAEgASgNEhYKDmNvbW1pc3Npb25fYnBzGAIgASgNIq0BCg9SZWZlcnJhbFByb2dyYW0SMAoGbm9ybWFsGAEgASgLMiAuc3dhcC5xdWlja3N3YXAudjEuUmVmZXJyYWxSYXRlcxI0CgpzdGFibGVjb2luGAIgASgLMiAuc3dhcC5xdWlja3N3YXAudjEuUmVmZXJyYWxSYXRlcxIyCghicmlkZ2luZxgDIAEoCzIgLnN3YXAucXVpY2tzd2FwLnYxLlJlZmVycmFsUmF0ZXMivwIKD1JlZmVycmFsUGFydG5lchIUCgpwYXJ0bmVyX2lkGAEgASgGQgASFAoMZGlzcGxheV9uYW1lGAIgASgJEjgKBnN0YXR1cxgDIAEoDjIoLnN3YXAucXVpY2tzd2FwLnYxLlJlZmVycmFsUGFydG5lclN0YXR1cxIgChZlYXJuaW5nc19zdWJhY2NvdW50X2lkGAQgASgGQgASDAoEY29kZRgFIAEoCRIRCglsaW5rX3BhdGgYBiABKAkSMwoHcHJvZ3JhbRgHIAEoCzIiLnN3YXAucXVpY2tzd2FwLnYxLlJlZmVycmFsUHJvZ3JhbRIuCgpjcmVhdGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIeChZjb2RlX2NoYW5nZXNfcmVtYWluaW5nGAkgASgNIjwKGFBhcnRuZXJBcHBsaWNhdGlvbkFuc3dlchIPCgVsYWJlbBgBIAEoCUIAEg8KBXZhbHVlGAIgASgJQgAi6QEKElBhcnRuZXJBcHBsaWNhdGlvbhI3CgRraW5kGAEgASgOMikuc3dhcC5xdWlja3N3YXAudjEuUGFydG5lckFwcGxpY2F0aW9uS2luZBIMCgRuYW1lGAIgASgJEg0KBWVtYWlsGAMgASgJEg8KB2NvbnRhY3QYBCABKAkSPAoHYW5zd2VycxgFIAMoCzIrLnN3YXAucXVpY2tzd2FwLnYxLlBhcnRuZXJBcHBsaWNhdGlvbkFuc3dlchIuCgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCK8AQocRW5yb2xsUmVmZXJyYWxQYXJ0bmVyUmVxdWVzdBIgChZlYXJuaW5nc19zdWJhY2NvdW50X2lkGAEgASgGQgASFgoMZGlzcGxheV9uYW1lGAIgASgJQgASDwoFZW1haWwYAyABKAlCABIRCgdjb250YWN0GAQgASgJQgASPgoHYW5zd2VycxgFIAMoCzIrLnN3YXAucXVpY2tzd2FwLnYxLlBhcnRuZXJBcHBsaWNhdGlvbkFuc3dlckIAIlQKHUVucm9sbFJlZmVycmFsUGFydG5lclJlc3BvbnNlEjMKB3BhcnRuZXIYASABKAsyIi5zd2FwLnF1aWNrc3dhcC52MS5SZWZlcnJhbFBhcnRuZXIimQEKI1N1Ym1pdFBhcnRuZXJzaGlwQXBwbGljYXRpb25SZXF1ZXN0Eg4KBG5hbWUYASABKAlCABIPCgVlbWFpbBgCIAEoCUIAEhEKB2NvbnRhY3QYAyABKAlCABI+CgdhbnN3ZXJzGAQgAygLMisuc3dhcC5xdWlja3N3YXAudjEuUGFydG5lckFwcGxpY2F0aW9uQW5zd2VyQgAiYgokU3VibWl0UGFydG5lcnNoaXBBcHBsaWNhdGlvblJlc3BvbnNlEjoKC2FwcGxpY2F0aW9uGAEgASgLMiUuc3dhcC5xdWlja3N3YXAudjEuUGFydG5lckFwcGxpY2F0aW9uIhsKGUdldFJlZmVycmFsUGFydG5lclJlcXVlc3QiUQoaR2V0UmVmZXJyYWxQYXJ0bmVyUmVzcG9uc2USMwoHcGFydG5lchgBIAEoCzIiLnN3YXAucXVpY2tzd2FwLnYxLlJlZmVycmFsUGFydG5lciIqChhDaGVja1JlZmVycmFsQ29kZVJlcXVlc3QSDgoEY29kZRgBIAEoCUIAImwKGUNoZWNrUmVmZXJyYWxDb2RlUmVzcG9uc2USDAoEY29kZRgBIAEoCRJBCgxhdmFpbGFiaWxpdHkYAiABKA4yKy5zd2FwLnF1aWNrc3dhcC52MS5SZWZlcnJhbENvZGVBdmFpbGFiaWxpdHkiKAoWU2V0UmVmZXJyYWxDb2RlUmVxdWVzdBIOCgRjb2RlGAEgASgJQgAiTgoXU2V0UmVmZXJyYWxDb2RlUmVzcG9uc2USMwoHcGFydG5lchgBIAEoCzIiLnN3YXAucXVpY2tzd2FwLnYxLlJlZmVycmFsUGFydG5lciJWChJSZWZlcnJhbENvbW1pc3Npb24SEAoIYXNzZXRfaWQYASABKA0SLgoGYW1vdW50GAIgASgLMh4uc3dhcC5xdWlja3N3YXAudjEuVG9rZW5BbW91bnQiggEKDlJlZmVycmFsQ3JlZGl0EhAKCGFzc2V0X2lkGAEgASgNEi4KBmFtb3VudBgCIAEoCzIeLnN3YXAucXVpY2tzd2FwLnYxLlRva2VuQW1vdW50Ei4KCmFjY3J1ZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIosFChFSZWZlcnJlZFF1aWNrU3dhcBIRCgdzd2FwX2lkGAEgASgGQgASMgoGc3RhdHVzGAIgASgOMiIuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHVzEhMKC2lzX3Rlcm1pbmFsGAMgASgIEi4KCmNyZWF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC3Rlcm1pbmFsX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIeChZzb3VyY2VfemlwcGVkX2Fzc2V0X2lkGAYgASgNEiMKG2Rlc3RpbmF0aW9uX3ppcHBlZF9hc3NldF9pZBgHIAEoDRI8ChRxdW90ZWRfc291cmNlX2Ftb3VudBgIIAEoCzIeLnN3YXAucXVpY2tzd2FwLnYxLlRva2VuQW1vdW50EkEKGXF1b3RlZF9kZXN0aW5hdGlvbl9hbW91bnQYCSABKAsyHi5zd2FwLnF1aWNrc3dhcC52MS5Ub2tlbkFtb3VudBI1Cg1zb3VyY2VfYW1vdW50GAogASgLMh4uc3dhcC5xdWlja3N3YXAudjEuVG9rZW5BbW91bnQSOgoSZGVzdGluYXRpb25fYW1vdW50GAsgASgLMh4uc3dhcC5xdWlja3N3YXAudjEuVG9rZW5BbW91bnQSFAoMYmFzZV9mZWVfYnBzGAwgASgNEhcKD2NoYXJnZWRfZmVlX2JwcxgNIAEoDRIWCg5jb21taXNzaW9uX2JwcxgOIAEoDRI5Cgpjb21taXNzaW9uGA8gAygLMiUuc3dhcC5xdWlja3N3YXAudjEuUmVmZXJyYWxDb21taXNzaW9uIlEKF1JlZmVycmFsQ29tbWlzc2lvblZhbHVlEgsKA3VzZBgBIAEoCRIpCgVhc19vZhgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiwgIKEVJlZmVycmFsQnJlYWtkb3duEhQKDGJhc2VfZmVlX2JwcxgBIAEoDRIXCg9jaGFyZ2VkX2ZlZV9icHMYAiABKA0SFAoMZGlzY291bnRfYnBzGAMgASgNEhYKDmNvbW1pc3Npb25fYnBzGAQgASgNEjkKBWJhc2lzGAUgASgOMiouc3dhcC5xdWlja3N3YXAudjEuUmVmZXJyYWxDb21taXNzaW9uQmFzaXMSMwoIY3JlZGl0ZWQYBiADKAsyIS5zd2FwLnF1aWNrc3dhcC52MS5SZWZlcnJhbENyZWRpdBIaChJjcmVkaXRlZF90cnVuY2F0ZWQYByABKAgSRAoQY29tbWlzc2lvbl92YWx1ZRgIIAEoCzIqLnN3YXAucXVpY2tzd2FwLnYxLlJlZmVycmFsQ29tbWlzc2lvblZhbHVlIt4BCh1MaXN0UmVmZXJyZWRRdWlja1N3YXBzUmVxdWVzdBIuCgpzdGFydF90aW1lGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghlbmRfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNgoIc3RhdHVzZXMYAyADKA4yIi5zd2FwLnF1aWNrc3dhcC52MS5RdWlja1N3YXBTdGF0dXNCABIPCgVsaW1pdBgEIAEoDUIAEhQKCnBhZ2VfdG9rZW4YBSABKAlCADoAInQKHkxpc3RSZWZlcnJlZFF1aWNrU3dhcHNSZXNwb25zZRI5CgtxdWlja19zd2FwcxgBIAMoCzIkLnN3YXAucXVpY2tzd2FwLnYxLlJlZmVycmVkUXVpY2tTd2FwEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIwChtHZXRSZWZlcnJlZFF1aWNrU3dhcFJlcXVlc3QSEQoHc3dhcF9pZBgBIAEoBkIAIpEBChxHZXRSZWZlcnJlZFF1aWNrU3dhcFJlc3BvbnNlEjgKCnF1aWNrX3N3YXAYASABKAsyJC5zd2FwLnF1aWNrc3dhcC52MS5SZWZlcnJlZFF1aWNrU3dhcBI3CglicmVha2Rvd24YAiABKAsyJC5zd2FwLnF1aWNrc3dhcC52MS5SZWZlcnJhbEJyZWFrZG93biKiAQoZTGlzdFJlZmVycmFsTGVkZ2VyUmVxdWVzdBIuCgpzdGFydF90aW1lGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghlbmRfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDwoFbGltaXQYAyABKA1CABIUCgpwYWdlX3Rva2VuGAQgASgJQgA6ACJrChpMaXN0UmVmZXJyYWxMZWRnZXJSZXNwb25zZRI0CgdlbnRyaWVzGAEgAygLMiMuc3dhcC5xdWlja3N3YXAudjEuVmF1bHRMZWRnZXJFbnRyeRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkihwMKF0dldFJlZmVycmFsU3RhdHNSZXF1ZXN0EjIKCGdyb3VwX2J5GAEgASgOMh4uc3dhcC5xdWlja3N3YXAudjEuU3RhdHNQZXJpb2RCABIwCgpzdGFydF90aW1lGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIAEi4KCGVuZF90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIAEjYKCWJyZWFrZG93bhgEIAEoDjIhLnN3YXAucXVpY2tzd2FwLnYxLlN0YXRzQnJlYWtkb3duQgASLgoFcm91dGUYBSABKAsyHS5zd2FwLnF1aWNrc3dhcC52MS5TdGF0c1JvdXRlSAASIAoWc291cmNlX3ppcHBlZF9hc3NldF9pZBgGIAEoDUgAEiUKG2Rlc3RpbmF0aW9uX3ppcHBlZF9hc3NldF9pZBgHIAEoDUgAEhUKDWluY2x1ZGVfY2VsbHMYCCABKAg6AEIMCgpkcmlsbF9kb3duIlQKGEdldFJlZmVycmFsU3RhdHNSZXNwb25zZRI4CgVzdGF0cxgBIAEoCzIpLnN3YXAucXVpY2tzd2FwLnYxLkdldEJyb2tlclN0YXRzUmVzcG9uc2UqdgoVUmVmZXJyYWxQYXJ0bmVyU3RhdHVzEh4KGlBBUlRORVJfU1RBVFVTX1VOU1BFQ0lGSUVEEAASEwoPUEFSVE5FUl9QRU5ESU5HEAESEgoOUEFSVE5FUl9BQ1RJVkUQAhIUChBQQVJUTkVSX0RJU0FCTEVEEAMqmAEKGFJlZmVycmFsQ29kZUF2YWlsYWJpbGl0eRIhCh1DT0RFX0FWQUlMQUJJTElUWV9VTlNQRUNJRklFRBAAEhIKDkNPREVfQVZBSUxBQkxFEAESEAoMQ09ERV9DVVJSRU5UEAISDgoKQ09ERV9UQUtFThADEhEKDUNPREVfUkVTRVJWRUQQBBIQCgxDT0RFX0lOVkFMSUQQBSpyChZQYXJ0bmVyQXBwbGljYXRpb25LaW5kEiAKHEFQUExJQ0FUSU9OX0tJTkRfVU5TUEVDSUZJRUQQABIZChVBUFBMSUNBVElPTl9BRkZJTElBVEUQARIbChdBUFBMSUNBVElPTl9QQVJUTkVSU0hJUBACKlEKF1JlZmVycmFsQ29tbWlzc2lvbkJhc2lzEiAKHENPTU1JU1NJT05fQkFTSVNfVU5TUEVDSUZJRUQQABIUChBQUkVfRElTQ09VTlRfRkVFEAEy4QgKGFF1aWNrU3dhcFJlZmVycmFsU2VydmljZRJ8ChVFbnJvbGxSZWZlcnJhbFBhcnRuZXISLy5zd2FwLnF1aWNrc3dhcC52MS5FbnJvbGxSZWZlcnJhbFBhcnRuZXJSZXF1ZXN0GjAuc3dhcC5xdWlja3N3YXAudjEuRW5yb2xsUmVmZXJyYWxQYXJ0bmVyUmVzcG9uc2UiABKRAQocU3VibWl0UGFydG5lcnNoaXBBcHBsaWNhdGlvbhI2LnN3YXAucXVpY2tzd2FwLnYxLlN1Ym1pdFBhcnRuZXJzaGlwQXBwbGljYXRpb25SZXF1ZXN0Gjcuc3dhcC5xdWlja3N3YXAudjEuU3VibWl0UGFydG5lcnNoaXBBcHBsaWNhdGlvblJlc3BvbnNlIgAScwoSR2V0UmVmZXJyYWxQYXJ0bmVyEiwuc3dhcC5xdWlja3N3YXAudjEuR2V0UmVmZXJyYWxQYXJ0bmVyUmVxdWVzdBotLnN3YXAucXVpY2tzd2FwLnYxLkdldFJlZmVycmFsUGFydG5lclJlc3BvbnNlIgAScAoRQ2hlY2tSZWZlcnJhbENvZGUSKy5zd2FwLnF1aWNrc3dhcC52MS5DaGVja1JlZmVycmFsQ29kZVJlcXVlc3QaLC5zd2FwLnF1aWNrc3dhcC52MS5DaGVja1JlZmVycmFsQ29kZVJlc3BvbnNlIgASagoPU2V0UmVmZXJyYWxDb2RlEikuc3dhcC5xdWlja3N3YXAudjEuU2V0UmVmZXJyYWxDb2RlUmVxdWVzdBoqLnN3YXAucXVpY2tzd2FwLnYxLlNldFJlZmVycmFsQ29kZVJlc3BvbnNlIgASfwoWTGlzdFJlZmVycmVkUXVpY2tTd2FwcxIwLnN3YXAucXVpY2tzd2FwLnYxLkxpc3RSZWZlcnJlZFF1aWNrU3dhcHNSZXF1ZXN0GjEuc3dhcC5xdWlja3N3YXAudjEuTGlzdFJlZmVycmVkUXVpY2tTd2Fwc1Jlc3BvbnNlIgASeQoUR2V0UmVmZXJyZWRRdWlja1N3YXASLi5zd2FwLnF1aWNrc3dhcC52MS5HZXRSZWZlcnJlZFF1aWNrU3dhcFJlcXVlc3QaLy5zd2FwLnF1aWNrc3dhcC52MS5HZXRSZWZlcnJlZFF1aWNrU3dhcFJlc3BvbnNlIgAScwoSTGlzdFJlZmVycmFsTGVkZ2VyEiwuc3dhcC5xdWlja3N3YXAudjEuTGlzdFJlZmVycmFsTGVkZ2VyUmVxdWVzdBotLnN3YXAucXVpY2tzd2FwLnYxLkxpc3RSZWZlcnJhbExlZGdlclJlc3BvbnNlIgASbQoQR2V0UmVmZXJyYWxTdGF0cxIqLnN3YXAucXVpY2tzd2FwLnYxLkdldFJlZmVycmFsU3RhdHNSZXF1ZXN0Gisuc3dhcC5xdWlja3N3YXAudjEuR2V0UmVmZXJyYWxTdGF0c1Jlc3BvbnNlIgAaAEJLWklnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL3N3YXAvcXVpY2tzd2FwL3YxO3F1aWNrc3dhcHYxYgZwcm90bzM=", [file_google_protobuf_timestamp, file_polyester_api_options, file_swap_quickswap_v1_quickswap, file_swap_quickswap_v1_quickswap_broker]);
 
 /**
  * ReferralRates are the referral rates of one route category, in whole basis
@@ -169,7 +169,99 @@ export const ReferralPartnerSchema: GenMessage<ReferralPartner> = /*@__PURE__*/
   messageDesc(file_swap_quickswap_v1_quickswap_referral, 2);
 
 /**
- * EnrollReferralPartnerRequest applies to become a referral partner.
+ * PartnerApplicationAnswer is one question of an application form and the
+ * applicant's answer, as the form showed and collected them. Leading and
+ * trailing spaces are removed from both; at least one other character must
+ * remain in each.
+ *
+ * @generated from message swap.quickswap.v1.PartnerApplicationAnswer
+ */
+export type PartnerApplicationAnswer = Message<"swap.quickswap.v1.PartnerApplicationAnswer"> & {
+  /**
+   * The question, at most 100 characters.
+   *
+   * @generated from field: string label = 1;
+   */
+  label: string;
+
+  /**
+   * The answer, at most 2000 characters. Several choices or links go in one
+   * answer, for example separated by commas or new lines.
+   *
+   * @generated from field: string value = 2;
+   */
+  value: string;
+};
+
+/**
+ * Describes the message swap.quickswap.v1.PartnerApplicationAnswer.
+ * Use `create(PartnerApplicationAnswerSchema)` to create a new message.
+ */
+export const PartnerApplicationAnswerSchema: GenMessage<PartnerApplicationAnswer> = /*@__PURE__*/
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 3);
+
+/**
+ * PartnerApplication is an account's application to a partner program.
+ * Polyester reviews every application. An account has at most one, for one
+ * program.
+ *
+ * @generated from message swap.quickswap.v1.PartnerApplication
+ */
+export type PartnerApplication = Message<"swap.quickswap.v1.PartnerApplication"> & {
+  /**
+   * Program applied for.
+   *
+   * @generated from field: swap.quickswap.v1.PartnerApplicationKind kind = 1;
+   */
+  kind: PartnerApplicationKind;
+
+  /**
+   * Applicant's name: the referral partner's display name for an affiliate.
+   *
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * Email address Polyester answers the application at.
+   *
+   * @generated from field: string email = 3;
+   */
+  email: string;
+
+  /**
+   * Telegram or Discord handles to reach the applicant; empty when none was
+   * given.
+   *
+   * @generated from field: string contact = 4;
+   */
+  contact: string;
+
+  /**
+   * The other answers, in the form's order.
+   *
+   * @generated from field: repeated swap.quickswap.v1.PartnerApplicationAnswer answers = 5;
+   */
+  answers: PartnerApplicationAnswer[];
+
+  /**
+   * When the application was submitted.
+   *
+   * @generated from field: google.protobuf.Timestamp created_at = 6;
+   */
+  createdAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message swap.quickswap.v1.PartnerApplication.
+ * Use `create(PartnerApplicationSchema)` to create a new message.
+ */
+export const PartnerApplicationSchema: GenMessage<PartnerApplication> = /*@__PURE__*/
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 4);
+
+/**
+ * EnrollReferralPartnerRequest applies to become a referral partner: an
+ * affiliate application.
  *
  * @generated from message swap.quickswap.v1.EnrollReferralPartnerRequest
  */
@@ -190,6 +282,29 @@ export type EnrollReferralPartnerRequest = Message<"swap.quickswap.v1.EnrollRefe
    * @generated from field: string display_name = 2;
    */
   displayName: string;
+
+  /**
+   * Email address Polyester answers the application at, at most 254
+   * characters; required.
+   *
+   * @generated from field: string email = 3;
+   */
+  email: string;
+
+  /**
+   * Telegram or Discord handles to reach the applicant, at most 128
+   * characters; optional.
+   *
+   * @generated from field: string contact = 4;
+   */
+  contact: string;
+
+  /**
+   * The form's other questions and answers, in its order, at most 20.
+   *
+   * @generated from field: repeated swap.quickswap.v1.PartnerApplicationAnswer answers = 5;
+   */
+  answers: PartnerApplicationAnswer[];
 };
 
 /**
@@ -197,7 +312,7 @@ export type EnrollReferralPartnerRequest = Message<"swap.quickswap.v1.EnrollRefe
  * Use `create(EnrollReferralPartnerRequestSchema)` to create a new message.
  */
 export const EnrollReferralPartnerRequestSchema: GenMessage<EnrollReferralPartnerRequest> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 3);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 5);
 
 /**
  * EnrollReferralPartnerResponse returns the new partner, pending review, with
@@ -219,7 +334,73 @@ export type EnrollReferralPartnerResponse = Message<"swap.quickswap.v1.EnrollRef
  * Use `create(EnrollReferralPartnerResponseSchema)` to create a new message.
  */
 export const EnrollReferralPartnerResponseSchema: GenMessage<EnrollReferralPartnerResponse> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 4);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 6);
+
+/**
+ * SubmitPartnershipApplicationRequest applies for a business partnership.
+ *
+ * @generated from message swap.quickswap.v1.SubmitPartnershipApplicationRequest
+ */
+export type SubmitPartnershipApplicationRequest = Message<"swap.quickswap.v1.SubmitPartnershipApplicationRequest"> & {
+  /**
+   * Applicant's full name, at most 64 characters. Leading and trailing
+   * spaces are removed; at least one other character must remain.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Email address Polyester answers the application at, at most 254
+   * characters; required.
+   *
+   * @generated from field: string email = 2;
+   */
+  email: string;
+
+  /**
+   * Telegram or Discord handles to reach the applicant, at most 128
+   * characters; optional.
+   *
+   * @generated from field: string contact = 3;
+   */
+  contact: string;
+
+  /**
+   * The form's other questions and answers, in its order, at most 20.
+   *
+   * @generated from field: repeated swap.quickswap.v1.PartnerApplicationAnswer answers = 4;
+   */
+  answers: PartnerApplicationAnswer[];
+};
+
+/**
+ * Describes the message swap.quickswap.v1.SubmitPartnershipApplicationRequest.
+ * Use `create(SubmitPartnershipApplicationRequestSchema)` to create a new message.
+ */
+export const SubmitPartnershipApplicationRequestSchema: GenMessage<SubmitPartnershipApplicationRequest> = /*@__PURE__*/
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 7);
+
+/**
+ * SubmitPartnershipApplicationResponse returns the application.
+ *
+ * @generated from message swap.quickswap.v1.SubmitPartnershipApplicationResponse
+ */
+export type SubmitPartnershipApplicationResponse = Message<"swap.quickswap.v1.SubmitPartnershipApplicationResponse"> & {
+  /**
+   * The application.
+   *
+   * @generated from field: swap.quickswap.v1.PartnerApplication application = 1;
+   */
+  application?: PartnerApplication | undefined;
+};
+
+/**
+ * Describes the message swap.quickswap.v1.SubmitPartnershipApplicationResponse.
+ * Use `create(SubmitPartnershipApplicationResponseSchema)` to create a new message.
+ */
+export const SubmitPartnershipApplicationResponseSchema: GenMessage<SubmitPartnershipApplicationResponse> = /*@__PURE__*/
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 8);
 
 /**
  * GetReferralPartnerRequest reads the caller's partner record.
@@ -234,7 +415,7 @@ export type GetReferralPartnerRequest = Message<"swap.quickswap.v1.GetReferralPa
  * Use `create(GetReferralPartnerRequestSchema)` to create a new message.
  */
 export const GetReferralPartnerRequestSchema: GenMessage<GetReferralPartnerRequest> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 5);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 9);
 
 /**
  * GetReferralPartnerResponse returns the caller's partner record.
@@ -255,7 +436,7 @@ export type GetReferralPartnerResponse = Message<"swap.quickswap.v1.GetReferralP
  * Use `create(GetReferralPartnerResponseSchema)` to create a new message.
  */
 export const GetReferralPartnerResponseSchema: GenMessage<GetReferralPartnerResponse> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 6);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 10);
 
 /**
  * CheckReferralCodeRequest asks whether the caller may take a code.
@@ -276,7 +457,7 @@ export type CheckReferralCodeRequest = Message<"swap.quickswap.v1.CheckReferralC
  * Use `create(CheckReferralCodeRequestSchema)` to create a new message.
  */
 export const CheckReferralCodeRequestSchema: GenMessage<CheckReferralCodeRequest> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 7);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 11);
 
 /**
  * CheckReferralCodeResponse answers for the code. The answer can change
@@ -305,7 +486,7 @@ export type CheckReferralCodeResponse = Message<"swap.quickswap.v1.CheckReferral
  * Use `create(CheckReferralCodeResponseSchema)` to create a new message.
  */
 export const CheckReferralCodeResponseSchema: GenMessage<CheckReferralCodeResponse> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 8);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 12);
 
 /**
  * SetReferralCodeRequest replaces the caller's referral code.
@@ -328,7 +509,7 @@ export type SetReferralCodeRequest = Message<"swap.quickswap.v1.SetReferralCodeR
  * Use `create(SetReferralCodeRequestSchema)` to create a new message.
  */
 export const SetReferralCodeRequestSchema: GenMessage<SetReferralCodeRequest> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 9);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 13);
 
 /**
  * SetReferralCodeResponse returns the partner with its new code.
@@ -349,7 +530,7 @@ export type SetReferralCodeResponse = Message<"swap.quickswap.v1.SetReferralCode
  * Use `create(SetReferralCodeResponseSchema)` to create a new message.
  */
 export const SetReferralCodeResponseSchema: GenMessage<SetReferralCodeResponse> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 10);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 14);
 
 /**
  * ReferralCommission is the commission credited to the partner in one asset.
@@ -378,7 +559,7 @@ export type ReferralCommission = Message<"swap.quickswap.v1.ReferralCommission">
  * Use `create(ReferralCommissionSchema)` to create a new message.
  */
 export const ReferralCommissionSchema: GenMessage<ReferralCommission> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 11);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 15);
 
 /**
  * ReferralCredit is one commission credit of a QuickSwap: a settled trade
@@ -415,7 +596,7 @@ export type ReferralCredit = Message<"swap.quickswap.v1.ReferralCredit"> & {
  * Use `create(ReferralCreditSchema)` to create a new message.
  */
 export const ReferralCreditSchema: GenMessage<ReferralCredit> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 12);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 16);
 
 /**
  * ReferredQuickSwap is a QuickSwap the caller referred, as its referral
@@ -553,7 +734,7 @@ export type ReferredQuickSwap = Message<"swap.quickswap.v1.ReferredQuickSwap"> &
  * Use `create(ReferredQuickSwapSchema)` to create a new message.
  */
 export const ReferredQuickSwapSchema: GenMessage<ReferredQuickSwap> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 13);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 17);
 
 /**
  * ReferralCommissionValue is the US dollar value of a QuickSwap's commission
@@ -585,7 +766,7 @@ export type ReferralCommissionValue = Message<"swap.quickswap.v1.ReferralCommiss
  * Use `create(ReferralCommissionValueSchema)` to create a new message.
  */
 export const ReferralCommissionValueSchema: GenMessage<ReferralCommissionValue> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 14);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 18);
 
 /**
  * ReferralBreakdown shows how a referred QuickSwap's fee and the partner's
@@ -664,7 +845,7 @@ export type ReferralBreakdown = Message<"swap.quickswap.v1.ReferralBreakdown"> &
  * Use `create(ReferralBreakdownSchema)` to create a new message.
  */
 export const ReferralBreakdownSchema: GenMessage<ReferralBreakdown> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 15);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 19);
 
 /**
  * ListReferredQuickSwapsRequest lists the QuickSwaps the caller referred.
@@ -719,7 +900,7 @@ export type ListReferredQuickSwapsRequest = Message<"swap.quickswap.v1.ListRefer
  * Use `create(ListReferredQuickSwapsRequestSchema)` to create a new message.
  */
 export const ListReferredQuickSwapsRequestSchema: GenMessage<ListReferredQuickSwapsRequest> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 16);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 20);
 
 /**
  * ListReferredQuickSwapsResponse lists QuickSwaps newest minute first.
@@ -751,7 +932,7 @@ export type ListReferredQuickSwapsResponse = Message<"swap.quickswap.v1.ListRefe
  * Use `create(ListReferredQuickSwapsResponseSchema)` to create a new message.
  */
 export const ListReferredQuickSwapsResponseSchema: GenMessage<ListReferredQuickSwapsResponse> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 17);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 21);
 
 /**
  * GetReferredQuickSwapRequest reads one QuickSwap the caller referred.
@@ -772,7 +953,7 @@ export type GetReferredQuickSwapRequest = Message<"swap.quickswap.v1.GetReferred
  * Use `create(GetReferredQuickSwapRequestSchema)` to create a new message.
  */
 export const GetReferredQuickSwapRequestSchema: GenMessage<GetReferredQuickSwapRequest> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 18);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 22);
 
 /**
  * GetReferredQuickSwapResponse returns the QuickSwap with its fee
@@ -801,7 +982,7 @@ export type GetReferredQuickSwapResponse = Message<"swap.quickswap.v1.GetReferre
  * Use `create(GetReferredQuickSwapResponseSchema)` to create a new message.
  */
 export const GetReferredQuickSwapResponseSchema: GenMessage<GetReferredQuickSwapResponse> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 19);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 23);
 
 /**
  * ListReferralLedgerRequest lists the commission credits and payouts of the
@@ -851,7 +1032,7 @@ export type ListReferralLedgerRequest = Message<"swap.quickswap.v1.ListReferralL
  * Use `create(ListReferralLedgerRequestSchema)` to create a new message.
  */
 export const ListReferralLedgerRequestSchema: GenMessage<ListReferralLedgerRequest> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 20);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 24);
 
 /**
  * ListReferralLedgerResponse lists ledger entries newest first by
@@ -891,7 +1072,7 @@ export type ListReferralLedgerResponse = Message<"swap.quickswap.v1.ListReferral
  * Use `create(ListReferralLedgerResponseSchema)` to create a new message.
  */
 export const ListReferralLedgerResponseSchema: GenMessage<ListReferralLedgerResponse> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 21);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 25);
 
 /**
  * GetReferralStatsRequest reads the activity of the QuickSwaps the caller
@@ -994,7 +1175,7 @@ export type GetReferralStatsRequest = Message<"swap.quickswap.v1.GetReferralStat
  * Use `create(GetReferralStatsRequestSchema)` to create a new message.
  */
 export const GetReferralStatsRequestSchema: GenMessage<GetReferralStatsRequest> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 22);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 26);
 
 /**
  * GetReferralStatsResponse is the activity of the QuickSwaps the caller
@@ -1027,7 +1208,7 @@ export type GetReferralStatsResponse = Message<"swap.quickswap.v1.GetReferralSta
  * Use `create(GetReferralStatsResponseSchema)` to create a new message.
  */
 export const GetReferralStatsResponseSchema: GenMessage<GetReferralStatsResponse> = /*@__PURE__*/
-  messageDesc(file_swap_quickswap_v1_quickswap_referral, 23);
+  messageDesc(file_swap_quickswap_v1_quickswap_referral, 27);
 
 /**
  * ReferralPartnerStatus is where a referral partner stands. Partners are
@@ -1131,6 +1312,42 @@ export const ReferralCodeAvailabilitySchema: GenEnum<ReferralCodeAvailability> =
   enumDesc(file_swap_quickswap_v1_quickswap_referral, 1);
 
 /**
+ * PartnerApplicationKind is the program a partner application is for.
+ *
+ * @generated from enum swap.quickswap.v1.PartnerApplicationKind
+ */
+export enum PartnerApplicationKind {
+  /**
+   * No kind; never returned.
+   *
+   * @generated from enum value: APPLICATION_KIND_UNSPECIFIED = 0;
+   */
+  APPLICATION_KIND_UNSPECIFIED = 0,
+
+  /**
+   * The affiliate program: a referral partner with a referral code, applied
+   * for with EnrollReferralPartner.
+   *
+   * @generated from enum value: APPLICATION_AFFILIATE = 1;
+   */
+  APPLICATION_AFFILIATE = 1,
+
+  /**
+   * A business partnership, applied for with SubmitPartnershipApplication.
+   * It creates no referral partner and no referral code.
+   *
+   * @generated from enum value: APPLICATION_PARTNERSHIP = 2;
+   */
+  APPLICATION_PARTNERSHIP = 2,
+}
+
+/**
+ * Describes the enum swap.quickswap.v1.PartnerApplicationKind.
+ */
+export const PartnerApplicationKindSchema: GenEnum<PartnerApplicationKind> = /*@__PURE__*/
+  enumDesc(file_swap_quickswap_v1_quickswap_referral, 2);
+
+/**
  * ReferralCommissionBasis is what a referral commission is a share of.
  *
  * @generated from enum swap.quickswap.v1.ReferralCommissionBasis
@@ -1156,7 +1373,7 @@ export enum ReferralCommissionBasis {
  * Describes the enum swap.quickswap.v1.ReferralCommissionBasis.
  */
 export const ReferralCommissionBasisSchema: GenEnum<ReferralCommissionBasis> = /*@__PURE__*/
-  enumDesc(file_swap_quickswap_v1_quickswap_referral, 2);
+  enumDesc(file_swap_quickswap_v1_quickswap_referral, 3);
 
 /**
  * QuickSwapReferralService is a referral partner's own record, over
@@ -1204,14 +1421,16 @@ export const ReferralCommissionBasisSchema: GenEnum<ReferralCommissionBasis> = /
  */
 export const QuickSwapReferralService: GenService<{
   /**
-   * EnrollReferralPartner applies to become a referral partner. The partner
-   * starts pending until Polyester approves it, with a random 8-character
-   * code that can be changed. Repeating the request returns the same
-   * partner.
+   * EnrollReferralPartner applies to become a referral partner: the
+   * caller's affiliate application, with the form's answers for Polyester's
+   * review. The partner starts pending until Polyester approves it, with a
+   * random 8-character code that can be changed. Repeating the request
+   * returns the same partner.
    *
    * Errors:
    * - FAILED_PRECONDITION: EARNINGS_ACCOUNT_INVALID.
-   * - ALREADY_EXISTS: REFERRAL_PARTNER_EXISTS.
+   * - ALREADY_EXISTS: REFERRAL_PARTNER_EXISTS, or PARTNER_APPLICATION_EXISTS
+   *   when the caller applied for a partnership.
    *
    * @generated from rpc swap.quickswap.v1.QuickSwapReferralService.EnrollReferralPartner
    */
@@ -1219,6 +1438,24 @@ export const QuickSwapReferralService: GenService<{
     methodKind: "unary";
     input: typeof EnrollReferralPartnerRequestSchema;
     output: typeof EnrollReferralPartnerResponseSchema;
+  },
+  /**
+   * SubmitPartnershipApplication applies for a business partnership with
+   * Polyester, with the form's answers for Polyester's review. It creates no
+   * referral partner and no referral code; Polyester answers at the email
+   * address. Repeating the request returns the same application.
+   *
+   * Errors:
+   * - ALREADY_EXISTS: PARTNER_APPLICATION_EXISTS: the caller already applied
+   *   with other details, or enrolled as a referral partner.
+   * - RESOURCE_EXHAUSTED: the caller's rate limit; retry after Retry-After.
+   *
+   * @generated from rpc swap.quickswap.v1.QuickSwapReferralService.SubmitPartnershipApplication
+   */
+  submitPartnershipApplication: {
+    methodKind: "unary";
+    input: typeof SubmitPartnershipApplicationRequestSchema;
+    output: typeof SubmitPartnershipApplicationResponseSchema;
   },
   /**
    * GetReferralPartner returns the caller's partner record: status, rates,

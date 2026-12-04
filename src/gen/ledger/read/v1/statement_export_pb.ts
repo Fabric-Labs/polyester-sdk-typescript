@@ -33,10 +33,8 @@ export const file_ledger_read_v1_statement_export: GenFile = /*@__PURE__*/
  * ACCOUNT_STATEMENT columns, in order:
  * - `time`: entry time, RFC 3339 in UTC with microseconds, for example
  *   `2026-11-12T19:52:07.734123Z`.
- * - `entry_id`: entry identifier, an unsigned 128-bit integer as a decimal
- *   string. It is the `transfer_id` of the entry's first transfer leg on the
- *   account within the export's period, as LedgerReadService.ListTransfers
- *   returns it, and is the same whichever asset the export is limited to. A
+ * - `entry_id`: entry identifier in the xfr_ format. It is the `transfer_id` of the entry's first transfer leg on the
+ *   account within the export's period and is the same whichever asset the export is limited to. A
  *   period boundary can fall between the legs of one entry: each export then
  *   holds its own part of the entry, under the `transfer_id` of that part's
  *   first leg, so do not join rows across periods on `entry_id` alone.
@@ -67,8 +65,7 @@ export const file_ledger_read_v1_statement_export: GenFile = /*@__PURE__*/
  *
  * LEDGER columns, in order:
  * - `time`: transfer time, RFC 3339 in UTC with microseconds.
- * - `transfer_id`: transfer identifier, an unsigned 128-bit integer as a
- *   decimal string, as LedgerReadService.ListTransfers returns it. With
+ * - `transfer_id`: transfer identifier in the xfr_ format. With
  *   `account` and `side` it identifies the row.
  * - `account`: account bucket, `funding` or `trading`.
  * - `asset`: asset symbol.

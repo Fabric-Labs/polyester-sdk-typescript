@@ -531,7 +531,9 @@ export const GetInternalTransferBatchRequestSchema: GenMessage<GetInternalTransf
  */
 export type GetInternalTransferBatchResponse = Message<"transfer.v1.GetInternalTransferBatchResponse"> & {
   /**
-   * Stable server-owned identifier of the batch.
+   * Stable request ID assigned when the batch was accepted for processing,
+   * even if it was later refused. Empty when a read by idempotency key
+   * returns a batch refused before processing or an abandoned key.
    *
    * @generated from field: string request_id = 1;
    */
@@ -1226,27 +1228,23 @@ export const InternalTransferService: GenService<{
     output: typeof BatchCreateInternalTransfersResponseSchema;
   },
   /**
-   * Read a batch's current outcome and the state of every leg, by the
-   * request ID BatchCreateInternalTransfers returned: for example to follow
-   * a batch that answered BATCH_PROCESSING. The caller must be allowed to
-   * read the transfers of every source account of the batch; any other
-   * batch is not found. An API key whose policy does not grant
-   * READ_INTERNAL_TRANSFERS is refused PERMISSION_DENIED for any batch.
+   * Read a batch's current outcome and the state of every leg by request ID
+   * or by the caller's own idempotency key. If BatchCreateInternalTransfers
+   * refused the batch before issuing a request ID, only the key can retrieve
+   * the refusal. If it issued a request ID and the batch was later refused,
+   * either selector returns BATCH_REFUSED with the reasons on the affected legs.
    *
-   * By idempotency key instead, the read answers the batch the caller
-   * submitted under that key as BatchCreateInternalTransfers stored its
-   * outcome: accepted with its transfer IDs, still processing, or refused
-   * with its reasons. It needs the read permission on every source account,
-   * never the move permission, so a caller no longer allowed to move a
-   * source still reads an answer it lost. The key is the caller's own, so
-   * two answers differ from a read by request ID, which answers NOT_FOUND for
-   * both: a batch its checks refused reads its refusal, and a caller who may
-   * not read one of its sources is refused PERMISSION_DENIED, or UNAVAILABLE
-   * while that permission cannot be decided yet (retry). NOT_FOUND means the
-   * caller submitted no batch under that key. A key the caller abandoned
-   * (AbandonInternalTransferBatch) reads BATCH_ABANDONED.
+   * Both selectors require read access to every source account. If access
+   * to a source is denied, the request ID returns NOT_FOUND and the key
+   * returns PERMISSION_DENIED. If the owner of a source subaccount cannot
+   * be determined, the ID returns NOT_FOUND and the key returns UNAVAILABLE.
+   * Either selector can return UNAVAILABLE when permission checks are
+   * temporarily unavailable. Retry an UNAVAILABLE response. An API key
+   * without READ_INTERNAL_TRANSFERS receives PERMISSION_DENIED before lookup.
    *
-   * This read does not submit or retry the batch and requires no fresh MFA.
+   * An unknown request ID or unused key returns NOT_FOUND. An abandoned key
+   * returns BATCH_ABANDONED. This read requires neither permission to move
+   * funds nor fresh MFA and does not submit or retry the batch.
    *
    * @generated from rpc transfer.v1.InternalTransferService.GetInternalTransferBatch
    */

@@ -9,7 +9,7 @@ import { enumDesc, fileDesc } from "@bufbuild/protobuf/codegenv2";
  * Describes the file ledger/v1/catalog.proto.
  */
 export const file_ledger_v1_catalog: GenFile = /*@__PURE__*/
-  fileDesc("ChdsZWRnZXIvdjEvY2F0YWxvZy5wcm90bxIJbGVkZ2VyLnYxKkcKC0FjY291bnRDb2RlEhwKGEFDQ09VTlRfQ09ERV9VTlNQRUNJRklFRBAAEgwKB0ZVTkRJTkcQrAISDAoHVFJBRElORxCtAirNBAoMVHJhbnNmZXJDb2RlEh0KGVRSQU5TRkVSX0NPREVfVU5TUEVDSUZJRUQQABIMCgdERVBPU0lUEOgHEg0KCFdJVEhEUkFXEOkHEg4KCU1BS0VSX0ZFRRDyBxIOCglUQUtFUl9GRUUQ8wcSFgoRSU5URVJOQUxfVFJBTlNGRVIQhggSDwoKVFJBREVfQkFTRRCHCBIQCgtUUkFERV9RVU9URRCICBILCgZSRUJBVEUQkQgSFwoSRlVORElOR19UT19UUkFESU5HEKQIEhcKElRSQURJTkdfVE9fRlVORElORxClCBIdChhUUkFESU5HX1dJVEhEUkFXX1JFU0VSVkUQpggSGgoVRlVORElOR19VU0VSX1RSQU5TRkVSEKcIEhwKF0ZVTkRJTkdfT1BFTklOR19CQUxBTkNFEKgIEiEKHFRSQURJTkdfV0lUSERSQVdfUkVRVUVTVF9GRUUQqQgSHQoYVFJBRElOR19XSVRIRFJBV19GRUVfTEVHEKoIEhwKF1FVSUNLU1dBUF9QT0xZRVNURVJfRkVFEKsIEhkKFFFVSUNLU1dBUF9CUk9LRVJfRkVFEKwIEhwKF1FVSUNLU1dBUF9BRkZJTElBVEVfRkVFEK0IEg4KCUZFRV9TV0VFUBCwCBIPCgpGRUVfUkVGSUxMELEIEhYKEVNZU1RFTV9BREpVU1RNRU5UELIIEhQKD1dJVEhEUkFXX0ZBSUxFRBCzCBIRCgxEVVNUX0NPTlZFUlQQtQgSEwoOSU5URVJOQUxfQkFUQ0gQtghCQFo+Z2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9sZWRnZXIvdjE7bGVkZ2VydjFiBnByb3RvMw==");
+  fileDesc("ChdsZWRnZXIvdjEvY2F0YWxvZy5wcm90bxIJbGVkZ2VyLnYxKkcKC0FjY291bnRDb2RlEhwKGEFDQ09VTlRfQ09ERV9VTlNQRUNJRklFRBAAEgwKB0ZVTkRJTkcQrAISDAoHVFJBRElORxCtAiqWCAoMVHJhbnNmZXJDb2RlEh0KGVRSQU5TRkVSX0NPREVfVU5TUEVDSUZJRUQQABIMCgdERVBPU0lUEOgHEg0KCFdJVEhEUkFXEOkHEg4KCU1BS0VSX0ZFRRDyBxIOCglUQUtFUl9GRUUQ8wcSFgoRSU5URVJOQUxfVFJBTlNGRVIQhggSDwoKVFJBREVfQkFTRRCHCBIQCgtUUkFERV9RVU9URRCICBILCgZSRUJBVEUQkQgSFwoSRlVORElOR19UT19UUkFESU5HEKQIEhcKElRSQURJTkdfVE9fRlVORElORxClCBIdChhUUkFESU5HX1dJVEhEUkFXX1JFU0VSVkUQpggSGgoVRlVORElOR19VU0VSX1RSQU5TRkVSEKcIEhwKF0ZVTkRJTkdfT1BFTklOR19CQUxBTkNFEKgIEiEKHFRSQURJTkdfV0lUSERSQVdfUkVRVUVTVF9GRUUQqQgSHQoYVFJBRElOR19XSVRIRFJBV19GRUVfTEVHEKoIEhwKF1FVSUNLU1dBUF9QT0xZRVNURVJfRkVFEKsIEhkKFFFVSUNLU1dBUF9CUk9LRVJfRkVFEKwIEhwKF1FVSUNLU1dBUF9BRkZJTElBVEVfRkVFEK0IEg4KCUZFRV9TV0VFUBCwCBIPCgpGRUVfUkVGSUxMELEIEhYKEVNZU1RFTV9BREpVU1RNRU5UELIIEhQKD1dJVEhEUkFXX0ZBSUxFRBCzCBIRCgxEVVNUX0NPTlZFUlQQtQgSEwoOSU5URVJOQUxfQkFUQ0gQtggSEwoOTEVORElOR19CT1JST1cQuAgSEwoOTEVORElOR19TVVBQTFkQuwgSFQoQTEVORElOR19XSVRIRFJBVxC9CBISCg1MRU5ESU5HX1JFUEFZEMEIEiEKHExFTkRJTkdfTElRVUlEQVRJT05fUFVSQ0hBU0UQxwgSIAobTEVORElOR19MSVFVSURBVElPTl9QRU5BTFRZEMgIEh0KGExFTkRJTkdfQkFDS1NUT1BfUkVMRUFTRRDLCBIkCh9MRU5ESU5HX1RSRUFTVVJZX1JFU0VSVkVfQ1JFRElUEMwIEhoKFUxFTkRJTkdfUkVWRU5VRV9TV0VFUBDOCBIiCh1MRU5ESU5HX0VNRVJHRU5DWV9GVU5EX0NSRURJVBDRCBIdChhMRU5ESU5HX0NSRURJVF9MSU5FX0RSQVcQ1ggSIQocTEVORElOR19ZSUVMRF9SRVNFUlZFX0NSRURJVBDXCBIhChxMRU5ESU5HX0NSRURJVF9MSU5FX1JFQ09WRVJZENoIEiEKHExFTkRJTkdfWUlFTERfUkVTRVJWRV9SRVRVUk4Q3AgSIAobTEVORElOR19UQUtFT1ZFUl9DT0xMQVRFUkFMEN4IQkBaPmdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vbGVkZ2VyL3YxO2xlZGdlcnYxYgZwcm90bzM=");
 
 /**
  * AccountCode identifies the ledger account bucket affected by a transfer.
@@ -242,6 +242,121 @@ export enum TransferCode {
    * @generated from enum value: INTERNAL_BATCH = 1078;
    */
   INTERNAL_BATCH = 1078,
+
+  /**
+   * Funds borrowed from a lending pool to settle a trade, credited to the Trading
+   * account.
+   *
+   * @generated from enum value: LENDING_BORROW = 1080;
+   */
+  LENDING_BORROW = 1080,
+
+  /**
+   * Funds supplied from the Trading account to a lending pool.
+   *
+   * @generated from enum value: LENDING_SUPPLY = 1083;
+   */
+  LENDING_SUPPLY = 1083,
+
+  /**
+   * Funds withdrawn from a lending pool to the Trading account, interest earned
+   * included, whether you asked for them or they were withdrawn for an order or a
+   * liquidation.
+   *
+   * @generated from enum value: LENDING_WITHDRAW = 1085;
+   */
+  LENDING_WITHDRAW = 1085,
+
+  /**
+   * Repayment of borrowed funds to a lending pool from the Trading account:
+   * interest first, then principal.
+   *
+   * @generated from enum value: LENDING_REPAY = 1089;
+   */
+  LENDING_REPAY = 1089,
+
+  /**
+   * Payment to a lending pool for a lending position bought in a liquidation.
+   *
+   * @generated from enum value: LENDING_LIQUIDATION_PURCHASE = 1095;
+   */
+  LENDING_LIQUIDATION_PURCHASE = 1095,
+
+  /**
+   * Liquidation penalty paid from the Trading account to the lending pool's
+   * emergency fund.
+   *
+   * @generated from enum value: LENDING_LIQUIDATION_PENALTY = 1096;
+   */
+  LENDING_LIQUIDATION_PENALTY = 1096,
+
+  /**
+   * Funds released from a lending pool's backstop to the Trading account of the
+   * account that provided them.
+   *
+   * @generated from enum value: LENDING_BACKSTOP_RELEASE = 1099;
+   */
+  LENDING_BACKSTOP_RELEASE = 1099,
+
+  /**
+   * Funds moved from the Trading account into a lending treasury reserve.
+   *
+   * @generated from enum value: LENDING_TREASURY_RESERVE_CREDIT = 1100;
+   */
+  LENDING_TREASURY_RESERVE_CREDIT = 1100,
+
+  /**
+   * Lending revenue transferred to the fee treasury's trading account.
+   *
+   * @generated from enum value: LENDING_REVENUE_SWEEP = 1102;
+   */
+  LENDING_REVENUE_SWEEP = 1102,
+
+  /**
+   * Funds moved from the Trading account into a lending emergency fund.
+   *
+   * @generated from enum value: LENDING_EMERGENCY_FUND_CREDIT = 1105;
+   */
+  LENDING_EMERGENCY_FUND_CREDIT = 1105,
+
+  /**
+   * Funds drawn on a credit line from a lending pool, credited to the Trading
+   * account.
+   *
+   * @generated from enum value: LENDING_CREDIT_LINE_DRAW = 1110;
+   */
+  LENDING_CREDIT_LINE_DRAW = 1110,
+
+  /**
+   * Funds moved from the fee treasury's trading account into a lending pool's
+   * yield reserve.
+   *
+   * @generated from enum value: LENDING_YIELD_RESERVE_CREDIT = 1111;
+   */
+  LENDING_YIELD_RESERVE_CREDIT = 1111,
+
+  /**
+   * Payment to a lending pool from the Trading account toward a credit line
+   * amount that was written off.
+   *
+   * @generated from enum value: LENDING_CREDIT_LINE_RECOVERY = 1114;
+   */
+  LENDING_CREDIT_LINE_RECOVERY = 1114,
+
+  /**
+   * Unused yield reserve funds of a lending pool returned to the fee treasury's
+   * trading account.
+   *
+   * @generated from enum value: LENDING_YIELD_RESERVE_RETURN = 1116;
+   */
+  LENDING_YIELD_RESERVE_RETURN = 1116,
+
+  /**
+   * Collateral moved from the Trading account when a lending position is taken over.
+   *
+   * @generated from enum value: LENDING_TAKEOVER_COLLATERAL = 1118;
+   */
+  LENDING_TAKEOVER_COLLATERAL = 1118,
 }
 
 /**
