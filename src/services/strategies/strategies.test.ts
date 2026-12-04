@@ -15,7 +15,9 @@ import {
 import { rejectingUnaryTransport, unaryTransportByMethod } from "../../testing/service-harness.js";
 import { formatId } from "../../utils/base58-id.js";
 import { isSessionElevationRequiredError } from "../../utils/connect-mfa-errors.js";
+import { isStrategyBotNewer } from "./bot-version.js";
 import { StrategiesService } from "./strategies.js";
+import { formatBotUpdate } from "./strategies.schemas.js";
 
 const ts = (seconds: number) => ({ seconds: BigInt(seconds), nanos: 0 });
 
@@ -507,7 +509,8 @@ describe("StrategiesService", () => {
                 summary: {
                     versionId: "v1",
                     botName: "Grid",
-                    notBacktestableReason: Proto.NotBacktestableReason.PLACES_LIMIT_ORDERS,
+                    notBacktestableReason: Proto.NotBacktestableReason.READS_VOLUME,
+                    requiredFunding: { asset: "USDT", amount: "100.5" },
                 },
                 status: {
                     proposalId: 7n,
@@ -527,7 +530,8 @@ describe("StrategiesService", () => {
                 strategyId: null,
                 revision: null,
                 backtest: null,
-                notBacktestableReason: "places_limit_orders",
+                notBacktestableReason: "reads_volume",
+                requiredFunding: { asset: "USDT", amount: "100.5" },
             },
             status: { state: "failed", failedAt: "funding" },
             createdAt: null,
@@ -708,6 +712,7 @@ describe("StrategiesService", () => {
             "errors",
             "moneyCard",
             "settings",
+            "version",
         ]);
         expect(details.bot).not.toHaveProperty("profitAndLoss");
         expect(details.bot.activity).toEqual([]);
@@ -800,14 +805,14 @@ describe("StrategiesService", () => {
                 backtest: {
                     backtestId: 42n,
                     status: Proto.Backtest_Status.NOT_BACKTESTABLE,
-                    notBacktestableReason: Proto.NotBacktestableReason.PLACES_LIMIT_ORDERS,
+                    notBacktestableReason: Proto.NotBacktestableReason.READS_VOLUME,
                 },
             }),
         });
 
         await expect(service.getBacktest({ backtestId: formatId(42n) })).resolves.toMatchObject({
             status: "not_backtestable",
-            notBacktestableReason: "places_limit_orders",
+            notBacktestableReason: "reads_volume",
             report: null,
         });
     });
@@ -850,6 +855,8 @@ describe("StrategiesService", () => {
                     window: { startTime: 1_700_000_000_000, endTime: 1_700_086_400_000 },
                     createdAt: 1_700_100_000_000,
                     finishedAt: null,
+                    settings: [],
+                    initialBalances: [],
                 },
             ],
             nextPageToken: "next",
@@ -1341,7 +1348,7 @@ describe("StrategiesService", () => {
                     code: "bot()",
                     backtest: {
                         status: Proto.Backtest_Status.NOT_BACKTESTABLE,
-                        notBacktestableReason: Proto.NotBacktestableReason.PLACES_LIMIT_ORDERS,
+                        notBacktestableReason: Proto.NotBacktestableReason.READS_VOLUME,
                     },
                 },
             }),
@@ -1398,7 +1405,7 @@ describe("StrategiesService", () => {
             flow: null,
             backtest: {
                 status: "not_backtestable",
-                notBacktestableReason: "places_limit_orders",
+                notBacktestableReason: "reads_volume",
                 metrics: null,
             },
         });
@@ -1570,6 +1577,18 @@ describe("StrategiesService", () => {
                         status: Proto.Bot_Status.PAUSED,
                         pauseReason: Proto.Bot_PauseReason.REPLACED_ORDER_UNTRACKED,
                     }),
+                    create(Proto.BotSchema, {
+                        botId: 8n,
+                        subaccountId: 4n,
+                        status: Proto.Bot_Status.PAUSED,
+                        pauseReason: Proto.Bot_PauseReason.ORDER_UPDATE_UNREADABLE,
+                    }),
+                    create(Proto.BotSchema, {
+                        botId: 9n,
+                        subaccountId: 4n,
+                        status: Proto.Bot_Status.PAUSED,
+                        pauseReason: Proto.Bot_PauseReason.START_FAILED,
+                    }),
                 ],
                 nextPageToken: "",
                 statusCounts: [],
@@ -1579,7 +1598,7 @@ describe("StrategiesService", () => {
                     listingId: 10n,
                     backtest: {
                         status: Proto.Backtest_Status.NOT_BACKTESTABLE,
-                        notBacktestableReason: Proto.NotBacktestableReason.PLACES_TRIGGERS,
+                        notBacktestableReason: Proto.NotBacktestableReason.READS_VOLUME,
                     },
                 },
             }),
@@ -1590,13 +1609,15 @@ describe("StrategiesService", () => {
         ).toEqual([
             { status: "stopping", pauseReason: "unconfirmed_trigger" },
             { status: "paused", pauseReason: "replaced_order_untracked" },
+            { status: "paused", pauseReason: "order_update_unreadable" },
+            { status: "paused", pauseReason: "start_failed" },
         ]);
         await expect(
             pauseAndBacktest.service.getCommunity({ listingId: formatId(10n) }),
         ).resolves.toMatchObject({
             backtest: {
                 status: "not_backtestable",
-                notBacktestableReason: "places_triggers",
+                notBacktestableReason: "reads_volume",
             },
         });
 
@@ -1746,6 +1767,223 @@ describe("StrategiesService", () => {
         await expect(service.getCommunity({ listingId: formatId(9n) })).resolves.toMatchObject({
             forks: 4,
             forkedFrom: { listingId: null, title: "", authorUsername: "" },
+        });
+    });
+
+    it("resumes a paused bot with an explicit or generated idempotency key and maps BOT_NOT_PAUSED", async () => {
+        const { transport, service } = serviceWith({
+            resumeBot: create(Proto.ResumeBotResponseSchema, {
+                bot: {
+                    botId: 12n,
+                    name: "Grid Bot",
+                    subaccountId: 5n,
+                    status: Proto.Bot_Status.PAUSED,
+                    pauseReason: Proto.Bot_PauseReason.START_FAILED,
+                    versionId: "v2",
+                    createdAt: ts(1_700_000_000),
+                },
+            }),
+        });
+
+        await expect(
+            service.resumeBot({ botId: formatId(12n), idempotencyKey: "resume-1" }),
+        ).resolves.toMatchObject({
+            botId: formatId(12n),
+            name: "Grid Bot",
+            subaccountId: formatId(5n),
+            status: "paused",
+            pauseReason: "start_failed",
+        });
+        expect(transport.calls[0]?.message).toEqual({
+            botId: 12n,
+            idempotencyKey: "resume-1",
+        });
+
+        await service.resumeBot({ botId: formatId(12n) });
+        const generated = transport.calls[1]?.message as Proto.ResumeBotRequest | undefined;
+        expect(generated?.botId).toBe(12n);
+        expect(generated?.idempotencyKey).toMatch(/^[A-Za-z0-9._:-]{1,128}$/u);
+
+        const notPaused = rejectingService(Code.FailedPrecondition, {
+            code: Proto.ErrorCode.BOT_NOT_PAUSED,
+        }).resumeBot({ botId: formatId(12n), idempotencyKey: "resume-2" });
+        await expect(notPaused).rejects.toBeInstanceOf(PreconditionFailedError);
+        await expect(notPaused).rejects.toMatchObject({
+            retryable: false,
+            detail: { service: "strategies", code: "BOT_NOT_PAUSED" },
+        });
+    });
+
+    it("explains a version with settings, spend metadata, effective settings and required funding", async () => {
+        const { transport, service } = serviceWith({
+            explainStrategy: create(Proto.ExplainStrategyResponseSchema, {
+                versionId: "v5",
+                settings: [
+                    {
+                        name: "order_size",
+                        kind: "quote",
+                        asset: "USDT",
+                        defaultValue: "50",
+                        minimum: "10",
+                        maximum: "500",
+                        spend: Proto.SettingField_Spend.PER_ORDER,
+                    },
+                    {
+                        name: "budget",
+                        kind: "quote",
+                        asset: "USDT",
+                        defaultValue: "200",
+                        minimum: "50",
+                        spend: Proto.SettingField_Spend.TOTAL,
+                    },
+                    {
+                        name: "period",
+                        kind: "integer",
+                        defaultValue: "14",
+                        spend: Proto.SettingField_Spend.SPEND_UNSPECIFIED,
+                    },
+                ],
+                effectiveSettings: [
+                    { name: "order_size", value: "75" },
+                    { name: "budget", value: "200" },
+                    { name: "period", value: "14" },
+                ],
+                requiredFunding: { asset: "USDT", amount: "201.5" },
+            }),
+        });
+
+        await expect(
+            service.explain({
+                versionId: "v5",
+                settings: [{ name: "order_size", value: "75" }],
+            }),
+        ).resolves.toMatchObject({
+            versionId: "v5",
+            settings: [
+                { name: "order_size", spend: "per_order" },
+                { name: "budget", spend: "total" },
+                { name: "period", spend: "unspecified" },
+            ],
+            effectiveSettings: [
+                { name: "order_size", value: "75", description: "", kind: "", asset: "" },
+                { name: "budget", value: "200", description: "", kind: "", asset: "" },
+                { name: "period", value: "14", description: "", kind: "", asset: "" },
+            ],
+            requiredFunding: { asset: "USDT", amount: "201.5" },
+        });
+        expect(transport.calls[0]?.message).toEqual({
+            versionId: "v5",
+            settings: [{ name: "order_size", value: "75" }],
+        });
+
+        await expect(
+            service.explain({
+                versionId: "v5",
+                settings: [
+                    { name: "order_size", value: "50" },
+                    { name: "order_size", value: "60" },
+                ],
+            }),
+        ).rejects.toThrow("settings names must be distinct.");
+
+        await expect(
+            service.explain({
+                versionId: "v5",
+                settings: Array.from({ length: 65 }, (_, i) => ({
+                    name: `s_${i}`,
+                    value: "1",
+                })),
+            }),
+        ).rejects.toThrow("At most 64 settings are allowed.");
+    });
+
+    it("surfaces resolved backtest settings, initial balances, bot version, BotUpdate and FUNDING_BELOW_SPEND", async () => {
+        const { service } = serviceWith({
+            getBacktest: create(Proto.GetBacktestResponseSchema, {
+                backtest: {
+                    backtestId: 44n,
+                    versionId: "v5",
+                    status: Proto.Backtest_Status.DONE,
+                    settings: [{ name: "order_size", value: "50" }],
+                    initialBalances: [{ asset: "USDT", amount: "1000" }],
+                },
+            }),
+            listBacktests: create(Proto.ListBacktestsResponseSchema, {
+                backtests: [
+                    {
+                        summary: { backtestId: 44n, status: Proto.Backtest_Status.DONE },
+                        versionId: "v5",
+                        revision: 2n,
+                        settings: [{ name: "order_size", value: "50" }],
+                        initialBalances: [{ asset: "USDT", amount: "1000" }],
+                    },
+                ],
+            }),
+            getBot: create(Proto.GetBotResponseSchema, {
+                bot: { botId: 12n, subaccountId: 5n, status: Proto.Bot_Status.RUNNING },
+                version: 9n,
+            }),
+        });
+
+        await expect(service.getBacktest({ backtestId: formatId(44n) })).resolves.toMatchObject({
+            settings: [{ name: "order_size", value: "50" }],
+            initialBalances: [{ asset: "USDT", amount: "1000" }],
+        });
+        await expect(service.listBacktests({ strategyId: formatId(3n) })).resolves.toMatchObject({
+            backtests: [
+                {
+                    settings: [{ name: "order_size", value: "50" }],
+                    initialBalances: [{ asset: "USDT", amount: "1000" }],
+                },
+            ],
+        });
+
+        const details = await service.getBot({ botId: formatId(12n) });
+        expect(details.version).toBe("9");
+
+        const update = formatBotUpdate(
+            create(Proto.BotUpdateSchema, {
+                bot: { botId: 12n, subaccountId: 5n, status: Proto.Bot_Status.PAUSED },
+                decisions: [{ decidedAt: ts(1_700_000_010), event: "on_timer" }],
+                errors: [{ time: ts(1_700_000_020), event: "on_timer", message: "boom" }],
+                version: 10n,
+            }),
+        );
+        expect(update).toMatchObject({
+            bot: { botId: formatId(12n), status: "paused" },
+            decisions: [{ decidedAt: 1_700_000_010_000, event: "on_timer", orders: [], logs: [] }],
+            errors: [{ time: 1_700_000_020_000, event: "on_timer", message: "boom" }],
+            version: "10",
+        });
+        expect(isStrategyBotNewer(update, details)).toBe(true);
+        expect(isStrategyBotNewer(details, update)).toBe(false);
+        expect(isStrategyBotNewer(update, update)).toBe(false);
+        expect(
+            isStrategyBotNewer(
+                { ...update, bot: { ...update.bot, botId: formatId(99n) } },
+                details,
+            ),
+        ).toBe(false);
+
+        const belowSpend = rejectingService(Code.InvalidArgument, {
+            code: Proto.ErrorCode.FUNDING_BELOW_SPEND,
+            fieldPath: "funding[0].amount",
+            requiredFunding: { asset: "USDT", amount: "201.5" },
+        }).proposeDeploy({
+            strategyId: formatId(3n),
+            revision: "1",
+            botName: "Grid",
+            funding: [{ asset: "USDT", amount: "100" }],
+            idempotencyKey: "prop-1",
+        });
+        await expect(belowSpend).rejects.toBeInstanceOf(ValidationError);
+        await expect(belowSpend).rejects.toMatchObject({
+            detail: {
+                service: "strategies",
+                code: "FUNDING_BELOW_SPEND",
+                fieldPath: "funding[0].amount",
+                requiredFunding: { asset: "USDT", amount: "201.5" },
+            },
         });
     });
 });

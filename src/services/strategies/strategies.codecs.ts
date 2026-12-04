@@ -85,11 +85,12 @@ export const BotStatusCodec = {
 
 export const STRATEGY_BOT_PAUSE_REASON_VALUES = [
     "bot_decided",
-    "failures_in_a_row",
     "environment_reset",
     "unrecorded_order",
     "unconfirmed_trigger",
     "replaced_order_untracked",
+    "order_update_unreadable",
+    "start_failed",
 ] as const;
 export type StrategyBotPauseReason = (typeof STRATEGY_BOT_PAUSE_REASON_VALUES)[number];
 
@@ -97,11 +98,12 @@ export const BotPauseReasonCodec = {
     protoToOutput: {
         [Proto.Bot_PauseReason.PAUSE_REASON_UNSPECIFIED]: "unspecified",
         [Proto.Bot_PauseReason.BOT_DECIDED]: "bot_decided",
-        [Proto.Bot_PauseReason.FAILURES_IN_A_ROW]: "failures_in_a_row",
         [Proto.Bot_PauseReason.ENVIRONMENT_RESET]: "environment_reset",
         [Proto.Bot_PauseReason.UNRECORDED_ORDER]: "unrecorded_order",
         [Proto.Bot_PauseReason.UNCONFIRMED_TRIGGER]: "unconfirmed_trigger",
         [Proto.Bot_PauseReason.REPLACED_ORDER_UNTRACKED]: "replaced_order_untracked",
+        [Proto.Bot_PauseReason.ORDER_UPDATE_UNREADABLE]: "order_update_unreadable",
+        [Proto.Bot_PauseReason.START_FAILED]: "start_failed",
     } satisfies ProtoToOutput<Proto.Bot_PauseReason, StrategyBotPauseReason>,
 } as const;
 
@@ -177,9 +179,7 @@ export const STRATEGY_NOT_BACKTESTABLE_REASON_VALUES = [
     "reads_social_signals",
     "mixed_quote_assets",
     "no_reference_candles",
-    "places_limit_orders",
     "reads_volume",
-    "places_triggers",
 ] as const;
 /** Why a bot cannot be backtested on candles; it can still be proposed and deployed without one. */
 export type StrategyNotBacktestableReason =
@@ -192,10 +192,23 @@ export const NotBacktestableReasonCodec = {
         [Proto.NotBacktestableReason.READS_SOCIAL_SIGNALS]: "reads_social_signals",
         [Proto.NotBacktestableReason.MIXED_QUOTE_ASSETS]: "mixed_quote_assets",
         [Proto.NotBacktestableReason.NO_REFERENCE_CANDLES]: "no_reference_candles",
-        [Proto.NotBacktestableReason.PLACES_LIMIT_ORDERS]: "places_limit_orders",
         [Proto.NotBacktestableReason.READS_VOLUME]: "reads_volume",
-        [Proto.NotBacktestableReason.PLACES_TRIGGERS]: "places_triggers",
     } satisfies ProtoToOutput<Proto.NotBacktestableReason, StrategyNotBacktestableReason>,
+} as const;
+
+export const STRATEGY_SETTING_SPEND_VALUES = ["per_order", "total"] as const;
+/**
+ * Whether a quote setting is an amount the bot spends: `per_order` (spent per order) or `total`
+ * (total budget while it runs).
+ */
+export type StrategySettingSpend = (typeof STRATEGY_SETTING_SPEND_VALUES)[number];
+
+export const SettingFieldSpendCodec = {
+    protoToOutput: {
+        [Proto.SettingField_Spend.SPEND_UNSPECIFIED]: "unspecified",
+        [Proto.SettingField_Spend.PER_ORDER]: "per_order",
+        [Proto.SettingField_Spend.TOTAL]: "total",
+    } satisfies ProtoToOutput<Proto.SettingField_Spend, StrategySettingSpend>,
 } as const;
 
 export const StrategyOrderSideCodec = {

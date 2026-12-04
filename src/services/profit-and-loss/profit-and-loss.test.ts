@@ -122,10 +122,20 @@ describe("ProfitAndLossService", () => {
                         startEquityUsd: "1000",
                         endEquityUsd: "1004",
                         netFlowUsd: "0",
+                        closedTradeCount: 4n,
+                        winningTradeCount: 3n,
+                        untrackedClosedTradeCount: 0n,
+                        preCoverageClosedTradeCount: 0n,
+                        unvaluedClosedTradeCount: 1n,
+                        winRatePct: "75",
+                        maxDrawdownPct: "-1.25",
+                        sharpe: "1.8",
+                        sharpeDays: 14,
                     },
                 ],
                 nextPageToken: "next",
                 asOf: ts(1_763_683_200),
+                closedTradesAsOf: ts(1_763_683_100),
             }),
         );
 
@@ -150,10 +160,20 @@ describe("ProfitAndLossService", () => {
                     startEquityUsd: "1000",
                     endEquityUsd: "1004",
                     netFlowUsd: "0",
+                    closedTradeCount: "4",
+                    winningTradeCount: "3",
+                    untrackedClosedTradeCount: "0",
+                    preCoverageClosedTradeCount: "0",
+                    unvaluedClosedTradeCount: "1",
+                    winRatePct: "75",
+                    maxDrawdownPct: "-1.25",
+                    sharpe: "1.8",
+                    sharpeDays: 14,
                 },
             ],
             nextPageToken: "next",
             asOf: 1_763_683_200_000,
+            closedTradesAsOf: 1_763_683_100_000,
         });
 
         const call = transport.lastCall();
@@ -165,7 +185,7 @@ describe("ProfitAndLossService", () => {
         });
     });
 
-    it("gets trading statistics for an explicit subaccount", async () => {
+    it("gets trading statistics for an explicit subaccount and nulls omitted closed-sell fields", async () => {
         const { transport, service } = serviceWith(
             create(Proto.GetTradingStatisticsResponseSchema, {
                 windowStart: ts(1_700_000_000),
@@ -174,10 +194,15 @@ describe("ProfitAndLossService", () => {
                 volumeUsd: "500",
                 feesUsd: "1",
                 realizedPnlUsd: "9",
-                notices: [Proto.ProfitAndLossNotice.SHARPE_INSUFFICIENT_DAYS],
+                notices: [
+                    Proto.ProfitAndLossNotice.SHARPE_INSUFFICIENT_DAYS,
+                    Proto.ProfitAndLossNotice.CLOSED_TRADE_COVERAGE_UNAVAILABLE,
+                    Proto.ProfitAndLossNotice.CLOSED_TRADES_PENDING_PUBLICATION,
+                ],
                 returnPct: "9.95",
                 maxDrawdownPct: "0",
                 returnDays: 2,
+                sharpeDays: 2,
             }),
         );
 
@@ -193,18 +218,133 @@ describe("ProfitAndLossService", () => {
             volumeUsd: "500",
             feesUsd: "1",
             realizedPnlUsd: "9",
-            notices: ["sharpe_insufficient_days"],
+            notices: [
+                "sharpe_insufficient_days",
+                "closed_trade_coverage_unavailable",
+                "closed_trades_pending_publication",
+            ],
             returnPct: "9.95",
             maxDrawdownPct: "0",
             sharpe: null,
             returnDays: 2,
+            closedTradeCount: null,
+            winningTradeCount: null,
+            untrackedClosedTradeCount: null,
+            preCoverageClosedTradeCount: null,
+            unvaluedClosedTradeCount: null,
+            winRatePct: null,
+            bestClosedTradePnlUsd: null,
+            worstClosedTradePnlUsd: null,
+            closedTradesAsOf: null,
+            coverageStartTime: null,
+            sharpeDays: 2,
         });
 
         const call = transport.lastCall();
         expect(call?.method.name).toBe("GetTradingStatistics");
         expect(call?.message).toEqual({
             subaccountId: 7n,
-            window: Proto.ProfitAndLossWindow.DAYS_30,
+            period: { case: "window", value: Proto.ProfitAndLossWindow.DAYS_30 },
         });
+    });
+
+    it("gets trading statistics for an explicit UTC range and decodes completed-sell statistics", async () => {
+        const { transport, service } = serviceWith(
+            create(Proto.GetTradingStatisticsResponseSchema, {
+                windowStart: ts(1_763_596_800),
+                asOf: ts(1_763_769_600),
+                tradeCount: 20n,
+                volumeUsd: "1200",
+                feesUsd: "2.4",
+                realizedPnlUsd: "45.6",
+                returnPct: "4.56",
+                maxDrawdownPct: "-0.8",
+                sharpe: "2.1",
+                returnDays: 2,
+                closedTradeCount: 5n,
+                winningTradeCount: 4n,
+                untrackedClosedTradeCount: 0n,
+                preCoverageClosedTradeCount: 1n,
+                unvaluedClosedTradeCount: 0n,
+                winRatePct: "80",
+                bestClosedTradePnlUsd: "25.5",
+                worstClosedTradePnlUsd: "-4.2",
+                closedTradesAsOf: ts(1_763_769_500),
+                coverageStartTime: ts(1_763_683_200),
+                sharpeDays: 14,
+            }),
+        );
+
+        await expect(
+            service.getTradingStatistics({
+                range: {
+                    startTime: 1_763_596_800_000,
+                    endTime: 1_763_769_600_000,
+                },
+                symbolId: 3,
+            }),
+        ).resolves.toEqual({
+            windowStart: 1_763_596_800_000,
+            asOf: 1_763_769_600_000,
+            tradeCount: "20",
+            volumeUsd: "1200",
+            feesUsd: "2.4",
+            realizedPnlUsd: "45.6",
+            notices: [],
+            returnPct: "4.56",
+            maxDrawdownPct: "-0.8",
+            sharpe: "2.1",
+            returnDays: 2,
+            closedTradeCount: "5",
+            winningTradeCount: "4",
+            untrackedClosedTradeCount: "0",
+            preCoverageClosedTradeCount: "1",
+            unvaluedClosedTradeCount: "0",
+            winRatePct: "80",
+            bestClosedTradePnlUsd: "25.5",
+            worstClosedTradePnlUsd: "-4.2",
+            closedTradesAsOf: 1_763_769_500_000,
+            coverageStartTime: 1_763_683_200_000,
+            sharpeDays: 14,
+        });
+
+        const call = transport.lastCall();
+        expect(call?.method.name).toBe("GetTradingStatistics");
+        expect(call?.message).toEqual({
+            period: {
+                case: "range",
+                value: create(Proto.TradingStatisticsRangeSchema, {
+                    startTime: ts(1_763_596_800),
+                    endTime: ts(1_763_769_600),
+                }),
+            },
+            symbolId: 3,
+        });
+    });
+
+    it("rejects invalid TradingStatisticsRange boundaries and ambiguous period selectors", async () => {
+        const { service } = serviceWith(create(Proto.GetTradingStatisticsResponseSchema, {}));
+
+        await expect(
+            service.getTradingStatistics({
+                range: { startTime: 1_763_596_800_001 },
+            }),
+        ).rejects.toThrow("range.startTime must be at 00:00 UTC");
+        await expect(
+            service.getTradingStatistics({
+                range: { startTime: 1_763_596_800_000, endTime: 1_763_683_200_001 },
+            }),
+        ).rejects.toThrow("range.endTime must be at 00:00 UTC");
+        await expect(
+            service.getTradingStatistics({
+                range: { startTime: 1_763_683_200_000, endTime: 1_763_683_200_000 },
+            }),
+        ).rejects.toThrow("range.endTime must be after range.startTime");
+        await expect(
+            service.getTradingStatistics({
+                window: "days_7",
+                range: { startTime: 1_763_596_800_000 },
+            } as unknown as Parameters<ProfitAndLossService["getTradingStatistics"]>[0]),
+        ).rejects.toThrow();
     });
 });

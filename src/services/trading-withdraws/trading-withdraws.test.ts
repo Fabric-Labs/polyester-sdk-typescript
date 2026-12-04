@@ -517,24 +517,49 @@ describe("TradingWithdrawsService", () => {
         ).resolves.toBe(account.address);
     });
 
-    it("rejects an empty batch or one over 10 legs before signing", async () => {
-        const signMessage = vi.fn();
+    it("rejects an empty batch or one over 100 legs before signing and accepts 100 legs", async () => {
+        const signMessage = vi.fn().mockResolvedValue(`0x${"11".repeat(64)}1b`);
+        const transport = unaryTransportByMethod({
+            createWalletTradingToFundingBatch: {
+                batchId: "batch-100",
+                legs: Array.from({ length: 100 }, (_, legIndex) => ({
+                    legIndex,
+                    intentId: `intent-${legIndex}`,
+                    assetId: 1,
+                    amountE18: { hi: 0n, lo: 1_000_000_000_000_000_000n },
+                    destinationAddress: "",
+                })),
+            },
+        });
         const service = new TradingWithdrawsService(
-            { authApi: unaryTransport({}).transport },
+            { authApi: transport.transport },
             undefined,
             signingConfig,
             testScales(),
         );
-        const walletSigner = { signerWallet: "0x1", accountId: formatId(1n), signMessage };
+        const walletSigner = {
+            signerWallet: "0x1111111111111111111111111111111111111111",
+            accountId: formatId(1n),
+            signMessage,
+        };
         for (const legs of [
             [],
-            Array.from({ length: 11 }, () => ({ assetId: 1, quantity: "1" })),
+            Array.from({ length: 101 }, () => ({ assetId: 1, quantity: "1" })),
         ]) {
             await expect(
                 service.createToFundingBatch({ legs, idempotencyKey: "k", walletSigner }),
             ).rejects.toThrow();
         }
         expect(signMessage).not.toHaveBeenCalled();
+
+        const result = await service.createToFundingBatch({
+            legs: Array.from({ length: 100 }, () => ({ assetId: 1, quantity: "1" })),
+            idempotencyKey: "k-100",
+            walletSigner,
+        });
+        expect(result.batchId).toBe("batch-100");
+        expect(result.legs).toHaveLength(100);
+        expect(signMessage).toHaveBeenCalledTimes(1);
     });
 
     it("builds wallet-signed external-chain withdraw requests", async () => {

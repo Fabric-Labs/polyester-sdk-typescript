@@ -183,7 +183,7 @@ export function createCreateTradingToFundingBatchInputSchema(scales: SdkScales) 
     return v.pipe(
         v.strictObject({
             ...AccountScopeInputEntries,
-            /** Moves to make, in order: 1 to 10. Legs may repeat an asset or a destination. */
+            /** Moves to make, in order: 1 to 100. Legs may repeat an asset or a destination. */
             legs: v.pipe(
                 v.array(
                     v.strictObject({
@@ -198,7 +198,7 @@ export function createCreateTradingToFundingBatchInputSchema(scales: SdkScales) 
                     }),
                 ),
                 v.minLength(1),
-                v.maxLength(10),
+                v.maxLength(100),
             ),
             /** Scoped to the source account; 1 to 128 characters. */
             idempotencyKey: v.pipe(TradingWithdrawIdempotencyKeySchema, v.maxLength(128)),

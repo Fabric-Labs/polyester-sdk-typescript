@@ -57,6 +57,7 @@ export const ACCOUNT_PERMISSION_POLICY_ACTION_LABELS = [
     "stop-strategies",
     "fork-strategies",
     "return-strategy-bot-funds",
+    "resume-strategy-bots",
 ] as const;
 
 /**
@@ -143,6 +144,7 @@ export const PolicyActionCodec = {
         [Proto.PolicyAction.STOP_STRATEGIES]: "stop-strategies",
         [Proto.PolicyAction.FORK_STRATEGIES]: "fork-strategies",
         [Proto.PolicyAction.RETURN_STRATEGY_BOT_FUNDS]: "return-strategy-bot-funds",
+        [Proto.PolicyAction.RESUME_STRATEGY_BOTS]: "resume-strategy-bots",
     } satisfies ProtoToOutput<Proto.PolicyAction, PolicyActionLabel>,
     inputToProto: {
         "trade-spot": Proto.PolicyAction.TRADE_SPOT,
@@ -193,6 +195,7 @@ export const PolicyActionCodec = {
         "stop-strategies": Proto.PolicyAction.STOP_STRATEGIES,
         "fork-strategies": Proto.PolicyAction.FORK_STRATEGIES,
         "return-strategy-bot-funds": Proto.PolicyAction.RETURN_STRATEGY_BOT_FUNDS,
+        "resume-strategy-bots": Proto.PolicyAction.RESUME_STRATEGY_BOTS,
     } satisfies Record<PolicyActionLabel, Proto.PolicyAction>,
 } as const;
 

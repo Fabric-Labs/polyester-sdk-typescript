@@ -70,8 +70,9 @@ export class ProfitAndLossService {
     }
 
     /**
-     * Returns trade count, volume, fees and realized PnL over a window, with the time-weighted
-     * return, maximum drawdown and Sharpe ratio of its closed days.
+     * Returns trade count, volume, fees, realized PnL, completed-sell statistics and the
+     * time-weighted return, maximum drawdown and Sharpe ratio over a fixed window or explicit
+     * UTC day range.
      */
     async getTradingStatistics(
         input: GetTradingStatisticsInput,

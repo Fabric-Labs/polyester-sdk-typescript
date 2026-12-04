@@ -140,8 +140,8 @@ const PROTOBUF_INT64_MIN = -PROTOBUF_INT64_MAX - 1n;
 const StaticPegInputSchema = v.pipe(
     v.strictObject({
         reference: v.picklist(PEG_REFERENCE_VALUES),
-        /** Signed count of the pair's tick size added to the reference, not a price. Defaults to 0. */
-        offsetTicks: v.optional(
+        /** Signed count of the pair's configured price increment added to the reference, not Q9 ticks. Defaults to 0. */
+        offsetIncrements: v.optional(
             v.pipe(
                 v.union([
                     v.bigint(),
@@ -153,16 +153,16 @@ const StaticPegInputSchema = v.pipe(
                 ]),
                 v.check(
                     (offset) => offset >= PROTOBUF_INT64_MIN && offset <= PROTOBUF_INT64_MAX,
-                    "peg.offsetTicks must fit a signed 64-bit integer",
+                    "peg.offsetIncrements must fit a signed 64-bit integer",
                 ),
             ),
             0n,
         ),
     }),
-    v.transform(({ reference, offsetTicks }) =>
+    v.transform(({ reference, offsetIncrements }) =>
         create(ProtoWrite.StaticPegSchema, {
             reference: PegReferenceCodec.inputToProto[reference],
-            offsetTicks,
+            offsetIncrements,
         }),
     ),
 );

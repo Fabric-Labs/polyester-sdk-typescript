@@ -14,6 +14,7 @@ import {
     positiveBigintStringInputSchema,
 } from "../../shared/schemas.js";
 import { PROTOBUF_UINT64_MAX } from "../../shared/wire-bounds.js";
+import { createMutationRequestId } from "../../shared/request-id.js";
 import { formatId } from "../../utils/base58-id.js";
 import { tsObjToMs } from "../../utils/time.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
@@ -35,6 +36,7 @@ import {
     STRATEGY_REPORT_REASON_VALUES,
     STRATEGY_TAG_VALUES,
     ScenarioOutcomeCodec,
+    SettingFieldSpendCodec,
     StopModeCodec,
     StrategyOrderSideCodec,
     StrategyTagCodec,
@@ -155,6 +157,26 @@ export type RenameStrategyInput = v.InferInput<typeof RenameStrategyInputSchema>
 
 export const StrategyVersionInputSchema = v.strictObject({ versionId: VersionIdInputSchema });
 export type StrategyVersionInput = v.InferInput<typeof StrategyVersionInputSchema>;
+
+export const ExplainStrategyInputSchema = v.strictObject({
+    versionId: VersionIdInputSchema,
+    /**
+     * Values for the version's settings form, at most 64, each setting once. Settings left out
+     * take their default value, so omitting or passing an empty list explains the default settings.
+     */
+    settings: v.optional(
+        v.pipe(
+            v.array(SettingValueInputSchema),
+            v.maxLength(64, "At most 64 settings are allowed."),
+            v.check(
+                (items) => new Set(items.map((item) => item.name)).size === items.length,
+                "settings names must be distinct.",
+            ),
+        ),
+        [],
+    ),
+});
+export type ExplainStrategyInput = v.InferInput<typeof ExplainStrategyInputSchema>;
 
 export const StartBacktestInputSchema = v.strictObject({
     versionId: VersionIdInputSchema,
@@ -406,6 +428,16 @@ export const StopBotInputSchema = v.pipe(
 );
 export type StopBotInput = v.InferInput<typeof StopBotInputSchema>;
 
+export const ResumeBotInputSchema = v.strictObject({
+    botId: idInputSchema("botId"),
+    /**
+     * Client-chosen key making retries idempotent. Generated automatically when omitted; pass your
+     * own key to reuse it across retries.
+     */
+    idempotencyKey: v.optional(IdempotencyKeySchema, createMutationRequestId),
+});
+export type ResumeBotInput = v.InferInput<typeof ResumeBotInputSchema>;
+
 export const ReturnBotFundsInputSchema = v.strictObject({
     botId: idInputSchema("botId"),
     /**
@@ -546,6 +578,8 @@ const settingField = (f: Proto.SettingField) => ({
     defaultValue: f.defaultValue,
     minimum: f.minimum,
     maximum: f.maximum,
+    /** Whether the bot spends this quote amount (`"per_order"`, `"total"`, or `"unspecified"`). */
+    spend: enumLabel(SettingFieldSpendCodec.protoToOutput, f.spend),
 });
 export type StrategySettingField = ReturnType<typeof settingField>;
 
@@ -932,6 +966,10 @@ export function formatBacktest(b: Proto.Backtest) {
             NotBacktestableReasonCodec.protoToOutput,
             b.notBacktestableReason,
         ),
+        /** Resolved settings the backtest started with, in form order, canonical decimals. */
+        settings: settingValues(b.settings),
+        /** Resolved starting balances, one per asset, sorted by asset, canonical decimals. */
+        initialBalances: moneyList(b.initialBalances),
     };
 }
 export type StrategyBacktest = ReturnType<typeof formatBacktest>;
@@ -958,6 +996,10 @@ export function formatStrategyBacktestListItem(b: Proto.StrategyBacktest) {
         createdAt: ms(b.createdAt),
         /** Null until it finishes or fails. */
         finishedAt: ms(b.finishedAt),
+        /** Resolved settings the backtest started with, in form order, canonical decimals. */
+        settings: settingValues(b.settings),
+        /** Resolved starting balances, one per asset, sorted by asset, canonical decimals. */
+        initialBalances: moneyList(b.initialBalances),
     };
 }
 /** One backtest of a strategy's versions, as `listBacktests` shows it. */
@@ -977,6 +1019,10 @@ export function formatExplainStrategyResult(r: Proto.ExplainStrategyResponse) {
         backtestAbsentReason: r.backtestAbsentReason,
         warnings: r.warnings,
         limitations: r.limitations,
+        /** Effective settings explained, in form order, canonical decimals; empty if a setting has neither value nor default. */
+        effectiveSettings: settingValues(r.effectiveSettings),
+        /** Least quote funding the effective settings need, fees included; null when no setting is a spend. */
+        requiredFunding: money(r.requiredFunding),
     };
 }
 export type ExplainStrategyResult = ReturnType<typeof formatExplainStrategyResult>;
@@ -1003,6 +1049,8 @@ function deployProposalSummary(s: Proto.DeployProposalSummary | undefined) {
             NotBacktestableReasonCodec.protoToOutput,
             s.notBacktestableReason,
         ),
+        /** Least quote funding the proposal's settings need, fees included; null when no setting is a spend. */
+        requiredFunding: money(s.requiredFunding),
     };
 }
 
@@ -1150,6 +1198,11 @@ export function formatStopBotResult(r: Proto.StopBotResponse) {
 }
 export type StopStrategyBotResult = ReturnType<typeof formatStopBotResult>;
 
+export function formatResumeBotResult(r: Proto.ResumeBotResponse) {
+    if (!r.bot) throw new Error("ResumeBot response is missing its bot");
+    return formatBot(r.bot);
+}
+
 export function formatBotVersion(b: Proto.BotVersion) {
     return {
         versionId: b.versionId,
@@ -1164,6 +1217,21 @@ export function formatBotVersion(b: Proto.BotVersion) {
 }
 export type StrategyBotVersion = ReturnType<typeof formatBotVersion>;
 
+const formatBotDecisions = (decisions: readonly Proto.BotDecision[]) =>
+    decisions.map((d) => ({
+        /** When the event that woke the bot reached it. */
+        decidedAt: ms(d.decidedAt),
+        /** The handler the event woke, e.g. `on_timer`. */
+        event: d.event,
+        /** The orders it asked for, in the behaviour examples' shape; empty when it did nothing. */
+        orders: d.orders as JsonObject[],
+        /** Its log lines from the call, oldest first: at most 20, shortened ones ending with `…`. */
+        logs: d.logs,
+    }));
+
+const formatBotErrors = (errors: readonly Proto.BotError[]) =>
+    errors.map((e) => ({ time: ms(e.time), event: e.event, message: e.message }));
+
 export function formatBotDetails(r: Proto.GetBotResponse) {
     if (!r.bot) throw new Error("GetBot response is missing its bot");
     return {
@@ -1171,21 +1239,35 @@ export function formatBotDetails(r: Proto.GetBotResponse) {
         moneyCard: moneyCard(r.moneyCard),
         settings: settingValues(r.settings),
         /** Its last decisions, newest first, from its current run: at most 20. */
-        decisions: r.decisions.map((d) => ({
-            /** When the event that woke the bot reached it. */
-            decidedAt: ms(d.decidedAt),
-            /** The handler the event woke, e.g. `on_timer`. */
-            event: d.event,
-            /** The orders it asked for, in the behaviour examples' shape; empty when it did nothing. */
-            orders: d.orders as JsonObject[],
-            /** Its log lines from the call, oldest first: at most 20, shortened ones ending with `…`. */
-            logs: d.logs,
-        })),
+        decisions: formatBotDecisions(r.decisions),
         /** Its last errors, newest first, from its current run: at most 20. */
-        errors: r.errors.map((e) => ({ time: ms(e.time), event: e.event, message: e.message })),
+        errors: formatBotErrors(r.errors),
+        /**
+         * Monotonic version of the bot, a decimal string; grows with each change (decisions and
+         * errors included) and never repeats. Compare with `isStrategyBotNewer`.
+         */
+        version: r.version.toString(),
     };
 }
 export type StrategyBotDetails = ReturnType<typeof formatBotDetails>;
+
+/** Formats a `strategies.v1.BotUpdate` message from a bot's private channel. */
+export function formatBotUpdate(u: Proto.BotUpdate) {
+    if (!u.bot) throw new Error("BotUpdate is missing its bot");
+    return {
+        bot: formatBot(u.bot),
+        /** Its last decisions, newest first, from its current run: at most 20, without logs. */
+        decisions: formatBotDecisions(u.decisions),
+        /** Its last errors, newest first, from its current run: at most 20. */
+        errors: formatBotErrors(u.errors),
+        /**
+         * Monotonic version of the bot, a decimal string; keep the copy with the highest version
+         * (`isStrategyBotNewer`) across `getBot` and `BotUpdate`.
+         */
+        version: u.version.toString(),
+    };
+}
+export type StrategyBotUpdate = ReturnType<typeof formatBotUpdate>;
 
 export function formatBotLogEntry(e: Proto.BotLogEntry) {
     return {

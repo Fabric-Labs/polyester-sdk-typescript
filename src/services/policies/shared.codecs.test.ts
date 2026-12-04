@@ -61,6 +61,7 @@ const policyActionCases = [
     [Proto.PolicyAction.STOP_STRATEGIES, "stop-strategies"],
     [Proto.PolicyAction.FORK_STRATEGIES, "fork-strategies"],
     [Proto.PolicyAction.RETURN_STRATEGY_BOT_FUNDS, "return-strategy-bot-funds"],
+    [Proto.PolicyAction.RESUME_STRATEGY_BOTS, "resume-strategy-bots"],
 ] as const;
 
 describe("PolicyMarketScopeCodec", () => {

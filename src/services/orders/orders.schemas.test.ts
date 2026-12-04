@@ -723,30 +723,33 @@ describe("NewOrderInputSchema", () => {
 
         expect(peg({ reference: "best_bid" })).toMatchObject({
             execution: { case: "limitGtc", value: { priceTicks: 100_250_000_000n } },
-            peg: { reference: ProtoWrite.PegReference.BEST_BID, offsetTicks: 0n },
+            peg: { reference: ProtoWrite.PegReference.BEST_BID, offsetIncrements: 0n },
         });
-        expect(peg({ reference: "best_ask", offsetTicks: -3 }).peg).toMatchObject({
+        expect(peg({ reference: "best_ask", offsetIncrements: -3 }).peg).toMatchObject({
             reference: ProtoWrite.PegReference.BEST_ASK,
-            offsetTicks: -3n,
+            offsetIncrements: -3n,
         });
         expect(
-            peg({ reference: "best_bid", offsetTicks: -PROTOBUF_INT64_MAX - 1n }).peg,
+            peg({ reference: "best_bid", offsetIncrements: -PROTOBUF_INT64_MAX - 1n }).peg,
         ).toMatchObject({
-            offsetTicks: -9_223_372_036_854_775_808n,
+            offsetIncrements: -9_223_372_036_854_775_808n,
         });
-        expect(peg({ reference: "best_bid", offsetTicks: PROTOBUF_INT64_MAX }).peg).toMatchObject({
-            offsetTicks: PROTOBUF_INT64_MAX,
+        expect(
+            peg({ reference: "best_bid", offsetIncrements: PROTOBUF_INT64_MAX }).peg,
+        ).toMatchObject({
+            offsetIncrements: PROTOBUF_INT64_MAX,
         });
         expect(v.parse(schema, buy).order.peg).toBeUndefined();
 
-        expect(() => peg({ reference: "best_bid", offsetTicks: PROTOBUF_INT64_MAX + 1n })).toThrow(
-            "peg.offsetTicks must fit a signed 64-bit integer",
-        );
-        expect(() => peg({ reference: "best_bid", offsetTicks: -PROTOBUF_INT64_MAX - 2n })).toThrow(
-            "peg.offsetTicks must fit a signed 64-bit integer",
-        );
-        expect(() => peg({ reference: "best_bid", offsetTicks: 1.5 })).toThrow();
-        expect(() => peg({ reference: "best_bid", offsetTicks: 2 ** 53 })).toThrow();
+        expect(() =>
+            peg({ reference: "best_bid", offsetIncrements: PROTOBUF_INT64_MAX + 1n }),
+        ).toThrow("peg.offsetIncrements must fit a signed 64-bit integer");
+        expect(() =>
+            peg({ reference: "best_bid", offsetIncrements: -PROTOBUF_INT64_MAX - 2n }),
+        ).toThrow("peg.offsetIncrements must fit a signed 64-bit integer");
+        expect(() => peg({ reference: "best_bid", offsetIncrements: 1.5 })).toThrow();
+        expect(() => peg({ reference: "best_bid", offsetIncrements: 2 ** 53 })).toThrow();
+        expect(() => peg({ reference: "best_bid", offsetTicks: -1 })).toThrow();
         expect(() => peg({ reference: "BEST_BID" })).toThrow();
         expect(() => peg({})).toThrow();
     });

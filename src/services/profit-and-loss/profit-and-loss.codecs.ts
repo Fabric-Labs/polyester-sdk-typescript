@@ -20,6 +20,8 @@ export const PROFIT_AND_LOSS_NOTICE_VALUES = [
     "equity_unavailable",
     "flow_unvalued",
     "sharpe_insufficient_days",
+    "closed_trade_coverage_unavailable",
+    "closed_trades_pending_publication",
 ] as const;
 /** What a reply's figures leave out. A figure that needs a missing price is null, never `"0"`. */
 export type ProfitAndLossNotice = (typeof PROFIT_AND_LOSS_NOTICE_VALUES)[number];
@@ -53,5 +55,9 @@ export const ProfitAndLossNoticeCodec = {
         [Proto.ProfitAndLossNotice.EQUITY_UNAVAILABLE]: "equity_unavailable",
         [Proto.ProfitAndLossNotice.FLOW_UNVALUED]: "flow_unvalued",
         [Proto.ProfitAndLossNotice.SHARPE_INSUFFICIENT_DAYS]: "sharpe_insufficient_days",
+        [Proto.ProfitAndLossNotice.CLOSED_TRADE_COVERAGE_UNAVAILABLE]:
+            "closed_trade_coverage_unavailable",
+        [Proto.ProfitAndLossNotice.CLOSED_TRADES_PENDING_PUBLICATION]:
+            "closed_trades_pending_publication",
     } satisfies ProtoToOutput<Proto.ProfitAndLossNotice, ProfitAndLossNotice>,
 } as const;

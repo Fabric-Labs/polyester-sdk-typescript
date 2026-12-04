@@ -132,6 +132,33 @@ describe("NotificationsService", () => {
         });
     });
 
+    it("decodes CANCEL_SWAP on a Telegram approval notice", async () => {
+        const { service } = serviceWith({
+            notification: rawNotification({
+                type: Proto.NotificationType.TELEGRAM_APPROVAL,
+                category: Proto.NotificationCategory.SECURITY,
+                detail: {
+                    case: "telegramApproval",
+                    value: {
+                        approvalId: 10n,
+                        action: Proto.TelegramApprovalAction.CANCEL_SWAP,
+                        accountId: 12n,
+                        summary: "Cancel swap",
+                        parameters: [],
+                        approvedAt: ts(1_700_000_050),
+                    },
+                },
+            }),
+        });
+
+        await expect(service.get({ notificationId: formatId(501n) })).resolves.toMatchObject({
+            detail: {
+                type: "telegram_approval",
+                action: "cancel_swap",
+            },
+        });
+    });
+
     it("formats a broker allowlist notice with public IDs and an exact chain ID", async () => {
         const { service } = serviceWith({
             notification: rawNotification({

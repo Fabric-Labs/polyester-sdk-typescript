@@ -106,6 +106,7 @@ try {
     SWAP_TWAP_MIN_SLICE_INTERVAL_MS,
     ValidationError,
     computeInternalTransferBatchRequestHash,
+    isStrategyBotNewer,
     isSwapNewer,
     parseChangelogArtworkDocument,
     parseChangelogArtworkSeed,
@@ -551,15 +552,40 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").StrategyEquityPoint[] | undefined>(
         communityStrategy.backtest?.sparkline,
     );
+    expectType<import("@polyester/sdk").StrategyBot>(
+        await client.strategies.resumeBot({
+            botId: "1",
+            idempotencyKey: "resume-1",
+        } satisfies import("@polyester/sdk").ResumeBotInput),
+    );
+    const explainedWithSettings = await client.strategies.explain({
+        versionId: "sha256:1",
+        settings: [{ name: "order_size", value: "50" }],
+    } satisfies import("@polyester/sdk").ExplainStrategyInput);
+    expectType<import("@polyester/sdk").StrategyMoney | null>(
+        explainedWithSettings.requiredFunding,
+    );
+    expectType<import("@polyester/sdk").StrategySettingSpend | "unspecified" | undefined>(
+        explainedWithSettings.settings[0]?.spend,
+    );
+    expectType<boolean>(
+        isStrategyBotNewer(
+            { bot: { botId: "1" }, version: "2" },
+            { bot: { botId: "1" }, version: "1" },
+        ),
+    );
     expectType<import("@polyester/sdk").StrategyBotPauseReason>("unconfirmed_trigger");
     expectType<import("@polyester/sdk").StrategyBotPauseReason>("replaced_order_untracked");
-    expectType<import("@polyester/sdk").StrategyNotBacktestableReason>("places_triggers");
+    expectType<import("@polyester/sdk").StrategyBotPauseReason>("order_update_unreadable");
+    expectType<import("@polyester/sdk").StrategyBotPauseReason>("start_failed");
+    expectType<import("@polyester/sdk").StrategyNotBacktestableReason>("reads_volume");
     expectType<import("@polyester/sdk").StrategyBotStrategyRef | null>(stoppedBot.bot.strategy);
     expectType<import("@polyester/sdk").StrategyReportReason>("copied_without_credit");
     const strategiesDetail: Extract<PolyesterErrorDetail, { service: "strategies" }> = {
         service: "strategies",
-        code: "INSUFFICIENT_FUNDS",
+        code: "FUNDING_BELOW_SPEND",
         shortfall: [{ asset: "USDT", amount: "1" }],
+        requiredFunding: { asset: "USDT", amount: "200" },
         revisionConflict: { revision: "2", headVersionId: "sha256:1" },
         listingCap: { listingCap: 20, listings: 20 },
     };
@@ -758,11 +784,34 @@ async function verifyServiceInference(): Promise<void> {
             endTime: 86_400_000,
         } satisfies import("@polyester/sdk").ListDailyProfitAndLossInput),
     );
+    const tradingStats = await client.profitAndLoss.getTradingStatistics({
+        window: "lifetime",
+    } satisfies import("@polyester/sdk").GetTradingStatisticsInput);
+    expectType<import("@polyester/sdk").TradingStatistics>(tradingStats);
+    expectType<string | null>(tradingStats.closedTradeCount);
+    expectType<number>(tradingStats.sharpeDays);
     expectType<import("@polyester/sdk").TradingStatistics>(
         await client.profitAndLoss.getTradingStatistics({
-            window: "lifetime",
+            range: {
+                startTime: 0,
+                endTime: 86_400_000,
+            } satisfies import("@polyester/sdk").TradingStatisticsRangeInput,
         } satisfies import("@polyester/sdk").GetTradingStatisticsInput),
     );
+    expectType<import("@polyester/sdk").ProfitAndLossNotice>("closed_trade_coverage_unavailable");
+    expectType<import("@polyester/sdk").ProfitAndLossNotice>("closed_trades_pending_publication");
+    expectType<import("@polyester/sdk").TransferCodeValue>("lending_borrow");
+    expectType<import("@polyester/sdk").TransferCodeValue>("lending_takeover_collateral");
+    expectType<import("@polyester/sdk").TelegramApprovalAction>("cancel_swap");
+    expectType<import("@polyester/sdk").PolicyAction>("resume-strategy-bots");
+    const peggedOrderInput: import("@polyester/sdk").NewOrderInput = {
+        symbolId: 1,
+        side: "buy",
+        qty: "0.5",
+        execution: { type: "limit_gtc", price: "100" },
+        peg: { reference: "best_bid", offsetIncrements: -1 },
+    };
+    expectType<import("@polyester/sdk").NewOrderInput>(peggedOrderInput);
     expectType<import("@polyester/sdk").ZipperRouteStatus | undefined>(
         ({} as import("@polyester/sdk").ZipperAssetChainVariant).depositStatus,
     );

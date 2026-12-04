@@ -327,7 +327,7 @@ export class TradingWithdrawsService {
     }
 
     /**
-     * Moves up to 10 amounts from one Trading account to Funding accounts with one wallet
+     * Moves up to 100 amounts from one Trading account to Funding accounts with one wallet
      * signature and one MFA check. All legs are accepted or none, and an accepted batch is paid
      * as one or refunded in full. When every leg goes to the caller's own accounts, an
      * MFA-elevated session is enough; any other leg needs a fresh `stepUpToken`. Wallet signers

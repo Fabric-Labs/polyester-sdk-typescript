@@ -29,6 +29,7 @@ export const TELEGRAM_APPROVAL_ACTION_VALUES = [
     "resume_trigger",
     "swap",
     "convert_dust",
+    "cancel_swap",
 ] as const;
 /** What an approval from the linked Telegram account approved. */
 export type TelegramApprovalAction = (typeof TELEGRAM_APPROVAL_ACTION_VALUES)[number];
@@ -99,6 +100,7 @@ export const TelegramApprovalActionCodec = {
         [Proto.TelegramApprovalAction.RESUME_TRIGGER]: "resume_trigger",
         [Proto.TelegramApprovalAction.SWAP]: "swap",
         [Proto.TelegramApprovalAction.CONVERT_DUST]: "convert_dust",
+        [Proto.TelegramApprovalAction.CANCEL_SWAP]: "cancel_swap",
     } satisfies ProtoToOutput<Proto.TelegramApprovalAction, TelegramApprovalAction>,
 } as const;
 

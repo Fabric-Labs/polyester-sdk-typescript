@@ -40,7 +40,10 @@ import { ErrorDetailSchema as AssistantErrorDetailSchema } from "../gen/ai/v1/as
 import { ErrorDetailSchema as PriceAlertErrorDetailSchema } from "../gen/alerts/v1/price_alerts_pb.js";
 import { ErrorDetailSchema as NotificationErrorDetailSchema } from "../gen/notifications/v1/notifications_pb.js";
 import { ErrorDetailSchema as SwapErrorDetailSchema } from "../gen/swap/v1/swap_pb.js";
-import { ErrorDetailSchema as StrategiesErrorDetailSchema } from "../gen/strategies/v1/strategies_pb.js";
+import {
+    ErrorCode as StrategiesErrorCode,
+    ErrorDetailSchema as StrategiesErrorDetailSchema,
+} from "../gen/strategies/v1/strategies_pb.js";
 import {
     RequestErrorCode,
     RequestErrorDetailSchema,
@@ -408,6 +411,25 @@ describe("parseConnectErrorDetail", () => {
                 ]),
             ),
         ).toEqual({ service: "withdraw", code: "AMOUNT_BELOW_MINIMUM" });
+        expect(
+            parseConnectErrorDetail(
+                error([
+                    {
+                        desc: StrategiesErrorDetailSchema,
+                        value: create(StrategiesErrorDetailSchema, {
+                            code: StrategiesErrorCode.FUNDING_BELOW_SPEND,
+                            fieldPath: "funding[0].amount",
+                            requiredFunding: { asset: "USDT", amount: "250.5" },
+                        }),
+                    },
+                ]),
+            ),
+        ).toEqual({
+            service: "strategies",
+            code: "FUNDING_BELOW_SPEND",
+            fieldPath: "funding[0].amount",
+            requiredFunding: { asset: "USDT", amount: "250.5" },
+        });
         expect(
             parseConnectErrorDetail(
                 error([
