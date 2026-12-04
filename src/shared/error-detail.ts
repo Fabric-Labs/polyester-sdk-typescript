@@ -126,7 +126,7 @@ export type PolyesterErrorDetail =
     | {
           service: "strategies";
           code: NamedCode<typeof StrategiesErrorCode>;
-          /** Request field the error is about, e.g. `settings[0].value`; with `SETTINGS_INVALID`, `FUNDING_INVALID` and `MANIFEST_TOO_LARGE`. */
+          /** Request field the error is about, e.g. `settings[0].value`; with `SETTINGS_INVALID`, `FUNDING_INVALID`, `FUNDING_BELOW_SPEND` and `MANIFEST_TOO_LARGE`. */
           fieldPath?: string;
           /**
            * Epoch ms when the same request may succeed; with `SCENARIO_RUN_LIMIT_REACHED`, and with
@@ -174,6 +174,8 @@ export type PolyesterErrorDetail =
           };
           /** Why the bot cannot be backtested; with `NOT_BACKTESTABLE`. */
           notBacktestableReason?: StrategyNotBacktestableReason | "unspecified";
+          /** Least funding of the quote asset the settings need, fees included; with `FUNDING_BELOW_SPEND`. */
+          requiredFunding?: { asset: string; amount: string };
       }
     /** A request over the API's size limit; `limitBytes` is the limit it exceeded. */
     | { service: "request"; code: "REQUEST_TOO_LARGE"; limitBytes: number }

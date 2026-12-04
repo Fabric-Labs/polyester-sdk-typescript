@@ -5,6 +5,7 @@ import * as v from "valibot";
 import { parse } from "../../shared/validation.js";
 import { type ApiKey, ApiKeySchema } from "../api-keys/index.js";
 import { formatId } from "../../utils/base58-id.js";
+import { formatRestAccountId } from "../../shared/rest-account-id.js";
 import {
     toConnectCallOptions,
     type PolyesterMutationOptions,
@@ -369,7 +370,7 @@ export class SubaccountsService {
      */
     subscribe(input: SubscribeSubaccountsInput) {
         const scope = input.delegated ? "delegated:" : "";
-        const channel = `private:auth:subaccounts:${scope}${input.accountId}:proto`;
+        const channel = `private:auth:subaccounts:${scope}${formatRestAccountId(input.accountId)}:proto`;
 
         return this.#realtime.connectProtoChannel({
             channel,
@@ -388,7 +389,7 @@ export class SubaccountsService {
      * Subscribes to private API key updates for an account through the subaccount realtime channel helper.
      */
     subscribeApiKeys(input: SubscribeApiKeysInput) {
-        const channel = `private:auth:api-keys:${input.accountId}:proto`;
+        const channel = `private:auth:api-keys:${formatRestAccountId(input.accountId)}:proto`;
 
         return this.#realtime.connectProtoChannel({
             channel,

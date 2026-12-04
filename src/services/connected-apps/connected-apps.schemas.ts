@@ -48,9 +48,9 @@ export const AppConnectionRequestSchema = v.pipe(
     }),
     v.transform((request) => ({
         client: request.client,
-        /** OAuth scopes the app asks for, e.g. `"account:read"`. */
+        /** OAuth scopes the app asks for, e.g. `"account:read"`, `"strategies:manage"`, or `"orders:trade"`. */
         scopes: request.scopes,
-        /** Absolute URL of the server the app will use the account through. */
+        /** Absolute URL the app requests access to (`/mcp` or `/mcp/trade`). */
         resource: request.resource,
         /** Host the app receives the answer on, with its port when named. */
         redirectHost: request.redirectHost,

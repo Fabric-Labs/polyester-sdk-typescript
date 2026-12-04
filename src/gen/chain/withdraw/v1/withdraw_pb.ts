@@ -317,7 +317,7 @@ export const TradingToFundingBatchLegSchema: GenMessage<TradingToFundingBatchLeg
   messageDesc(file_chain_withdraw_v1_withdraw, 6);
 
 /**
- * CreateWalletTradingToFundingBatchRequest moves up to 10 amounts from one
+ * CreateWalletTradingToFundingBatchRequest moves up to 100 amounts from one
  * Trading account to Funding accounts, authorized by one wallet personal_sign
  * signature over the whole batch. The legs move together or not at all.
  *
@@ -360,7 +360,7 @@ export const TradingToFundingBatchLegSchema: GenMessage<TradingToFundingBatchLeg
  */
 export type CreateWalletTradingToFundingBatchRequest = Message<"chain.withdraw.v1.CreateWalletTradingToFundingBatchRequest"> & {
   /**
-   * Moves to make, in order. 1 to 10 legs. Legs may repeat an asset or a
+   * Moves to make, in order. 1 to 100 legs. Legs may repeat an asset or a
    * destination.
    *
    * @generated from field: repeated chain.withdraw.v1.TradingToFundingBatchLeg legs = 1;
@@ -1351,7 +1351,7 @@ export const WithdrawService: GenService<{
     output: typeof CreateWalletTradingWithdrawResponseSchema;
   },
   /**
-   * Move up to 10 amounts from one Trading account to Funding accounts with
+   * Move up to 100 amounts from one Trading account to Funding accounts with
    * one wallet signature and one MFA check. All legs are accepted or none:
    * a leg refused for any reason, for example insufficient funds, refuses the
    * whole batch, and nothing moves. An accepted batch is paid as one, and if

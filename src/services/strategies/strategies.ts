@@ -16,6 +16,7 @@ import {
     CreateStrategyInputSchema,
     DeployBotInputSchema,
     DeployProposalInputSchema,
+    ExplainStrategyInputSchema,
     BotFundsReturnIdInputSchema,
     ForkStrategyInputSchema,
     GetStrategyReferenceInputSchema,
@@ -33,6 +34,7 @@ import {
     PublishStrategyVersionInputSchema,
     RenameStrategyInputSchema,
     ReportCommunityStrategyInputSchema,
+    ResumeBotInputSchema,
     ReturnBotFundsInputSchema,
     SaveDraftVersionInputSchema,
     SaveStrategyNotesInputSchema,
@@ -56,6 +58,7 @@ import {
     formatForkStrategyResult,
     formatProposeDeployResult,
     formatRenameStrategyResult,
+    formatResumeBotResult,
     formatRunScenariosResult,
     formatSaveDraftVersionResult,
     formatStartBacktestResult,
@@ -73,6 +76,7 @@ import {
     type CreateStrategyInput,
     type CreateStrategyResult,
     type DeployBotInput,
+    type ExplainStrategyInput,
     type ExplainStrategyResult,
     type ForkStrategyInput,
     type ForkStrategyResult,
@@ -100,6 +104,7 @@ import {
     type PublishStrategyVersionInput,
     type RenameStrategyInput,
     type ReportCommunityStrategyInput,
+    type ResumeBotInput,
     type ReturnBotFundsInput,
     type RunStrategyScenariosResult,
     type SaveDraftVersionInput,
@@ -112,6 +117,7 @@ import {
     type Strategy,
     type StrategyBacktest,
     type StrategyBacktestInput,
+    type StrategyBot,
     type StrategyBotDetails,
     type StrategyBotFundsReturn,
     type StrategyBotFundsReturnInput,
@@ -133,15 +139,15 @@ import {
 /**
  * Writes, tests, proposes and deploys trading bots of the caller's main account: save drafts of a
  * strategy as immutable versions, run their behaviour examples, backtest them, record a deploy
- * proposal, deploy it from the user's own MFA-elevated session with a wallet signature, and stop
- * bots, then return a stopped bot's funds to the main account. Publishes a strategy's version as its
- * community listing, and browses, forks and reports the public listings. API keys need
- * `read-strategies`, `draft-strategies`, `propose-strategy-deploy`, `stop-strategies`,
- * `fork-strategies` or `return-strategy-bot-funds`, and a key scoped to a subaccount is refused
- * (`PermissionError`); `deployBot` requires the user's own MFA-elevated session, and
- * `publishVersion`, `unpublish` and `reportCommunity` the user's own session: they refuse API keys
- * and connected-app sessions. `getReference`, `listTemplates`,
- * `listCommunity` and `getCommunity` need no credentials. Errors carry a `strategies` detail; a
+ * proposal, deploy it from the user's own MFA-elevated session with a wallet signature, stop or
+ * resume bots, and return a stopped bot's funds to the main account. Publishes a strategy's
+ * version as its community listing, and browses, forks and reports the public listings. API keys
+ * need `read-strategies`, `draft-strategies`, `propose-strategy-deploy`, `stop-strategies`,
+ * `resume-strategy-bots`, `fork-strategies` or `return-strategy-bot-funds`, and a key scoped to a
+ * subaccount is refused (`PermissionError`); `deployBot` requires the user's own MFA-elevated
+ * session, and `publishVersion`, `unpublish` and `reportCommunity` the user's own session: they
+ * refuse API keys and connected-app sessions. `getReference`, `listTemplates`, `listCommunity` and
+ * `getCommunity` need no credentials. Errors carry a `strategies` detail; a
  * `ServiceUnavailableError` is safe to retry unchanged.
  */
 export class StrategiesService {
@@ -435,14 +441,15 @@ export class StrategiesService {
     }
 
     /**
-     * The review summary of a version: what a user approves when deploying it. Needs
-     * `read-strategies`.
+     * The review summary of a version with the given `settings` (or default settings when omitted):
+     * what a user approves when deploying it, its effective settings, required quote funding, and
+     * the matching backtest a proposal of those settings attaches. Needs `read-strategies`.
      */
     async explain(
-        input: StrategyVersionInput,
+        input: ExplainStrategyInput,
         options?: PolyesterRequestOptions,
     ): Promise<ExplainStrategyResult> {
-        const request = parse(StrategyVersionInputSchema, input);
+        const request = parse(ExplainStrategyInputSchema, input);
         const res = await this.#client.explainStrategy(request, toConnectCallOptions(options));
         return formatExplainStrategyResult(res);
     }
@@ -589,16 +596,33 @@ export class StrategiesService {
     }
 
     /**
-     * Returns every spendable balance of a stopped bot's subaccount to the caller's main account,
-     * its only destination; poll `getBotFundsReturn` (or `getLatestBotFundsReturn`) while
-     * `processing`. It never takes what open orders hold (`held`), returning it as they fill or
-     * end. A bot that may still trade throws `PreconditionFailedError` (`BOT_NOT_STOPPED`), as
-     * does a subaccount with nothing to return (`NOTHING_TO_RETURN`); shortly after a bot reads
-     * `stopped`, while its access is still being ended, an API-key call can still get
-     * `BOT_NOT_STOPPED` — retry with the same key and `idempotencyKey` after a short backoff.
-     * Reusing `idempotencyKey` for another bot throws `AlreadyExistsError`; a
-     * `ServiceUnavailableError` is safe to retry with the same key. The owner's own session or a
-     * root-scoped API key with `return-strategy-bot-funds`.
+     * Resumes a `paused` bot with its state, orders and price levels as they stood when it paused,
+     * on the version, limits and funds approved at deploy. Generates `idempotencyKey` when omitted;
+     * pass your own key to reuse it across retries. The bot reads `paused` until its resumption is
+     * reported, then `running`. Throws `PreconditionFailedError` with `BOT_NOT_PAUSED` while the
+     * bot is deploying or running (including a pause not yet reported), `BOT_ALREADY_STOPPING`
+     * while stopping, or `BOT_NOT_RUNNING` once stopped; reusing `idempotencyKey` for another
+     * request throws `AlreadyExistsError`. Owner's own session or a main-account API key with
+     * `resume-strategy-bots` (connected-app sessions are refused). Takes no MFA.
+     */
+    async resumeBot(
+        input: ResumeBotInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<StrategyBot> {
+        const request = parse(ResumeBotInputSchema, input);
+        const res = await this.#client.resumeBot(request, toConnectCallOptions(options));
+        return formatResumeBotResult(res);
+    }
+
+    /**
+     * Records a return of every spendable balance of a stopped bot's subaccount to the caller's
+     * main account, its only destination. Returns the processing receipt immediately (replaying
+     * `idempotencyKey` returns the same receipt even after completion); poll `getBotFundsReturn`
+     * by `returnId` until `completed` or `nothing_moved`. It never takes what open orders hold
+     * (`held`), returning it as they fill or end. A bot that may still trade throws
+     * `PreconditionFailedError` (`BOT_NOT_STOPPED`). Reusing `idempotencyKey` for another bot
+     * throws `AlreadyExistsError`; a `ServiceUnavailableError` is safe to retry with the same key.
+     * The owner's own session or a root-scoped API key with `return-strategy-bot-funds`.
      */
     async returnBotFunds(
         input: ReturnBotFundsInput,
@@ -625,9 +649,10 @@ export class StrategiesService {
     }
 
     /**
-     * Reads a bot's latest funds return (the one requested last) by `botId`, such as to restore
-     * its status after a page reload. Throws `ResourceNotFoundError` when the bot has no return.
-     * Needs `read-strategies`.
+     * Reads a bot's latest funds return that has started (the one requested last) by `botId`, such
+     * as to restore its status after a page reload. A return that hasn't started yet or ended with
+     * nothing to return before starting is skipped: read it by `returnId` with `getBotFundsReturn`.
+     * Throws `ResourceNotFoundError` when the bot has no started return. Needs `read-strategies`.
      */
     async getLatestBotFundsReturn(
         input: StrategyBotInput,

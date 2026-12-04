@@ -57,6 +57,7 @@ export {
     SWAP_TWAP_MIN_SLICE_INTERVAL_MS,
 } from "./services/swap/swap.constants.js";
 export { isSwapNewer } from "./services/swap/swap-version.js";
+export { isStrategyBotNewer } from "./services/strategies/bot-version.js";
 export { computeInternalTransferBatchRequestHash } from "./services/internal-transfers/batch-request-hash.js";
 export {
     AUTO_WITHDRAW_CONVERSION_TWAP_DEFAULT_DURATION_MS,
@@ -211,6 +212,8 @@ export {
 // For callers holding `ledger.read.v1.AssetBalance` messages from other APIs. Its
 // module already sits in the root graph through PolyesterClient's balances service.
 export { formatLedgerBalance } from "./services/balances/balances.schemas.js";
+// For callers subscribing directly to `private:strategies:bot:acc_<subaccountId>:proto`.
+export { formatBotUpdate } from "./services/strategies/strategies.schemas.js";
 export {
     compareUnsignedIntegerStrings,
     shouldApplyReconciliationUpdate,

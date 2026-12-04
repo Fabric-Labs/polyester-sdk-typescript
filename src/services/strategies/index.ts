@@ -1,4 +1,6 @@
 export { StrategiesService } from "./strategies.js";
+export { isStrategyBotNewer } from "./bot-version.js";
+export { formatBotUpdate } from "./strategies.schemas.js";
 export {
     STRATEGY_BACKTEST_STATUS_VALUES,
     STRATEGY_BOT_FUNDS_RETURN_STATUS_VALUES,
@@ -15,6 +17,7 @@ export {
     STRATEGY_REPORT_REASON_VALUES,
     STRATEGY_REVISION_SAVED_BY_VALUES,
     STRATEGY_SCENARIO_OUTCOME_VALUES,
+    STRATEGY_SETTING_SPEND_VALUES,
     STRATEGY_TAG_VALUES,
 } from "./strategies.codecs.js";
 export type * from "./strategies.types.js";

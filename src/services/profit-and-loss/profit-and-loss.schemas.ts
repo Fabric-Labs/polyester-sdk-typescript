@@ -1,11 +1,13 @@
+import { create, type MessageInitShape } from "@bufbuild/protobuf";
 import * as v from "valibot";
+import * as Proto from "../../gen/pnl/v1/pnl_pb.js";
 import {
     AccountScopeInputEntries,
     accountScopeToSubaccountId,
 } from "../../shared/account-scope.js";
 import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import { BigIntStringSchema, TimestampMsSchema } from "../../shared/schemas.js";
-import { PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
+import { PROTOBUF_TIMESTAMP_MAX_MS, PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import { SymbolIdInputSchema } from "../shared.js";
 import {
@@ -16,38 +18,112 @@ import {
     ProfitAndLossWindowCodec,
 } from "./profit-and-loss.codecs.js";
 
-const PeriodInputEntries = {
+const UTC_DAY_MS = 86_400_000;
+
+const SharedPeriodFilterEntries = {
     /**
      * Defaults to the active subaccount. With none, or with `"main"`, a session or main-account
      * API key reads the main account together with every subaccount it owns; a subaccount API
      * key reads its own subaccount.
      */
     ...AccountScopeInputEntries,
-    window: v.picklist(PROFIT_AND_LOSS_WINDOW_VALUES),
     /** Only this product; omit for every product. */
     product: v.optional(v.picklist(PROFIT_AND_LOSS_PRODUCT_VALUES)),
     /** Only this market; omit for every market. */
     symbolId: v.optional(SymbolIdInputSchema),
 };
 
-function periodInputSchema() {
-    return v.pipe(
-        v.strictObject(PeriodInputEntries),
-        v.transform(({ account, window, product, ...input }) => ({
-            ...input,
-            subaccountId: accountScopeToSubaccountId(account),
-            window: ProfitAndLossWindowCodec.inputToProto[window],
-            product: product && ProfitAndLossProductCodec.inputToProto[product],
-        })),
-    );
-}
-
 /** `symbolId` filters `markets` only; totals and holdings cover every market. */
-export const GetProfitAndLossInputSchema = periodInputSchema();
+export const GetProfitAndLossInputSchema = v.pipe(
+    v.strictObject({
+        ...SharedPeriodFilterEntries,
+        window: v.picklist(PROFIT_AND_LOSS_WINDOW_VALUES),
+    }),
+    v.transform(
+        ({ account, window, product, ...input }) =>
+            ({
+                ...input,
+                subaccountId: accountScopeToSubaccountId(account),
+                window: ProfitAndLossWindowCodec.inputToProto[window],
+                product: product && ProfitAndLossProductCodec.inputToProto[product],
+            }) satisfies MessageInitShape<typeof Proto.GetProfitAndLossRequestSchema>,
+    ),
+);
 export type GetProfitAndLossInput = v.InferInput<typeof GetProfitAndLossInputSchema>;
 
+const UtcMidnightMsInputSchema = (fieldName: string) =>
+    v.pipe(
+        v.number(),
+        v.safeInteger(),
+        v.minValue(0, `${fieldName} must be >= 0`),
+        v.maxValue(PROTOBUF_TIMESTAMP_MAX_MS, `${fieldName} exceeds the protobuf Timestamp range`),
+        v.check((value) => value % UTC_DAY_MS === 0, `${fieldName} must be at 00:00 UTC`),
+    );
+
+/** Explicit UTC day interval for `profitAndLoss.getTradingStatistics`. */
+export const TradingStatisticsRangeInputSchema = v.pipe(
+    v.strictObject({
+        /** First UTC day, inclusive, at 00:00 UTC, in epoch milliseconds. Must be today or earlier. */
+        startTime: UtcMidnightMsInputSchema("range.startTime"),
+        /**
+         * First UTC day to leave out, at 00:00 UTC and after `startTime`, in epoch milliseconds.
+         * Omit to include the latest published day.
+         */
+        endTime: v.optional(UtcMidnightMsInputSchema("range.endTime")),
+    }),
+    v.check(
+        (range) => range.endTime === undefined || range.endTime > range.startTime,
+        "range.endTime must be after range.startTime",
+    ),
+);
+export type TradingStatisticsRangeInput = v.InferInput<typeof TradingStatisticsRangeInputSchema>;
+
 /** The return figures cover the whole account, whatever `product` and `symbolId` select. */
-export const GetTradingStatisticsInputSchema = periodInputSchema();
+export const GetTradingStatisticsInputSchema = v.union([
+    v.pipe(
+        v.strictObject({
+            ...SharedPeriodFilterEntries,
+            window: v.picklist(PROFIT_AND_LOSS_WINDOW_VALUES),
+            range: v.optional(v.undefined()),
+        }),
+        v.transform(
+            ({ account, window, product, range: _range, ...input }) =>
+                ({
+                    ...input,
+                    subaccountId: accountScopeToSubaccountId(account),
+                    period: {
+                        case: "window" as const,
+                        value: ProfitAndLossWindowCodec.inputToProto[window],
+                    },
+                    product: product && ProfitAndLossProductCodec.inputToProto[product],
+                }) satisfies MessageInitShape<typeof Proto.GetTradingStatisticsRequestSchema>,
+        ),
+    ),
+    v.pipe(
+        v.strictObject({
+            ...SharedPeriodFilterEntries,
+            range: TradingStatisticsRangeInputSchema,
+            window: v.optional(v.undefined()),
+        }),
+        v.transform(
+            ({ account, range, product, window: _window, ...input }) =>
+                ({
+                    ...input,
+                    subaccountId: accountScopeToSubaccountId(account),
+                    period: {
+                        case: "range" as const,
+                        value: create(Proto.TradingStatisticsRangeSchema, {
+                            startTime: msToTimestamp(range.startTime),
+                            ...(range.endTime !== undefined
+                                ? { endTime: msToTimestamp(range.endTime) }
+                                : {}),
+                        }),
+                    },
+                    product: product && ProfitAndLossProductCodec.inputToProto[product],
+                }) satisfies MessageInitShape<typeof Proto.GetTradingStatisticsRequestSchema>,
+        ),
+    ),
+]);
 export type GetTradingStatisticsInput = v.InferInput<typeof GetTradingStatisticsInputSchema>;
 
 export const ListDailyProfitAndLossInputSchema = v.pipe(
@@ -75,6 +151,12 @@ export type ListDailyProfitAndLossInput = v.InferInput<typeof ListDailyProfitAnd
 
 /** Omitted on the wire when a price it needs is not available; never reported as `"0"`. */
 const OptionalDecimalSchema = v.optional(v.nullable(v.string()), null);
+/** Omitted on the wire when closed-sell figures are unavailable; `"0"` means zero sells. */
+const OptionalCountSchema = v.pipe(
+    v.optional(v.nullable(v.bigint()), null),
+    v.transform((value) => (value === null ? null : value.toString())),
+);
+const OptionalTimestampNullableSchema = v.optional(v.nullable(TimestampMsSchema), null);
 const ProductOutputSchema = enumLabelSchema(ProfitAndLossProductCodec.protoToOutput);
 const NoticesSchema = v.array(enumLabelSchema(ProfitAndLossNoticeCodec.protoToOutput));
 
@@ -154,6 +236,24 @@ export const DailyProfitAndLossSchema = v.object({
     endEquityUsd: OptionalDecimalSchema,
     /** Deposits and transfers in minus withdrawals and transfers out. */
     netFlowUsd: OptionalDecimalSchema,
+    /** Closed sells with known cost and a USD value, including break-even sells; null when unavailable. */
+    closedTradeCount: OptionalCountSchema,
+    /** Closed sells with strictly positive profit after fees; null when unavailable. */
+    winningTradeCount: OptionalCountSchema,
+    /** Completed sells for which every unit had unknown cost; null when unavailable. */
+    untrackedClosedTradeCount: OptionalCountSchema,
+    /** Completed sells whose earlier orders precede available order history; null when unavailable. */
+    preCoverageClosedTradeCount: OptionalCountSchema,
+    /** Completed known-cost sells for which a USD price was unavailable; null when unavailable. */
+    unvaluedClosedTradeCount: OptionalCountSchema,
+    /** Winning sells as a percentage of `closedTradeCount`; null when zero or unavailable. */
+    winRatePct: OptionalDecimalSchema,
+    /** Largest percentage decline in flow-adjusted return since the first requested day, through this UTC close. */
+    maxDrawdownPct: OptionalDecimalSchema,
+    /** Annualized Sharpe ratio at this final close using the trailing 30 UTC days from `startTime` onward. */
+    sharpe: OptionalDecimalSchema,
+    /** Usable daily returns in this close's Sharpe sample (0 to 30). */
+    sharpeDays: v.optional(v.number(), 0),
 });
 export type DailyProfitAndLoss = v.InferOutput<typeof DailyProfitAndLossSchema>;
 
@@ -161,6 +261,8 @@ export const ListDailyProfitAndLossResultSchema = v.object({
     days: v.array(DailyProfitAndLossSchema),
     nextPageToken: v.string(),
     asOf: TimestampMsSchema,
+    /** Time through which inputs for closed sells were observed (UTC); null when closed counts are absent. */
+    closedTradesAsOf: OptionalTimestampNullableSchema,
 });
 /** One page of days, oldest first, days without activity included; empty `nextPageToken` means no more. */
 export type ListDailyProfitAndLossResult = v.InferOutput<typeof ListDailyProfitAndLossResultSchema>;
@@ -177,9 +279,31 @@ export const TradingStatisticsSchema = v.object({
     returnPct: OptionalDecimalSchema,
     /** Largest fall in percent from a previous peak, at day closes. */
     maxDrawdownPct: OptionalDecimalSchema,
-    /** Annualized Sharpe ratio; null below 7 daily returns (`sharpe_insufficient_days`). */
+    /** Annualized Sharpe ratio for the trailing 30 UTC days; null below 14 usable returns (`sharpe_insufficient_days`). */
     sharpe: OptionalDecimalSchema,
-    /** Daily returns the return figures are based on. */
+    /** Daily returns used for the requested period's return and drawdown. */
     returnDays: v.number(),
+    /** Closed sells with known cost and a USD value, including break-even sells; null when unavailable. */
+    closedTradeCount: OptionalCountSchema,
+    /** Closed sells with strictly positive profit after fees; null when unavailable. */
+    winningTradeCount: OptionalCountSchema,
+    /** Completed sells for which every unit had unknown cost; null when unavailable. */
+    untrackedClosedTradeCount: OptionalCountSchema,
+    /** Completed sells whose earlier orders precede available order history; null when unavailable. */
+    preCoverageClosedTradeCount: OptionalCountSchema,
+    /** Completed known-cost sells for which a USD price was unavailable; null when unavailable. */
+    unvaluedClosedTradeCount: OptionalCountSchema,
+    /** Winning sells as a percentage of `closedTradeCount`; null when zero or unavailable. */
+    winRatePct: OptionalDecimalSchema,
+    /** Highest realized profit after fees among qualifying sells; null when none. */
+    bestClosedTradePnlUsd: OptionalDecimalSchema,
+    /** Lowest realized profit after fees among qualifying sells; null when none. */
+    worstClosedTradePnlUsd: OptionalDecimalSchema,
+    /** Time through which inputs for closed sells were observed (UTC); null when closed counts are absent. */
+    closedTradesAsOf: OptionalTimestampNullableSchema,
+    /** Earliest covered time for the requested market when the interval starts before coverage; null otherwise. */
+    coverageStartTime: OptionalTimestampNullableSchema,
+    /** Usable returns in the Sharpe sample (0 to 30). */
+    sharpeDays: v.optional(v.number(), 0),
 });
 export type TradingStatistics = v.InferOutput<typeof TradingStatisticsSchema>;

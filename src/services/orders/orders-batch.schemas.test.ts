@@ -231,7 +231,7 @@ describe("batch create schemas", () => {
                 {
                     ...limitOrder("order-b"),
                     execution: { type: "limit_gtc", price: "100.25", displayQty: "0.05" },
-                    peg: { reference: "best_bid", offsetTicks: -2n },
+                    peg: { reference: "best_bid", offsetIncrements: -2n },
                 },
             ],
         });
@@ -242,7 +242,7 @@ describe("batch create schemas", () => {
         });
         expect(input.items[1]).toMatchObject({
             execution: { case: "limitGtc", value: { displayQtyScaled: 5_000_000n } },
-            peg: { reference: ProtoWrite.PegReference.BEST_BID, offsetTicks: -2n },
+            peg: { reference: ProtoWrite.PegReference.BEST_BID, offsetIncrements: -2n },
         });
         expect(() =>
             v.parse(schema, {

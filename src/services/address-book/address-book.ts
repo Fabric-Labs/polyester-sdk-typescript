@@ -12,6 +12,7 @@ import type { BaseSubscribeInput } from "../../shared/types.js";
 import { type SubaccountResolver, resolveAccountScopedInput } from "../subaccount-resolver.js";
 import type { AccountScopedInput } from "../../shared/account-scope.js";
 import { parse } from "../../shared/validation.js";
+import { formatRestAccountId } from "../../shared/rest-account-id.js";
 import {
     AddressBookEntriesSchema,
     AddressBookEntrySchema,
@@ -307,7 +308,7 @@ export class AddressBookService {
      */
     subscribeViewInvalidations(input: SubscribeViewInvalidationsInput): () => void {
         const scope = input.subaccounts ? "subaccounts:" : "";
-        const channel = `private:auth:address-books:${scope}${input.rootAccountPublicId}:proto`;
+        const channel = `private:auth:address-books:${scope}${formatRestAccountId(input.rootAccountPublicId)}:proto`;
 
         return this.#realtime.connectProtoChannel({
             channel,

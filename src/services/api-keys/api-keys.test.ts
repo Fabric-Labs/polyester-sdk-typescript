@@ -270,7 +270,7 @@ describe("ApiKeysService", () => {
         const params = realtime.params as unknown as ApiKeySubscriptionParams;
         expect(unsubscribe).toBe(realtime.unsubscribe);
         expect(params).toMatchObject({
-            channel: "private:auth:api-keys:acct-1:proto",
+            channel: "private:auth:api-keys:acc_acct-1:proto",
             schema: Proto.ApiKeySchema,
         });
 

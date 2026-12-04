@@ -227,10 +227,35 @@ describe("LedgerTransferSchema", () => {
         [TransferCode.SYSTEM_ADJUSTMENT, "system_adjustment"],
         [TransferCode.WITHDRAW_FAILED, "withdraw_failed"],
         [TransferCode.INTERNAL_BATCH, "internal_batch"],
+        [TransferCode.LENDING_BORROW, "lending_borrow"],
+        [TransferCode.LENDING_SUPPLY, "lending_supply"],
+        [TransferCode.LENDING_WITHDRAW, "lending_withdraw"],
+        [TransferCode.LENDING_REPAY, "lending_repay"],
+        [TransferCode.LENDING_LIQUIDATION_PURCHASE, "lending_liquidation_purchase"],
+        [TransferCode.LENDING_LIQUIDATION_PENALTY, "lending_liquidation_penalty"],
+        [TransferCode.LENDING_BACKSTOP_RELEASE, "lending_backstop_release"],
+        [TransferCode.LENDING_TREASURY_RESERVE_CREDIT, "lending_treasury_reserve_credit"],
+        [TransferCode.LENDING_REVENUE_SWEEP, "lending_revenue_sweep"],
+        [TransferCode.LENDING_EMERGENCY_FUND_CREDIT, "lending_emergency_fund_credit"],
+        [TransferCode.LENDING_CREDIT_LINE_DRAW, "lending_credit_line_draw"],
+        [TransferCode.LENDING_YIELD_RESERVE_CREDIT, "lending_yield_reserve_credit"],
+        [TransferCode.LENDING_CREDIT_LINE_RECOVERY, "lending_credit_line_recovery"],
+        [TransferCode.LENDING_YIELD_RESERVE_RETURN, "lending_yield_reserve_return"],
+        [TransferCode.LENDING_TAKEOVER_COLLATERAL, "lending_takeover_collateral"],
     ])("decodes transfer code %i as %s", (transferCode, type) => {
         const transfer = v.parse(LedgerTransferSchema, { ...baseTransfer, transferCode, tsUs: 0n });
 
         expect(transfer.type).toBe(type);
+    });
+
+    it("keeps accepting unknown transfer codes for forward compatibility", () => {
+        const transfer = v.parse(LedgerTransferSchema, {
+            ...baseTransfer,
+            transferCode: 9999,
+            tsUs: 0n,
+        });
+
+        expect(transfer.type).toBe("unspecified");
     });
 
     it("keeps the direction of system adjustments", () => {

@@ -287,7 +287,7 @@ describe("SubaccountPoliciesService", () => {
 
         service.subscribePolicies({ accountId: "acct-1", delegated: true, onEvent: vi.fn() });
         expect(realtime.params?.channel).toBe(
-            "private:auth:subaccount-policies:delegated:acct-1:proto",
+            "private:auth:subaccount-policies:delegated:acc_acct-1:proto",
         );
     });
 
@@ -311,13 +311,13 @@ describe("SubaccountPoliciesService", () => {
             onError,
         });
 
-        expect(realtime.params?.channel).toBe("private:auth:subaccount-policies:acct-1:proto");
+        expect(realtime.params?.channel).toBe("private:auth:subaccount-policies:acc_acct-1:proto");
         expect(realtime.params?.schema).toBe(Proto.SubaccountPolicyViewSchema);
 
         realtime.params?.onConnected?.();
         realtime.params?.onDisconnected?.();
         realtime.params?.onError?.({
-            channel: "private:auth:subaccount-policies:acct-1:proto",
+            channel: "private:auth:subaccount-policies:acc_acct-1:proto",
             type: "transport",
             error: new Error("failed"),
         });

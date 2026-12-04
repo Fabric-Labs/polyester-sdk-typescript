@@ -9,6 +9,7 @@ export type {
     ProductProfitAndLoss,
     ProfitAndLoss,
     TradingStatistics,
+    TradingStatisticsRangeInput,
 } from "./profit-and-loss.schemas.js";
 export type {
     ProfitAndLossNotice,

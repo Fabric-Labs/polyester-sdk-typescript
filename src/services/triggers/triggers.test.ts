@@ -766,7 +766,7 @@ describe("TriggersService", () => {
             service.cancelAll({
                 symbolIds: [1],
                 side: "sell",
-                triggerTypes: ["stop_loss", "twap"],
+                triggerTypes: ["stop_loss", "twap", "pov"],
                 dryRun: true,
                 account: { subaccountId: formatId(11n) },
             }),
@@ -778,7 +778,11 @@ describe("TriggersService", () => {
         expect(request).toMatchObject({
             symbolIds: [1],
             side: ProtoOrders.Side.SELL,
-            triggerTypes: [Proto.TriggerType.STOP_LOSS, Proto.TriggerType.TWAP],
+            triggerTypes: [
+                Proto.TriggerType.STOP_LOSS,
+                Proto.TriggerType.TWAP,
+                Proto.TriggerType.POV,
+            ],
             dryRun: true,
             subaccountId: 11n,
         });
@@ -937,7 +941,7 @@ describe("TriggersService", () => {
             onError,
         });
 
-        expect(realtime.params?.channel).toBe("private:spot:triggers:account-1:proto");
+        expect(realtime.params?.channel).toBe("private:spot:triggers:acc_account-1:proto");
         expect(realtime.params?.schema).toBe(Proto.TriggerSchema);
         realtime.params?.onConnected?.();
         realtime.params?.onDisconnected?.();
@@ -994,7 +998,7 @@ describe("TriggersService", () => {
             onError,
         });
 
-        expect(realtime.params?.channel).toBe("private:spot:triggers:events:account-1:proto");
+        expect(realtime.params?.channel).toBe("private:spot:triggers:events:acc_account-1:proto");
         expect(realtime.params?.schema).toBe(Proto.TriggerEventBatchSchema);
         realtime.params?.onPublication(
             create(Proto.TriggerEventBatchSchema, { events: [triggerEvent()] }),

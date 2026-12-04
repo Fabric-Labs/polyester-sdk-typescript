@@ -111,7 +111,7 @@ export type ResolveAccountRequest = Message<"auth.v1.ResolveAccountRequest"> & {
   /**
    * Free-form query typed by the user. Can be:
    * - a username, 3 to 64 characters using letters, digits, underscore, dot, or hyphen
-   * - an opaque root account or sub-account ID
+   * - an acc_-prefixed root account or sub-account ID
    * - an EVM smart-account address formatted as 0x plus 40 hex characters
    * Maximum length is 128 characters.
    *
@@ -191,7 +191,7 @@ export enum ResolveHint {
   USERNAME = 1,
 
   /**
-   * Treat query as an opaque root account or sub-account ID.
+   * Treat query as an acc_-prefixed root account or sub-account ID.
    *
    * @generated from enum value: ID = 2;
    */

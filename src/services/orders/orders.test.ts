@@ -1805,7 +1805,7 @@ describe("OrdersService", () => {
         expect(onEvent).not.toHaveBeenCalled();
         expect(onError).toHaveBeenCalledWith(
             expect.objectContaining({
-                channel: `private:spot:orders:${formatId(42n)}`,
+                channel: `private:spot:orders:acc_${formatId(42n)}`,
                 type: "publication_handler",
                 error: expect.any(CatalogNotReadyError),
             }),

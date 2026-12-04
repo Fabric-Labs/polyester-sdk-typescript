@@ -12,6 +12,7 @@ import type { AuthApiTransports } from "../../shared/transports.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
 import { parse } from "../../shared/validation.js";
 import { formatId, idToBigInt } from "../../utils/base58-id.js";
+import { formatRestAccountId, stripRestAccountIdPrefix } from "../../shared/rest-account-id.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import { resolveAccountScopedInput, type SubaccountResolver } from "../subaccount-resolver.js";
 import {
@@ -213,7 +214,7 @@ export class SwapService {
      * returned unsubscribe function is called. Each changed swap arrives complete through `onEvent`
      * when its `version` is higher than the version currently held. Gaps, expired tokens, and
      * reconnects resume from the last applied position automatically.
-     * Throws ValidationError when `accountId` is not a base58 public ID.
+     * Throws ValidationError when `accountId` is not a base58 public ID (bare or `acc_`-prefixed).
      */
     subscribe(input: SubscribeSwapsInput): () => void {
         if (!this.#realtime?.connectPrivateSwaps) {
@@ -221,9 +222,9 @@ export class SwapService {
                 "SwapService.subscribe requires a realtime client with connectPrivateSwaps.",
             );
         }
-        const accountId = input.accountId.trim();
+        const accountId = stripRestAccountIdPrefix(input.accountId);
         idToBigInt(accountId, "accountId");
-        const channel = `private:swap:swaps:${accountId}`;
+        const channel = `private:swap:swaps:${formatRestAccountId(accountId)}`;
         const onError = input.onError;
         const deliver = (swaps: readonly Proto.Swap[]) =>
             deliverBatch(channel, swaps, (s) => input.onEvent(parse(SwapSchema, s)), onError);

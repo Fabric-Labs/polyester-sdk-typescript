@@ -23,6 +23,7 @@ import {
     PRIVATE_WS_SUBPROTOCOL,
     PrivateOrderStream,
 } from "./private-orders.js";
+import { TokenFetchCancelledError } from "./token-fetch-cancelled.js";
 
 type Frame = MessageInitShape<typeof ServerMessageSchema>["frame"];
 
@@ -193,7 +194,7 @@ describe("PrivateOrderStream", () => {
             token: "sub-token",
             cursor: "",
         });
-        expect(fetchSubscribeToken).toHaveBeenCalledWith(`private:spot:orders:${ACCOUNT}`);
+        expect(fetchSubscribeToken).toHaveBeenCalledWith(`private:spot:orders:acc_${ACCOUNT}`);
         expect(handlers.onConnected).toHaveBeenCalledOnce();
 
         ws.receive("s1", 1n, { case: "snapshotBegin", value: { epoch: 1n } });
@@ -1283,11 +1284,83 @@ describe("RealtimeClient.connectPrivateOrders", () => {
 
         expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
             "https://api.test/v1/rt/token",
-            `https://api.test/v1/rt/subscribe?channel=private%3Aspot%3Aorders%3A${ACCOUNT}`,
+            `https://api.test/v1/rt/subscribe?channel=private%3Aspot%3Aorders%3Aacc_${ACCOUNT}`,
         ]);
+        expect(ws.ops("subscribe")[0]).toMatchObject({
+            channel: Channel.ORDERS,
+            account: 42n,
+        });
         stop();
         await Promise.resolve();
         expect(ws.closed).toMatchObject({ code: 1000 });
+    });
+
+    it("accepts acc_-prefixed account IDs without double-prefixing channels and keeps fixed64 account IDs bare", async () => {
+        const fetchMock = vi.fn(async (_url: URL | string) => Response.json({ token: "token" }));
+        vi.stubGlobal("fetch", fetchMock);
+        const client = new RealtimeClient({
+            wsUrl: "wss://api.test",
+            tokenEndpoint: "https://api.test/v1/rt/token",
+            subscribeEndpoint: "https://api.test/v1/rt/subscribe",
+            privateWsUrl: "wss://api.test/v1/ws/private",
+            hasAuth: () => true,
+        });
+
+        const stopOrders = client.connectPrivateOrders({
+            accountId: `acc_${ACCOUNT}`,
+            onEvent: vi.fn(),
+        });
+        const stopSwaps = client.connectPrivateSwaps({
+            accountId: `acc_${ACCOUNT}`,
+            onEvent: vi.fn(),
+        });
+        await vi.waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
+        const ws = FakeWebSocket.instances[0]!;
+        ws.open();
+        await vi.waitFor(() => expect(ws.ops("subscribe")).toHaveLength(2));
+
+        expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
+            "https://api.test/v1/rt/token",
+            `https://api.test/v1/rt/subscribe?channel=private%3Aspot%3Aorders%3Aacc_${ACCOUNT}`,
+            `https://api.test/v1/rt/subscribe?channel=private%3Aswap%3Aswaps%3Aacc_${ACCOUNT}`,
+        ]);
+        expect(ws.ops("subscribe")).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({ channel: Channel.ORDERS, account: 42n }),
+                expect.objectContaining({ channel: Channel.SWAPS, account: 42n }),
+            ]),
+        );
+
+        stopOrders();
+        stopSwaps();
+        await Promise.resolve();
+        expect(ws.closed).toMatchObject({ code: 1000 });
+    });
+
+    it("ignores TokenFetchCancelledError in PrivateOrderStream without reporting errors or scheduling reconnects", async () => {
+        vi.useFakeTimers();
+        try {
+            const onError = vi.fn();
+            const fetchConnectToken = vi.fn(async () => {
+                throw new TokenFetchCancelledError();
+            });
+            const stream = new PrivateOrderStream({
+                url: "wss://api.test/v1/ws/private",
+                fetchConnectToken,
+                fetchSubscribeToken: vi.fn(async () => "sub-token"),
+            });
+            const stop = stream.connect({ accountId: ACCOUNT, onEvent: vi.fn(), onError });
+            await Promise.resolve();
+            await Promise.resolve();
+            await vi.advanceTimersByTimeAsync(10_000);
+
+            expect(fetchConnectToken).toHaveBeenCalledTimes(1);
+            expect(onError).not.toHaveBeenCalled();
+            expect(FakeWebSocket.instances).toHaveLength(0);
+            stop();
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it("reports missing authentication without opening a socket", async () => {
@@ -1477,8 +1550,10 @@ describe("PrivateOrderStream SWAPS channel", () => {
         expect(swapsSub).toBeDefined();
         expect(ordersSub).toBeDefined();
         expect(fetchMock.mock.calls.map(([url]) => String(url))).toContain(
-            `https://api.test/v1/rt/subscribe?channel=private%3Aswap%3Aswaps%3A${ACCOUNT}`,
+            `https://api.test/v1/rt/subscribe?channel=private%3Aswap%3Aswaps%3Aacc_${ACCOUNT}`,
         );
+        expect(swapsSub).toMatchObject({ channel: Channel.SWAPS, account: 42n });
+        expect(ordersSub).toMatchObject({ channel: Channel.ORDERS, account: 42n });
         expect(client.activeChannels).toBe(2);
         expect(client.totalConsumers).toBe(2);
 

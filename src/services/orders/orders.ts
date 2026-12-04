@@ -15,6 +15,7 @@ import type { PolyesterRealtime } from "../../realtime/types.js";
 import { connectReadyGated } from "../../realtime/ready-gated-subscription.js";
 import type { PrivateOrdersEvent } from "../../realtime/private-orders.js";
 import { formatId, idToBigInt } from "../../utils/base58-id.js";
+import { formatRestAccountId, stripRestAccountIdPrefix } from "../../shared/rest-account-id.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
 import {
     createCatalogRefreshQueue,
@@ -495,11 +496,12 @@ export class OrdersService {
      * function is called. Each changed order arrives complete through `onEvent`; keep the
      * copy with the higher `version`, since equal versions are identical. Gaps, expired
      * tokens, and reconnects resume from the last applied position automatically.
-     * Throws ValidationError when `accountId` is not a base58 public ID.
+     * Throws ValidationError when `accountId` is not a base58 public ID (bare or `acc_`-prefixed).
      */
     subscribe(input: SubscribeOrdersInput): () => void {
-        idToBigInt(input.accountId, "accountId");
-        const channel = `private:spot:orders:${input.accountId}`;
+        const bareAccountId = stripRestAccountIdPrefix(input.accountId);
+        idToBigInt(bareAccountId, "accountId");
+        const channel = `private:spot:orders:${formatRestAccountId(bareAccountId)}`;
         const onError = input.onError;
         const scales = this.#scales;
         let open = true;
@@ -530,7 +532,7 @@ export class OrdersService {
             },
             (handlers) =>
                 this.#realtime.connectPrivateOrders({
-                    accountId: input.accountId,
+                    accountId: bareAccountId,
                     onEvent: handlers.onPublication,
                     onConnected: handlers.onConnected,
                     onDisconnected: handlers.onDisconnected,

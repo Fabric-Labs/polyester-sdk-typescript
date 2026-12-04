@@ -7,7 +7,7 @@ import { ResolveAccountInputSchema, ResolvedAccountSchema } from "./accounts.sch
 describe("ResolveAccountInputSchema", () => {
     it("trims queries and normalizes supported resolve hints", () => {
         const publicIdInput = v.parse(ResolveAccountInputSchema, {
-            query: " alice ",
+            query: " j ",
             hint: " public_id ",
             includeSubaccounts: true,
         });
@@ -17,7 +17,7 @@ describe("ResolveAccountInputSchema", () => {
         });
 
         expect(publicIdInput).toEqual({
-            query: "alice",
+            query: "acc_j",
             hint: ProtoResolve.ResolveHint.ID,
             includeSubaccounts: true,
         });

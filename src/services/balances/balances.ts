@@ -11,6 +11,7 @@ import {
 } from "../subaccount-resolver.js";
 import { readyCallOptions, type PolyesterRequestOptions } from "../../shared/request-options.js";
 import { accountScopeToSubaccountId, type AccountScopedInput } from "../../shared/account-scope.js";
+import { formatRestAccountId } from "../../shared/rest-account-id.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
 import type { SdkScales } from "../../shared/decimal-surface.js";
 import type { AuthApiTransports } from "../../shared/transports.js";
@@ -163,7 +164,7 @@ export class BalancesService {
     }
 
     /**
-     * Keeps the account's balances exact from private:ledger:balances:{accountId}:proto and emits
+     * Keeps the account's balances exact from `private:ledger:balances:acc_{accountId}:proto` (accepts bare or `acc_`-prefixed `accountId`) and emits
      * the whole balance list after each change: a `snapshot` on every (re)subscribe, then each
      * complete Trading step in sequence and each newer Funding balance. Repeats and stale epochs
      * are dropped; a new epoch, a sequence gap or a Trading step stalled for 2 seconds reloads the
@@ -172,7 +173,7 @@ export class BalancesService {
      * retried while it is retryable.
      */
     subscribe(input: SubscribeBalancesInput): () => void {
-        const channel = `private:ledger:balances:${input.accountId}:proto`;
+        const channel = `private:ledger:balances:${formatRestAccountId(input.accountId)}:proto`;
         const resolved = resolveAccountScope(input.account, this.#resolver);
         const account = resolved === undefined ? "main" : resolved;
         const report = (type: string, error: unknown) => {

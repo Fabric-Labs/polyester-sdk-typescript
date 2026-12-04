@@ -149,8 +149,10 @@ export type ClientFrame = Message<"tradews.v1.ClientFrame"> & {
      * the same switch as the Orders API's CancelAllAfter, with the same
      * symbol and side scope and the same timeout rule (0 disarms; 10 to 120
      * seconds arms or refreshes). On expiry it cancels the account's open
-     * orders in scope, including orders that triggers placed, and no
-     * trigger. The switch belongs to the account, not to this connection:
+     * orders in scope, including orders that triggers placed. With
+     * include_triggers set, expiry also stops matching triggers created
+     * before the expiry time, even when the expiry is processed later.
+     * The switch belongs to the account, not to this connection:
      * closing the connection neither disarms nor fires it. Refresh it well
      * within the timeout, for example every 15 to 30 seconds with a
      * 60-second timeout. Resending a request is safe: an arm restarts the

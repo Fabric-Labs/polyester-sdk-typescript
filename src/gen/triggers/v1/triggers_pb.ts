@@ -589,10 +589,9 @@ export const LadderTriggerSchema: GenMessage<LadderTrigger> = /*@__PURE__*/
   messageDesc(file_triggers_v1_triggers, 10);
 
 /**
- * PovTrigger configures a percent-of-volume (POV) order. It buys or sells the
- * trigger's total quantity (qty_scaled) by trading a target share of the
- * market's eligible volume, never at a price worse than its limit, until the
- * total is filled, it is canceled, or its duration ends.
+ * PovTrigger configures a percent-of-volume (POV) order. It buys or sells
+ * up to the trigger's total quantity (qty_scaled) by trading a target share
+ * of the market's eligible volume, never at a price worse than its limit.
  *
  * Eligible volume is the base quantity the market trades in continuous
  * trading from the POV's creation, at prices the POV could trade at: at or
@@ -607,8 +606,15 @@ export const LadderTriggerSchema: GenMessage<LadderTrigger> = /*@__PURE__*/
  * quantity toward the share participation_rate_bps of the volume it trades
  * in: filled / (filled + eligible volume). A slice is at least the market's
  * smallest order at the limit price (its step size, min_qty_base and
- * min_notional_quote from GetSpotConfig) and at most its largest limit
- * order; when what is left is below the smallest order, the POV completes.
+ * min_notional_quote from GetSpotConfig) and at most its largest limit order.
+ * Once a slice is due, its target size is rounded down to the quantity step.
+ * If that size would leave less than the smallest order and the whole
+ * remainder fits in one limit order, the slice requests the whole remainder.
+ * The filled quantity can then exceed the quantity its target share calls
+ * for by less than the size of the smallest order.
+ * If a slice ends with less than the smallest order left on the POV, the
+ * POV completes with that remainder unfilled. This can happen after a
+ * partial fill or after the largest limit order fills in full.
  * Its slices are ordinary orders. An order's origin.trigger_id identifies
  * the parent POV and origin.child_seq identifies the slice within that POV.
  *

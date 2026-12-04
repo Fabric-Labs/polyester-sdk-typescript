@@ -50,5 +50,9 @@ export function decode(raw: ConnectErrorDetail): PolyesterErrorDetail | undefine
     if (strategies.shortfall.length > 0) {
         detail.shortfall = strategies.shortfall.map(({ asset, amount }) => ({ asset, amount }));
     }
+    if (strategies.requiredFunding) {
+        const { asset, amount } = strategies.requiredFunding;
+        detail.requiredFunding = { asset, amount };
+    }
     return detail;
 }

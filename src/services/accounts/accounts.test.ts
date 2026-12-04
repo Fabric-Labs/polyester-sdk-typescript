@@ -31,11 +31,33 @@ describe("AccountsService", () => {
             },
             {
                 input: {
-                    query: "acct_1",
+                    query: formatId(42n),
                     hint: "RESOLVE_HINT_PUBLIC_ID",
                 },
                 expected: {
-                    query: "acct_1",
+                    query: `acc_${formatId(42n)}`,
+                    hint: Proto.ResolveHint.ID,
+                    includeSubaccounts: false,
+                },
+            },
+            {
+                input: {
+                    query: `acc_${formatId(42n)}`,
+                    hint: "id",
+                },
+                expected: {
+                    query: `acc_${formatId(42n)}`,
+                    hint: Proto.ResolveHint.ID,
+                    includeSubaccounts: false,
+                },
+            },
+            {
+                input: {
+                    query: "ord_21",
+                    hint: "id",
+                },
+                expected: {
+                    query: "ord_21",
                     hint: Proto.ResolveHint.ID,
                     includeSubaccounts: false,
                 },
@@ -104,10 +126,20 @@ describe("AccountsService", () => {
 });
 
 describe("ResolveAccountInputSchema", () => {
-    it("parses aliases and rejects blank queries", () => {
-        for (const hint of ["USERNAME", "id", "PUBLIC_ID", "smart_account", "smartaccount"]) {
+    it("parses aliases, prefixes bare ID queries for ID hints, and rejects blank queries", () => {
+        for (const hint of ["USERNAME", "smart_account", "smartaccount"]) {
             expect(v.parse(ResolveAccountInputSchema, { query: " alice ", hint })).toMatchObject({
                 query: "alice",
+            });
+        }
+        for (const hint of ["id", "PUBLIC_ID"]) {
+            expect(v.parse(ResolveAccountInputSchema, { query: " j ", hint })).toMatchObject({
+                query: "acc_j",
+                hint: Proto.ResolveHint.ID,
+            });
+            expect(v.parse(ResolveAccountInputSchema, { query: " acc_j ", hint })).toMatchObject({
+                query: "acc_j",
+                hint: Proto.ResolveHint.ID,
             });
         }
 

@@ -1435,8 +1435,7 @@ export type ActivityActor = Message<"auth.v1.ActivityActor"> & {
   username: string;
 
   /**
-   * API key the actor signed the request with, as ApiKey.key_id names it, or
-   * a QuickSwap broker key's key_id. Set for an API key actor only.
+   * Public API-key handle of an API key actor, including a QuickSwap broker key.
    *
    * @generated from field: string api_key_id = 4;
    */
