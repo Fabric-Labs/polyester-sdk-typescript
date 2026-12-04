@@ -128,6 +128,13 @@ const DISCONNECTED: RealtimeConnectionStatus = { state: "disconnected", error: n
 /** Centrifuge client `error` types that mean a connect attempt failed; each retry emits one. */
 const CONNECT_FAILURE_TYPES = new Set(["transport", "connect", "connectToken", "connectData"]);
 
+/** Thrown internally when a token fetch's client or subscription was torn down before fetch started. */
+class TokenFetchCancelledError extends Error {
+    constructor() {
+        super("Realtime token request cancelled");
+    }
+}
+
 interface SharedSubscription {
     channel: string;
     sub: Subscription | null;
@@ -185,14 +192,32 @@ export class RealtimeClient implements PolyesterRealtime {
      * comes through here, so one wait honors `Retry-After` for all of them; the
      * transport's own reconnect backoff still applies on top.
      */
-    async #fetchToken(url: string | URL, kind: "connection" | "subscription"): Promise<string> {
-        // Recheck after each await: another request's 429 may have pushed the deadline out.
+    async #fetchToken(
+        url: string | URL,
+        kind: "connection" | "subscription",
+        isActive?: () => boolean,
+    ): Promise<string> {
+        if (isActive && !isActive()) {
+            await Promise.resolve();
+            if (!isActive()) throw new TokenFetchCancelledError();
+        }
+        // Recheck after each await: another request's 429 may have pushed the deadline out,
+        // or the client/subscription may have been torn down while waiting or signing.
         let headers: HeadersInit;
         do {
             for (let wait; (wait = this.#tokenRetryAt - Date.now()) > 0;) {
                 await new Promise((resolve) => setTimeout(resolve, wait));
+                if (isActive && !isActive()) {
+                    await Promise.resolve();
+                    if (!isActive()) throw new TokenFetchCancelledError();
+                }
             }
             headers = await this.#getAuthHeaders({ url, method: "GET" });
+            if (isActive && !isActive()) {
+                // Let a same-turn unsubscribe's queued teardown microtask finish before cancelling.
+                await Promise.resolve();
+                if (!isActive()) throw new TokenFetchCancelledError();
+            }
         } while (this.#tokenRetryAt > Date.now());
         const res = await this.#fetch(url, { headers });
         if (!res.ok) {
@@ -224,10 +249,10 @@ export class RealtimeClient implements PolyesterRealtime {
         return json.token;
     }
 
-    #fetchSubscriptionToken(channel: string): Promise<string> {
+    #fetchSubscriptionToken(channel: string, isActive?: () => boolean): Promise<string> {
         const url = new URL(this.#config.subscribeEndpoint);
         url.searchParams.set("channel", channel);
-        return this.#fetchToken(url, "subscription");
+        return this.#fetchToken(url, "subscription", isActive);
     }
 
     /**
@@ -266,9 +291,13 @@ export class RealtimeClient implements PolyesterRealtime {
         if (this.#channelKind(shared.channel) !== "private") return undefined;
         return {
             getToken: async () => {
+                const isActive = () =>
+                    shared.attachmentEpoch === attachmentEpoch &&
+                    this.#sharedSubs.get(shared.channel) === shared;
                 try {
-                    return await this.#fetchSubscriptionToken(shared.channel);
+                    return await this.#fetchSubscriptionToken(shared.channel, isActive);
                 } catch (error) {
+                    if (error instanceof TokenFetchCancelledError) return "";
                     if (shared.attachmentEpoch === attachmentEpoch) {
                         this.#emitSubscriptionError(shared, "subscription_token", error);
                     }
@@ -301,9 +330,16 @@ export class RealtimeClient implements PolyesterRealtime {
         let client: Centrifuge;
         const opts = {
             getToken: async () => {
+                const isActive = () =>
+                    this.#privateClient === client && this.#hasActiveChannelsForKind("private");
                 try {
-                    return await this.#fetchToken(this.#config.tokenEndpoint, "connection");
+                    return await this.#fetchToken(
+                        this.#config.tokenEndpoint,
+                        "connection",
+                        isActive,
+                    );
                 } catch (error) {
+                    if (error instanceof TokenFetchCancelledError) return "";
                     if (this.#privateClient === client) {
                         this.#emitConnectionTokenError(error);
                     }
@@ -676,10 +712,15 @@ export class RealtimeClient implements PolyesterRealtime {
         this.#disconnectClientIfIdle(kind);
     }
 
-    #hasChannelsForKind(kind: RealtimeClientKind): boolean {
+    #hasActiveChannelsForKind(kind: RealtimeClientKind): boolean {
         for (const shared of this.#sharedSubs.values()) {
             if (this.#channelKind(shared.channel) === kind) return true;
         }
+        return false;
+    }
+
+    #hasChannelsForKind(kind: RealtimeClientKind): boolean {
+        if (this.#hasActiveChannelsForKind(kind)) return true;
         for (const shared of this.#pendingTeardowns.values()) {
             if (this.#channelKind(shared.channel) === kind) return true;
         }
@@ -722,6 +763,9 @@ export class RealtimeClient implements PolyesterRealtime {
         const privateClient = this.#privateClient;
 
         for (const shared of [...this.#sharedSubs.values(), ...this.#pendingTeardowns.values()]) {
+            shared.sub = null;
+            shared.client = null;
+            shared.attachmentEpoch++;
             this.#dropConsumers(shared);
         }
         this.#pendingTeardowns.clear();
@@ -1024,9 +1068,25 @@ export class RealtimeClient implements PolyesterRealtime {
             ({ PrivateOrderStream }) =>
                 (this.#privateOrders = new PrivateOrderStream({
                     url: this.#config.privateWsUrl,
-                    fetchConnectToken: () =>
-                        this.#fetchToken(this.#config.tokenEndpoint, "connection"),
-                    fetchSubscribeToken: (ch) => this.#fetchSubscriptionToken(ch),
+                    fetchConnectToken: () => {
+                        const ordersEpoch = this.#privateOrdersEpoch;
+                        return this.#fetchToken(
+                            this.#config.tokenEndpoint,
+                            "connection",
+                            () =>
+                                this.#privateOrdersEpoch === ordersEpoch &&
+                                (this.#privateOrders?.hasActiveConsumer() ?? false),
+                        );
+                    },
+                    fetchSubscribeToken: (ch) => {
+                        const ordersEpoch = this.#privateOrdersEpoch;
+                        return this.#fetchSubscriptionToken(
+                            ch,
+                            () =>
+                                this.#privateOrdersEpoch === ordersEpoch &&
+                                (this.#privateOrders?.hasActiveConsumer(ch) ?? false),
+                        );
+                    },
                 })),
         ));
         const epoch = this.#privateOrdersEpoch;

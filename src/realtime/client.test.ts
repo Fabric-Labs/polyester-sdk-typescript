@@ -2554,4 +2554,148 @@ describe("RealtimeClient", () => {
         disconnect();
         client.disconnect();
     });
+
+    it("starts no token request after same-turn unsubscribe and disconnect on real Centrifuge (POLY-12469)", async () => {
+        useRealJsonCentrifuge();
+        // Preload the real Centrifuge constructor so subsequent subscribes take the synchronous path.
+        __setRealtimeCentrifugeForTests(createTrackedRealCentrifugeCtor() as never);
+        const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+            new Response(JSON.stringify({ token: "rt-token" }), {
+                headers: { "content-type": "application/json" },
+                status: 200,
+            }),
+        );
+
+        for (const mode of ["disconnect", "disconnectPrivate", "unsubscribeOnly"] as const) {
+            for (let i = 0; i < 3; i++) {
+                const client = new RealtimeClient({
+                    wsUrl: "wss://stream.example.test",
+                    tokenEndpoint: "https://api.example.test/v1/rt/token",
+                    subscribeEndpoint: "https://api.example.test/v1/rt/subscribe",
+                    privateWsUrl: "wss://api.example.test/v1/ws/private",
+                    getAuthHeaders: async () => ({ authorization: "Bearer signed" }),
+                    hasAuth: () => true,
+                });
+                const onError = vi.fn();
+                const unsubscribe = client.subscribe(`private:ledger:balances:acct-${i}:proto`, {
+                    onPublication: () => {},
+                    onError,
+                });
+                unsubscribe();
+                if (mode === "disconnect") client.disconnect();
+                else if (mode === "disconnectPrivate") client.disconnectPrivate();
+
+                await new Promise((resolve) => setTimeout(resolve, 10));
+                expect(onError).not.toHaveBeenCalled();
+            }
+        }
+
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(JsonReplyWebSocket.instances).toHaveLength(0);
+    });
+
+    it("cancels a pending token request when disconnected while auth headers are resolving, and keeps same-turn resubscribes working", async () => {
+        useRealJsonCentrifuge();
+        __setRealtimeCentrifugeForTests(createTrackedRealCentrifugeCtor() as never);
+        const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(() =>
+            Promise.resolve(
+                new Response(JSON.stringify({ token: "rt-token" }), {
+                    headers: { "content-type": "application/json" },
+                    status: 200,
+                }),
+            ),
+        );
+
+        let resolveHeaders!: (headers: HeadersInit) => void;
+        const slowClient = new RealtimeClient({
+            wsUrl: "wss://stream.example.test",
+            tokenEndpoint: "https://api.example.test/v1/rt/token",
+            subscribeEndpoint: "https://api.example.test/v1/rt/subscribe",
+            privateWsUrl: "wss://api.example.test/v1/ws/private",
+            getAuthHeaders: () =>
+                new Promise<HeadersInit>((resolve) => {
+                    resolveHeaders = resolve;
+                }),
+            hasAuth: () => true,
+        });
+        const stopSlow = slowClient.subscribe("private:spot:trades:acct-1:proto", {
+            onPublication: () => {},
+        });
+        stopSlow();
+        slowClient.disconnect();
+        resolveHeaders({ authorization: "Bearer late" });
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        expect(fetchMock).not.toHaveBeenCalled();
+
+        // Same-turn unsubscribe + resubscribe (remount) still connects and fetches tokens.
+        const remountClient = new RealtimeClient({
+            wsUrl: "wss://stream.example.test",
+            tokenEndpoint: "https://api.example.test/v1/rt/token",
+            subscribeEndpoint: "https://api.example.test/v1/rt/subscribe",
+            privateWsUrl: "wss://api.example.test/v1/ws/private",
+            getAuthHeaders: async () => ({ authorization: "Bearer active" }),
+            hasAuth: () => true,
+        });
+        const first = remountClient.subscribe("private:spot:trades:acct-2:proto", {
+            onPublication: () => {},
+        });
+        first();
+        const second = remountClient.subscribe("private:spot:trades:acct-2:proto", {
+            onPublication: () => {},
+        });
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        expect(fetchMock.mock.calls.map(([input]) => String(input))).toEqual([
+            "https://api.example.test/v1/rt/token",
+            "https://api.example.test/v1/rt/subscribe?channel=private%3Aspot%3Atrades%3Aacct-2%3Aproto",
+        ]);
+        second();
+        remountClient.disconnect();
+    });
+
+    it("starts no private order stream token request after same-turn unsubscribe and disconnect", async () => {
+        class OrderSocket {
+            static instances: OrderSocket[] = [];
+            readyState = 0;
+            binaryType = "";
+            onopen: (() => void) | null = null;
+            onmessage: ((event: unknown) => void) | null = null;
+            onclose: ((event: unknown) => void) | null = null;
+            constructor() {
+                OrderSocket.instances.push(this);
+            }
+            send(): void {}
+            close(): void {}
+        }
+        vi.stubGlobal("WebSocket", OrderSocket);
+        const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+            new Response(JSON.stringify({ token: "rt-token" }), {
+                headers: { "content-type": "application/json" },
+                status: 200,
+            }),
+        );
+
+        const client = new RealtimeClient({
+            wsUrl: "wss://stream.example.test",
+            tokenEndpoint: "https://api.example.test/v1/rt/token",
+            subscribeEndpoint: "https://api.example.test/v1/rt/subscribe",
+            privateWsUrl: "wss://api.example.test/v1/ws/private",
+            getAuthHeaders: async () => ({ authorization: "Bearer signed" }),
+            hasAuth: () => true,
+        });
+
+        // Warm up the lazy PrivateOrderStream module, then disconnect before testing sync attach.
+        const warm = client.connectPrivateOrders({ accountId: formatId(42n), onEvent: vi.fn() });
+        warm();
+        client.disconnect();
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        expect(fetchMock).not.toHaveBeenCalled();
+
+        // Second call hits the already-loaded synchronous PrivateOrderStream path.
+        const stop = client.connectPrivateOrders({ accountId: formatId(42n), onEvent: vi.fn() });
+        stop();
+        client.disconnect();
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(OrderSocket.instances).toHaveLength(0);
+    });
 });

@@ -441,6 +441,17 @@ export class PrivateOrderStream {
         for (const s of this.#subs.values()) void this.#subscribe(ws, s);
     }
 
+    /** Returns true while any subscription (or the given channel) still has an active consumer. */
+    hasActiveConsumer(channel?: string): boolean {
+        if (channel !== undefined) {
+            return (this.#subs.get(channel)?.consumers.size ?? 0) > 0;
+        }
+        for (const s of this.#subs.values()) {
+            if (s.consumers.size > 0) return true;
+        }
+        return false;
+    }
+
     async #reauthenticate(ws: WebSocket): Promise<void> {
         try {
             const token = await this.#config.fetchConnectToken();
