@@ -214,29 +214,30 @@ export class RealtimeClient implements PolyesterRealtime {
         isActive?: () => boolean,
     ): Promise<string> {
         // Avoid adding microtasks on the active path; only yield once when inactive so a
-        // same-turn unsubscribe's queued teardown microtask finishes before cancelling.
-        const assertActiveOrWait = (): Promise<void> | undefined => {
-            if (!isActive || isActive()) return undefined;
-            return Promise.resolve().then(() => {
-                if (!isActive()) throw new TokenFetchCancelledError();
-            });
-        };
-
-        const initialCheck = assertActiveOrWait();
-        if (initialCheck) await initialCheck;
+        // same-turn unsubscribe's queued teardown microtask finishes before cancelling,
+        // and re-check synchronously right when execution resumes (never inside `.then()`).
+        if (isActive && !isActive()) {
+            await Promise.resolve();
+            if (!isActive()) throw new TokenFetchCancelledError();
+        }
         // Recheck after each await: another request's 429 may have pushed the deadline out,
         // or the client/subscription may have been torn down while waiting or signing.
         let headers: HeadersInit;
         do {
             for (let wait; (wait = this.#tokenRetryAt - Date.now()) > 0;) {
                 await this.#waitForRetryDelay(wait);
-                const retryCheck = assertActiveOrWait();
-                if (retryCheck) await retryCheck;
+                if (isActive && !isActive()) {
+                    await Promise.resolve();
+                    if (!isActive()) throw new TokenFetchCancelledError();
+                }
             }
             headers = await this.#getAuthHeaders({ url, method: "GET" });
-            const authCheck = assertActiveOrWait();
-            if (authCheck) await authCheck;
+            if (isActive && !isActive()) {
+                await Promise.resolve();
+                if (!isActive()) throw new TokenFetchCancelledError();
+            }
         } while (this.#tokenRetryAt > Date.now());
+        if (isActive && !isActive()) throw new TokenFetchCancelledError();
         const res = await this.#fetch(url, { headers });
         if (!res.ok) {
             const retryAfterMs = parseRetryAfterHeader(res.headers.get("retry-after"));
@@ -1102,6 +1103,7 @@ export class RealtimeClient implements PolyesterRealtime {
                 let stream: PrivateOrderStream | null = null;
                 stream = new PrivateOrderStream({
                     url: this.#config.privateWsUrl,
+                    onInvalidate: () => this.#wakeRetryWaiters(),
                     fetchConnectToken: () => {
                         const ordersEpoch = this.#privateOrdersEpoch;
                         const socketEpoch = stream?.socketEpoch;

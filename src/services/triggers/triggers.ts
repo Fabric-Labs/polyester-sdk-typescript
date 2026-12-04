@@ -368,7 +368,7 @@ export class TriggersService {
     }
 
     /**
-     * Subscribes to private trigger state updates on private:spot:triggers:{accountId}:proto and emits parsed trigger records.
+     * Subscribes to private trigger state updates on `private:spot:triggers:acc_{accountId}:proto` (accepts bare or `acc_`-prefixed `accountId`) and emits parsed trigger records.
      * Keep the copy of each trigger with the highest `version`, across list reads and updates, and ignore any copy whose
      * version is not higher than the one you hold: a reconnect can repeat an earlier state, and list results can lag.
      */
@@ -395,7 +395,7 @@ export class TriggersService {
     }
 
     /**
-     * Subscribes to private trigger lifecycle events on private:spot:triggers:events:{accountId}:proto and emits parsed trigger event records.
+     * Subscribes to private trigger lifecycle events on `private:spot:triggers:events:acc_{accountId}:proto` (accepts bare or `acc_`-prefixed `accountId`) and emits parsed trigger event records.
      * Each publication batches events, emitted one at a time; `(triggerId, eventType, childSeq,
      * tsNs)` identifies an event, and a repeated identity replaces the earlier copy.
      */

@@ -73,7 +73,7 @@ export class TradesService {
     }
 
     /**
-     * Subscribes to private user trade updates on private:spot:trades:{accountId}:proto and emits parsed fills.
+     * Subscribes to private user trade updates on `private:spot:trades:acc_{accountId}:proto` (accepts bare or `acc_`-prefixed `accountId`) and emits parsed fills.
      * Each publication batches fills, emitted one at a time; `(matchId, orderId)` identifies a
      * fill, and a repeated identity replaces the earlier copy.
      */

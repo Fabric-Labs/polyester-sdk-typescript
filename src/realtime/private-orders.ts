@@ -97,6 +97,8 @@ export interface PrivateOrderStreamConfig {
     url: string;
     fetchConnectToken: () => Promise<string>;
     fetchSubscribeToken: (channel: string) => Promise<string>;
+    /** Called when the socket detaches or shuts down so pending `Retry-After` token waits wake promptly. */
+    onInvalidate?: () => void;
 }
 
 type ClientOp = MessageInitShape<typeof ClientMessageSchema>["op"];
@@ -963,6 +965,7 @@ export class PrivateOrderStream {
     #detach(): void {
         const ws = this.#ws;
         this.#socketEpoch++;
+        this.#config.onInvalidate?.();
         this.#ws = null;
         this.#authSent = false;
         this.#connectError = null;

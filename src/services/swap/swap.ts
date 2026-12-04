@@ -214,7 +214,7 @@ export class SwapService {
      * returned unsubscribe function is called. Each changed swap arrives complete through `onEvent`
      * when its `version` is higher than the version currently held. Gaps, expired tokens, and
      * reconnects resume from the last applied position automatically.
-     * Throws ValidationError when `accountId` is not a base58 public ID.
+     * Throws ValidationError when `accountId` is not a base58 public ID (bare or `acc_`-prefixed).
      */
     subscribe(input: SubscribeSwapsInput): () => void {
         if (!this.#realtime?.connectPrivateSwaps) {

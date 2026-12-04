@@ -56,7 +56,7 @@ export class TransfersService {
     }
 
     /**
-     * Subscribes to private ledger transfer updates on private:ledger:transfers:{accountId}:proto and emits parsed transfer rows.
+     * Subscribes to private ledger transfer updates on `private:ledger:transfers:acc_{accountId}:proto` (accepts bare or `acc_`-prefixed `accountId`) and emits parsed transfer rows.
      * Each publication batches transfer legs, emitted one at a time; `(transferId, accountCode,
      * isDebit)` identifies a leg, and a repeated identity replaces the earlier copy.
      */

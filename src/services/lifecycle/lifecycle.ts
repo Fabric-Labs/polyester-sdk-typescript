@@ -159,7 +159,7 @@ export class LifecycleService {
     }
 
     /**
-     * Subscribes to open lifecycle flow summary updates, using private:chain:lifecycle:flows:{accountId}:proto when `accountId` is set and the public all-accounts flow channel only when it is omitted.
+     * Subscribes to open lifecycle flow summary updates, using `private:chain:lifecycle:flows:acc_{accountId}:proto` (accepts bare or `acc_`-prefixed `accountId`) when `accountId` is set and the public all-accounts flow channel only when it is omitted.
      */
     subscribeOpenFlows(input: SubscribeOpenLifecycleFlowsInput): () => void {
         const channel =

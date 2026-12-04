@@ -496,7 +496,7 @@ export class OrdersService {
      * function is called. Each changed order arrives complete through `onEvent`; keep the
      * copy with the higher `version`, since equal versions are identical. Gaps, expired
      * tokens, and reconnects resume from the last applied position automatically.
-     * Throws ValidationError when `accountId` is not a base58 public ID.
+     * Throws ValidationError when `accountId` is not a base58 public ID (bare or `acc_`-prefixed).
      */
     subscribe(input: SubscribeOrdersInput): () => void {
         const bareAccountId = stripRestAccountIdPrefix(input.accountId);

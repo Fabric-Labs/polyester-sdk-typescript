@@ -164,7 +164,7 @@ export class BalancesService {
     }
 
     /**
-     * Keeps the account's balances exact from private:ledger:balances:{accountId}:proto and emits
+     * Keeps the account's balances exact from `private:ledger:balances:acc_{accountId}:proto` (accepts bare or `acc_`-prefixed `accountId`) and emits
      * the whole balance list after each change: a `snapshot` on every (re)subscribe, then each
      * complete Trading step in sequence and each newer Funding balance. Repeats and stale epochs
      * are dropped; a new epoch, a sequence gap or a Trading step stalled for 2 seconds reloads the
