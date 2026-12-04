@@ -1,5 +1,58 @@
 # @polyester/sdk
 
+## 0.38.0
+
+Targets Polyester backend 0.94.2
+
+### Minor Changes
+
+- Rename `StaticPeg` input field `offsetTicks` to `offsetIncrements` on `client.orders` (breaking). ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+- Emit and accept canonical kind-prefixed public IDs (`acc_…`, `ord_…`, `trg_…`, `ol_…`, `bat_…`, `xfr_…`, `cnv_…`, `swp_…`, `pol_…`, `inv_…`, `stg_…`, `prop_…`, `bt_…`, `bot_…`, `lst_…`, `ret_…`, `conv_…`, `msg_…`, `run_…`, `apr_…`, `mem_…`, `img_…`, `setup_…`, etc.) natively across all typed SDK outputs, inputs, error details, and realtime private channels, and export the kind-aware public ID codec helpers (`publicIdPrefixes`, `formatPublicId`, `formatDecimalPublicId`, `parsePublicId`, `parseAnyPublicId`, `isPublicId`, `parseRoutePublicId`, and their types) from `@polyester/sdk`. ([#303](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/303))
+
+  Breaking: SDK inputs, `switchAccount`/`hydrateAuthState`, and private subscriptions now strictly require canonical non-zero kind-prefixed IDs and reject bare base58 IDs, wrong-kind prefixes, leading `1`s, zero (`<prefix>_1`), and out-of-range values with `ValidationError`. Bumped `POLYESTER_SESSION_COOKIE_NAME` to `polyester_session_5` so legacy pre-upgrade bare-ID display cookies are cleanly ignored while keeping auth tokens intact. Finished-text backend IDs (`flow_…`, `ak_…`, `dq_…`, `twb_…`, `dcl_…`, EVM addresses, `clientOrderId`, `clientTriggerId`, `matchId`, `requestId`, etc.) remain unchanged. Also log a one-time warning in `enumLabel` when unknown nonzero protobuf enum values fall back to `"unspecified"`.
+- `client.strategies` adds `resumeBot`, accepts `settings` on `explain` (returning `effectiveSettings`, `requiredFunding`, and `SettingField.spend`), exposes `settings` and `initialBalances` on backtests, `requiredFunding` on deploy proposals and `FUNDING_BELOW_SPEND` error details, `version` on `getBot` alongside `formatBotUpdate`, `StrategyBotUpdate`, and `isStrategyBotNewer`, adds `order_update_unreadable`/`start_failed` pause reasons and `resume-strategy-bots` policy action, and removes the obsolete `failures_in_a_row`, `places_limit_orders`, `places_triggers`, and `NOTHING_TO_RETURN` enum values (breaking). ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+### Patch Changes
+
+- Account activity decodes the `strategy_bot_stopped` system reason and auth error details include `AUTH_STRATEGY_BOT_SUBACCOUNT_KEY_REFUSED`. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- `AutoWithdrawConversion` exposes `waitReason` (such as `"open_swap_limit"`) separately from terminal `skipReason`. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- `ChangelogPostSummary` and `ChangelogPost` expose optional release banner `artwork` (`ChangelogPostArtwork`) alongside `parseChangelogArtworkDocument` and `parseChangelogArtworkSeed` helpers. ([#301](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/301))
+
+- `ConnectedAppClient` exposes `clientIdHost`, `AppConnectionRequest` exposes `redirectLoopback`, and `ConnectedApp` exposes `redirectHost` and `redirectLoopback` for self-describing and loopback OAuth apps. ([#301](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/301))
+
+- `client.internalTransfers.hashBatchRequest` and the standalone `computeInternalTransferBatchRequestHash` export compute the SHA-256 create-request fingerprint (omitted leg accounts default to the main account in the standalone helper), `getBatch` and `abandonBatch` accept `expectedRequestHash`, key-based batch reads expose `requestHash`, and `BATCH_REQUEST_HASH_MISMATCH` maps to a non-retryable `PreconditionFailedError`. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- `TransferCodeValue` and `client.transfers` decode and filter by the fifteen `lending_*` transfer codes. ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+- `TelegramApprovalAction` decodes `"cancel_swap"`. ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+- `client.orders.getModifyOrderResult` reads an in-flight or answered modification outcome by `requestId`, `listOpen` and `listHistory` accept a `lineageId` filter, and `modify` and `batchReplace` accept an empty `newClientOrderId` as omission. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- `Order.origin.triggerType` decodes `"pov"`, order error details include the POV validation codes, and new client order IDs on `create`, `modify`, and `batchReplace` reject the reserved `trg:` prefix while lookup, cancel, and target keys continue accepting trigger-assigned `trg:` IDs. ([#301](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/301))
+
+- `client.profitAndLoss.getTradingStatistics` accepts an explicit UTC `range` in addition to `window`, and daily PnL and trading statistics expose completed-sell counts, win rate, best/worst trade PnL, `sharpeDays`, `closedTradesAsOf`, `coverageStartTime`, and the closed-trade notices. ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+- Use `acc_`-prefixed account IDs in private realtime channel names (Centrifuge and private order/swap WebSocket subscribe tokens) and normalize bare account IDs for `accounts.resolve` `id`/`public_id` hints so callers passing bare base58 IDs work seamlessly with devnet 0.94.2. If you pass raw channel names directly to `realtime.subscribe` or `connectProtoChannel`, use the full `acc_…` ID because bare channel IDs are now rejected by the server. ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+- Realtime token requests honor `Retry-After` on HTTP 503 responses, and the private order WebSocket retries close code 1013 with jittered backoff of at least 1 second. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- Cancel pending realtime connection and subscription token requests when a private stream unsubscribes or `realtime.disconnect()` / `disconnectPrivate()` runs before the request starts. ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+- `client.statementExports.create` accepts `format` (`"csv"` or `"pdf"`, rejecting `"pdf"` client-side unless `type` is `"account_statement"`) and `reportingCurrency`, and `StatementExport` exposes both fields. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- `client.strategies` adds `getLatestBotFundsReturn` to read a bot's latest return by `botId`, exposes `sparkline` on community backtests, and decodes `unconfirmed_trigger` and `replaced_order_untracked`. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- `Swap` exposes `purpose` (`user`, `yield_routing`, `emergency_fund_disposal`) and TWAP `jitterEnabled`, and `client.swap.subscribe` / `realtime.connectPrivateSwaps` stream live swaps over the private WebSocket `SWAPS` channel. ([#301](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/301))
+
+- `client.swap.listOrders` pages through a swap's orders newest first, `Swap` exposes decimal `version` and `ordersTruncated` alongside the standalone `isSwapNewer` export, and `OPEN_SWAP_LIMIT` (with `maxOpenSwaps` on `detail`) maps to a non-retryable `PreconditionFailedError`. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- `client.tradingWithdraws.createToFundingBatch` and `prepareToFundingBatch` accept up to 100 legs (up from 10). ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+- `client.triggers.create` supports percent-of-volume (`pov`) triggers with participation rate (`100`–`5000` bps) and duration (`60000`–`86400000` ms) validation, `Trigger` decodes POV configuration, 128-bit `eligibleVolume`, and POV terminal reasons alongside `povParticipation` and `POV_*` bounds constants, and standalone `sell` trailing stops cap `trailingDistance` bps at `9999`. ([#301](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/301))
+
 ## 0.37.0
 
 Targets Polyester backend 0.93.12
