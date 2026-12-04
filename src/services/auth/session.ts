@@ -245,7 +245,7 @@ export class AuthSessionStore {
 
     ensureSession(params: EnsureSessionParams, options?: SessionCookieOptions): SessionData {
         const existingSession = this.get();
-        if (existingSession) {
+        if (existingSession && existingSession.activeAccount?.mainAccountId === params.accountId) {
             const username = params.username || undefined;
             if (username === undefined || username === existingSession.username) {
                 return existingSession;

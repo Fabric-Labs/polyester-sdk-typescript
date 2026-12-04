@@ -153,14 +153,9 @@ export function publicIdInputSchema(kind: PublicIdKind, fieldName: string) {
 }
 
 /**
- * Creates a schema for a required positive kind-prefixed public ID input (`<prefix>_<base58>` -> `bigint > 0n`).
+ * Alias of {@link publicIdInputSchema}, which already rejects zero (`<prefix>_1`) via {@link publicIdToBigInt}.
  */
-export function positivePublicIdInputSchema(kind: PublicIdKind, fieldName: string) {
-    return v.pipe(
-        publicIdInputSchema(kind, fieldName),
-        v.check((value) => value > 0n, `${fieldName} must be greater than zero`),
-    );
-}
+export const positivePublicIdInputSchema = publicIdInputSchema;
 
 /**
  * Creates a schema for an optional kind-prefixed public ID input (`<prefix>_<base58>` -> `bigint | undefined`).

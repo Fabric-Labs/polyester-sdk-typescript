@@ -355,11 +355,13 @@ export class AccountSignerAuthService extends AuthService {
         const existingSession = this.#getEnvironmentSession();
         const walletProvider = existingSession?.provider ?? this.#walletProvider;
         const loginMethod = existingSession?.loginMethod ?? this.#loginMethod;
+        const inMemoryActiveAccountId =
+            this.#mainAccountId === me.accountId ? this.#activeAccountId : null;
         const persistedActiveAccountId =
             existingSession?.activeAccount?.mainAccountId === me.accountId
                 ? existingSession.activeAccount.accountId
                 : undefined;
-        const activeAccountId = this.#activeAccountId ?? persistedActiveAccountId ?? me.accountId;
+        const activeAccountId = inMemoryActiveAccountId ?? persistedActiveAccountId ?? me.accountId;
 
         // Publish runtime state only after asynchronous restoration has completed.
         if (accountSigner) {
@@ -376,6 +378,12 @@ export class AccountSignerAuthService extends AuthService {
             );
             this.#accountSigner = accountSigner;
             this.#accountIdentity = this.#identityFromSigner(accountSigner);
+        } else if (
+            existingSession?.activeAccount &&
+            existingSession.activeAccount.mainAccountId !== me.accountId
+        ) {
+            // Clear a stale display cookie belonging to a different account without touching the JWT.
+            this.#sessionStore.clear();
         }
         this.#isAuthenticated = true;
         this.#mainAccountId = me.accountId;

@@ -21,7 +21,6 @@ import * as Proto from "../../gen/auth/v1/subaccounts_pb.js";
 import { tsObjToMs, tsObjToNsString } from "../../utils/time.js";
 import {
     formatOptionalPublicId,
-    formatPublicId,
     formatPublicIdOrEmpty,
     type StandardPublicIdKind,
 } from "../../utils/public-id.js";
@@ -609,10 +608,10 @@ function formatActivityDetails(details: Proto.ActivityDetails | undefined) {
                 noteChanged: d.noteChanged,
                 tagIds: d.tagIds && {
                     addedIds: d.tagIds.addedIds.map((tagId) =>
-                        formatPublicId("addressBookTag", tagId),
+                        formatPublicIdOrEmpty("addressBookTag", tagId),
                     ),
                     removedIds: d.tagIds.removedIds.map((tagId) =>
-                        formatPublicId("addressBookTag", tagId),
+                        formatPublicIdOrEmpty("addressBookTag", tagId),
                     ),
                 },
             };

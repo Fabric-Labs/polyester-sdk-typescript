@@ -1220,5 +1220,99 @@ describe("AccountSignerAuthService", () => {
                 mainAccountId: "acc_2",
             });
         });
+
+        it("replaces a mismatched v5 display cookie and discards prior hydrated subaccount state on restoreSession", async () => {
+            installDocument();
+            const token = jwtWithExp(Math.floor(Date.now() / 1000) + 3600);
+            const tokenStorage = createMemoryAuthTokenStorage(token);
+            polyesterSession.set({
+                environmentFingerprint: POLYESTER_DEVNET_ENVIRONMENT.fingerprint,
+                provider: "metamask",
+                loginMethod: "metamask",
+                primaryWallet: "0xold",
+                smartAccount: "0xoldsmart",
+                activeAccount: {
+                    accountId: "acc_3",
+                    isMain: false,
+                    mainAccountId: "acc_2",
+                },
+                username: "old-user",
+            });
+
+            // With signer: hydrates old account first, then restoreSession() sees token belongs to acc_5.
+            const { auth } = authFixture(signer(), tokenStorage);
+            auth.hydrateAuthState({
+                mainAccountId: "acc_2",
+                activeAccountId: "acc_3",
+                username: "old-user",
+            });
+            vi.spyOn(auth, "me").mockResolvedValue({
+                accountId: "acc_5",
+                username: "new-user",
+                rootSmartAccountAddress: "0x1111111111111111111111111111111111111111",
+                apiKeyScope: "unspecified",
+            });
+
+            await expect(auth.restoreSession()).resolves.toEqual({
+                accountId: "acc_5",
+                username: "new-user",
+            });
+            expect(auth.getState().activeAccount).toMatchObject({
+                accountId: "acc_5",
+                isMain: true,
+                mainAccountId: "acc_5",
+            });
+            expect(polyesterSession.get()?.activeAccount).toEqual({
+                accountId: "acc_5",
+                isMain: true,
+                mainAccountId: "acc_5",
+            });
+
+            // Switching accounts afterward persists mainAccountId: "acc_5", not the stale "acc_2".
+            auth.switchAccount("acc_6");
+            expect(polyesterSession.get()?.activeAccount).toEqual({
+                accountId: "acc_6",
+                isMain: false,
+                mainAccountId: "acc_5",
+            });
+        });
+
+        it("clears a mismatched v5 display cookie without clearing the JWT when restoring without a signer", async () => {
+            installDocument();
+            const token = jwtWithExp(Math.floor(Date.now() / 1000) + 3600);
+            const tokenStorage = createMemoryAuthTokenStorage(token);
+            polyesterSession.set({
+                environmentFingerprint: POLYESTER_DEVNET_ENVIRONMENT.fingerprint,
+                provider: "metamask",
+                loginMethod: "metamask",
+                primaryWallet: "0xold",
+                smartAccount: "0xoldsmart",
+                activeAccount: {
+                    accountId: "acc_3",
+                    isMain: false,
+                    mainAccountId: "acc_2",
+                },
+                username: "old-user",
+            });
+            const { auth } = authFixture(undefined, tokenStorage);
+            vi.spyOn(auth, "me").mockResolvedValue({
+                accountId: "acc_5",
+                username: "new-user",
+                rootSmartAccountAddress: "0xsmart",
+                apiKeyScope: "unspecified",
+            });
+
+            await expect(auth.restoreSession()).resolves.toEqual({
+                accountId: "acc_5",
+                username: "new-user",
+            });
+            expect(auth.getState().activeAccount).toMatchObject({
+                accountId: "acc_5",
+                isMain: true,
+                mainAccountId: "acc_5",
+            });
+            expect(polyesterSession.get()).toBeNull();
+            expect(tokenStorage.get()).toBe(token);
+        });
     });
 });
