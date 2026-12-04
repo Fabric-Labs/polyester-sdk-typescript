@@ -50,7 +50,7 @@ const acceptedTransfer = {
     uAssetId: "u-usdc",
     amountE18: { hi: 0n, lo: 1_500_000_000_000_000_000n },
     destination: {
-        rootAccountPublicId: "root-public",
+        rootAccountPublicId: formatPublicId("account", 10n),
         subaccountPublicId: "",
         smartAccountAddress: "0xabc123",
     },
@@ -91,7 +91,7 @@ describe("InternalTransfersService", () => {
             uAssetId: "u-usdc",
             quantity: "1.5",
             destination: {
-                rootAccountId: "root-public",
+                rootAccountId: formatPublicId("account", 10n),
                 subaccountId: undefined,
                 smartAccountAddress: "0xabc123",
             },
@@ -355,7 +355,7 @@ describe("InternalTransfersService", () => {
                     assetCode: "USDC",
                     quantity: "1.5",
                     destination: {
-                        rootAccountId: "root-public",
+                        rootAccountId: formatPublicId("account", 10n),
                         subaccountId: undefined,
                         smartAccountAddress: "0xabc123",
                     },

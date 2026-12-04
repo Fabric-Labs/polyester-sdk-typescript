@@ -68,7 +68,7 @@ export class SubaccountPoliciesService {
     }
 
     /**
-     * Fetches one subaccount policy template by base58 policy ID and returns null when no policy is returned. API keys need `read-subaccount-policies`.
+     * Fetches one subaccount policy template by `pol_`-prefixed policy ID and returns null when no policy is returned. API keys need `read-subaccount-policies`.
      */
     async get(
         input: v.InferInput<typeof GetSubaccountPolicyInputSchema>,

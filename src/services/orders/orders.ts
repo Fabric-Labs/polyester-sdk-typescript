@@ -14,7 +14,7 @@ import {
 import type { PolyesterRealtime } from "../../realtime/types.js";
 import { connectReadyGated } from "../../realtime/ready-gated-subscription.js";
 import type { PrivateOrdersEvent } from "../../realtime/private-orders.js";
-import { formatPublicId, requireCanonicalPublicId } from "../../utils/public-id.js";
+import { formatPublicIdOrEmpty, requireCanonicalPublicId } from "../../utils/public-id.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
 import {
     createCatalogRefreshQueue,
@@ -550,7 +550,7 @@ export class OrdersService {
             if (event.type === "stale") {
                 input.onStale?.(
                     event.stale,
-                    event.orderIds?.map((id) => formatPublicId("order", id)),
+                    event.orderIds?.map((id) => formatPublicIdOrEmpty("order", id)),
                 );
                 return;
             }
@@ -572,7 +572,7 @@ export class OrdersService {
                 }
                 deliver(event.orders);
                 if (removed.length > 0) {
-                    input.onRemoved?.(removed.map((id) => formatPublicId("order", id)));
+                    input.onRemoved?.(removed.map((id) => formatPublicIdOrEmpty("order", id)));
                 }
                 return;
             }
@@ -581,7 +581,9 @@ export class OrdersService {
             for (const id of unit.removedOrderIds) live.delete(id);
             deliver(unit.orders);
             if (unit.removedOrderIds.length > 0) {
-                input.onRemoved?.(unit.removedOrderIds.map((id) => formatPublicId("order", id)));
+                input.onRemoved?.(
+                    unit.removedOrderIds.map((id) => formatPublicIdOrEmpty("order", id)),
+                );
             }
         }
     }

@@ -212,7 +212,7 @@ export {
 // For callers holding `ledger.read.v1.AssetBalance` messages from other APIs. Its
 // module already sits in the root graph through PolyesterClient's balances service.
 export { formatLedgerBalance } from "./services/balances/balances.schemas.js";
-// For callers subscribing directly to `private:strategies:bot:acc_<subaccountId>:proto`.
+// For callers subscribing directly to `private:strategies:bot:<subaccountId>:proto`.
 export { formatBotUpdate } from "./services/strategies/strategies.schemas.js";
 export {
     compareUnsignedIntegerStrings,

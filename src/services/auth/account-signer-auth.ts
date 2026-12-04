@@ -7,6 +7,7 @@ import type { AccountSigner, AccountSignerConfig, HexAddress } from "../../accou
 import { assertAccountSigner, resolveAccountSigner } from "../../account-signer/types.js";
 import { EventEmitter } from "../../utils/event-emitter.js";
 import { isJwtValid, getJwtTimeToExpiry } from "../../utils/jwt.js";
+import { requireCanonicalPublicId } from "../../utils/public-id.js";
 import type { SubaccountChallenge, SubaccountsService } from "../subaccounts/index.js";
 import type {
     AuthState,
@@ -277,6 +278,16 @@ export class AccountSignerAuthService extends AuthService {
      * Builds auth state from a session token and optional active account override.
      */
     hydrateAuthState(state: AuthHydrationData): void {
+        const { id: mainAccountId } = requireCanonicalPublicId(
+            "account",
+            state.mainAccountId,
+            "mainAccountId",
+        );
+        const activeAccountId =
+            state.activeAccountId !== undefined
+                ? requireCanonicalPublicId("account", state.activeAccountId, "activeAccountId").id
+                : mainAccountId;
+
         this.#beginAuthOperation();
         const existingToken = this.#getEnvironmentBoundToken();
         if (!existingToken || !isJwtValid(existingToken)) return;
@@ -286,8 +297,8 @@ export class AccountSignerAuthService extends AuthService {
         this.#loginMethod = existingSession?.loginMethod ?? this.#loginMethod;
 
         this.#isAuthenticated = true;
-        this.#mainAccountId = state.mainAccountId;
-        this.#activeAccountId = state.activeAccountId ?? state.mainAccountId;
+        this.#mainAccountId = mainAccountId;
+        this.#activeAccountId = activeAccountId;
         this.#accountIdentity = state.smartAccountAddress
             ? {
                   accountAddress: state.smartAccountAddress,
@@ -344,8 +355,11 @@ export class AccountSignerAuthService extends AuthService {
         const existingSession = this.#getEnvironmentSession();
         const walletProvider = existingSession?.provider ?? this.#walletProvider;
         const loginMethod = existingSession?.loginMethod ?? this.#loginMethod;
-        const activeAccountId =
-            this.#activeAccountId ?? existingSession?.activeAccount?.accountId ?? me.accountId;
+        const persistedActiveAccountId =
+            existingSession?.activeAccount?.mainAccountId === me.accountId
+                ? existingSession.activeAccount.accountId
+                : undefined;
+        const activeAccountId = this.#activeAccountId ?? persistedActiveAccountId ?? me.accountId;
 
         // Publish runtime state only after asynchronous restoration has completed.
         if (accountSigner) {
@@ -497,12 +511,17 @@ export class AccountSignerAuthService extends AuthService {
             throw new AuthenticationError("Must be authenticated to switch accounts");
         }
 
-        this.#activeAccountId = accountId;
-        const isMain = accountId === this.#mainAccountId;
+        const { id: canonicalAccountId } = requireCanonicalPublicId(
+            "account",
+            accountId,
+            "accountId",
+        );
+        this.#activeAccountId = canonicalAccountId;
+        const isMain = canonicalAccountId === this.#mainAccountId;
 
         this.#sessionStore.setActiveAccount(
             {
-                accountId,
+                accountId: canonicalAccountId,
                 isMain,
                 smartAccountAddress: options?.smartAccountAddress,
                 label: options?.label,
@@ -511,7 +530,7 @@ export class AccountSignerAuthService extends AuthService {
         );
         this.#notifyStateChange();
 
-        return { accountId, isMain };
+        return { accountId: canonicalAccountId, isMain };
     }
 
     /** Keeps the display-session identity current for the next server render. */

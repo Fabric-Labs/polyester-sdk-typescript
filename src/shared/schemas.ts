@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import {
-    formatDecimalPublicId,
+    formatDecimalPublicIdOrEmpty,
     formatOptionalPublicId,
     formatPublicId,
     formatPublicIdOrEmpty,
@@ -108,13 +108,8 @@ export function publicIdSchema(kind: StandardPublicIdKind) {
     );
 }
 
-/** Formats a wire `fixed64`/`uint64` ID as `<prefix>_<base58>`, mapping proto unset `0n` to `""`. */
-export function publicIdOrEmptySchema(kind: StandardPublicIdKind) {
-    return v.pipe(
-        v.bigint(),
-        v.transform((value) => formatPublicIdOrEmpty(kind, value)),
-    );
-}
+/** Alias of {@link publicIdSchema} emphasizing that unset wire `0n` becomes `""`. */
+export const publicIdOrEmptySchema = publicIdSchema;
 
 /** Formats a required positive wire `fixed64`/`uint64` ID (`> 0n`) as `<prefix>_<base58>`. */
 export function positivePublicIdSchema(kind: StandardPublicIdKind) {
@@ -133,11 +128,11 @@ export function optionalPublicIdSchema(kind: StandardPublicIdKind) {
     );
 }
 
-/** Formats a u128 decimal wire ID (`transfer` or `dustConversion`) as `<prefix>_<base58>`, leaving empty or non-decimal values unchanged. */
+/** Formats a u128 decimal wire ID (`transfer` or `dustConversion`) as `<prefix>_<base58>`, mapping unset `""` / `"0"` to `""` and leaving non-decimal values unchanged. */
 export function decimalPublicIdSchema(kind: WidePublicIdKind) {
     return v.pipe(
         v.string(),
-        v.transform((value) => formatDecimalPublicId(kind, value)),
+        v.transform((value) => formatDecimalPublicIdOrEmpty(kind, value)),
     );
 }
 

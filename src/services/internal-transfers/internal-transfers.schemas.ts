@@ -4,7 +4,11 @@ import { PositiveUint32InputSchema } from "../shared.js";
 import * as v from "valibot";
 import type * as Proto from "../../gen/transfer/v1/internal_transfer_pb.js";
 import { positiveDecimalPublicIdInputSchema, U128Schema } from "../../shared/schemas.js";
-import { formatDecimalPublicId, formatPublicId } from "../../utils/public-id.js";
+import {
+    formatDecimalPublicIdOrEmpty,
+    formatOptionalDecimalPublicId,
+    parseRoutePublicId,
+} from "../../utils/public-id.js";
 import { tsNsToMs } from "../../utils/time.js";
 import {
     E18_SCALE,
@@ -84,12 +88,8 @@ export const ResolvedInternalTransferDestinationSchema = v.pipe(
         smartAccountAddress: OptionalResponseStringSchema,
     }),
     v.transform(({ rootAccountPublicId, subaccountPublicId, smartAccountAddress }) => ({
-        rootAccountId: rootAccountPublicId
-            ? formatPublicId("account", rootAccountPublicId)
-            : undefined,
-        subaccountId: subaccountPublicId
-            ? formatPublicId("account", subaccountPublicId)
-            : undefined,
+        rootAccountId: parseRoutePublicId("account", rootAccountPublicId, { allowBare: true })?.id,
+        subaccountId: parseRoutePublicId("account", subaccountPublicId, { allowBare: true })?.id,
         smartAccountAddress,
     })),
 );
@@ -104,7 +104,7 @@ export function createCreateInternalTransferResultSchema() {
             requestId: NonEmptyResponseStringSchema,
             transferId: v.pipe(
                 NonEmptyResponseStringSchema,
-                v.transform((value) => formatDecimalPublicId("transfer", value)),
+                v.transform((value) => formatDecimalPublicIdOrEmpty("transfer", value)),
             ),
             acceptedAtTsNs: v.bigint(),
             assetId: v.number(),
@@ -168,7 +168,7 @@ const InternalTransferBatchLegResultSchema = v.pipe(
         /** Set once the batch is accepted for processing. */
         transferId: v.pipe(
             OptionalResponseStringSchema,
-            v.transform((value) => (value ? formatDecimalPublicId("transfer", value) : undefined)),
+            v.transform((value) => formatOptionalDecimalPublicId("transfer", value)),
         ),
         /** Lifecycle flow ID for `lifecycle.getAccountFlow`; set once the leg is credited. */
         flowId: OptionalResponseStringSchema,
@@ -354,7 +354,7 @@ export const GetInternalTransferResultSchema = v.pipe(
         requestId: NonEmptyResponseStringSchema,
         transferId: v.pipe(
             NonEmptyResponseStringSchema,
-            v.transform((value) => formatDecimalPublicId("transfer", value)),
+            v.transform((value) => formatDecimalPublicIdOrEmpty("transfer", value)),
         ),
         flowId: NonEmptyResponseStringSchema,
         acceptedAtTsNs: v.bigint(),

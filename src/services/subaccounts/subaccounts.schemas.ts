@@ -400,7 +400,7 @@ export type SubaccountActivityInput = v.InferInput<typeof SubaccountActivityInpu
 /*
  * Activity events are formatted straight from the decoded protobuf messages. `item` and
  * `details` are `type`-tagged unions; a case this build does not know reads as
- * `{ type: "unspecified" }`. Opaque IDs are public base58 IDs, `undefined` when unset.
+ * `{ type: "unspecified" }`. Opaque IDs are kind-prefixed public IDs, `undefined` when unset.
  */
 
 const labelWith =
@@ -459,9 +459,9 @@ const ACTIVITY_ITEM_TYPES = {
     connectedAppId: "connected_app",
 } as const satisfies Record<NonNullable<Proto.ActivityItem["id"]["case"]>, string>;
 
-const ACTIVITY_ITEM_ID_KINDS: Partial<
-    Record<NonNullable<Proto.ActivityItem["id"]["case"]>, StandardPublicIdKind>
-> = {
+type BigIntActivityItemCase = Extract<Proto.ActivityItem["id"], { value: bigint }>["case"];
+
+const ACTIVITY_ITEM_ID_KINDS = {
     accountId: "account",
     subaccountId: "account",
     inviteId: "invite",
@@ -470,23 +470,20 @@ const ACTIVITY_ITEM_ID_KINDS: Partial<
     addressBookEntryId: "addressBookEntry",
     brokerAllowlistChangeId: "allowlistChange",
     connectedAppId: "connectedApp",
-};
+} as const satisfies Record<BigIntActivityItemCase, StandardPublicIdKind>;
 
 function formatActivityItem(item: Proto.ActivityItem | undefined) {
     if (!item) return undefined;
     const { id, name } = item;
     // A sign-in session, a failed sign-in and the recovery codes have only a name.
     if (id.case === undefined) return { type: "unspecified" as const, id: undefined, name };
-    const idKind = ACTIVITY_ITEM_ID_KINDS[id.case];
     return {
         type: ACTIVITY_ITEM_TYPES[id.case],
         /** Kind-prefixed public ID; `ApiKey.keyId` for an API key, `MFAFactor.factorId` for an MFA factor. */
         id:
             typeof id.value === "string"
                 ? id.value
-                : idKind
-                  ? formatPublicIdOrEmpty(idKind, id.value)
-                  : id.value.toString(),
+                : formatPublicIdOrEmpty(ACTIVITY_ITEM_ID_KINDS[id.case], id.value),
         /** Display name when the event was recorded. */
         name,
     };

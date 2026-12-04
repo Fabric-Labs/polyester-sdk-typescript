@@ -109,9 +109,9 @@ function displaySessionCookie(
         primaryWallet: "0xprimary",
         smartAccount: "0xsmart",
         activeAccount: {
-            accountId: "sub-1",
+            accountId: "acc_3",
             isMain: false,
-            mainAccountId: "main-1",
+            mainAccountId: "acc_2",
         },
         username: "hunter",
     });
@@ -136,9 +136,9 @@ function expectDisplaySession(session: ReturnType<typeof parseSessionCookie>): v
         accountAddress: "0xsmart",
     });
     expect(session.activeAccount).toEqual({
-        accountId: "sub-1",
+        accountId: "acc_3",
         isMain: false,
-        mainAccountId: "main-1",
+        mainAccountId: "acc_2",
     });
     expect(session.username).toBe("hunter");
 }
@@ -269,9 +269,9 @@ describe("parseSessionCookie", () => {
             primaryWallet: "0xprimary",
             smartAccount: "0xsmart",
             activeAccount: {
-                accountId: "sub-1",
+                accountId: "acc_3",
                 isMain: "false",
-                mainAccountId: "main-1",
+                mainAccountId: "acc_2",
             },
             username: "hunter",
         };
@@ -343,7 +343,7 @@ describe.each([
                 useDisplaySessionActiveAccountAsDefault: true,
             });
 
-            expect(client.getDefaultSubaccountIdForTest()).toBe("sub-1");
+            expect(client.getDefaultSubaccountIdForTest()).toBe("acc_3");
         });
     });
 
@@ -547,9 +547,9 @@ describe.each([
             const request = new Request("http://localhost:3001", {
                 headers: {
                     cookie: [
-                        "polyester_session_4=legacy-session",
+                        "polyester_session_5=legacy-session",
                         "polyester_auth_token=legacy-token",
-                        `polyester_session_4_port_3001=${displaySessionCookie()}`,
+                        `polyester_session_5_port_3001=${displaySessionCookie()}`,
                         `custom_auth_port_3001=${token}`,
                     ].join("; "),
                 },
@@ -587,9 +587,9 @@ describe.each([
                 environment: POLYESTER_DEVNET_ENVIRONMENT,
                 cookieLocation: new URL("http://localhost:3000"),
                 cookies: {
-                    polyester_session_4: "legacy-session",
+                    polyester_session_5: "legacy-session",
                     polyester_auth_token: "legacy-token",
-                    polyester_session_4_port_3000: displaySessionCookie(),
+                    polyester_session_5_port_3000: displaySessionCookie(),
                     polyester_auth_token_port_3000: token,
                 },
             });
@@ -662,7 +662,7 @@ describe.each([
                 },
             });
             const user: Me = {
-                accountId: "account-1",
+                accountId: "acc_2",
                 username: "hunter",
                 rootSmartAccountAddress: "",
                 apiKeyScope: "unspecified",

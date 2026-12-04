@@ -93,7 +93,7 @@ const ChangelogEnvironmentStatusSchema = v.object({
 });
 
 /**
- * `id` is the public base58 identifier, stable across environments. `environmentExceptions`
+ * `id` is the `chg_`-prefixed public identifier, stable across environments. `environmentExceptions`
  * lists every environment where the change differs from its release's status; it is empty
  * outside release posts and when the change follows its release everywhere.
  */

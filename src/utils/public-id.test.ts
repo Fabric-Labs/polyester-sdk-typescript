@@ -5,7 +5,9 @@ import { ValidationError } from "../shared/errors.js";
 import {
     decodePublicIdDetailed,
     formatDecimalPublicId,
+    formatDecimalPublicIdOrEmpty,
     formatNullablePublicId,
+    formatOptionalDecimalPublicId,
     formatOptionalPublicId,
     formatPublicId,
     formatPublicIdOrEmpty,
@@ -155,6 +157,10 @@ describe("public ID formatting and parsing helpers", () => {
         expect(formatPublicId("account", "not-base58!")).toBe("not-base58!");
         expect(formatPublicId("account", "")).toBe("");
         expect(formatPublicId("account", "12")).toBe("12");
+        expect(formatPublicId("account", "ord_2")).toBe("ord_2");
+        expect(formatPublicId("account", "1")).toBe("acc_1");
+        expect(() => formatPublicId("transfer" as never, "23456")).toThrow(TypeError);
+        expect(() => formatPublicId("dustConversion" as never, "77001")).toThrow(TypeError);
     });
 
     it("formats canonical u128 decimals and leaves non-decimal or already-prefixed values unchanged", () => {
@@ -168,6 +174,13 @@ describe("public ID formatting and parsing helpers", () => {
         expect(formatDecimalPublicId("transfer", (U128_MAX + 1n).toString())).toBe(
             (U128_MAX + 1n).toString(),
         );
+        expect(formatDecimalPublicIdOrEmpty("transfer", "0")).toBe("");
+        expect(formatDecimalPublicIdOrEmpty("transfer", "")).toBe("");
+        expect(formatDecimalPublicIdOrEmpty("transfer", "77001")).toBe("xfr_Ptc");
+        expect(formatOptionalDecimalPublicId("dustConversion", "0")).toBeUndefined();
+        expect(formatOptionalDecimalPublicId("dustConversion", "")).toBeUndefined();
+        expect(formatOptionalDecimalPublicId("dustConversion", undefined)).toBeUndefined();
+        expect(formatOptionalDecimalPublicId("dustConversion", "77001")).toBe("cnv_Ptc");
     });
 
     it("parses route public IDs strictly and supports optional bare fallback", () => {
@@ -233,6 +246,9 @@ describe("public ID formatting and parsing helpers", () => {
         );
         expect(() => publicIdToBigInt("account", " acc_2", "accountId")).toThrow(
             "accountId: malformed acc_ public ID",
+        );
+        expect(() => publicIdToBigInt("account", "acc_1", "accountId")).toThrow(
+            "accountId must be greater than zero",
         );
     });
 });

@@ -11,7 +11,7 @@ function warnUnknownEnumValue(mapping: object, value: number): void {
     }
     if (seen.has(value)) return;
     seen.add(value);
-    console?.warn?.(
+    globalThis.console?.warn?.(
         `[@polyester/sdk] Unknown protobuf enum value ${value} fell back to "unspecified"; this SDK build may be behind the backend schema.`,
     );
 }
@@ -28,7 +28,7 @@ export function enumLabel<TOutput>(
 ): TOutput | UnspecifiedEnumValue {
     const label = mapping[value];
     if (label !== undefined) return label;
-    if (value !== 0) {
+    if (typeof value === "number" && value !== 0) {
         warnUnknownEnumValue(mapping, value);
     }
     return "unspecified";

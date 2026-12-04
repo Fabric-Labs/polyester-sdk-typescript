@@ -109,7 +109,7 @@ function mockClientLogin(client: PolyesterBrowserCore, accessToken: string) {
         )
         .mockResolvedValue({
             accessToken,
-            accountId: "account-1",
+            accountId: "acc_2",
             username: "hunter",
             expiresAt: {
                 seconds: 1n,
@@ -370,22 +370,22 @@ describe.each([
         });
         mockClientLogin(secondClient, secondToken).mockResolvedValue({
             accessToken: secondToken,
-            accountId: "account-2",
+            accountId: "acc_3",
             username: "second-user",
         });
         await secondClient.auth.login({ uri: "http://localhost:3001", provider: "turnkey" });
 
         expect(cookies.jar.get("polyester_auth_token_port_3000")).toBe(replacementToken);
         expect(cookies.jar.get("custom_auth_port_3001")).toBe(secondToken);
-        expect(cookies.jar.has("polyester_session_4_port_3000")).toBe(true);
-        expect(cookies.jar.has("polyester_session_4_port_3001")).toBe(true);
+        expect(cookies.jar.has("polyester_session_5_port_3000")).toBe(true);
+        expect(cookies.jar.has("polyester_session_5_port_3001")).toBe(true);
 
         const firstReload = parseServerSessionSnapshot(cookies.jar, POLYESTER_DEVNET_ENVIRONMENT, {
             cookieLocation: { hostname: "localhost", port: "3000", protocol: "http:" },
         });
         expect(firstReload.bearerToken).toBe(replacementToken);
         expect(firstReload.hasDisplaySession).toBe(true);
-        expect(firstReload.activeAccount?.mainAccountId).toBe("account-1");
+        expect(firstReload.activeAccount?.mainAccountId).toBe("acc_2");
         expect(
             parseServerSessionSnapshot(cookies.jar, POLYESTER_TESTNET_ENVIRONMENT, {
                 cookieLocation: new URL("http://localhost:3001"),
@@ -393,7 +393,7 @@ describe.each([
             }),
         ).toMatchObject({
             bearerToken: secondToken,
-            activeAccount: { mainAccountId: "account-2" },
+            activeAccount: { mainAccountId: "acc_3" },
         });
         installBrowserLocation("3000");
         const reloaded = new BrowserClient({
@@ -401,13 +401,13 @@ describe.each([
             tokenStorage: createCookieAuthTokenStorage(),
         });
         vi.spyOn(reloaded.auth, "me").mockResolvedValue({
-            accountId: "account-1",
+            accountId: "acc_2",
             username: "hunter",
             rootSmartAccountAddress: "",
             apiKeyScope: "unspecified",
         });
         await reloaded.auth.restoreSession();
-        expect(reloaded.auth.getState().mainAccountId).toBe("account-1");
+        expect(reloaded.auth.getState().mainAccountId).toBe("acc_2");
         installBrowserLocation("3001");
         expect(
             parseServerSessionSnapshot(cookies.jar, POLYESTER_TESTNET_ENVIRONMENT, {
@@ -417,7 +417,7 @@ describe.each([
 
         await secondClient.auth.logout();
         expect(cookies.jar.has("custom_auth_port_3001")).toBe(false);
-        expect(cookies.jar.has("polyester_session_4_port_3001")).toBe(false);
+        expect(cookies.jar.has("polyester_session_5_port_3001")).toBe(false);
 
         installBrowserLocation("3000");
         expect(firstStorage.get()).toBe(replacementToken);
@@ -433,7 +433,7 @@ describe.each([
         });
         expect(foreignClient.auth.getSessionTimeToExpiry()).toBe(0);
         expect(cookies.jar.has("polyester_auth_token_port_3000")).toBe(false);
-        expect(cookies.jar.has("polyester_session_4_port_3000")).toBe(false);
+        expect(cookies.jar.has("polyester_session_5_port_3000")).toBe(false);
         expect(cookies.jar.get("polyester_auth_token_port_3002")).toBe(otherCookie);
         expect(cookies.jar.get(POLYESTER_AUTH_TOKEN_COOKIE_NAME)).toBe("legacy-token");
     });
@@ -559,7 +559,7 @@ describe.each([
                 await new Promise<void>((resolve) => (releaseLogin = resolve));
                 return {
                     accessToken: freshToken,
-                    accountId: "account-1",
+                    accountId: "acc_2",
                     username: "hunter",
                     expiresAt: { seconds: 1n, nanos: 0 },
                 };

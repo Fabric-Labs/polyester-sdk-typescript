@@ -226,6 +226,11 @@ export function formatPublicId(kind: PublicIdKind, id: bigint | string): string 
         }
         return `${prefix}_${encodeBase58(id)}`;
     }
+    if (kind === "transfer" || kind === "dustConversion") {
+        throw new TypeError(
+            `formatPublicId("${kind}", string) is not supported; pass a bigint or use formatDecimalPublicId("${kind}", decimal).`,
+        );
+    }
     const digits = id.startsWith(`${prefix}_`) ? id.slice(prefix.length + 1) : id;
     const decoded = decodeBase58Strict(digits, maxValue(kind));
     return decoded.ok ? `${prefix}_${digits}` : id;
@@ -320,15 +325,42 @@ export function formatNullablePublicId(kind: PublicIdKind, id: bigint | undefine
 }
 
 /**
- * Strictly decodes a kind-prefixed public ID to `bigint`, throwing {@link ValidationError}
- * with a specific reason (empty, missing prefix, wrong kind, unknown kind, malformed, out of range).
+ * Formats a u128 decimal wire ID (`transfer` or `dustConversion`) as `<prefix>_<base58>`,
+ * mapping unset `""` and `"0"` to `""` so SDK outputs never emit `<prefix>_1`.
+ */
+export function formatDecimalPublicIdOrEmpty(kind: WidePublicIdKind, decimal: string): string {
+    if (decimal === "" || decimal === "0") return "";
+    return formatDecimalPublicId(kind, decimal);
+}
+
+/**
+ * Formats an optional u128 decimal wire ID (`transfer` or `dustConversion`) as `<prefix>_<base58>`,
+ * mapping `undefined`, `""`, and `"0"` to `undefined`.
+ */
+export function formatOptionalDecimalPublicId(
+    kind: WidePublicIdKind,
+    decimal: string | undefined,
+): string | undefined {
+    if (!decimal || decimal === "0") return undefined;
+    return formatDecimalPublicId(kind, decimal);
+}
+
+/**
+ * Strictly decodes a positive kind-prefixed public ID (`> 0n`) to `bigint`, throwing
+ * {@link ValidationError} with a specific reason (empty, missing prefix, wrong kind,
+ * unknown kind, malformed, zero, or out of range).
  */
 export function publicIdToBigInt(kind: PublicIdKind, input: string, label = "id"): bigint {
     if (typeof input !== "string" || input.length === 0) {
         throw new ValidationError(`${label}: empty`);
     }
     const result = decodePublicIdDetailed(kind, input);
-    if (result.ok) return result.value;
+    if (result.ok) {
+        if (result.value === 0n) {
+            throw new ValidationError(`${label} must be greater than zero`);
+        }
+        return result.value;
+    }
 
     const expectedPrefix = publicIdPrefixes[kind];
     switch (result.error) {

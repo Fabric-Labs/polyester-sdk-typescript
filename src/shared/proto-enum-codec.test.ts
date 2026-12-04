@@ -16,11 +16,12 @@ describe("enumLabel", () => {
         expect(warn).not.toHaveBeenCalled();
     });
 
-    it("falls back to unspecified for 0 without warning", () => {
+    it("falls back to unspecified for 0 or undefined without warning", () => {
         const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
         const mapping = { 1: "approve" } as const;
 
         expect(enumLabel(mapping, 0)).toBe("unspecified");
+        expect(enumLabel(mapping, undefined as unknown as number)).toBe("unspecified");
         expect(warn).not.toHaveBeenCalled();
     });
 

@@ -34,7 +34,7 @@ import {
     zipperReasonFromCode,
 } from "./lifecycle.codecs.js";
 import { fromU128 } from "../../utils/u128.js";
-import { formatDecimalPublicId } from "../../utils/public-id.js";
+import { formatDecimalPublicIdOrEmpty } from "../../utils/public-id.js";
 import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import {
     AccountScopeInputEntries,
@@ -165,7 +165,7 @@ const LifecycleTxOccurrenceIndexSchema = v.pipe(
 );
 const LifecycleLedgerTransferIdSchema = v.pipe(
     v.optional(v.string(), ""),
-    v.transform((value) => (value ? formatDecimalPublicId("transfer", value) : "")),
+    v.transform((value) => formatDecimalPublicIdOrEmpty("transfer", value)),
 );
 const LifecycleZipperReasonSchema = v.object({
     code: v.pipe(v.number(), v.integer(), v.minValue(0), v.transform(zipperReasonFromCode)),

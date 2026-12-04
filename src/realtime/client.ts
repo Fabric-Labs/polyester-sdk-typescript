@@ -1078,7 +1078,6 @@ export class RealtimeClient implements PolyesterRealtime {
         },
         attach: (stream: PrivateOrderStream) => () => void,
     ): () => void {
-        requireCanonicalPublicId("account", params.accountId, "accountId");
         if (!this.#hasAuth()) {
             const error = new AuthenticationError(
                 `Cannot subscribe to private channel "${channel}" without authentication`,

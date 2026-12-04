@@ -11,7 +11,7 @@ import { deliverBatch } from "../../shared/subscription-errors.js";
 import type { AuthApiTransports } from "../../shared/transports.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
 import { parse } from "../../shared/validation.js";
-import { formatPublicId, requireCanonicalPublicId } from "../../utils/public-id.js";
+import { formatPublicIdOrEmpty, requireCanonicalPublicId } from "../../utils/public-id.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import { resolveAccountScopedInput, type SubaccountResolver } from "../subaccount-resolver.js";
 import {
@@ -266,7 +266,7 @@ export class SwapService {
                 }
                 deliver(event.swaps);
                 if (removed.length > 0) {
-                    input.onRemoved?.(removed.map((id) => formatPublicId("swap", id)));
+                    input.onRemoved?.(removed.map((id) => formatPublicIdOrEmpty("swap", id)));
                 }
                 return;
             }
@@ -282,7 +282,9 @@ export class SwapService {
             for (const id of unit.removedSwapIds) live.delete(id);
             if (changed.length > 0) deliver(changed);
             if (unit.removedSwapIds.length > 0) {
-                input.onRemoved?.(unit.removedSwapIds.map((id) => formatPublicId("swap", id)));
+                input.onRemoved?.(
+                    unit.removedSwapIds.map((id) => formatPublicIdOrEmpty("swap", id)),
+                );
             }
         }
     }

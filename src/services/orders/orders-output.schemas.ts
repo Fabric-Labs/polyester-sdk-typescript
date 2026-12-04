@@ -5,7 +5,7 @@ import { tsNsToMs, tsObjToMs } from "../../utils/time.js";
 import type * as ProtoRead from "../../gen/orders/v1/orders_read_pb.js";
 import { parse } from "../../shared/validation.js";
 import {
-    formatDecimalPublicId,
+    formatDecimalPublicIdOrEmpty,
     formatPublicId,
     formatPublicIdOrEmpty,
 } from "../../utils/public-id.js";
@@ -248,7 +248,7 @@ export function createOrderTransferSchema() {
             tsNs: v.bigint(),
         }),
         v.transform((tr) => ({
-            txId: formatDecimalPublicId("transfer", tr.txId),
+            txId: formatDecimalPublicIdOrEmpty("transfer", tr.txId),
             matchId: tr.matchId,
             symbolId: tr.symbolId,
             assetId: tr.assetId,

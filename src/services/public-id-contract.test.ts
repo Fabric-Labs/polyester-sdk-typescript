@@ -20,6 +20,7 @@ import { CancelSwapInputSchema, GetSwapInputSchema, SwapSchema } from "./swap/sw
 import {
     GetInternalTransferInputSchema,
     GetInternalTransferResultSchema,
+    ResolvedInternalTransferDestinationSchema,
 } from "./internal-transfers/internal-transfers.schemas.js";
 import {
     DustConversionSchema,
@@ -164,6 +165,15 @@ describe("kind-prefixed public ID contracts across services", () => {
             [
                 "StrategyIdInputSchema wrong kind",
                 () => parse(StrategyIdInputSchema, { strategyId: formatPublicId("bot", 2n) }),
+            ],
+            [
+                "StrategyIdInputSchema zero",
+                () => parse(StrategyIdInputSchema, { strategyId: "stg_1" }),
+            ],
+            ["GetSwapInputSchema zero", () => parse(GetSwapInputSchema, { swapId: "swp_1" })],
+            [
+                "GetSubaccountInputSchema zero",
+                () => parse(GetSubaccountInputSchema, { subaccountId: "acc_1" }),
             ],
             [
                 "BotIdInputSchema wrong kind",
@@ -390,5 +400,21 @@ describe("kind-prefixed public ID contracts across services", () => {
         expect(trigger.subaccountId).toBe("");
         expect(trigger.parentOrderId).toBeUndefined();
         expect(trigger.orderListId).toBeUndefined();
+
+        const zeroTransfer = parse(GetInternalTransferResultSchema, {
+            requestId: "req-zero",
+            transferId: "0",
+            flowId: "flow_zero",
+            acceptedAtTsNs: 1_700_000_000_000_000_000n,
+        });
+        expect(zeroTransfer.transferId).toBe("");
+
+        const zeroDestination = parse(ResolvedInternalTransferDestinationSchema, {
+            rootAccountPublicId: "acc_1",
+            subaccountPublicId: "ord_2",
+            smartAccountAddress: "0x0000000000000000000000000000000000000001",
+        });
+        expect(zeroDestination.rootAccountId).toBeUndefined();
+        expect(zeroDestination.subaccountId).toBeUndefined();
     });
 });
