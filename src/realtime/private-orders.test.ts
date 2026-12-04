@@ -14,7 +14,7 @@ import {
     type ClientMessage,
 } from "../gen/privatews/v1/private_ws_pb.js";
 import { AuthenticationError, NetworkError, RealtimeError } from "../shared/errors.js";
-import { formatId } from "../utils/base58-id.js";
+import { formatPublicId } from "../utils/public-id.js";
 import { RealtimeClient } from "./client.js";
 import {
     MAX_PRIVATE_FRAME_BYTES,
@@ -102,8 +102,8 @@ class FakeWebSocket {
     }
 }
 
-const ACCOUNT = formatId(42n);
-const OTHER_ACCOUNT = formatId(43n);
+const ACCOUNT = formatPublicId("account", 42n);
+const OTHER_ACCOUNT = formatPublicId("account", 43n);
 const flush = () => vi.advanceTimersByTimeAsync(0);
 const order = (orderId: bigint) => create(OrderSchema, { orderId, symbolId: 1, version: 1 });
 
@@ -194,7 +194,7 @@ describe("PrivateOrderStream", () => {
             token: "sub-token",
             cursor: "",
         });
-        expect(fetchSubscribeToken).toHaveBeenCalledWith(`private:spot:orders:acc_${ACCOUNT}`);
+        expect(fetchSubscribeToken).toHaveBeenCalledWith(`private:spot:orders:${ACCOUNT}`);
         expect(handlers.onConnected).toHaveBeenCalledOnce();
 
         ws.receive("s1", 1n, { case: "snapshotBegin", value: { epoch: 1n } });
@@ -1284,7 +1284,7 @@ describe("RealtimeClient.connectPrivateOrders", () => {
 
         expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
             "https://api.test/v1/rt/token",
-            `https://api.test/v1/rt/subscribe?channel=private%3Aspot%3Aorders%3Aacc_${ACCOUNT}`,
+            `https://api.test/v1/rt/subscribe?channel=private%3Aspot%3Aorders%3A${ACCOUNT}`,
         ]);
         expect(ws.ops("subscribe")[0]).toMatchObject({
             channel: Channel.ORDERS,
@@ -1295,7 +1295,7 @@ describe("RealtimeClient.connectPrivateOrders", () => {
         expect(ws.closed).toMatchObject({ code: 1000 });
     });
 
-    it("accepts acc_-prefixed account IDs without double-prefixing channels and keeps fixed64 account IDs bare", async () => {
+    it("uses canonical acc_-prefixed account IDs without double-prefixing channels and decodes fixed64 account IDs", async () => {
         const fetchMock = vi.fn(async (_url: URL | string) => Response.json({ token: "token" }));
         vi.stubGlobal("fetch", fetchMock);
         const client = new RealtimeClient({
@@ -1306,12 +1306,17 @@ describe("RealtimeClient.connectPrivateOrders", () => {
             hasAuth: () => true,
         });
 
+        expect(() => client.connectPrivateOrders({ accountId: "j", onEvent: vi.fn() })).toThrow();
+        expect(() =>
+            client.connectPrivateSwaps({ accountId: "ord_j", onEvent: vi.fn() }),
+        ).toThrow();
+
         const stopOrders = client.connectPrivateOrders({
-            accountId: `acc_${ACCOUNT}`,
+            accountId: ACCOUNT,
             onEvent: vi.fn(),
         });
         const stopSwaps = client.connectPrivateSwaps({
-            accountId: `acc_${ACCOUNT}`,
+            accountId: ACCOUNT,
             onEvent: vi.fn(),
         });
         await vi.waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
@@ -1321,8 +1326,8 @@ describe("RealtimeClient.connectPrivateOrders", () => {
 
         expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
             "https://api.test/v1/rt/token",
-            `https://api.test/v1/rt/subscribe?channel=private%3Aspot%3Aorders%3Aacc_${ACCOUNT}`,
-            `https://api.test/v1/rt/subscribe?channel=private%3Aswap%3Aswaps%3Aacc_${ACCOUNT}`,
+            `https://api.test/v1/rt/subscribe?channel=private%3Aspot%3Aorders%3A${ACCOUNT}`,
+            `https://api.test/v1/rt/subscribe?channel=private%3Aswap%3Aswaps%3A${ACCOUNT}`,
         ]);
         expect(ws.ops("subscribe")).toEqual(
             expect.arrayContaining([
@@ -1550,7 +1555,7 @@ describe("PrivateOrderStream SWAPS channel", () => {
         expect(swapsSub).toBeDefined();
         expect(ordersSub).toBeDefined();
         expect(fetchMock.mock.calls.map(([url]) => String(url))).toContain(
-            `https://api.test/v1/rt/subscribe?channel=private%3Aswap%3Aswaps%3Aacc_${ACCOUNT}`,
+            `https://api.test/v1/rt/subscribe?channel=private%3Aswap%3Aswaps%3A${ACCOUNT}`,
         );
         expect(swapsSub).toMatchObject({ channel: Channel.SWAPS, account: 42n });
         expect(ordersSub).toMatchObject({ channel: Channel.ORDERS, account: 42n });

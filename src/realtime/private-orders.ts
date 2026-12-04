@@ -14,8 +14,7 @@ import {
     publicationHandlerErrorContext,
     type SdkSubscriptionErrorContext,
 } from "../shared/subscription-errors.js";
-import { formatRestAccountId, stripRestAccountIdPrefix } from "../shared/rest-account-id.js";
-import { idToBigInt } from "../utils/base58-id.js";
+import { requireCanonicalPublicId } from "../utils/public-id.js";
 import { TokenFetchCancelledError } from "./token-fetch-cancelled.js";
 
 export const PRIVATE_WS_SUBPROTOCOL = "polyester.v1.proto";
@@ -72,7 +71,7 @@ export type PrivateSwapsEvent =
     | { type: "ready" };
 
 export interface ConnectPrivateOrdersParams {
-    /** The account's base58 public ID. */
+    /** The account's `acc_`-prefixed public ID. */
     accountId: string;
     onEvent: (event: PrivateOrdersEvent) => void;
     /** Called when the server confirms the subscription, again after each reconnect. */
@@ -83,7 +82,7 @@ export interface ConnectPrivateOrdersParams {
 }
 
 export interface ConnectPrivateSwapsParams {
-    /** The funding account's base58 public ID. */
+    /** The funding account's `acc_`-prefixed public ID. */
     accountId: string;
     onEvent: (event: PrivateSwapsEvent) => void;
     /** Called when the server confirms the subscription, again after each reconnect. */
@@ -242,11 +241,14 @@ export class PrivateOrderStream {
         this.#config = config;
     }
 
-    /** Throws ValidationError when accountId is not a base58 public ID (bare or `acc_`-prefixed). */
+    /** Throws ValidationError when accountId is not a canonical `acc_`-prefixed public ID. */
     connect(params: ConnectPrivateOrdersParams): () => void {
-        const bareAccountId = stripRestAccountIdPrefix(params.accountId);
-        const account = idToBigInt(bareAccountId, "accountId");
-        const channel = `private:spot:orders:${formatRestAccountId(bareAccountId)}`;
+        const { id: accountId, value: account } = requireCanonicalPublicId(
+            "account",
+            params.accountId,
+            "accountId",
+        );
+        const channel = `private:spot:orders:${accountId}`;
         const existing = this.#subs.get(channel);
         if (existing?.kind === "orders") {
             const consumer: Consumer<ConnectPrivateOrdersParams> = { params, caughtUp: false };
@@ -277,11 +279,14 @@ export class PrivateOrderStream {
         return this.#register(s, consumer);
     }
 
-    /** Throws ValidationError when accountId is not a base58 public ID (bare or `acc_`-prefixed). */
+    /** Throws ValidationError when accountId is not a canonical `acc_`-prefixed public ID. */
     connectSwaps(params: ConnectPrivateSwapsParams): () => void {
-        const bareAccountId = stripRestAccountIdPrefix(params.accountId);
-        const account = idToBigInt(bareAccountId, "accountId");
-        const channel = `private:swap:swaps:${formatRestAccountId(bareAccountId)}`;
+        const { id: accountId, value: account } = requireCanonicalPublicId(
+            "account",
+            params.accountId,
+            "accountId",
+        );
+        const channel = `private:swap:swaps:${accountId}`;
         const existing = this.#subs.get(channel);
         if (existing?.kind === "swaps") {
             const consumer: Consumer<ConnectPrivateSwapsParams> = { params, caughtUp: false };

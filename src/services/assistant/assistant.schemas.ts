@@ -3,8 +3,8 @@ import { bytesToHex } from "@noble/hashes/utils.js";
 import type * as Proto from "../../gen/ai/v1/assistant_pb.js";
 import { AccountSelection } from "../../gen/ai/v1/assistant_pb.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
-import { idInputSchema, optionalSubaccountIdInputSchema } from "../../shared/schemas.js";
-import { formatId } from "../../utils/base58-id.js";
+import { optionalSubaccountIdInputSchema, publicIdInputSchema } from "../../shared/schemas.js";
+import { formatOptionalPublicId, formatPublicIdOrEmpty } from "../../utils/public-id.js";
 import { tsObjToMs } from "../../utils/time.js";
 import {
     ASSISTANT_ACCOUNT_SELECTION_VALUES,
@@ -75,14 +75,14 @@ const CurrentPageInputSchema = v.strictObject({
  * per subject, fixed when it starts.
  */
 const AssistantSubjectInputSchema = v.pipe(
-    v.strictObject({ strategyId: idInputSchema("strategyId") }),
+    v.strictObject({ strategyId: publicIdInputSchema("strategy", "strategyId") }),
     v.transform((subject) => ({ kind: { case: "strategy" as const, value: subject } })),
 );
 
 export const SendAssistantMessageInputSchema = v.pipe(
     v.strictObject({
         /** Conversation to continue; omit to start a new one. */
-        conversationId: v.optional(idInputSchema("conversationId")),
+        conversationId: v.optional(publicIdInputSchema("conversation", "conversationId")),
         /**
          * Continues the conversation about this subject, or starts it; omit `conversationId`. With
          * `conversationId`, any other subject fails with `CONVERSATION_SUBJECT_MISMATCH`.
@@ -112,7 +112,7 @@ export const SendAssistantMessageInputSchema = v.pipe(
          * answer a follow-up button sits under; otherwise nothing is recorded and the call fails
          * with `CONVERSATION_ADVANCED`. Needs `conversationId`. Covered by `idempotencyKey`.
          */
-        expectedLatestRunId: v.optional(idInputSchema("expectedLatestRunId")),
+        expectedLatestRunId: v.optional(publicIdInputSchema("assistantRun", "expectedLatestRunId")),
         /** Client-chosen key, unique per caller. Repeat the request unchanged to resolve an unknown outcome. */
         idempotencyKey: IdempotencyKeySchema,
         /**
@@ -173,13 +173,15 @@ export const SendAssistantMessageInputSchema = v.pipe(
 
 export type SendAssistantMessageInput = v.InferInput<typeof SendAssistantMessageInputSchema>;
 
-export const AssistantRunIdInputSchema = v.strictObject({ runId: idInputSchema("runId") });
+export const AssistantRunIdInputSchema = v.strictObject({
+    runId: publicIdInputSchema("assistantRun", "runId"),
+});
 
 export type AssistantRunIdInput = v.InferInput<typeof AssistantRunIdInputSchema>;
 
 export const WatchAssistantRunInputSchema = v.pipe(
     v.strictObject({
-        runId: idInputSchema("runId"),
+        runId: publicIdInputSchema("assistantRun", "runId"),
         /** Return events after this seq. 0 (default) replays the run; pass the last seq received to resume. */
         afterSeq: v.optional(
             v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(Number.MAX_SAFE_INTEGER)),
@@ -193,7 +195,7 @@ export type WatchAssistantRunInput = v.InferInput<typeof WatchAssistantRunInputS
 
 export const DecideAssistantApprovalInputSchema = v.pipe(
     v.strictObject({
-        approvalId: idInputSchema("approvalId"),
+        approvalId: publicIdInputSchema("approval", "approvalId"),
         decision: v.picklist(ASSISTANT_APPROVAL_DECISION_VALUES),
     }),
     v.transform(({ approvalId, decision }) => ({
@@ -215,7 +217,7 @@ export type ListAssistantConversationsInput = v.InferInput<
 >;
 
 export const ListAssistantMessagesInputSchema = v.strictObject({
-    conversationId: idInputSchema("conversationId"),
+    conversationId: publicIdInputSchema("conversation", "conversationId"),
     ...pageInputEntries(200),
 });
 
@@ -226,7 +228,7 @@ export const ListAssistantMemoriesInputSchema = v.strictObject(pageInputEntries(
 export type ListAssistantMemoriesInput = v.InferInput<typeof ListAssistantMemoriesInputSchema>;
 
 export const DeleteAssistantMemoryInputSchema = v.strictObject({
-    memoryId: idInputSchema("memoryId"),
+    memoryId: publicIdInputSchema("memory", "memoryId"),
 });
 
 export type DeleteAssistantMemoryInput = v.InferInput<typeof DeleteAssistantMemoryInputSchema>;
@@ -250,7 +252,7 @@ export const PrepareAssistantKeysInputSchema = v.pipe(
 export type PrepareAssistantKeysInput = v.InferInput<typeof PrepareAssistantKeysInputSchema>;
 
 export const GetAssistantMessageImageInputSchema = v.strictObject({
-    imageId: idInputSchema("imageId"),
+    imageId: publicIdInputSchema("image", "imageId"),
 });
 
 export type GetAssistantMessageImageInput = v.InferInput<
@@ -265,16 +267,12 @@ export const SetAssistantModelKeyInputSchema = v.strictObject({
 export type SetAssistantModelKeyInput = v.InferInput<typeof SetAssistantModelKeyInputSchema>;
 
 export const CompleteAssistantKeysInputSchema = v.strictObject({
-    setupId: idInputSchema("setupId"),
+    setupId: publicIdInputSchema("setup", "setupId"),
 });
 
 export type CompleteAssistantKeysInput = v.InferInput<typeof CompleteAssistantKeysInputSchema>;
 
 /* ---------- outputs ---------- */
-
-function optionalId(id: bigint | undefined): string | undefined {
-    return id ? formatId(id) : undefined;
-}
 
 /**
  * The account a conversation's latest message selected, in `sendMessage`'s terms: pass both
@@ -286,7 +284,7 @@ export function formatConversationAccount(a: Proto.ConversationAccount | undefin
     return {
         accountSelection:
             a.accountSelection === AccountSelection.NONE ? ("none" as const) : undefined,
-        subaccountId: optionalId(a.subaccountId),
+        subaccountId: formatOptionalPublicId("account", a.subaccountId),
     };
 }
 
@@ -297,7 +295,7 @@ export type AssistantConversationAccount = NonNullable<
 /** What a conversation is about; absent for a general conversation. */
 export function formatSubject(s: Proto.Subject | undefined) {
     return s?.kind.case === "strategy"
-        ? { strategyId: formatId(s.kind.value.strategyId) }
+        ? { strategyId: formatPublicIdOrEmpty("strategy", s.kind.value.strategyId) }
         : undefined;
 }
 
@@ -305,7 +303,7 @@ export type AssistantSubject = NonNullable<ReturnType<typeof formatSubject>>;
 
 export function formatConversation(c: Proto.Conversation) {
     return {
-        conversationId: formatId(c.conversationId),
+        conversationId: formatPublicIdOrEmpty("conversation", c.conversationId),
         /** Empty until a title is available. */
         title: c.title,
         /** What the conversation is about; absent for a general conversation. */
@@ -324,13 +322,13 @@ export type AssistantConversation = ReturnType<typeof formatConversation>;
 
 export function formatMessage(m: Proto.Message) {
     return {
-        messageId: formatId(m.messageId),
+        messageId: formatPublicIdOrEmpty("message", m.messageId),
         role: enumLabel(MessageRoleCodec.protoToOutput, m.role),
         /** Markdown. For an assistant message, its run's final text. */
         text: m.text,
         createdAt: tsObjToMs(m.createdAt),
         /** Replay this run with `watchRun` from `afterSeq: 0` to show its tool activity and views. */
-        runId: formatId(m.runId),
+        runId: formatPublicIdOrEmpty("assistantRun", m.runId),
         /** A user message's images, in the order sent; read each with `getMessageImage`. */
         images: m.images.map(formatMessageImage),
     };
@@ -338,7 +336,7 @@ export function formatMessage(m: Proto.Message) {
 
 export function formatMessageImage(i: Proto.MessageImage) {
     return {
-        imageId: formatId(i.imageId),
+        imageId: formatPublicIdOrEmpty("image", i.imageId),
         /** `"image/png"`, `"image/jpeg"` or `"image/webp"`. */
         mimeType: i.mimeType,
         /** Pixels; an image over 2000 pixels on a side is stored scaled down to fit. */
@@ -354,11 +352,11 @@ export type AssistantMessage = ReturnType<typeof formatMessage>;
 
 export function formatMemory(m: Proto.Memory) {
     return {
-        memoryId: formatId(m.memoryId),
+        memoryId: formatPublicIdOrEmpty("memory", m.memoryId),
         text: m.text,
         createdAt: tsObjToMs(m.createdAt),
         /** Omitted when the conversation it was learned in is unknown. */
-        conversationId: optionalId(m.conversationId),
+        conversationId: formatOptionalPublicId("conversation", m.conversationId),
         kind: enumLabel(MemoryKindCodec.protoToOutput, m.kind),
     };
 }
@@ -368,7 +366,7 @@ export type AssistantMemory = ReturnType<typeof formatMemory>;
 export function formatAssistantKey(k: Proto.AssistantKey) {
     return {
         /** Omitted for the main account. */
-        subaccountId: optionalId(k.subaccountId),
+        subaccountId: formatOptionalPublicId("account", k.subaccountId),
         keyId: k.keyId,
         publicKeyEd25519: k.publicKeyEd25519,
         publicKeyHex: bytesToHex(k.publicKeyEd25519),
@@ -398,7 +396,7 @@ export type AssistantKey = ReturnType<typeof formatAssistantKey>;
 export function formatPreparedAssistantKey(k: Proto.PreparedAssistantKey) {
     return {
         /** Omitted for the main account. */
-        subaccountId: optionalId(k.subaccountId),
+        subaccountId: formatOptionalPublicId("account", k.subaccountId),
         publicKeyEd25519: k.publicKeyEd25519,
         publicKeyHex: bytesToHex(k.publicKeyEd25519),
         /** Pass unchanged to `apiKeys.setAssistantKeys`. */
@@ -412,7 +410,7 @@ export type PreparedAssistantKey = ReturnType<typeof formatPreparedAssistantKey>
 
 export function formatPrepareAssistantKeysResult(r: Proto.PrepareAssistantKeysResponse) {
     return {
-        setupId: formatId(r.setupId),
+        setupId: formatPublicIdOrEmpty("setup", r.setupId),
         /** One key per requested account, in request order. */
         keys: r.keys.map(formatPreparedAssistantKey),
         /** Epoch ms after which the keys can no longer be registered. */

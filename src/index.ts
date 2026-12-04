@@ -212,7 +212,7 @@ export {
 // For callers holding `ledger.read.v1.AssetBalance` messages from other APIs. Its
 // module already sits in the root graph through PolyesterClient's balances service.
 export { formatLedgerBalance } from "./services/balances/balances.schemas.js";
-// For callers subscribing directly to `private:strategies:bot:acc_<subaccountId>:proto`.
+// For callers subscribing directly to `private:strategies:bot:<subaccountId>:proto`.
 export { formatBotUpdate } from "./services/strategies/strategies.schemas.js";
 export {
     compareUnsignedIntegerStrings,
@@ -220,6 +220,25 @@ export {
 } from "./shared/reconciliation.js";
 export { validateCreateAddressBookEntryInput } from "./services/address-book/address-book.schemas.js";
 export { tsObjToNsString as timestampToNanoseconds } from "./utils/time.js";
+// Re-exported from its leaf module so consumers that only need public ID helpers
+// never pull in client or protobuf code.
+export {
+    formatDecimalPublicId,
+    formatPublicId,
+    isPublicId,
+    parseAnyPublicId,
+    parsePublicId,
+    parseRoutePublicId,
+    publicIdPrefixes,
+} from "./utils/public-id.js";
+export type {
+    ParsedRoutePublicId,
+    PublicIdKind,
+    PublicIdParseError,
+    PublicIdPrefix,
+    StandardPublicIdKind,
+    WidePublicIdKind,
+} from "./utils/public-id.js";
 export {
     checksumEvmAddress,
     evmHexToBytes,

@@ -1,7 +1,8 @@
 import * as ProtoRead from "../../gen/chain/lifecycle/v1/lifecycle_read_pb.js";
 import * as ProtoTypes from "../../gen/chain/lifecycle/v1/types_pb.js";
 import { realtimeClientStub, unaryTransport } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { ValidationError } from "../../shared/errors.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { describe, expect, it, vi } from "vitest";
 import { LifecycleService } from "./lifecycle.js";
 
@@ -119,7 +120,7 @@ describe("LifecycleService", () => {
         const service = new LifecycleService(
             { publicApi: publicApi.transport, authApi: authApi.transport },
             realtimeClientStub().realtime,
-            { getDefaultSubaccountId: () => formatId(9n) },
+            { getDefaultSubaccountId: () => formatPublicId("account", 9n) },
         );
 
         await expect(
@@ -160,11 +161,16 @@ describe("LifecycleService", () => {
             expect.objectContaining({ flowId: "flow-1", flowKind: "deposit" }),
         );
 
-        service.subscribeOpenFlows({ accountId: "", onEvent: onPrivate });
-        expect(realtime.params?.channel).toBe("private:chain:lifecycle:flows::proto");
+        expect(() => service.subscribeOpenFlows({ accountId: "", onEvent: onPrivate })).toThrow(
+            ValidationError,
+        );
+        expect(() => service.subscribeOpenFlows({ accountId: "2", onEvent: onPrivate })).toThrow(
+            ValidationError,
+        );
 
-        service.subscribeOpenFlows({ accountId: " acct-1 ", onEvent: onPrivate });
-        expect(realtime.params?.channel).toBe("private:chain:lifecycle:flows:acc_acct-1:proto");
+        const accountId = formatPublicId("account", 9n);
+        service.subscribeOpenFlows({ accountId: ` ${accountId} `, onEvent: onPrivate });
+        expect(realtime.params?.channel).toBe(`private:chain:lifecycle:flows:${accountId}:proto`);
         realtime.params?.onPublication(flowSummary() as never);
         expect(onPrivate).toHaveBeenCalledWith(
             expect.objectContaining({ flowId: "flow-1", currentStep: "source" }),

@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { idInputSchema } from "../../shared/schemas.js";
+import { positivePublicIdInputSchema } from "../../shared/schemas.js";
 
 /** Characters a client order ID or client OCO ID may use. */
 export const OrderIdempotencyKeyPattern = /^[A-Za-z0-9._:/-]*$/;
@@ -36,10 +36,7 @@ export function optionalNewClientOrderIdInputSchema(
 }
 
 export function positiveOrderIdInputSchema(fieldName = "orderId") {
-    return v.pipe(
-        idInputSchema(fieldName),
-        v.check((value) => value > 0n, `${fieldName} must be greater than zero`),
-    );
+    return positivePublicIdInputSchema("order", fieldName);
 }
 
 export const OrderIdInputSchema = positiveOrderIdInputSchema();

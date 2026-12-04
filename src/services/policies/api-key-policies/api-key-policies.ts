@@ -1,5 +1,5 @@
 import * as Proto from "../../../gen/auth/v1/policies_pb.js";
-import { formatId } from "../../../utils/base58-id.js";
+import { formatNullablePublicId } from "../../../utils/public-id.js";
 import { createClient, type Client } from "@connectrpc/connect";
 import type { AuthApiTransports } from "../../../shared/transports.js";
 import type * as v from "valibot";
@@ -49,7 +49,7 @@ export class ApiKeyPoliciesService {
     }
 
     /**
-     * Fetches an API key policy by base58 policy ID, falling back to the SDK default no-permissions policy when no ID or policy is returned. API keys need `read-api-policies`.
+     * Fetches an API key policy by `pol_`-prefixed policy ID, falling back to the SDK default no-permissions policy when no ID or policy is returned. API keys need `read-api-policies`.
      */
     async get(
         input: v.InferInput<typeof GetApiKeyPolicyInputSchema>,
@@ -121,6 +121,6 @@ export class ApiKeyPoliciesService {
             removeUndefined(validatedInput),
             toConnectCallOptions(options),
         );
-        return { policyId: res.policyId ? formatId(res.policyId) : null };
+        return { policyId: formatNullablePublicId("policy", res.policyId) };
     }
 }

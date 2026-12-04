@@ -21,10 +21,9 @@ import {
     ServiceUnavailableError,
 } from "../shared/errors.js";
 import { parseRetryAfterHeader } from "../shared/connect-error-mapping.js";
-import { formatRestAccountId, stripRestAccountIdPrefix } from "../shared/rest-account-id.js";
 import { makeFetch } from "../shared/transports.js";
 import { decodeProtoFrame } from "../utils/streams.js";
-import { idToBigInt } from "../utils/base58-id.js";
+import { requireCanonicalPublicId } from "../utils/public-id.js";
 import { TokenFetchCancelledError } from "./token-fetch-cancelled.js";
 import type {
     ConnectChannelParams,
@@ -1047,30 +1046,26 @@ export class RealtimeClient implements PolyesterRealtime {
     /**
      * Streams one account's orders over the private WebSocket. Missing authentication
      * is reported to `onError`, or thrown synchronously when no error observer is provided.
-     * Throws ValidationError when `accountId` is not a base58 public ID (bare or `acc_`-prefixed).
+     * Throws ValidationError when `accountId` is not a canonical `acc_`-prefixed public ID.
      */
     connectPrivateOrders(input: ConnectPrivateOrdersParams): () => void {
-        const bareAccountId = stripRestAccountIdPrefix(input.accountId);
-        const params = { ...input, accountId: bareAccountId };
-        return this.#connectPrivateStream(
-            `private:spot:orders:${formatRestAccountId(bareAccountId)}`,
-            params,
-            (stream) => stream.connect(params),
+        const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
+        const params = { ...input, accountId };
+        return this.#connectPrivateStream(`private:spot:orders:${accountId}`, params, (stream) =>
+            stream.connect(params),
         );
     }
 
     /**
      * Streams one account's swaps over the private WebSocket. Missing authentication
      * is reported to `onError`, or thrown synchronously when no error observer is provided.
-     * Throws ValidationError when `accountId` is not a base58 public ID (bare or `acc_`-prefixed).
+     * Throws ValidationError when `accountId` is not a canonical `acc_`-prefixed public ID.
      */
     connectPrivateSwaps(input: ConnectPrivateSwapsParams): () => void {
-        const bareAccountId = stripRestAccountIdPrefix(input.accountId);
-        const params = { ...input, accountId: bareAccountId };
-        return this.#connectPrivateStream(
-            `private:swap:swaps:${formatRestAccountId(bareAccountId)}`,
-            params,
-            (stream) => stream.connectSwaps(params),
+        const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
+        const params = { ...input, accountId };
+        return this.#connectPrivateStream(`private:swap:swaps:${accountId}`, params, (stream) =>
+            stream.connectSwaps(params),
         );
     }
 
@@ -1083,8 +1078,6 @@ export class RealtimeClient implements PolyesterRealtime {
         },
         attach: (stream: PrivateOrderStream) => () => void,
     ): () => void {
-        // The base58 check trims, so the stream must use the trimmed bare ID too.
-        idToBigInt(params.accountId, "accountId");
         if (!this.#hasAuth()) {
             const error = new AuthenticationError(
                 `Cannot subscribe to private channel "${channel}" without authentication`,

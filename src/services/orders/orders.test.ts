@@ -21,7 +21,7 @@ import {
     unaryTransport,
     unaryTransportByMethod,
 } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import type { SubaccountResolver } from "../subaccount-resolver.js";
 import { OrdersService } from "./orders.js";
 
@@ -119,7 +119,7 @@ describe("OrdersService", () => {
     it("normalizes read requests, resolver defaults, and forwards signals", async () => {
         const controller = new AbortController();
         const resolver: SubaccountResolver = {
-            getDefaultSubaccountId: () => formatId(11n),
+            getDefaultSubaccountId: () => formatPublicId("account", 11n),
         };
         const transport = unaryTransportByMethod({
             getOpenOrders: {
@@ -145,7 +145,7 @@ describe("OrdersService", () => {
                     service.listOpen(
                         {
                             symbolId: [1],
-                            triggerId: formatId(22n),
+                            triggerId: formatPublicId("trigger", 22n),
                             side: "buy",
                             limit: 25,
                             pageToken: " cursor ",
@@ -172,7 +172,7 @@ describe("OrdersService", () => {
                     service.listHistory(
                         {
                             account: "main",
-                            triggerId: formatId(22n),
+                            triggerId: formatPublicId("trigger", 22n),
                             status: "filled",
                             startTsNs: " 100 ",
                             endTsNs: "200",
@@ -225,7 +225,7 @@ describe("OrdersService", () => {
                 { ...testScales(), ready: () => ready },
             );
             const input = {
-                account: { subaccountId: formatId(11n) },
+                account: { subaccountId: formatPublicId("account", 11n) },
                 symbolId: 1,
                 side: "buy",
                 qty: "0.1",
@@ -266,7 +266,7 @@ describe("OrdersService", () => {
         await expect(
             service.create(
                 {
-                    account: { subaccountId: formatId(11n) },
+                    account: { subaccountId: formatPublicId("account", 11n) },
                     symbolId: 1,
                     side: "buy",
                     qty: "1.500000000",
@@ -469,7 +469,7 @@ describe("OrdersService", () => {
         await expect(
             service.batchReplace({
                 symbolId: 1,
-                items: [{ orderId: formatId(0n), newQty: "0.25" }],
+                items: [{ orderId: formatPublicId("order", 0n), newQty: "0.25" }],
             }),
         ).rejects.toThrow(/^items\.orderId must be greater than zero$/);
         expect(transport.unary).not.toHaveBeenCalled();
@@ -527,9 +527,9 @@ describe("OrdersService", () => {
 
         await expect(
             service.cancel({
-                orderId: formatId(22n),
+                orderId: formatPublicId("order", 22n),
                 symbolId: 1,
-                account: { subaccountId: formatId(11n) },
+                account: { subaccountId: formatPublicId("account", 11n) },
             }),
         ).resolves.toMatchObject({
             status: "accepted",
@@ -540,7 +540,7 @@ describe("OrdersService", () => {
             service.cancel({
                 clientOrderId: "client-1",
                 symbolId: 1,
-                account: { subaccountId: formatId(11n) },
+                account: { subaccountId: formatPublicId("account", 11n) },
             }),
         ).resolves.toMatchObject({
             status: "accepted",
@@ -632,8 +632,8 @@ describe("OrdersService", () => {
                 ts: 1,
                 tsNs: "1000000",
                 canceledOrders: [
-                    { orderId: formatId(7n), clientOrderId: "client-7" },
-                    { orderId: formatId(9n), clientOrderId: "" },
+                    { orderId: formatPublicId("order", 7n), clientOrderId: "client-7" },
+                    { orderId: formatPublicId("order", 9n), clientOrderId: "" },
                 ],
                 totalCanceled: 2,
                 truncated: false,
@@ -749,7 +749,7 @@ describe("OrdersService", () => {
         await expect(
             service.batchCreate(
                 {
-                    account: { subaccountId: formatId(11n) },
+                    account: { subaccountId: formatPublicId("account", 11n) },
                     requestId: "batch-create-1",
                     items: [
                         {
@@ -851,7 +851,7 @@ describe("OrdersService", () => {
 
         await expect(
             service.batchReplace({
-                account: { subaccountId: formatId(11n) },
+                account: { subaccountId: formatPublicId("account", 11n) },
                 symbolId: 1,
                 requestId: "batch-replace-1",
                 items: [
@@ -863,7 +863,7 @@ describe("OrdersService", () => {
                 ],
             }),
         ).resolves.toMatchObject({
-            batchRequestId: formatId(21n),
+            batchRequestId: formatPublicId("batchRequest", 21n),
             status: "admitted",
             results: [{ itemIndex: 0, status: "admitted", actionTaken: "replaced" }],
             acceptedTsNs: "2000000123",
@@ -887,11 +887,11 @@ describe("OrdersService", () => {
 
         await expect(
             service.getBatchReplaceStatus({
-                account: { subaccountId: formatId(11n) },
-                batchRequestId: formatId(21n),
+                account: { subaccountId: formatPublicId("account", 11n) },
+                batchRequestId: formatPublicId("batchRequest", 21n),
             }),
         ).resolves.toMatchObject({
-            batchRequestId: formatId(21n),
+            batchRequestId: formatPublicId("batchRequest", 21n),
             admissionStatus: "admitted",
             items: [
                 { itemIndex: 0, phase: "working", orderStatus: "working", actionTaken: "replaced" },
@@ -951,7 +951,7 @@ describe("OrdersService", () => {
 
         await expect(
             service.getModifyOrderResult({
-                account: { subaccountId: formatId(11n) },
+                account: { subaccountId: formatPublicId("account", 11n) },
                 requestId: "mod-in-flight",
             }),
         ).resolves.toEqual({
@@ -969,12 +969,12 @@ describe("OrdersService", () => {
             phase: "answered",
             result: {
                 actionTaken: "replaced",
-                oldOrderId: formatId(11n),
-                finalOrderId: formatId(12n),
+                oldOrderId: formatPublicId("order", 11n),
+                finalOrderId: formatPublicId("order", 12n),
                 code: "",
-                takeProfitTriggerId: formatId(31n),
-                stopLossTriggerId: formatId(32n),
-                trailingStopTriggerId: formatId(33n),
+                takeProfitTriggerId: formatPublicId("trigger", 31n),
+                stopLossTriggerId: formatPublicId("trigger", 32n),
+                trailingStopTriggerId: formatPublicId("trigger", 33n),
                 ts: 3_000,
                 tsNs: "3000000456",
             },
@@ -1009,13 +1009,13 @@ describe("OrdersService", () => {
             testScales(),
         );
 
-        await service.listOpen({ lineageId: formatId(77n) });
+        await service.listOpen({ lineageId: formatPublicId("order", 77n) });
         expect(transport.lastCall()).toMatchObject({
             method: { localName: "getOpenOrders" },
             message: { lineageId: 77n },
         });
 
-        await service.listHistory({ lineageId: formatId(77n), endTsNs: "0" });
+        await service.listHistory({ lineageId: formatPublicId("order", 77n), endTsNs: "0" });
         expect(transport.lastCall()).toMatchObject({
             method: { localName: "getOrderHistory" },
             message: { lineageId: 77n, endTsNs: 0n },
@@ -1065,7 +1065,7 @@ describe("OrdersService", () => {
         );
 
         await service.modify({
-            orderId: formatId(11n),
+            orderId: formatPublicId("order", 11n),
             symbolId: 1,
             newQty: "0.25",
             newClientOrderId: "",
@@ -1077,7 +1077,9 @@ describe("OrdersService", () => {
 
         await service.batchReplace({
             symbolId: 1,
-            items: [{ orderId: formatId(11n), newQty: "0.25", newClientOrderId: "" }],
+            items: [
+                { orderId: formatPublicId("order", 11n), newQty: "0.25", newClientOrderId: "" },
+            ],
         });
         expect(transport.lastCall()).toMatchObject({
             method: { localName: "batchReplaceOrders" },
@@ -1189,7 +1191,10 @@ describe("OrdersService", () => {
         await expect(
             service.batchCancel({
                 requestId: "batch-cancel-1",
-                items: [{ orderId: formatId(11n), symbolId: 1 }, { clientOrderId: "order-b" }],
+                items: [
+                    { orderId: formatPublicId("order", 11n), symbolId: 1 },
+                    { clientOrderId: "order-b" },
+                ],
             }),
         ).resolves.toMatchObject({
             results: [
@@ -1218,7 +1223,7 @@ describe("OrdersService", () => {
     it("exposes cancelAllAfter and generates its wire-required request ID", async () => {
         vi.stubGlobal("crypto", { randomUUID: () => "test-request-id" });
         const resolver: SubaccountResolver = {
-            getDefaultSubaccountId: () => formatId(11n),
+            getDefaultSubaccountId: () => formatPublicId("account", 11n),
         };
         const transport = unaryTransportByMethod({
             cancelAllAfter: {
@@ -1278,9 +1283,9 @@ describe("OrdersService", () => {
             testScales(),
         );
 
-        await expect(service.batchCancel({ items: [{ orderId: formatId(11n) }] })).rejects.toThrow(
-            "batchCancel returned 0 results for 1 requested items",
-        );
+        await expect(
+            service.batchCancel({ items: [{ orderId: formatPublicId("order", 11n) }] }),
+        ).rejects.toThrow("batchCancel returned 0 results for 1 requested items");
     });
 
     it("returns null when get order details response omits the order", async () => {
@@ -1323,15 +1328,15 @@ describe("OrdersService", () => {
             testScales(),
         );
 
-        const details = await service.getDetails({ orderId: formatId(77n) });
+        const details = await service.getDetails({ orderId: formatPublicId("order", 77n) });
 
         expect(details?.order).toMatchObject({
-            orderId: formatId(77n),
+            orderId: formatPublicId("order", 77n),
             symbolId: 0,
             status: "rejected",
             totalQty: "0",
             price: "0",
-            batchRequestId: formatId(5n),
+            batchRequestId: formatPublicId("batchRequest", 5n),
         });
     });
 
@@ -1348,7 +1353,7 @@ describe("OrdersService", () => {
         await expect(
             service.getDetails(
                 {
-                    orderId: formatId(11n),
+                    orderId: formatPublicId("order", 11n),
                     includeExecutionHistory: true,
                     limit: 1_000,
                     pageToken: " execution-cursor ",
@@ -1378,7 +1383,7 @@ describe("OrdersService", () => {
             undefined,
             testScales(),
         );
-        const orderId = formatId(11n);
+        const orderId = formatPublicId("order", 11n);
 
         await expect(service.getDetails({ orderId, limit: 0 })).rejects.toThrow();
         await expect(service.getDetails({ orderId, limit: 1_001 })).rejects.toThrow();
@@ -1400,7 +1405,9 @@ describe("OrdersService", () => {
             testScales(),
         );
 
-        await expect(service.getDetails({ orderId: formatId(11n) })).resolves.toBeNull();
+        await expect(
+            service.getDetails({ orderId: formatPublicId("order", 11n) }),
+        ).resolves.toBeNull();
     });
 
     it.each([
@@ -1424,7 +1431,9 @@ describe("OrdersService", () => {
             testScales(),
         );
 
-        await expect(service.getDetails({ orderId: formatId(11n) })).resolves.toBeNull();
+        await expect(
+            service.getDetails({ orderId: formatPublicId("order", 11n) }),
+        ).resolves.toBeNull();
     });
 
     it("preserves unrelated get order failures", async () => {
@@ -1439,7 +1448,7 @@ describe("OrdersService", () => {
             testScales(),
         );
 
-        await expect(service.getDetails({ orderId: formatId(11n) })).rejects.toThrow(
+        await expect(service.getDetails({ orderId: formatPublicId("order", 11n) })).rejects.toThrow(
             "database unavailable",
         );
     });
@@ -1491,23 +1500,25 @@ describe("OrdersService", () => {
             testScales(),
         );
 
-        await expect(service.getDetails({ orderId: formatId(11n) })).resolves.toMatchObject({
+        await expect(
+            service.getDetails({ orderId: formatPublicId("order", 11n) }),
+        ).resolves.toMatchObject({
             order: {
                 clientOrderId: "client-1",
                 symbolId: 1,
                 status: "filled",
                 totalQty: "1",
                 price: "100",
-                lineage: { id: formatId(7n), generation: 2 },
+                lineage: { id: formatPublicId("order", 7n), generation: 2 },
             },
             trades: [
                 expect.objectContaining({
-                    orderId: formatId(11n),
+                    orderId: formatPublicId("order", 11n),
                     matchId: "5",
                     fee: "0.00125",
                     referralShare: "0.00025",
                     feeIsRebate: true,
-                    lineage: { id: formatId(7n), generation: 1 },
+                    lineage: { id: formatPublicId("order", 7n), generation: 1 },
                 }),
             ],
             transfers: [
@@ -1534,7 +1545,7 @@ describe("OrdersService", () => {
             testScales(),
         );
 
-        const details = await service.getDetails({ orderId: formatId(11n) });
+        const details = await service.getDetails({ orderId: formatPublicId("order", 11n) });
 
         expect(details?.order).not.toHaveProperty("lineage");
         expect(details).toMatchObject({ trades: [], transfers: [], nextPageToken: "" });
@@ -1548,7 +1559,7 @@ describe("OrdersService", () => {
             undefined,
             testScales(),
         );
-        const accountId = formatId(42n);
+        const accountId = formatPublicId("account", 42n);
         const onEvent = vi.fn();
         const onSnapshot = vi.fn();
         const onRemoved = vi.fn();
@@ -1599,12 +1610,12 @@ describe("OrdersService", () => {
                 status: "filled",
                 totalQty: "1",
                 price: "100",
-                lineage: { id: formatId(7n), generation: 2 },
+                lineage: { id: formatPublicId("order", 7n), generation: 2 },
             }),
         );
-        expect(onRemoved).toHaveBeenCalledWith([formatId(12n)]);
+        expect(onRemoved).toHaveBeenCalledWith([formatPublicId("order", 12n)]);
         expect(onStale).toHaveBeenNthCalledWith(1, true, undefined);
-        expect(onStale).toHaveBeenNthCalledWith(2, true, [formatId(12n)]);
+        expect(onStale).toHaveBeenNthCalledWith(2, true, [formatPublicId("order", 12n)]);
         expect(onReady).toHaveBeenCalledOnce();
         expect(onClose).toHaveBeenCalledOnce();
 
@@ -1622,7 +1633,7 @@ describe("OrdersService", () => {
         );
         const onEvent = vi.fn();
         const onError = vi.fn();
-        service.subscribe({ accountId: formatId(42n), onEvent, onError });
+        service.subscribe({ accountId: formatPublicId("account", 42n), onEvent, onError });
 
         realtime.privateOrdersParams!.onEvent({
             type: "snapshot",
@@ -1635,8 +1646,8 @@ describe("OrdersService", () => {
 
         expect(onError).not.toHaveBeenCalled();
         expect(onEvent.mock.calls.map(([order]) => [order.orderId, order.status])).toEqual([
-            [formatId(1n), "working"],
-            [formatId(3n), "unspecified"],
+            [formatPublicId("order", 1n), "working"],
+            [formatPublicId("order", 3n), "unspecified"],
         ]);
     });
 
@@ -1649,7 +1660,11 @@ describe("OrdersService", () => {
             testScales(),
         );
         const onRemoved = vi.fn();
-        service.subscribe({ accountId: formatId(42n), onEvent: vi.fn(), onRemoved });
+        service.subscribe({
+            accountId: formatPublicId("account", 42n),
+            onEvent: vi.fn(),
+            onRemoved,
+        });
         const params = realtime.privateOrdersParams!;
 
         params.onEvent({
@@ -1666,7 +1681,7 @@ describe("OrdersService", () => {
         });
         await flushAsync();
 
-        expect(onRemoved.mock.calls).toEqual([[[formatId(1n)]]]);
+        expect(onRemoved.mock.calls).toEqual([[[formatPublicId("order", 1n)]]]);
     });
 
     it("refreshes the catalog once for an unknown pair in reads, then throws if it is still unknown", async () => {
@@ -1707,7 +1722,7 @@ describe("OrdersService", () => {
         const calls: unknown[] = [];
         const onError = vi.fn();
         service.subscribe({
-            accountId: formatId(42n),
+            accountId: formatPublicId("account", 42n),
             onEvent: (order) => calls.push(["event", order.orderId]),
             onRemoved: (ids) => calls.push(["removed", ids]),
             onReady: () => calls.push(["ready"]),
@@ -1736,9 +1751,9 @@ describe("OrdersService", () => {
         await flushAsync();
 
         expect(calls).toEqual([
-            ["event", formatId(1n)],
-            ["event", formatId(2n)],
-            ["removed", [formatId(2n)]],
+            ["event", formatPublicId("order", 1n)],
+            ["event", formatPublicId("order", 2n)],
+            ["removed", [formatPublicId("order", 2n)]],
             ["ready"],
             ["close"],
         ]);
@@ -1794,7 +1809,7 @@ describe("OrdersService", () => {
         const onClose = vi.fn();
         const onError = vi.fn();
 
-        service.subscribe({ accountId: formatId(42n), onEvent, onClose, onError });
+        service.subscribe({ accountId: formatPublicId("account", 42n), onEvent, onClose, onError });
         for (let index = 0; index < 1_025; index++) {
             realtime.privateOrdersParams!.onEvent({
                 type: "unit",
@@ -1805,7 +1820,7 @@ describe("OrdersService", () => {
         expect(onEvent).not.toHaveBeenCalled();
         expect(onError).toHaveBeenCalledWith(
             expect.objectContaining({
-                channel: `private:spot:orders:acc_${formatId(42n)}`,
+                channel: `private:spot:orders:${formatPublicId("account", 42n)}`,
                 type: "publication_handler",
                 error: expect.any(CatalogNotReadyError),
             }),

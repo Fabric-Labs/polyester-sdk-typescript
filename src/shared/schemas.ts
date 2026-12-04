@@ -1,5 +1,14 @@
 import * as v from "valibot";
-import { formatId, idToBigInt } from "../utils/base58-id.js";
+import {
+    formatDecimalPublicIdOrEmpty,
+    formatOptionalPublicId,
+    formatPublicId,
+    formatPublicIdOrEmpty,
+    publicIdToBigInt,
+    type PublicIdKind,
+    type StandardPublicIdKind,
+    type WidePublicIdKind,
+} from "../utils/public-id.js";
 import { parseOptionalUint64DecimalStrict, toBpsOrZero } from "../utils/numbers.js";
 import { tsNsToMs, tsObjToMs } from "../utils/time.js";
 import type { JsonObject } from "@bufbuild/protobuf";
@@ -91,53 +100,95 @@ export const OptionalTimestampSecondsInputSchema = v.optional(
     ),
 );
 
-export const PublicIdSchema = v.pipe(
-    v.bigint(),
-    v.transform((value) => formatId(value)),
-);
+/** Formats a wire `fixed64`/`uint64` ID as `<prefix>_<base58>`, mapping unset `0n` to `""`. */
+export function publicIdSchema(kind: StandardPublicIdKind) {
+    return v.pipe(
+        v.bigint(),
+        v.transform((value) => formatPublicIdOrEmpty(kind, value)),
+    );
+}
 
-/** Like `PublicIdSchema`, but formats the proto unset value `0n` as `""`. */
-export const PublicIdOrEmptySchema = v.pipe(
-    v.bigint(),
-    v.transform((value) => (value === 0n ? "" : formatId(value))),
-);
+/** Alias of {@link publicIdSchema} emphasizing that unset wire `0n` becomes `""`. */
+export const publicIdOrEmptySchema = publicIdSchema;
 
-export const OptionalPublicIdSchema = v.pipe(
-    v.optional(v.bigint()),
-    v.transform((value) => (value ? formatId(value) : undefined)),
-);
+/** Formats a required positive wire `fixed64`/`uint64` ID (`> 0n`) as `<prefix>_<base58>`. */
+export function positivePublicIdSchema(kind: StandardPublicIdKind) {
+    return v.pipe(
+        v.bigint(),
+        v.gtValue(0n),
+        v.transform((value) => formatPublicId(kind, value)),
+    );
+}
+
+/** Formats an optional wire `fixed64`/`uint64` ID as `<prefix>_<base58>`, mapping `undefined` and `0n` to `undefined`. */
+export function optionalPublicIdSchema(kind: StandardPublicIdKind) {
+    return v.pipe(
+        v.optional(v.bigint()),
+        v.transform((value) => formatOptionalPublicId(kind, value)),
+    );
+}
+
+/** Formats a u128 decimal wire ID (`transfer` or `dustConversion`) as `<prefix>_<base58>`, mapping unset `""` / `"0"` to `""` and leaving non-decimal values unchanged. */
+export function decimalPublicIdSchema(kind: WidePublicIdKind) {
+    return v.pipe(
+        v.string(),
+        v.transform((value) => formatDecimalPublicIdOrEmpty(kind, value)),
+    );
+}
 
 const TrimmedStringSchema = v.pipe(v.string(), v.trim());
 
 const OptionalTrimmedStringSchema = v.optional(TrimmedStringSchema);
 
 /**
- * Creates a schema for required public id input.
+ * Creates a schema for a required kind-prefixed public ID input (`<prefix>_<base58>` -> `bigint`).
  */
-export function idInputSchema(fieldName: string) {
+export function publicIdInputSchema(kind: PublicIdKind, fieldName: string) {
     return v.pipe(
         v.string(),
         v.trim(),
         v.minLength(1),
-        v.transform((value) => idToBigInt(value, fieldName)),
+        v.transform((value) => publicIdToBigInt(kind, value, fieldName)),
     );
 }
 
 /**
- * Creates a schema for optional public id input.
+ * Alias of {@link publicIdInputSchema}, which already rejects zero (`<prefix>_1`) via {@link publicIdToBigInt}.
  */
-export function optionalIdInputSchema(fieldName: string) {
+export const positivePublicIdInputSchema = publicIdInputSchema;
+
+/**
+ * Creates a schema for an optional kind-prefixed public ID input (`<prefix>_<base58>` -> `bigint | undefined`).
+ */
+export function optionalPublicIdInputSchema(kind: PublicIdKind, fieldName: string) {
     return v.pipe(
         OptionalTrimmedStringSchema,
-        v.transform((value) => (value ? idToBigInt(value, fieldName) : undefined)),
+        v.transform((value) => (value ? publicIdToBigInt(kind, value, fieldName) : undefined)),
     );
 }
 
 /**
- * Creates a schema for optional subaccount id input.
+ * Creates a schema for a required positive u128 kind-prefixed public ID carried as canonical decimal text on the wire.
  */
-export function optionalSubaccountIdInputSchema() {
-    return optionalIdInputSchema("subaccountId");
+export function positiveDecimalPublicIdInputSchema(kind: WidePublicIdKind, fieldName: string) {
+    return v.pipe(
+        positivePublicIdInputSchema(kind, fieldName),
+        v.transform((value) => value.toString()),
+    );
+}
+
+/**
+ * Creates a schema for required `acc_`-prefixed account or subaccount ID input.
+ */
+export function accountIdInputSchema(fieldName = "accountId") {
+    return publicIdInputSchema("account", fieldName);
+}
+
+/**
+ * Creates a schema for optional `acc_`-prefixed subaccount ID input.
+ */
+export function optionalSubaccountIdInputSchema(fieldName = "subaccountId") {
+    return optionalPublicIdInputSchema("account", fieldName);
 }
 
 /**

@@ -5,7 +5,7 @@ import {
     subaccountResolverStub,
     unaryTransport,
 } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { describe, expect, it } from "vitest";
 import { GuardSignerService } from "./guard-signer.js";
@@ -33,7 +33,7 @@ describe("GuardSignerService", () => {
         const transport = unaryTransport((_call, index) => responses[index] ?? {});
         const service = new GuardSignerService(
             { authApi: transport.transport },
-            subaccountResolverStub(formatId(42n)),
+            subaccountResolverStub(formatPublicId("account", 42n)),
         );
         const cases = [
             {
@@ -80,7 +80,7 @@ describe("GuardSignerService", () => {
         const transport = unaryTransport((_call, index) => responses[index] ?? {});
         const service = new GuardSignerService(
             { authApi: transport.transport },
-            subaccountResolverStub(formatId(42n)),
+            subaccountResolverStub(formatPublicId("account", 42n)),
         );
         const signal = new AbortController().signal;
 
@@ -115,7 +115,7 @@ describe("GuardSignerService", () => {
         const transport = unaryTransport((_call, index) => responses[index] ?? {});
         const service = new GuardSignerService(
             { authApi: transport.transport },
-            subaccountResolverStub(formatId(42n)),
+            subaccountResolverStub(formatPublicId("account", 42n)),
         );
 
         await expect(

@@ -2,7 +2,7 @@ import * as Proto from "../../../gen/auth/v1/policies_pb.js";
 import { ValidationError } from "../../../shared/errors.js";
 import { AUTH_STEP_UP_HEADER_NAME } from "../../../shared/request-options.js";
 import { realtimeClientStub, unaryTransport } from "../../../testing/service-harness.js";
-import { formatId } from "../../../utils/base58-id.js";
+import { formatPublicId } from "../../../utils/public-id.js";
 import { describe, expect, it, vi } from "vitest";
 import type { SubaccountResolver } from "../../subaccount-resolver.js";
 import { SubaccountPoliciesService } from "./subaccount-policies.js";
@@ -42,10 +42,13 @@ describe("SubaccountPoliciesService", () => {
         const signal = new AbortController().signal;
 
         await expect(
-            service.list({ account: { subaccountId: ` ${formatId(42n)} ` } }, { signal }),
+            service.list(
+                { account: { subaccountId: ` ${formatPublicId("account", 42n)} ` } },
+                { signal },
+            ),
         ).resolves.toMatchObject([
             {
-                id: "C",
+                id: formatPublicId("policy", 11n),
                 actions: ["read-balances"],
                 maxOrderSize: "25",
                 createdAt: 1_234,
@@ -56,13 +59,13 @@ describe("SubaccountPoliciesService", () => {
         await expect(
             service.get(
                 {
-                    policyId: ` ${formatId(11n)} `,
-                    account: { subaccountId: ` ${formatId(42n)} ` },
+                    policyId: ` ${formatPublicId("policy", 11n)} `,
+                    account: { subaccountId: ` ${formatPublicId("account", 42n)} ` },
                 },
                 { signal },
             ),
         ).resolves.toMatchObject({
-            id: "C",
+            id: formatPublicId("policy", 11n),
             name: "Trading policy",
             createdAt: 1_234,
             updatedAt: 2_345,
@@ -82,7 +85,7 @@ describe("SubaccountPoliciesService", () => {
             realtime.realtime,
         );
 
-        await expect(service.get({ policyId: formatId(11n) })).resolves.toBeNull();
+        await expect(service.get({ policyId: formatPublicId("policy", 11n) })).resolves.toBeNull();
         expect(transport.lastCall()?.message).toEqual({ policyId: 11n });
     });
 
@@ -90,7 +93,7 @@ describe("SubaccountPoliciesService", () => {
         const transport = unaryTransport({ policies: [] });
         const realtime = realtimeClientStub();
         const resolver: SubaccountResolver = {
-            getDefaultSubaccountId: () => formatId(42n),
+            getDefaultSubaccountId: () => formatPublicId("account", 42n),
         };
         const service = new SubaccountPoliciesService(
             { authApi: transport.transport },
@@ -101,8 +104,8 @@ describe("SubaccountPoliciesService", () => {
         await service.list();
         await service.list({ account: "active" });
         await service.list({ account: "main" });
-        await service.list({ account: { subaccountId: formatId(11n) } });
-        await service.get({ policyId: formatId(12n), account: "active" });
+        await service.list({ account: { subaccountId: formatPublicId("account", 11n) } });
+        await service.get({ policyId: formatPublicId("policy", 12n), account: "active" });
 
         expect(transport.calls.map((call) => call.message)).toEqual([
             { subaccountId: 42n },
@@ -130,7 +133,7 @@ describe("SubaccountPoliciesService", () => {
                             actions: ["read-balances", "read-spot"],
                             maxOrderSize: "25",
                             maxOpenOrders: 5,
-                            subaccountId: formatId(42n),
+                            subaccountId: formatPublicId("account", 42n),
                         },
                         { stepUpToken: " fresh-token " },
                     ),
@@ -149,7 +152,7 @@ describe("SubaccountPoliciesService", () => {
                 run: () =>
                     service.update(
                         {
-                            policyId: formatId(11n),
+                            policyId: formatPublicId("policy", 11n),
                             expectedRevision: "6",
                             name: "Updated policy",
                             spotMarketScope: "allowlist",
@@ -173,14 +176,17 @@ describe("SubaccountPoliciesService", () => {
                 },
             },
             {
-                run: () => service.delete(` ${formatId(11n)} `, { stepUpToken: " fresh-token " }),
+                run: () =>
+                    service.delete(` ${formatPublicId("policy", 11n)} `, {
+                        stepUpToken: " fresh-token ",
+                    }),
                 expected: { policyId: 11n },
             },
             {
                 run: () =>
                     service.apply(
                         {
-                            subaccountId: formatId(42n),
+                            subaccountId: formatPublicId("account", 42n),
                             policyId: null,
                         },
                         { stepUpToken: " fresh-token " },
@@ -222,7 +228,7 @@ describe("SubaccountPoliciesService", () => {
         });
 
         await service.update({
-            policyId: formatId(11n),
+            policyId: formatPublicId("policy", 11n),
             expectedRevision: "6",
             maxOrderSize: "100000.5",
         });
@@ -259,14 +265,18 @@ describe("SubaccountPoliciesService", () => {
                 service.create({ name: "Bad", spotMarketScope: "all", maxOpenOrders }),
             ).rejects.toBeInstanceOf(ValidationError);
             await expect(
-                service.update({ policyId: formatId(11n), expectedRevision: "6", maxOpenOrders }),
+                service.update({
+                    policyId: formatPublicId("policy", 11n),
+                    expectedRevision: "6",
+                    maxOpenOrders,
+                }),
             ).rejects.toBeInstanceOf(ValidationError);
         }
         expect(transport.calls).toHaveLength(0);
 
         // 0 and null keep meaning "no cap".
         await service.update({
-            policyId: formatId(11n),
+            policyId: formatPublicId("policy", 11n),
             expectedRevision: "6",
             maxOpenOrders: null,
         });
@@ -285,9 +295,10 @@ describe("SubaccountPoliciesService", () => {
             realtime.realtime,
         );
 
-        service.subscribePolicies({ accountId: "acct-1", delegated: true, onEvent: vi.fn() });
+        const accountId = formatPublicId("account", 1n);
+        service.subscribePolicies({ accountId, delegated: true, onEvent: vi.fn() });
         expect(realtime.params?.channel).toBe(
-            "private:auth:subaccount-policies:delegated:acc_acct-1:proto",
+            `private:auth:subaccount-policies:delegated:${accountId}:proto`,
         );
     });
 
@@ -302,22 +313,25 @@ describe("SubaccountPoliciesService", () => {
         const onOpen = vi.fn();
         const onClose = vi.fn();
         const onError = vi.fn();
+        const accountId = formatPublicId("account", 1n);
 
         service.subscribePolicies({
-            accountId: "acct-1",
+            accountId,
             onEvent,
             onOpen,
             onClose,
             onError,
         });
 
-        expect(realtime.params?.channel).toBe("private:auth:subaccount-policies:acc_acct-1:proto");
+        expect(realtime.params?.channel).toBe(
+            `private:auth:subaccount-policies:${accountId}:proto`,
+        );
         expect(realtime.params?.schema).toBe(Proto.SubaccountPolicyViewSchema);
 
         realtime.params?.onConnected?.();
         realtime.params?.onDisconnected?.();
         realtime.params?.onError?.({
-            channel: "private:auth:subaccount-policies:acc_acct-1:proto",
+            channel: `private:auth:subaccount-policies:${accountId}:proto`,
             type: "transport",
             error: new Error("failed"),
         });
@@ -328,7 +342,7 @@ describe("SubaccountPoliciesService", () => {
         expect(onError).toHaveBeenCalledTimes(1);
         expect(onEvent).toHaveBeenCalledWith(
             expect.objectContaining({
-                id: "C",
+                id: formatPublicId("policy", 11n),
                 actions: ["read-balances"],
                 createdAt: 1_234,
                 updatedAt: 2_345,
@@ -346,9 +360,9 @@ describe("SubaccountPoliciesService", () => {
                 realtimeClientStub().realtime,
             );
 
-            await expect(service.apply({ subaccountId: formatId(42n), policyId })).rejects.toThrow(
-                new ValidationError("policyId: empty"),
-            );
+            await expect(
+                service.apply({ subaccountId: formatPublicId("account", 42n), policyId }),
+            ).rejects.toThrow(new ValidationError("policyId: empty"));
             expect(transport.calls).toHaveLength(0);
         },
     );

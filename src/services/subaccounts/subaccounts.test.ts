@@ -4,7 +4,7 @@ import * as ProtoPolicies from "../../gen/auth/v1/policies_pb.js";
 import * as Proto from "../../gen/auth/v1/subaccounts_pb.js";
 import { AUTH_STEP_UP_HEADER_NAME } from "../../shared/request-options.js";
 import { realtimeClientStub, unaryTransport } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { describe, expect, it, vi } from "vitest";
 import { SubaccountsService } from "./subaccounts.js";
 
@@ -110,7 +110,7 @@ describe("SubaccountsService", () => {
             totalCreated: 3,
             subaccounts: [
                 {
-                    id: formatId(42n),
+                    id: formatPublicId("account", 42n),
                     role: "owner",
                     icon: "vault",
                     color: "gold",
@@ -138,15 +138,15 @@ describe("SubaccountsService", () => {
             realtime.realtime,
         );
 
-        const result = await service.get({ subaccountId: ` ${formatId(42n)} ` });
+        const result = await service.get({ subaccountId: ` ${formatPublicId("account", 42n)} ` });
         expect(result).toMatchObject({
-            id: formatId(42n),
+            id: formatPublicId("account", 42n),
             apiKeys: [],
             members: [],
             invites: [
                 {
-                    id: formatId(5n),
-                    subaccountId: formatId(42n),
+                    id: formatPublicId("invite", 5n),
+                    subaccountId: formatPublicId("account", 42n),
                     role: "trader",
                     status: "pending",
                 },
@@ -180,17 +180,19 @@ describe("SubaccountsService", () => {
             realtime.realtime,
         );
 
-        const result = await service.get({ subaccountId: formatId(42n) });
+        const result = await service.get({ subaccountId: formatPublicId("account", 42n) });
         expect(result).toMatchObject({
             policy: {
-                id: formatId(11n),
+                id: formatPublicId("policy", 11n),
                 actions: ["read-balances"],
                 createdAt: 1_234,
                 updatedAt: 2_345,
                 updatedAtNs: "2345678901",
             },
             apiKeys: [{ keyId: "ak_1234567890abcdef1234567890abcdef", publicKeyHex: "010203" }],
-            members: [{ accountId: formatId(6n), role: "trader", mfaEnrolled: true }],
+            members: [
+                { accountId: formatPublicId("account", 6n), role: "trader", mfaEnrolled: true },
+            ],
         });
         expect(() => JSON.stringify(result)).not.toThrow();
     });
@@ -216,7 +218,10 @@ describe("SubaccountsService", () => {
             realtime.realtime,
         );
 
-        const result = await service.get({ subaccountId: formatId(42n), includeBalances: true });
+        const result = await service.get({
+            subaccountId: formatPublicId("account", 42n),
+            includeBalances: true,
+        });
         expect(transport.lastCall()?.message).toMatchObject({ includeBalances: true });
         expect(result.balances).toEqual([
             {
@@ -238,8 +243,8 @@ describe("SubaccountsService", () => {
             realtime.realtime,
         );
 
-        await expect(service.get({ subaccountId: formatId(42n) })).rejects.toThrow(
-            `Subaccount not found: ${formatId(42n)}`,
+        await expect(service.get({ subaccountId: formatPublicId("account", 42n) })).rejects.toThrow(
+            `Subaccount not found: ${formatPublicId("account", 42n)}`,
         );
     });
 
@@ -284,7 +289,7 @@ describe("SubaccountsService", () => {
                 run: () =>
                     service.update(
                         {
-                            subaccountId: formatId(42n),
+                            subaccountId: formatPublicId("account", 42n),
                             expectedRevision: "7",
                             label: "Disabled",
                             icon: "pause",
@@ -309,8 +314,8 @@ describe("SubaccountsService", () => {
                 run: () =>
                     service.inviteMember(
                         {
-                            subaccountId: formatId(42n),
-                            granteeAccountId: formatId(6n),
+                            subaccountId: formatPublicId("account", 42n),
+                            granteeAccountId: formatPublicId("account", 6n),
                             role: "trader",
                         },
                         { stepUpToken: " fresh-token " },
@@ -325,8 +330,8 @@ describe("SubaccountsService", () => {
                 run: () =>
                     service.removeMember(
                         {
-                            subaccountId: formatId(42n),
-                            granteeAccountId: formatId(6n),
+                            subaccountId: formatPublicId("account", 42n),
+                            granteeAccountId: formatPublicId("account", 6n),
                         },
                         { stepUpToken: " fresh-token " },
                     ),
@@ -336,8 +341,8 @@ describe("SubaccountsService", () => {
                 run: () =>
                     service.updateMemberRole(
                         {
-                            subaccountId: formatId(42n),
-                            granteeAccountId: formatId(6n),
+                            subaccountId: formatPublicId("account", 42n),
+                            granteeAccountId: formatPublicId("account", 6n),
                             role: "viewer",
                         },
                         { stepUpToken: " fresh-token " },
@@ -351,7 +356,7 @@ describe("SubaccountsService", () => {
             {
                 run: () =>
                     service.setMemberMfaRequirement(
-                        { subaccountId: formatId(42n), requireMemberMfa: true },
+                        { subaccountId: formatPublicId("account", 42n), requireMemberMfa: true },
                         { stepUpToken: " fresh-token " },
                     ),
                 expected: { subaccountId: 42n, requireMemberMfa: true },
@@ -359,7 +364,7 @@ describe("SubaccountsService", () => {
             {
                 run: () =>
                     service.respondInvite(
-                        { inviteId: formatId(5n), action: "accept" },
+                        { inviteId: formatPublicId("invite", 5n), action: "accept" },
                         { stepUpToken: " fresh-token " },
                     ),
                 expected: { inviteId: 5n, action: Proto.SubaccountInviteAction.ACCEPT },
@@ -381,7 +386,7 @@ describe("SubaccountsService", () => {
                 signature: "signature",
             }),
         ).resolves.toEqual({
-            subaccountId: formatId(43n),
+            subaccountId: formatPublicId("account", 43n),
             totalCreated: 4,
             smartAccountSaltNonce: 4,
             revision: "9",
@@ -389,11 +394,11 @@ describe("SubaccountsService", () => {
         });
         await expect(
             service.inviteMember({
-                subaccountId: formatId(42n),
-                granteeAccountId: formatId(6n),
+                subaccountId: formatPublicId("account", 42n),
+                granteeAccountId: formatPublicId("account", 6n),
                 role: "trader",
             }),
-        ).resolves.toMatchObject({ id: formatId(5n), status: "pending" });
+        ).resolves.toMatchObject({ id: formatPublicId("invite", 5n), status: "pending" });
     });
 
     it("requests a subaccount challenge and normalizes the response", async () => {
@@ -456,7 +461,7 @@ describe("SubaccountsService", () => {
                 idempotencyKey: "deploy-1842",
             }),
         ).resolves.toEqual({
-            subaccountId: formatId(43n),
+            subaccountId: formatPublicId("account", 43n),
             totalCreated: 4,
             smartAccountSaltNonce: 4,
             revision: "12",
@@ -508,14 +513,14 @@ describe("SubaccountsService", () => {
         );
 
         await expect(service.listInvites({ direction: "incoming" })).resolves.toMatchObject([
-            { id: formatId(5n), role: "trader" },
-        ]);
-        await expect(service.listMembers({ subaccountId: formatId(42n) })).resolves.toMatchObject([
-            { accountId: formatId(6n), role: "trader" },
+            { id: formatPublicId("invite", 5n), role: "trader" },
         ]);
         await expect(
+            service.listMembers({ subaccountId: formatPublicId("account", 42n) }),
+        ).resolves.toMatchObject([{ accountId: formatPublicId("account", 6n), role: "trader" }]);
+        await expect(
             service.listEvents({
-                subaccountId: formatId(42n),
+                subaccountId: formatPublicId("account", 42n),
                 limit: 25,
                 pageToken: "cursor-1",
             }),
@@ -528,17 +533,21 @@ describe("SubaccountsService", () => {
                     source: "web",
                     ip: "",
                     userAgent: "",
-                    subaccountId: formatId(42n),
+                    subaccountId: formatPublicId("account", 42n),
                     actor: {
                         kind: "user",
-                        accountId: formatId(7n),
+                        accountId: formatPublicId("account", 7n),
                         username: "",
                         apiKeyId: "",
                         apiKeyKind: "unspecified",
                         apiKeyLabel: "",
                         systemReason: "unspecified",
                     },
-                    item: { type: "address_book_entry", id: formatId(8n), name: "Cold" },
+                    item: {
+                        type: "address_book_entry",
+                        id: formatPublicId("addressBookEntry", 8n),
+                        name: "Cold",
+                    },
                     details: {
                         type: "destination",
                         label: { from: "", to: "Cold" },
@@ -636,11 +645,13 @@ describe("SubaccountsService", () => {
         );
 
         await expect(
-            service.getEffectivePermissions({ subaccountId: ` ${formatId(42n)} ` }),
+            service.getEffectivePermissions({
+                subaccountId: ` ${formatPublicId("account", 42n)} `,
+            }),
         ).resolves.toEqual({
             role: "admin",
             permissions: ["read_balances"],
-            subaccountPolicyId: formatId(11n),
+            subaccountPolicyId: formatPublicId("policy", 11n),
         });
         expect(authApi.lastCall()?.message).toEqual({ subaccountId: 42n });
         expect(publicApi.calls).toHaveLength(0);
@@ -655,7 +666,7 @@ describe("SubaccountsService", () => {
         );
 
         await expect(
-            service.listEvents({ subaccountId: formatId(42n), limit }),
+            service.listEvents({ subaccountId: formatPublicId("account", 42n), limit }),
         ).rejects.toMatchObject({
             name: "ValidationError",
         });
@@ -670,9 +681,10 @@ describe("SubaccountsService", () => {
             realtime.realtime,
         );
 
-        service.subscribe({ accountId: "acct-1", delegated: true, onEvent: vi.fn() });
+        const accountId = formatPublicId("account", 1n);
+        service.subscribe({ accountId, delegated: true, onEvent: vi.fn() });
         expect(realtime.params?.channel).toBe(
-            "private:auth:subaccounts:delegated:acc_acct-1:proto",
+            `private:auth:subaccounts:delegated:${accountId}:proto`,
         );
     });
 
@@ -685,13 +697,18 @@ describe("SubaccountsService", () => {
         );
         const onSubaccount = vi.fn();
         const onApiKey = vi.fn();
+        const accountId = formatPublicId("account", 1n);
 
-        service.subscribe({ accountId: "acct-1", onEvent: onSubaccount });
-        expect(realtime.params?.channel).toBe("private:auth:subaccounts:acc_acct-1:proto");
+        service.subscribe({ accountId, onEvent: onSubaccount });
+        expect(realtime.params?.channel).toBe(`private:auth:subaccounts:${accountId}:proto`);
         expect(realtime.params?.schema).toBe(Proto.SubaccountSchema);
         realtime.params?.onPublication(subaccount() as never);
         expect(onSubaccount).toHaveBeenCalledWith(
-            expect.objectContaining({ id: formatId(42n), role: "owner", removed: false }),
+            expect.objectContaining({
+                id: formatPublicId("account", 42n),
+                role: "owner",
+                removed: false,
+            }),
         );
 
         realtime.params?.onPublication({
@@ -700,11 +717,15 @@ describe("SubaccountsService", () => {
             removed: true,
         } as never);
         expect(onSubaccount).toHaveBeenLastCalledWith(
-            expect.objectContaining({ id: formatId(42n), role: "unspecified", removed: true }),
+            expect.objectContaining({
+                id: formatPublicId("account", 42n),
+                role: "unspecified",
+                removed: true,
+            }),
         );
 
-        service.subscribeApiKeys({ accountId: "acc_acct-1", onEvent: onApiKey });
-        expect(realtime.params?.channel).toBe("private:auth:api-keys:acc_acct-1:proto");
+        service.subscribeApiKeys({ accountId, onEvent: onApiKey });
+        expect(realtime.params?.channel).toBe(`private:auth:api-keys:${accountId}:proto`);
         expect(realtime.params?.schema).toBe(ProtoApiKeys.ApiKeySchema);
         realtime.params?.onPublication(apiKey() as never);
         expect(onApiKey).toHaveBeenCalledWith(

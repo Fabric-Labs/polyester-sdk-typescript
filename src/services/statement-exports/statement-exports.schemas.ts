@@ -6,11 +6,11 @@ import {
 import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import {
     BigIntStringSchema,
-    OptionalPublicIdSchema,
+    optionalPublicIdSchema,
     OptionalTimestampMsSchema,
-    PublicIdSchema,
+    publicIdInputSchema,
+    publicIdSchema,
     TimestampMsSchema,
-    idInputSchema,
 } from "../../shared/schemas.js";
 import { PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
@@ -103,7 +103,7 @@ export const CreateStatementExportInputSchema = v.pipe(
 export type CreateStatementExportInput = v.InferInput<typeof CreateStatementExportInputSchema>;
 
 export const GetStatementExportInputSchema = v.strictObject({
-    exportId: idInputSchema("exportId"),
+    exportId: publicIdInputSchema("statementExport", "exportId"),
 });
 
 export type GetStatementExportInput = v.InferInput<typeof GetStatementExportInputSchema>;
@@ -129,8 +129,8 @@ export type ListStatementExportsInput = v.InferInput<typeof ListStatementExports
 /** A whole-period account statement, ledger or balances file being produced, ready, failed or expired. Times are epoch ms. */
 export const StatementExportSchema = v.pipe(
     v.object({
-        exportId: PublicIdSchema,
-        subaccountId: OptionalPublicIdSchema,
+        exportId: publicIdSchema("statementExport"),
+        subaccountId: optionalPublicIdSchema("account"),
         startTime: TimestampMsSchema,
         endTime: TimestampMsSchema,
         assetId: v.number(),

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import * as v from "valibot";
 import * as ProtoResolve from "../../gen/auth/v1/resolve_pb.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { ResolveAccountInputSchema, ResolvedAccountSchema } from "./accounts.schemas.js";
 
 describe("ResolveAccountInputSchema", () => {
     it("trims queries and normalizes supported resolve hints", () => {
         const publicIdInput = v.parse(ResolveAccountInputSchema, {
-            query: " j ",
+            query: " acc_j ",
             hint: " public_id ",
             includeSubaccounts: true,
         });
@@ -57,7 +57,7 @@ describe("ResolvedAccountSchema", () => {
             kind: "sub",
             rootUsername: "alice",
             subaccountLabel: "Trading",
-            accountId: formatId(42n),
+            accountId: formatPublicId("account", 42n),
         });
 
         expect(

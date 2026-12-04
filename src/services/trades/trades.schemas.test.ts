@@ -4,7 +4,7 @@ import * as ProtoOrders from "../../gen/orders/v1/orders_pb.js";
 import type { EnrichedPairConfig } from "../../catalogs/index.js";
 import { createCatalogSdkScales } from "../../shared/decimal-surface.js";
 import { createTestCatalog } from "../../testing/catalog.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { createUserTradeSchema, GetUserTradesInputSchema } from "./trades.schemas.js";
 
 const btc = {
@@ -68,7 +68,7 @@ describe("UserTradeSchema", () => {
         const schema = createUserTradeSchema(testScales());
 
         expect(v.parse(schema, trade())).toEqual({
-            orderId: formatId(2n),
+            orderId: formatPublicId("order", 2n),
             symbolId: 7,
             sideLabel: "buy",
             liquidityLabel: "taker",
@@ -116,7 +116,7 @@ describe("UserTradeSchema", () => {
         const schema = createUserTradeSchema(testScales());
 
         expect(v.parse(schema, trade({ lineage: { id: 9n, generation: 2 } }))).toMatchObject({
-            lineage: { id: formatId(9n), generation: 2 },
+            lineage: { id: formatPublicId("order", 9n), generation: 2 },
         });
     });
 
@@ -159,12 +159,14 @@ describe("GetUserTradesInputSchema", () => {
     });
 
     it("maps physical-order and lineage scopes to the generated oneof", () => {
-        expect(v.parse(GetUserTradesInputSchema, { orderId: formatId(5n) })).toMatchObject({
+        expect(
+            v.parse(GetUserTradesInputSchema, { orderId: formatPublicId("order", 5n) }),
+        ).toMatchObject({
             executionScope: { case: "orderId", value: 5n },
         });
         expect(
             v.parse(GetUserTradesInputSchema, {
-                lineageId: formatId(6n),
+                lineageId: formatPublicId("order", 6n),
                 throughGeneration: 3,
             }),
         ).toMatchObject({
@@ -185,11 +187,11 @@ describe("GetUserTradesInputSchema", () => {
             expect(() =>
                 v.parse(GetUserTradesInputSchema, {
                     ...filters,
-                    orderId: formatId(5n),
-                    lineageId: formatId(6n),
+                    orderId: formatPublicId("order", 5n),
+                    lineageId: formatPublicId("order", 6n),
                 }),
             ).toThrow("Provide at most one of orderId or lineageId");
-            for (const scope of [{}, { orderId: formatId(5n) }]) {
+            for (const scope of [{}, { orderId: formatPublicId("order", 5n) }]) {
                 expect(() =>
                     v.parse(GetUserTradesInputSchema, {
                         ...filters,
@@ -202,14 +204,20 @@ describe("GetUserTradesInputSchema", () => {
         expect(() => v.parse(GetUserTradesInputSchema, { limit: 0 })).toThrow();
         expect(() => v.parse(GetUserTradesInputSchema, { limit: 1001 })).toThrow();
         expect(() =>
-            v.parse(GetUserTradesInputSchema, { lineageId: formatId(6n), throughGeneration: 0 }),
-        ).toThrow();
-        expect(() =>
-            v.parse(GetUserTradesInputSchema, { lineageId: formatId(6n), throughGeneration: 1.5 }),
+            v.parse(GetUserTradesInputSchema, {
+                lineageId: formatPublicId("order", 6n),
+                throughGeneration: 0,
+            }),
         ).toThrow();
         expect(() =>
             v.parse(GetUserTradesInputSchema, {
-                lineageId: formatId(6n),
+                lineageId: formatPublicId("order", 6n),
+                throughGeneration: 1.5,
+            }),
+        ).toThrow();
+        expect(() =>
+            v.parse(GetUserTradesInputSchema, {
+                lineageId: formatPublicId("order", 6n),
                 throughGeneration: 4_294_967_296,
             }),
         ).toThrow();

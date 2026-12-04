@@ -5,7 +5,7 @@ import * as ProtoPolicies from "../../gen/auth/v1/policies_pb.js";
 import * as Proto from "../../gen/auth/v1/subaccounts_pb.js";
 import { ValidationError } from "../../shared/errors.js";
 import { unaryTransport } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { AccountActivityService } from "./account-activity.js";
 
 function serviceWith(response: Record<string, unknown> = {}) {
@@ -144,7 +144,7 @@ describe("AccountActivityService", () => {
         });
 
         const page = await service.list({
-            subaccountIds: [formatId(42n)],
+            subaccountIds: [formatPublicId("account", 42n)],
             includeMainAccount: true,
             entityKinds: ["session", "policy"],
             eventActions: ["created"],
@@ -187,7 +187,7 @@ describe("AccountActivityService", () => {
             subaccountId: undefined,
             actor: {
                 kind: "api_key",
-                accountId: formatId(7n),
+                accountId: formatPublicId("account", 7n),
                 username: "alice",
                 apiKeyId: keyId,
                 apiKeyKind: "strategy_bot",
@@ -204,26 +204,30 @@ describe("AccountActivityService", () => {
                 color: undefined,
                 ipAllowlist: { added: ["10.0.0.0/8"], removed: [] },
                 expiresAt: { from: undefined, to: 1_800_000_000_000 },
-                apiPolicyId: { fromId: undefined, toId: formatId(11n) },
-                strategyBotId: formatId(99n),
+                apiPolicyId: { fromId: undefined, toId: formatPublicId("policy", 11n) },
+                strategyBotId: formatPublicId("bot", 99n),
             },
         });
         expect(policy).toMatchObject({
             source: "system",
-            subaccountId: formatId(42n),
+            subaccountId: formatPublicId("account", 42n),
             actor: {
                 kind: "system",
                 accountId: undefined,
                 systemReason: "assistant_preset_updated",
             },
-            item: { type: "subaccount_policy", id: formatId(11n), name: "AI read only" },
+            item: {
+                type: "subaccount_policy",
+                id: formatPublicId("policy", 11n),
+                name: "AI read only",
+            },
             details: {
                 type: "policy",
                 actions: { added: ["trade-spot"], removed: ["read-balances"] },
                 maxOrderNotional: { from: "0", to: "100000.5" },
                 maxOpenOrders: { from: 5, to: 10 },
                 assistantPreset: "read_only",
-                sourceTemplateId: formatId(3n),
+                sourceTemplateId: formatPublicId("policy", 3n),
                 sourceTemplateRevision: "4",
                 subaccountPolicyId: undefined,
                 strategyBotId: undefined,
@@ -242,23 +246,27 @@ describe("AccountActivityService", () => {
             },
         });
         expect(invite).toMatchObject({
-            actor: { kind: "user", accountId: formatId(7n) },
-            item: { type: "invite", id: formatId(5n), name: "" },
+            actor: { kind: "user", accountId: formatPublicId("account", 7n) },
+            item: { type: "invite", id: formatPublicId("invite", 5n), name: "" },
             details: {
                 type: "invite",
-                granteeAccountId: formatId(6n),
+                granteeAccountId: formatPublicId("account", 6n),
                 role: "trader",
                 brokerRole: "unspecified",
                 status: { from: "unspecified", to: "pending" },
             },
         });
         expect(destination).toMatchObject({
-            item: { type: "address_book_entry", id: formatId(8n), name: "Cold wallet" },
+            item: {
+                type: "address_book_entry",
+                id: formatPublicId("addressBookEntry", 8n),
+                name: "Cold wallet",
+            },
             details: {
                 type: "destination",
                 label: undefined,
                 noteChanged: true,
-                tagIds: { addedIds: [formatId(2n)], removedIds: [] },
+                tagIds: { addedIds: [formatPublicId("addressBookTag", 2n)], removedIds: [] },
             },
         });
         expect(legacy).toMatchObject({ item: undefined, details: undefined });

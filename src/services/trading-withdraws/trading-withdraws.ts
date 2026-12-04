@@ -5,7 +5,7 @@ import type { Address, Hex } from "viem";
 import { checksumEvmAddress, evmHexToBytes } from "../../utils/evm.js";
 import type { ClientCatalog } from "../../catalogs/types.js";
 import * as Proto from "../../gen/chain/withdraw/v1/withdraw_pb.js";
-import { idToBigInt } from "../../utils/base58-id.js";
+import { requireCanonicalPublicId } from "../../utils/public-id.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import {
     toConnectCallOptions,
@@ -160,7 +160,7 @@ function resolveTradingWithdrawTargetAccountId(params: {
     rootAccountId: string;
 }): bigint {
     if (params.subaccountId !== undefined) return params.subaccountId;
-    return idToBigInt(params.rootAccountId, "targetAccountId");
+    return requireCanonicalPublicId("account", params.rootAccountId, "targetAccountId").value;
 }
 
 async function resolveTradingWithdrawSigningConfig(params: {
@@ -191,7 +191,11 @@ async function resolveWalletSignature(params: {
     targetAccountId: bigint;
 }): Promise<{ signerWallet: string; payloadSignature: Uint8Array }> {
     const signerWallet = params.walletSigner.signerWallet.trim().toLowerCase();
-    const accountId = idToBigInt(params.walletSigner.accountId, "accountId");
+    const accountId = requireCanonicalPublicId(
+        "account",
+        params.walletSigner.accountId,
+        "accountId",
+    ).value;
     const signature = await params.walletSigner.signMessage(
         buildTradingWithdrawWalletMessage({
             signingConfig: params.signingConfig,
@@ -361,7 +365,8 @@ export class TradingWithdrawsService {
             buildTradingToFundingBatchWalletMessage({
                 signingConfig,
                 signerWallet,
-                accountId: idToBigInt(walletSigner.accountId, "accountId"),
+                accountId: requireCanonicalPublicId("account", walletSigner.accountId, "accountId")
+                    .value,
                 targetAccountId: resolveTradingWithdrawTargetAccountId({
                     subaccountId: validated.subaccountId,
                     rootAccountId: walletSigner.accountId,

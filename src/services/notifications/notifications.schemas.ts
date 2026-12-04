@@ -3,8 +3,8 @@ import { PRICE_SCALE } from "../../catalogs/readers.js";
 import type * as Proto from "../../gen/notifications/v1/notifications_pb.js";
 import { scaledToDecimalOutput } from "../../shared/decimal-surface.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
-import { idInputSchema, optionalIdInputSchema } from "../../shared/schemas.js";
-import { formatId } from "../../utils/base58-id.js";
+import { optionalPublicIdInputSchema, publicIdInputSchema } from "../../shared/schemas.js";
+import { formatNullablePublicId, formatPublicIdOrEmpty } from "../../utils/public-id.js";
 import { tsObjToMs } from "../../utils/time.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import {
@@ -23,7 +23,7 @@ import {
     TelegramApprovalActionCodec,
 } from "./notifications.codecs.js";
 
-const NotificationIdInputSchema = idInputSchema("notificationId");
+const NotificationIdInputSchema = publicIdInputSchema("notification", "notificationId");
 
 /** Omit or pass empty for every category. */
 const CategoriesInputSchema = v.optional(
@@ -95,7 +95,7 @@ export const MarkAllNotificationsReadInputSchema = v.strictObject({
      * Mark only this notification and older ones. Pass the newest one shown, so one that arrives
      * later stays unread; omit to mark every notification that exists when the call runs.
      */
-    throughNotificationId: optionalIdInputSchema("throughNotificationId"),
+    throughNotificationId: optionalPublicIdInputSchema("notification", "throughNotificationId"),
 });
 
 export type MarkAllNotificationsReadInput = v.InferInput<
@@ -117,7 +117,7 @@ function formatDetail(detail: Proto.Notification["detail"]) {
             return {
                 type: "price_alert" as const,
                 /** The alert's ID in `client.priceAlerts`. */
-                alertId: formatId(notice.alertId),
+                alertId: formatPublicIdOrEmpty("priceAlert", notice.alertId),
                 symbolId: notice.symbolId,
                 direction: enumLabel(PriceAlertDirectionCodec.protoToOutput, notice.direction),
                 priceSource: enumLabel(
@@ -136,10 +136,10 @@ function formatDetail(detail: Proto.Notification["detail"]) {
             return {
                 type: "telegram_approval" as const,
                 /** The approval's ID in `client.assistant`. */
-                approvalId: formatId(notice.approvalId),
+                approvalId: formatPublicIdOrEmpty("approval", notice.approvalId),
                 action: enumLabel(TelegramApprovalActionCodec.protoToOutput, notice.action),
                 /** Trading account (subaccount) the action acted on. */
-                accountId: formatId(notice.accountId),
+                accountId: formatPublicIdOrEmpty("account", notice.accountId),
                 summary: notice.summary,
                 /** Key parameters in display order, such as market, side and quantity. */
                 parameters: notice.parameters.map(({ label, value }) => ({ label, value })),
@@ -152,9 +152,9 @@ function formatDetail(detail: Proto.Notification["detail"]) {
                 type: "broker_allowlist_change" as const,
                 broker: notice.broker,
                 /** Sub-account ID of the broker vault. */
-                vaultAccountId: formatId(notice.vaultAccountId),
+                vaultAccountId: formatPublicIdOrEmpty("account", notice.vaultAccountId),
                 /** The change's ID; key the broker's vault allowlist view on it. */
-                changeId: formatId(notice.changeId),
+                changeId: formatPublicIdOrEmpty("allowlistChange", notice.changeId),
                 event: enumLabel(BrokerAllowlistEventCodec.protoToOutput, notice.event),
                 action: enumLabel(BrokerAllowlistActionCodec.protoToOutput, notice.action),
                 /** Destination chain ID, as a decimal string. */
@@ -167,7 +167,7 @@ function formatDetail(detail: Proto.Notification["detail"]) {
                  * the caller did not make prominently: an added address becomes payable 24 hours
                  * after it is listed.
                  */
-                requestedByAccountId: formatId(notice.requestedByAccountId),
+                requestedByAccountId: formatPublicIdOrEmpty("account", notice.requestedByAccountId),
             };
         }
         case "telegramLink":
@@ -186,9 +186,9 @@ function formatDetail(detail: Proto.Notification["detail"]) {
                 /** The API key changed; empty for a sub-account policy change. */
                 keyId: notice.keyId,
                 /** Null for the main account, or for a sub-account policy update. */
-                subaccountId: notice.subaccountId === 0n ? null : formatId(notice.subaccountId),
+                subaccountId: formatNullablePublicId("account", notice.subaccountId),
                 /** API key policy for `set_api_key_policy`, sub-account policy for the sub-account actions; null when none. */
-                policyId: notice.policyId === 0n ? null : formatId(notice.policyId),
+                policyId: formatNullablePublicId("policy", notice.policyId),
                 sourceIp: notice.sourceIp,
                 changedAt: tsObjToMs(notice.changedAt) ?? null,
             };
@@ -200,7 +200,7 @@ function formatDetail(detail: Proto.Notification["detail"]) {
 
 export function formatNotification(notification: Proto.Notification) {
     return {
-        notificationId: formatId(notification.notificationId),
+        notificationId: formatPublicIdOrEmpty("notification", notification.notificationId),
         type: enumLabel(NotificationTypeCodec.protoToOutput, notification.type),
         category: enumLabel(NotificationCategoryCodec.protoToOutput, notification.category),
         /** Plain-text title, the same for every notification of a type. */

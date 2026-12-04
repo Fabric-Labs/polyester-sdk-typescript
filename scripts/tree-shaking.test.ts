@@ -119,21 +119,35 @@ describe("core tree-shaking", () => {
         expect(modules).toContain("services/subaccounts/subaccounts.ts");
     });
 
-    it("keeps standalone version and batch-hash helpers free of protobuf descriptors", async () => {
+    it("keeps standalone version, batch-hash, and public-ID helpers free of protobuf descriptors", async () => {
         const modules = await entryModules(`
             import {
                 computeInternalTransferBatchRequestHash,
+                formatDecimalPublicId,
+                formatPublicId,
+                isPublicId,
                 isStrategyBotNewer,
                 isSwapNewer,
+                parseAnyPublicId,
+                parsePublicId,
+                parseRoutePublicId,
+                publicIdPrefixes,
             } from "@sdk/index.ts";
             console.log(
-                isSwapNewer({ swapId: "1", version: "2" }, { swapId: "1", version: "1" }),
+                publicIdPrefixes.account,
+                formatPublicId("account", 1n),
+                formatDecimalPublicId("transfer", "77001"),
+                parsePublicId("account", "acc_2"),
+                parseAnyPublicId("ord_2"),
+                isPublicId("trigger", "trg_2"),
+                parseRoutePublicId("order", "ord_2"),
+                isSwapNewer({ swapId: "swp_2", version: "2" }, { swapId: "swp_2", version: "1" }),
                 isStrategyBotNewer(
-                    { bot: { botId: "1" }, version: "2" },
-                    { bot: { botId: "1" }, version: "1" },
+                    { bot: { botId: "bot_2" }, version: "2" },
+                    { bot: { botId: "bot_2" }, version: "1" },
                 ),
                 computeInternalTransferBatchRequestHash([
-                    { destination: { type: "account", accountId: "1" }, assetId: 1, quantity: "1" },
+                    { destination: { type: "account", accountId: "acc_2" }, assetId: 1, quantity: "1" },
                 ]),
             );
         `);

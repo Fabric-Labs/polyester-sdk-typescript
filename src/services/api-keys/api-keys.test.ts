@@ -5,7 +5,7 @@ import * as PolicyProto from "../../gen/auth/v1/policies_pb.js";
 import { ValidationError } from "../../shared/errors.js";
 import { AUTH_STEP_UP_HEADER_NAME } from "../../shared/request-options.js";
 import { realtimeClientStub, unaryTransportSequence } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import type { SubaccountResolver } from "../subaccount-resolver.js";
 import { ApiKeysService } from "./api-keys.js";
 import {
@@ -48,7 +48,7 @@ function stepUpHeader(call: { headers: HeadersInit | undefined } | undefined): s
 describe("ApiKeysService", () => {
     it("normalizes list subaccount scope and passes request signals", async () => {
         const resolver: SubaccountResolver = {
-            getDefaultSubaccountId: () => formatId(42n),
+            getDefaultSubaccountId: () => formatPublicId("account", 42n),
         };
         const cases = [
             {
@@ -56,7 +56,7 @@ describe("ApiKeysService", () => {
                 expectedSubaccountId: 42n,
             },
             {
-                input: { account: { subaccountId: ` ${formatId(7n)} ` } },
+                input: { account: { subaccountId: ` ${formatPublicId("account", 7n)} ` } },
                 expectedSubaccountId: 7n,
             },
             {
@@ -104,8 +104,8 @@ describe("ApiKeysService", () => {
                 purpose: "assistant",
                 icon: "terminal",
                 color: "blue",
-                subaccountId: formatId(2n),
-                policyId: formatId(3n),
+                subaccountId: formatPublicId("account", 2n),
+                policyId: formatPublicId("policy", 3n),
                 createdAt: 1000,
                 updatedAt: 2000,
                 updatedAtNs: "2000000123",
@@ -208,7 +208,7 @@ describe("ApiKeysService", () => {
                 label: "Maker key",
                 icon: "wand",
                 color: "violet",
-                account: { subaccountId: ` ${formatId(9n)} ` },
+                account: { subaccountId: ` ${formatPublicId("account", 9n)} ` },
                 publicKeyEd25519: publicKey,
             },
             { signal, stepUpToken: " create-token " },
@@ -259,8 +259,9 @@ describe("ApiKeysService", () => {
         const onClose = vi.fn();
         const onError = vi.fn();
 
+        const accountId = formatPublicId("account", 1n);
         const unsubscribe = service.subscribe({
-            accountId: "acct-1",
+            accountId,
             onEvent,
             onOpen,
             onClose,
@@ -270,7 +271,7 @@ describe("ApiKeysService", () => {
         const params = realtime.params as unknown as ApiKeySubscriptionParams;
         expect(unsubscribe).toBe(realtime.unsubscribe);
         expect(params).toMatchObject({
-            channel: "private:auth:api-keys:acc_acct-1:proto",
+            channel: `private:auth:api-keys:${accountId}:proto`,
             schema: Proto.ApiKeySchema,
         });
 
@@ -284,7 +285,7 @@ describe("ApiKeysService", () => {
         expect(onError).toHaveBeenCalledWith({ type: "subscription" });
         expect(onEvent).toHaveBeenCalledWith(
             expect.objectContaining({
-                subaccountId: formatId(8n),
+                subaccountId: formatPublicId("account", 8n),
                 status: "active",
                 publicKeyHex: "010203",
             }),
@@ -397,7 +398,7 @@ describe("ApiKeysService assistant keys", () => {
         ]);
         // A key from assistant.prepareKeys, spread as is: publicKeyHex is ignored.
         const prepared = {
-            subaccountId: formatId(42n),
+            subaccountId: formatPublicId("account", 42n),
             publicKeyEd25519: publicKey,
             publicKeyHex: "01".repeat(32),
             registrationProof: proof,
@@ -405,7 +406,7 @@ describe("ApiKeysService assistant keys", () => {
         };
 
         const keys = await service.setAssistantKeys(
-            { keys: [{ ...prepared, policyId: formatId(9n) }] },
+            { keys: [{ ...prepared, policyId: formatPublicId("policy", 9n) }] },
             { stepUpToken: "fresh" },
         );
 
@@ -445,27 +446,39 @@ describe("ApiKeysService assistant keys", () => {
     });
 
     it.each([
-        ["a short public key", [{ publicKeyEd25519: new Uint8Array(31), policyId: formatId(1n) }]],
+        [
+            "a short public key",
+            [{ publicKeyEd25519: new Uint8Array(31), policyId: formatPublicId("policy", 1n) }],
+        ],
         ["neither a policy nor a preset", [{ publicKeyEd25519: publicKey }]],
         [
             "both a policy and a preset",
-            [{ publicKeyEd25519: publicKey, policyId: formatId(1n), preset: "read_only" as const }],
+            [
+                {
+                    publicKeyEd25519: publicKey,
+                    policyId: formatPublicId("policy", 1n),
+                    preset: "read_only" as const,
+                },
+            ],
         ],
         [
             "two keys for one account",
             [
-                { publicKeyEd25519: publicKey, policyId: formatId(1n) },
-                { publicKeyEd25519: new Uint8Array(32).fill(3), policyId: formatId(1n) },
+                { publicKeyEd25519: publicKey, policyId: formatPublicId("policy", 1n) },
+                {
+                    publicKeyEd25519: new Uint8Array(32).fill(3),
+                    policyId: formatPublicId("policy", 1n),
+                },
             ],
         ],
         [
             "a repeated public key",
             [
-                { publicKeyEd25519: publicKey, policyId: formatId(1n) },
+                { publicKeyEd25519: publicKey, policyId: formatPublicId("policy", 1n) },
                 {
-                    subaccountId: formatId(2n),
+                    subaccountId: formatPublicId("account", 2n),
                     publicKeyEd25519: publicKey,
-                    policyId: formatId(1n),
+                    policyId: formatPublicId("policy", 1n),
                 },
             ],
         ],
@@ -514,9 +527,9 @@ describe("ApiKeysService strategy bot access", () => {
         const access = await service.setStrategyBotAccess(
             {
                 deployOperationId: "deploy:42",
-                subaccountId: formatId(42n),
+                subaccountId: formatPublicId("account", 42n),
                 publicKeyEd25519: publicKey,
-                strategyBotId: formatId(7n),
+                strategyBotId: formatPublicId("bot", 7n),
                 limits: {
                     spotMarketScope: "allowlist",
                     spotMarkets: [{ symbolId: 1 }],
@@ -529,8 +542,8 @@ describe("ApiKeysService strategy bot access", () => {
 
         expect(access).toEqual({
             keyId: "ak_0123456789abcdef0123456789abcdef",
-            apiPolicyId: formatId(11n),
-            subaccountPolicyId: formatId(12n),
+            apiPolicyId: formatPublicId("policy", 11n),
+            subaccountPolicyId: formatPublicId("policy", 12n),
         });
         expect(transport.calls[0]?.method.localName).toBe("setStrategyBotAccess");
         expect(transport.calls[0]?.message).toEqual({
@@ -555,9 +568,9 @@ describe("ApiKeysService strategy bot access", () => {
 
         await service.setStrategyBotAccess({
             deployOperationId: "op",
-            subaccountId: formatId(42n),
+            subaccountId: formatPublicId("account", 42n),
             publicKeyEd25519: publicKey,
-            strategyBotId: formatId(7n),
+            strategyBotId: formatPublicId("bot", 7n),
             limits: {},
         });
 
@@ -575,8 +588,8 @@ describe("ApiKeysService strategy bot access", () => {
         const { transport, service } = serviceWith([]);
         const base = {
             deployOperationId: "op",
-            subaccountId: formatId(42n),
-            strategyBotId: formatId(7n),
+            subaccountId: formatPublicId("account", 42n),
+            strategyBotId: formatPublicId("bot", 7n),
             limits: {},
         };
 

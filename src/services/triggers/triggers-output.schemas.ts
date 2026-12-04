@@ -3,13 +3,13 @@ import {
     BigIntStringSchema,
     OptionalTimestampMsSchema,
     TimestampSchema,
-    PublicIdSchema,
+    publicIdSchema,
     U128Schema,
 } from "../../shared/schemas.js";
 import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import { scaledToDecimalOutput, type SdkScales } from "../../shared/decimal-surface.js";
 import { tsNsToMs, tsObjToMs } from "../../utils/time.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatOptionalPublicId, formatPublicIdOrEmpty } from "../../utils/public-id.js";
 import { fromU128 } from "../../utils/u128.js";
 import { OrderErrorDetailSchema } from "../orders/order-errors.schemas.js";
 import {
@@ -41,7 +41,7 @@ const BatchCountSchema = v.pipe(v.number(), v.integer(), v.minValue(0));
 
 const TriggerMutationResultBaseSchema = v.pipe(
     v.object({
-        triggerId: PublicIdSchema,
+        triggerId: publicIdSchema("trigger"),
         status: TriggerResultStatusSchema,
         tsNs: v.bigint(),
     }),
@@ -54,7 +54,7 @@ const TriggerMutationResultBaseSchema = v.pipe(
 
 export const CreateTriggerResultSchema = v.pipe(
     v.object({
-        triggerId: PublicIdSchema,
+        triggerId: publicIdSchema("trigger"),
         clientTriggerId: v.string(),
         acceptedAt: OptionalTimestampMsSchema,
         acceptedAtTsNs: BigIntStringSchema,
@@ -78,10 +78,10 @@ export type ModifyTriggerResult = v.InferOutput<typeof ModifyTriggerResultSchema
 
 export const CreateOcoResultSchema = v.pipe(
     v.object({
-        orderListId: PublicIdSchema,
+        orderListId: publicIdSchema("orderList"),
         clientListId: v.string(),
-        takeProfitTriggerId: PublicIdSchema,
-        stopLossTriggerId: PublicIdSchema,
+        takeProfitTriggerId: publicIdSchema("trigger"),
+        stopLossTriggerId: publicIdSchema("trigger"),
         acceptedAt: OptionalTimestampMsSchema,
         acceptedAtTsNs: BigIntStringSchema,
     }),
@@ -95,7 +95,7 @@ export type CreateOcoResult = v.InferOutput<typeof CreateOcoResultSchema>;
 
 export const CancelOcoResultSchema = v.pipe(
     v.object({
-        orderListId: PublicIdSchema,
+        orderListId: publicIdSchema("orderList"),
         status: TriggerResultStatusSchema,
         tsNs: v.bigint(),
     }),
@@ -109,7 +109,7 @@ export type CancelOcoResult = v.InferOutput<typeof CancelOcoResultSchema>;
 
 const BatchCancelTriggerResultSchema = v.object({
     status: enumLabelSchema(BatchCancelTriggerStatusCodec.protoToOutput),
-    triggerId: PublicIdSchema,
+    triggerId: publicIdSchema("trigger"),
     /** Rejection code, empty when accepted. `TRIGGER_STATUS_INVALID`: already ended, treat as done. */
     code: v.string(),
     error: v.optional(OrderErrorDetailSchema),
@@ -714,13 +714,13 @@ export function createTriggerSchema(scales: SdkScales) {
             version: v.pipe(v.number(), v.integer(), v.minValue(0)),
         }),
         v.transform((t) => ({
-            triggerId: formatId(t.triggerId),
-            subaccountId: formatId(t.subaccountId),
+            triggerId: formatPublicIdOrEmpty("trigger", t.triggerId),
+            subaccountId: formatPublicIdOrEmpty("account", t.subaccountId),
             symbolId: t.symbolId,
             status: enumLabel(TriggerStatusCodec.protoToOutput, t.status),
-            parentOrderId: t.parentOrderId ? formatId(t.parentOrderId) : undefined,
+            parentOrderId: formatOptionalPublicId("order", t.parentOrderId),
             /** The OCO this take-profit or stop-loss belongs to; undefined for any other trigger. */
-            orderListId: t.orderListId ? formatId(t.orderListId) : undefined,
+            orderListId: formatOptionalPublicId("orderList", t.orderListId),
             qty: scaledToDecimalOutput(t.qtyScaled, scales.baseQty(t.symbolId)),
             feeAsset: enumLabel(FeeAssetCodec.protoToOutput, t.feeAsset),
             selfTradePreventionMode: enumLabel(
@@ -762,15 +762,15 @@ export function createTriggerEventSchema(scales: SdkScales) {
             fireRefusalReason: v.optional(v.number()),
         }),
         v.transform((e) => ({
-            triggerId: formatId(e.triggerId),
-            subaccountId: formatId(e.subaccountId),
+            triggerId: formatPublicIdOrEmpty("trigger", e.triggerId),
+            subaccountId: formatPublicIdOrEmpty("account", e.subaccountId),
             symbolId: e.symbolId,
             triggerType: enumLabel(TriggerTypeCodec.protoToOutput, e.triggerType),
             eventType: enumLabel(TriggerEventTypeCodec.protoToOutput, e.eventType),
             ts: tsNsToMs(e.tsNs),
             tsNs: e.tsNs.toString(),
             childSeq: e.childSeq,
-            childOrderId: e.childOrderId > 0n ? formatId(e.childOrderId) : undefined,
+            childOrderId: formatOptionalPublicId("order", e.childOrderId),
             firePrice:
                 e.firePriceTicks !== undefined && e.firePriceTicks > 0n
                     ? scaledToDecimalOutput(e.firePriceTicks, scales.price())

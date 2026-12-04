@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as v from "valibot";
 import { AccountScopeType } from "../../gen/auth/v1/account_scope_pb.js";
 import * as Proto from "../../gen/auth/v1/address_book_pb.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import {
     AddressBookEntrySchema,
     AddressBookRecentDestinationsViewSchema,
@@ -48,7 +48,7 @@ const baseExternalEntry = {
 describe("CreateAddressBookEntryInputSchema", () => {
     it("normalizes external entries, tags, and public ID inputs", () => {
         const input = v.parse(CreateAddressBookEntryInputSchema, {
-            account: { subaccountId: ` ${formatId(42n)} ` },
+            account: { subaccountId: ` ${formatPublicId("account", 42n)} ` },
             label: " Treasury ",
             note: " ops ",
             entry: {
@@ -56,7 +56,7 @@ describe("CreateAddressBookEntryInputSchema", () => {
                 polychainChainId: 8453,
                 address: " 0x0000000000000000000000000000000000000001 ",
             },
-            tagIds: [` ${formatId(5n)} `],
+            tagIds: [` ${formatPublicId("addressBookTag", 5n)} `],
             newTags: [{ name: " High value ", color: " amber " }],
         });
 
@@ -98,7 +98,7 @@ describe("address-book patch schemas", () => {
     it("builds tag updates without synthesizing label or note", () => {
         expect(
             v.parse(UpdateAddressBookEntryInputSchema, {
-                addressBookEntryId: formatId(7n),
+                addressBookEntryId: formatPublicId("addressBookEntry", 7n),
                 expectedRevision: "4",
                 tagIds: [],
                 newTags: [{ name: " Treasury ", color: " blue " }],
@@ -117,7 +117,7 @@ describe("address-book patch schemas", () => {
     it("appends newly created tags without replacing the current tag ids", () => {
         expect(
             v.parse(UpdateAddressBookEntryInputSchema, {
-                addressBookEntryId: formatId(7n),
+                addressBookEntryId: formatPublicId("addressBookEntry", 7n),
                 expectedRevision: "4",
                 newTags: [{ name: " Treasury " }],
             }),
@@ -158,14 +158,14 @@ describe("address-book patch schemas", () => {
 
         expect(() =>
             v.parse(UpdateAddressBookEntryInputSchema, {
-                addressBookEntryId: formatId(7n),
+                addressBookEntryId: formatPublicId("addressBookEntry", 7n),
                 expectedRevision: "4",
                 newTags: tenTags,
             }),
         ).not.toThrow();
         expect(() =>
             v.parse(UpdateAddressBookEntryInputSchema, {
-                addressBookEntryId: formatId(7n),
+                addressBookEntryId: formatPublicId("addressBookEntry", 7n),
                 expectedRevision: "4",
                 newTags: elevenTags,
             }),
@@ -175,7 +175,7 @@ describe("address-book patch schemas", () => {
     it("accepts exact tag text limits and rejects one character over", () => {
         expect(() =>
             v.parse(UpdateAddressBookEntryInputSchema, {
-                addressBookEntryId: formatId(7n),
+                addressBookEntryId: formatPublicId("addressBookEntry", 7n),
                 expectedRevision: "4",
                 newTags: [{ name: "n".repeat(48), color: "c".repeat(32) }],
             }),
@@ -187,7 +187,7 @@ describe("address-book patch schemas", () => {
         ]) {
             expect(() =>
                 v.parse(UpdateAddressBookEntryInputSchema, {
-                    addressBookEntryId: formatId(7n),
+                    addressBookEntryId: formatPublicId("addressBookEntry", 7n),
                     expectedRevision: "4",
                     newTags: [tag],
                 }),
@@ -197,7 +197,10 @@ describe("address-book patch schemas", () => {
 
     it("distinguishes omitted tag fields from an explicit color clear", () => {
         expect(
-            v.parse(UpdateAddressBookTagInputSchema, { tagId: formatId(5n), color: "" }),
+            v.parse(UpdateAddressBookTagInputSchema, {
+                tagId: formatPublicId("addressBookTag", 5n),
+                color: "",
+            }),
         ).toEqual({
             tagId: 5n,
             color: "",
@@ -208,7 +211,7 @@ describe("address-book patch schemas", () => {
 describe("ListTransferCounterpartiesInputSchema", () => {
     it("maps filters to proto enums and rejects invalid limits", () => {
         const input = v.parse(ListTransferCounterpartiesInputSchema, {
-            account: { subaccountId: formatId(3n) },
+            account: { subaccountId: formatPublicId("account", 3n) },
             direction: "withdrawTo",
             kind: "external",
             limit: 50,
@@ -229,11 +232,11 @@ describe("AddressBookEntrySchema", () => {
         const entry = v.parse(AddressBookEntrySchema, baseExternalEntry);
 
         expect(entry).toMatchObject({
-            addressBookEntryId: formatId(7n),
+            addressBookEntryId: formatPublicId("addressBookEntry", 7n),
             scope: {
                 scopeType: "subaccount",
-                rootAccountId: formatId(1n),
-                subaccountId: formatId(2n),
+                rootAccountId: formatPublicId("account", 1n),
+                subaccountId: formatPublicId("account", 2n),
             },
             kind: "external",
             createdAt: 1_700_000_000_250,
@@ -241,7 +244,7 @@ describe("AddressBookEntrySchema", () => {
             revision: "4",
             tags: [
                 {
-                    tagId: formatId(5n),
+                    tagId: formatPublicId("addressBookTag", 5n),
                     createdAt: 1_700_000_002_000,
                     updatedAt: 1_700_000_003_000,
                 },
@@ -259,14 +262,17 @@ describe("AddressBookEntrySchema", () => {
             },
         });
 
-        expect(entry.scope).toStrictEqual({ scopeType: "root", rootAccountId: formatId(1n) });
+        expect(entry.scope).toStrictEqual({
+            scopeType: "root",
+            rootAccountId: formatPublicId("account", 1n),
+        });
     });
 
     it("decodes subaccount scopes with their subaccount ID", () => {
         expect(v.parse(AddressBookEntrySchema, baseExternalEntry).scope).toStrictEqual({
             scopeType: "subaccount",
-            rootAccountId: formatId(1n),
-            subaccountId: formatId(2n),
+            rootAccountId: formatPublicId("account", 1n),
+            subaccountId: formatPublicId("account", 2n),
         });
     });
 
@@ -280,7 +286,10 @@ describe("AddressBookEntrySchema", () => {
                     subaccountId: 0n,
                 },
             }).scope,
-        ).toStrictEqual({ scopeType: "unspecified", rootAccountId: formatId(1n) });
+        ).toStrictEqual({
+            scopeType: "unspecified",
+            rootAccountId: formatPublicId("account", 1n),
+        });
     });
 
     it("preserves proto-zero enum values as unspecified", () => {
@@ -311,7 +320,7 @@ describe("unsaved counterparty entry IDs", () => {
             }).addressBookEntryId;
 
         expect(counterparty(false, 0n)).toBe("");
-        expect(counterparty(true, 7n)).toBe(formatId(7n));
+        expect(counterparty(true, 7n)).toBe(formatPublicId("addressBookEntry", 7n));
     });
 
     it("formats the wire-zero entry ID as empty on recent destinations", () => {
@@ -357,8 +366,8 @@ describe("AddressBookViewInvalidatedSchema", () => {
         expect(event).toEqual({
             scope: {
                 scopeType: "subaccount",
-                rootAccountId: formatId(1n),
-                subaccountId: formatId(2n),
+                rootAccountId: formatPublicId("account", 1n),
+                subaccountId: formatPublicId("account", 2n),
             },
             invalidatedAt: 1_700_000_010_500,
             viewRevision: "42",

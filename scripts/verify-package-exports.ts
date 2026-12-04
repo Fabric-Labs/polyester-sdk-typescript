@@ -107,12 +107,25 @@ try {
     ValidationError,
     computeInternalTransferBatchRequestHash,
     formatBotUpdate,
+    formatDecimalPublicId,
+    formatPublicId,
+    isPublicId,
     isStrategyBotNewer,
     isSwapNewer,
+    parseAnyPublicId,
     parseChangelogArtworkDocument,
     parseChangelogArtworkSeed,
+    parsePublicId,
+    parseRoutePublicId,
     povParticipation,
+    publicIdPrefixes,
     type ChangelogPostArtwork,
+    type ParsedRoutePublicId,
+    type PublicIdKind,
+    type PublicIdParseError,
+    type PublicIdPrefix,
+    type StandardPublicIdKind,
+    type WidePublicIdKind,
     type ConnectPrivateSwapsParams,
     type CurrencyConversionConfig,
     type CurrencyConversionRates,
@@ -199,6 +212,26 @@ type IsAny<T> = 0 extends 1 & T ? true : false;
 function expectNotAny<T>(_value: T, _proof: IsAny<T> extends true ? never : true): void {}
 
 async function verifyServiceInference(): Promise<void> {
+    expectType<"acc">(publicIdPrefixes.account);
+    expectType<PublicIdPrefix>(publicIdPrefixes.order);
+    expectType<PublicIdKind>("transfer");
+    expectType<WidePublicIdKind>("dustConversion");
+    expectType<StandardPublicIdKind>("account");
+    expectType<PublicIdParseError>("wrong_kind");
+    expectType<string>(formatPublicId("account", 1n));
+    expectType<string>(formatPublicId("order", "2"));
+    expectType<string>(formatPublicId("transfer", 77001n));
+    expectType<string>(formatDecimalPublicId("transfer", "77001"));
+    expectType<bigint | undefined>(parsePublicId("account", "acc_2"));
+    expectType<{ kind: PublicIdKind; value: bigint } | undefined>(parseAnyPublicId("ord_2"));
+    expectType<boolean>(isPublicId("trigger", "trg_2"));
+    expectType<ParsedRoutePublicId | undefined>(parseRoutePublicId("order", "ord_2"));
+    expectType<ParsedRoutePublicId | undefined>(
+        parseRoutePublicId("order", "2", { allowBare: true }),
+    );
+    // @ts-expect-error Wide u128 kinds use formatDecimalPublicId for decimal strings, not formatPublicId.
+    formatPublicId("transfer", "77001");
+
     const dailyClaim = await client.claims.getDailyClaimStatus();
     expectType<import("@polyester/sdk").DailyClaimStatus>(dailyClaim);
     expectNotAny(dailyClaim, true);

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as v from "valibot";
 import * as Proto from "../../gen/ledger/read/v1/ledger_read_pb.js";
 import { TransferCode } from "../../gen/ledger/v1/catalog_pb.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import {
     LedgerTransferSchema,
     LedgerTransferSideSchema,
@@ -149,7 +149,7 @@ describe("LedgerTransferSchema", () => {
 
         expect(transfer.source).toEqual({
             kind: "trading_account",
-            accountId: formatId(11n),
+            accountId: formatPublicId("account", 11n),
             address: "0x1111111111111111111111111111111111111111",
         });
         expect(transfer.destination).toEqual({
@@ -185,7 +185,7 @@ describe("LedgerTransferSchema", () => {
             },
             destination: {
                 kind: "trading_account",
-                accountId: formatId(11n),
+                accountId: formatPublicId("account", 11n),
             },
         });
         expect(transfer.source?.address).toBe("");
@@ -301,7 +301,7 @@ describe("ListTransfersInputSchema", () => {
 
     it("applies defaults and converts IDs and page tokens to proto fields", () => {
         const input = v.parse(ListTransfersInputSchema, {
-            account: { subaccountId: formatId(11n) },
+            account: { subaccountId: formatPublicId("account", 11n) },
             pageToken: "cursor-1",
             timestampMin: 1_700_000_000_123,
             timestampMax: 1_700_000_001_123,

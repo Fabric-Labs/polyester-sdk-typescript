@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as v from "valibot";
 import { createCatalogSdkScales } from "../../shared/decimal-surface.js";
 import { createTestCatalog } from "../../testing/catalog.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { fromU128 } from "../../utils/u128.js";
 import { InternalTransferStatus } from "../../gen/transfer/v1/internal_transfer_pb.js";
 import {
@@ -29,8 +29,8 @@ const CreateInternalTransferResultSchema = createCreateInternalTransferResultSch
 describe("CreateInternalTransferInputSchema", () => {
     it("converts decimal quantities and destination IDs to proto fields", () => {
         const input = v.parse(CreateInternalTransferInputSchema, {
-            account: { subaccountId: formatId(11n) },
-            destination: { type: "account", accountId: formatId(22n) },
+            account: { subaccountId: formatPublicId("account", 11n) },
+            destination: { type: "account", accountId: formatPublicId("account", 22n) },
             assetId: 1,
             quantity: "1.5",
             idempotencyKey: " transfer-1 ",
@@ -47,7 +47,7 @@ describe("CreateInternalTransferInputSchema", () => {
 
     it("converts subaccount destinations to the generated oneof case", () => {
         const input = v.parse(CreateInternalTransferInputSchema, {
-            destination: { type: "subaccount", subaccountId: formatId(33n) },
+            destination: { type: "subaccount", subaccountId: formatPublicId("account", 33n) },
             assetId: 1,
             quantity: "0.000001",
             idempotencyKey: "transfer-2",
@@ -63,7 +63,7 @@ describe("CreateInternalTransferInputSchema", () => {
 
     it("encodes an 18-decimal balance exactly, beyond the asset's 6-decimal quantity scale", () => {
         const input = v.parse(CreateInternalTransferInputSchema, {
-            destination: { type: "subaccount", subaccountId: formatId(33n) },
+            destination: { type: "subaccount", subaccountId: formatPublicId("account", 33n) },
             assetId: 1,
             quantity: "1402.539785489031499997",
             idempotencyKey: "transfer-balance",
@@ -104,7 +104,7 @@ describe("CreateInternalTransferInputSchema", () => {
         ).toThrow();
         expect(() =>
             v.parse(CreateInternalTransferInputSchema, {
-                destination: { type: "account", accountId: formatId(22n) },
+                destination: { type: "account", accountId: formatPublicId("account", 22n) },
                 assetId: 1,
                 quantity: "0",
                 idempotencyKey: "transfer-6",
@@ -112,7 +112,7 @@ describe("CreateInternalTransferInputSchema", () => {
         ).toThrow(/quantity must be greater than 0/);
         expect(() =>
             v.parse(CreateInternalTransferInputSchema, {
-                destination: { type: "account", accountId: formatId(22n) },
+                destination: { type: "account", accountId: formatPublicId("account", 22n) },
                 assetId: 1,
                 quantity: "1.0000000000000000001",
                 idempotencyKey: "transfer-7",
@@ -120,7 +120,7 @@ describe("CreateInternalTransferInputSchema", () => {
         ).toThrow(/quantity supports at most 18 decimal places/);
         expect(() =>
             v.parse(CreateInternalTransferInputSchema, {
-                destination: { type: "account", accountId: formatId(22n) },
+                destination: { type: "account", accountId: formatPublicId("account", 22n) },
                 assetId: 1,
                 quantity: "1",
                 idempotencyKey: "",
@@ -140,8 +140,8 @@ describe("CreateInternalTransferResultSchema", () => {
             uAssetId: "u-usdc",
             amountE18: { hi: 0n, lo: 1_000_000_000_000_000_000n },
             destination: {
-                rootAccountPublicId: "root-public",
-                subaccountPublicId: "sub-public",
+                rootAccountPublicId: formatPublicId("account", 10n),
+                subaccountPublicId: formatPublicId("account", 20n),
                 smartAccountAddress: "0xabc123",
             },
             status: InternalTransferStatus.ACCEPTED,
@@ -158,8 +158,8 @@ describe("CreateInternalTransferResultSchema", () => {
             uAssetId: "u-usdc",
             quantity: "1",
             destination: {
-                rootAccountId: "root-public",
-                subaccountId: "sub-public",
+                rootAccountId: formatPublicId("account", 10n),
+                subaccountId: formatPublicId("account", 20n),
                 smartAccountAddress: "0xabc123",
             },
             status: "accepted",

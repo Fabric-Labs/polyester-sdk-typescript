@@ -1,7 +1,7 @@
 import * as Proto from "../../gen/triggers/v1/triggers_pb.js";
 import * as ProtoOrders from "../../gen/orders/v1/orders_pb.js";
 import * as v from "valibot";
-import { optionalIdInputSchema } from "../../shared/schemas.js";
+import { optionalPublicIdInputSchema, positivePublicIdInputSchema } from "../../shared/schemas.js";
 import { createMutationRequestId } from "../../shared/request-id.js";
 import {
     AccountScopeInputEntries,
@@ -14,7 +14,6 @@ import {
     parseOptionalPositiveBigIntLike,
     parseOptionalPositiveIntLike,
 } from "../../utils/numbers.js";
-import { idToBigInt } from "../../utils/base58-id.js";
 import {
     TRIGGER_EVENT_TYPE_VALUES,
     TRIGGER_STATUS_FILTER_VALUES,
@@ -30,7 +29,6 @@ import { attachedTriggerInputSchema } from "../orders/orders-risk.schemas.js";
 import {
     OrderIdempotencyKeyPattern,
     OrderRequestIdInputSchema,
-    positiveOrderIdInputSchema,
 } from "../orders/orders-identifiers.schemas.js";
 import {
     BaseTriggerFieldsSchema,
@@ -61,8 +59,7 @@ import {
 const TriggerTypeSchema = v.picklist(TRIGGER_TYPE_VALUES);
 const TriggerStatusFilterSchema = v.picklist(TRIGGER_STATUS_FILTER_VALUES);
 const TriggerEventTypeSchema = v.picklist(TRIGGER_EVENT_TYPE_VALUES);
-// Trigger IDs are opaque public IDs, like order IDs.
-const TriggerIdInputSchema = positiveOrderIdInputSchema("triggerId");
+const TriggerIdInputSchema = positivePublicIdInputSchema("trigger", "triggerId");
 // Same rule as clientOrderId, but sent unchanged like the other SDKs: outer spaces are refused,
 // not trimmed.
 const ClientListIdInputSchema = v.pipe(
@@ -519,12 +516,9 @@ export type CreateTriggerInput = v.InferInput<ReturnType<typeof createCreateTrig
 export const ListTriggersInputSchema = v.pipe(
     v.strictObject({
         ...AccountScopeInputEntries,
-        parentOrderId: v.pipe(
-            v.optional(v.pipe(v.string(), v.trim())),
-            v.transform((value) => (value ? idToBigInt(value, "parentOrderId") : undefined)),
-        ),
+        parentOrderId: optionalPublicIdInputSchema("order", "parentOrderId"),
         /** Both legs of the OCO with this ID. */
-        orderListId: optionalIdInputSchema("orderListId"),
+        orderListId: optionalPublicIdInputSchema("orderList", "orderListId"),
         /** Both legs of the OCO created with this client list ID. */
         clientListId: v.optional(ClientListIdInputSchema),
         /**
@@ -570,7 +564,7 @@ export const BatchCancelTriggersInputSchema = v.pipe(
         ...AccountScopeInputEntries,
         requestId: v.optional(OrderRequestIdInputSchema),
         triggerIds: v.pipe(
-            v.array(positiveOrderIdInputSchema("triggerIds")),
+            v.array(positivePublicIdInputSchema("trigger", "triggerIds")),
             v.minLength(1, "At least one trigger is required."),
             v.maxLength(50, "Batch cancel accepts at most 50 triggers."),
             v.check((ids) => new Set(ids).size === ids.length, "triggerIds must be distinct."),
@@ -614,7 +608,7 @@ export type CancelAllTriggersInput = v.InferInput<typeof CancelAllTriggersInputS
 export const CancelOcoInputSchema = v.pipe(
     v.strictObject({
         ...AccountScopeInputEntries,
-        orderListId: positiveOrderIdInputSchema("orderListId"),
+        orderListId: positivePublicIdInputSchema("orderList", "orderListId"),
     }),
     v.transform(({ account, ...input }) => ({
         ...input,

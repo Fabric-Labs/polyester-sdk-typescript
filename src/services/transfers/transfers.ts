@@ -1,7 +1,7 @@
 import * as Proto from "../../gen/ledger/read/v1/ledger_read_pb.js";
 import { createClient, type Client } from "@connectrpc/connect";
 import { deliverBatch } from "../../shared/subscription-errors.js";
-import { formatRestAccountId } from "../../shared/rest-account-id.js";
+import { requireCanonicalPublicId } from "../../utils/public-id.js";
 import * as v from "valibot";
 import { parse } from "../../shared/validation.js";
 import type { PolyesterRealtime } from "../../realtime/index.js";
@@ -56,12 +56,13 @@ export class TransfersService {
     }
 
     /**
-     * Subscribes to private ledger transfer updates on `private:ledger:transfers:acc_{accountId}:proto` (accepts bare or `acc_`-prefixed `accountId`) and emits parsed transfer rows.
+     * Subscribes to private ledger transfer updates on `private:ledger:transfers:{accountId}:proto` (`acc_`-prefixed `accountId`) and emits parsed transfer rows.
      * Each publication batches transfer legs, emitted one at a time; `(transferId, accountCode,
      * isDebit)` identifies a leg, and a repeated identity replaces the earlier copy.
      */
     subscribe(input: SubscribeTransfersInput): () => void {
-        const channel = `private:ledger:transfers:${formatRestAccountId(input.accountId)}:proto`;
+        const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
+        const channel = `private:ledger:transfers:${accountId}:proto`;
         return this.#realtime.connectProtoChannel({
             channel,
             schema: Proto.TransferRowBatchSchema,

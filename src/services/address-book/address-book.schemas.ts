@@ -1,14 +1,14 @@
 import * as v from "valibot";
 import { PositiveUint32InputSchema } from "../shared.js";
 import { parse } from "../../shared/validation.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import {
     OptionalTimestampMsSchema,
     BigIntStringSchema,
-    PublicIdOrEmptySchema,
-    PublicIdSchema,
+    publicIdOrEmptySchema,
+    publicIdSchema,
     TimestampMsSchema as RequiredTimestampMsSchema,
-    idInputSchema,
+    publicIdInputSchema,
     optionalSubaccountIdInputSchema,
     positiveBigintStringInputSchema,
 } from "../../shared/schemas.js";
@@ -29,8 +29,15 @@ import {
 import { SubaccountRoleCodec } from "../subaccounts/subaccounts.codecs.js";
 import { buildProtoPatch, defineProtoPatchFields } from "../../utils/proto-patch.js";
 
-const OptionalSubaccountIdSchema = optionalSubaccountIdInputSchema();
-const IdSchema = idInputSchema;
+const OptionalSubaccountIdSchema = optionalSubaccountIdInputSchema("targetSubaccountId");
+const AddressBookEntryIdInputSchema = publicIdInputSchema("addressBookEntry", "addressBookEntryId");
+const AddressBookTagIdInputSchema = publicIdInputSchema("addressBookTag", "tagId");
+const AccountIdOutputSchema = publicIdSchema("account");
+const AddressBookEntryIdOutputSchema = publicIdSchema("addressBookEntry");
+const AddressBookEntryIdOrEmptyOutputSchema = publicIdOrEmptySchema("addressBookEntry");
+const AddressBookTagIdOutputSchema = publicIdSchema("addressBookTag");
+const CounterpartyIdOutputSchema = publicIdSchema("counterparty");
+const WhitelistEntryIdOutputSchema = publicIdSchema("whitelistEntry");
 
 const AddressBookLimitSchema = v.optional(
     v.pipe(v.number(), v.integer(), v.gtValue(0), v.maxValue(500)),
@@ -84,7 +91,7 @@ export const CreateAddressBookEntryInputSchema = v.pipe(
                 smartAccountAddress: v.pipe(v.string(), v.trim(), v.minLength(1)),
             }),
         ]),
-        tagIds: v.optional(v.array(IdSchema("tagId")), []),
+        tagIds: v.optional(v.array(AddressBookTagIdInputSchema), []),
         newTags: v.optional(AddressBookTagInputsSchema, []),
     }),
     v.transform(({ account, entry, ...rest }) => ({
@@ -130,11 +137,11 @@ const ADDRESS_BOOK_ENTRY_PATCH_FIELDS = defineProtoPatchFields<AddressBookEntryP
 
 export const UpdateAddressBookEntryInputSchema = v.pipe(
     v.strictObject({
-        addressBookEntryId: IdSchema("addressBookEntryId"),
+        addressBookEntryId: AddressBookEntryIdInputSchema,
         expectedRevision: positiveBigintStringInputSchema("expectedRevision"),
         label: v.optional(v.pipe(v.string(), v.trim())),
         note: v.optional(v.pipe(v.string(), v.trim())),
-        tagIds: v.optional(v.array(IdSchema("tagId"))),
+        tagIds: v.optional(v.array(AddressBookTagIdInputSchema)),
         newTags: v.optional(AddressBookTagInputsSchema),
     }),
     v.check(
@@ -157,13 +164,13 @@ export const UpdateAddressBookEntryInputSchema = v.pipe(
 export type UpdateAddressBookEntryInput = v.InferInput<typeof UpdateAddressBookEntryInputSchema>;
 
 export const DeleteAddressBookEntryInputSchema = v.strictObject({
-    addressBookEntryId: IdSchema("addressBookEntryId"),
+    addressBookEntryId: AddressBookEntryIdInputSchema,
 });
 
 export type DeleteAddressBookEntryInput = v.InferInput<typeof DeleteAddressBookEntryInputSchema>;
 
 export const CopyAddressBookEntryInputSchema = v.strictObject({
-    addressBookEntryId: IdSchema("addressBookEntryId"),
+    addressBookEntryId: AddressBookEntryIdInputSchema,
     targetSubaccountId: OptionalSubaccountIdSchema,
 });
 
@@ -185,7 +192,7 @@ export type CreateAddressBookTagInput = v.InferInput<typeof CreateAddressBookTag
 
 export const UpdateAddressBookTagInputSchema = v.pipe(
     v.strictObject({
-        tagId: IdSchema("tagId"),
+        tagId: AddressBookTagIdInputSchema,
         name: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1))),
         color: v.optional(v.pipe(v.string(), v.trim())),
     }),
@@ -198,7 +205,7 @@ export const UpdateAddressBookTagInputSchema = v.pipe(
 export type UpdateAddressBookTagInput = v.InferInput<typeof UpdateAddressBookTagInputSchema>;
 
 export const DeleteAddressBookTagInputSchema = v.strictObject({
-    tagId: IdSchema("tagId"),
+    tagId: AddressBookTagIdInputSchema,
 });
 
 export type DeleteAddressBookTagInput = v.InferInput<typeof DeleteAddressBookTagInputSchema>;
@@ -301,16 +308,20 @@ export type AddressBookAccountScope =
 const AccountScopeSchema = v.pipe(
     v.object({
         scopeType: enumLabelSchema(AccountScopeTypeCodec.protoToOutput),
-        rootAccountId: PublicIdSchema,
+        rootAccountId: AccountIdOutputSchema,
         subaccountId: v.bigint(),
     }),
     v.transform(({ scopeType, rootAccountId, subaccountId }): AddressBookAccountScope => {
         if (scopeType === "root") return { scopeType, rootAccountId };
         if (scopeType === "subaccount") {
-            return { scopeType, rootAccountId, subaccountId: formatId(subaccountId) };
+            return {
+                scopeType,
+                rootAccountId,
+                subaccountId: subaccountId === 0n ? "" : formatPublicId("account", subaccountId),
+            };
         }
         return subaccountId
-            ? { scopeType, rootAccountId, subaccountId: formatId(subaccountId) }
+            ? { scopeType, rootAccountId, subaccountId: formatPublicId("account", subaccountId) }
             : { scopeType, rootAccountId };
     }),
 );
@@ -321,8 +332,8 @@ const ExternalWithdrawAddressSchema = v.object({
 });
 
 const InternalTransferAccountSchema = v.object({
-    rootAccountId: PublicIdSchema,
-    targetAccountId: PublicIdSchema,
+    rootAccountId: AccountIdOutputSchema,
+    targetAccountId: AccountIdOutputSchema,
     targetScopeType: enumLabelSchema(AccountScopeTypeCodec.protoToOutput),
     smartAccountAddress: v.string(),
     rootUsername: v.string(),
@@ -356,7 +367,7 @@ export const AddressBookSchema = v.object({
 export type AddressBook = v.InferOutput<typeof AddressBookSchema>;
 
 export const AddressBookTagSummarySchema = v.object({
-    tagId: PublicIdSchema,
+    tagId: AddressBookTagIdOutputSchema,
     name: v.string(),
     color: v.string(),
 });
@@ -364,7 +375,7 @@ export const AddressBookTagSummarySchema = v.object({
 export type AddressBookTagSummary = v.InferOutput<typeof AddressBookTagSummarySchema>;
 
 export const AddressBookTagSchema = v.object({
-    tagId: PublicIdSchema,
+    tagId: AddressBookTagIdOutputSchema,
     scope: v.optional(AccountScopeSchema),
     name: v.string(),
     color: v.string(),
@@ -375,7 +386,7 @@ export const AddressBookTagSchema = v.object({
 export type AddressBookTag = v.InferOutput<typeof AddressBookTagSchema>;
 
 export const AddressBookEntrySchema = v.object({
-    addressBookEntryId: PublicIdSchema,
+    addressBookEntryId: AddressBookEntryIdOutputSchema,
     scope: v.optional(AccountScopeSchema),
     kind: AddressBookEntryKindSchema,
     label: v.string(),
@@ -393,12 +404,12 @@ export const AddressBookEntriesSchema = v.array(AddressBookEntrySchema);
 export type AddressBookEntries = v.InferOutput<typeof AddressBookEntriesSchema>;
 
 export const TransferCounterpartySchema = v.object({
-    counterpartyId: PublicIdSchema,
+    counterpartyId: CounterpartyIdOutputSchema,
     scope: v.optional(AccountScopeSchema),
     direction: TransferCounterpartyDirectionSchema,
     kind: AddressBookEntryKindSchema,
     saved: v.boolean(),
-    addressBookEntryId: PublicIdOrEmptySchema,
+    addressBookEntryId: AddressBookEntryIdOrEmptyOutputSchema,
     useCount: CountSchema,
     firstSeenAt: TimestampMsSchema,
     lastSeenAt: TimestampMsSchema,
@@ -428,10 +439,10 @@ export const TransferDestinationsSchema = v.array(TransferDestinationSchema);
 export type TransferDestinations = v.InferOutput<typeof TransferDestinationsSchema>;
 
 export const InternalTransferWhitelistEntrySchema = v.object({
-    entryId: PublicIdSchema,
+    entryId: WhitelistEntryIdOutputSchema,
     scope: v.optional(AccountScopeSchema),
-    rootAccountId: PublicIdSchema,
-    targetAccountId: PublicIdSchema,
+    rootAccountId: AccountIdOutputSchema,
+    targetAccountId: AccountIdOutputSchema,
     targetScopeType: enumLabelSchema(AccountScopeTypeCodec.protoToOutput),
     smartAccountAddress: v.string(),
     rootUsername: v.string(),
@@ -475,11 +486,11 @@ export const AddressBookEntriesViewSchema = v.object({
     external: v.optional(
         v.array(
             v.object({
-                addressBookEntryId: PublicIdSchema,
+                addressBookEntryId: AddressBookEntryIdOutputSchema,
                 scope: v.optional(AccountScopeSchema),
                 label: v.string(),
                 note: v.string(),
-                tagIds: v.optional(v.array(PublicIdSchema), []),
+                tagIds: v.optional(v.array(AddressBookTagIdOutputSchema), []),
                 whitelistStatus: DestinationWhitelistStatusSchema,
                 polychainChainId: v.pipe(v.number(), v.integer()),
                 address: v.string(),
@@ -493,14 +504,14 @@ export const AddressBookEntriesViewSchema = v.object({
     internal: v.optional(
         v.array(
             v.object({
-                addressBookEntryId: PublicIdSchema,
+                addressBookEntryId: AddressBookEntryIdOutputSchema,
                 scope: v.optional(AccountScopeSchema),
                 label: v.string(),
                 note: v.string(),
-                tagIds: v.optional(v.array(PublicIdSchema), []),
+                tagIds: v.optional(v.array(AddressBookTagIdOutputSchema), []),
                 whitelistStatus: DestinationWhitelistStatusSchema,
-                rootAccountId: PublicIdSchema,
-                targetAccountId: PublicIdSchema,
+                rootAccountId: AccountIdOutputSchema,
+                targetAccountId: AccountIdOutputSchema,
                 targetScopeType: enumLabelSchema(AccountScopeTypeCodec.protoToOutput),
                 smartAccountAddress: v.string(),
                 rootUsername: v.string(),
@@ -523,7 +534,7 @@ export const AddressBookRecentDestinationsViewSchema = v.object({
                 scope: v.optional(AccountScopeSchema),
                 lastDirection: TransferCounterpartyDirectionSchema,
                 saved: v.boolean(),
-                addressBookEntryId: PublicIdOrEmptySchema,
+                addressBookEntryId: AddressBookEntryIdOrEmptyOutputSchema,
                 useCount: CountSchema,
                 lastSeenAt: TimestampMsSchema,
                 polychainChainId: v.pipe(v.number(), v.integer()),
@@ -538,11 +549,11 @@ export const AddressBookRecentDestinationsViewSchema = v.object({
                 scope: v.optional(AccountScopeSchema),
                 lastDirection: TransferCounterpartyDirectionSchema,
                 saved: v.boolean(),
-                addressBookEntryId: PublicIdOrEmptySchema,
+                addressBookEntryId: AddressBookEntryIdOrEmptyOutputSchema,
                 useCount: CountSchema,
                 lastSeenAt: TimestampMsSchema,
-                rootAccountId: PublicIdSchema,
-                targetAccountId: PublicIdSchema,
+                rootAccountId: AccountIdOutputSchema,
+                targetAccountId: AccountIdOutputSchema,
                 targetScopeType: enumLabelSchema(AccountScopeTypeCodec.protoToOutput),
                 smartAccountAddress: v.string(),
                 rootUsername: v.string(),

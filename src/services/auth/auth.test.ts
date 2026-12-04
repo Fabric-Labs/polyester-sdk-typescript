@@ -5,7 +5,7 @@ import {
     unaryTransport,
     unaryTransportSequence,
 } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { WalletChallengePurpose } from "../../gen/auth/v1/auth_pb.js";
 import { SessionLevel } from "../../gen/auth/v1/mfa_pb.js";
 import { ValidationError, ServiceUnavailableError } from "../../shared/errors.js";
@@ -63,15 +63,15 @@ describe("AuthService", () => {
         );
 
         await expect(service.me()).resolves.toEqual({
-            accountId: formatId(1n),
+            accountId: formatPublicId("account", 1n),
             apiKeyId: "ak_0123456789abcdef0123456789abcdef",
             username: "alice",
             rootSmartAccountAddress: "0x5de42d558e4250bc4baeedbf872e130ad2dd7ea8",
             apiKeyScope: "subaccount",
-            subaccountId: formatId(2n),
+            subaccountId: formatPublicId("account", 2n),
         });
         await expect(service.me()).resolves.toEqual({
-            accountId: formatId(1n),
+            accountId: formatPublicId("account", 1n),
             username: "alice",
             rootSmartAccountAddress: "",
             apiKeyScope: "unspecified",

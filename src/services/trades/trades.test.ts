@@ -13,7 +13,7 @@ import {
     subaccountResolverStub,
     unaryTransport,
 } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { TradesService } from "./trades.js";
 
 const btc = {
@@ -82,7 +82,7 @@ describe("TradesService", () => {
         const service = new TradesService(
             { authApi: transport.transport },
             realtimeClientStub().realtime,
-            subaccountResolverStub(formatId(12n)),
+            subaccountResolverStub(formatPublicId("account", 12n)),
             testScales(),
         );
 
@@ -114,7 +114,7 @@ describe("TradesService", () => {
             nextPageToken: "next-page",
             trades: [
                 expect.objectContaining({
-                    orderId: formatId(2n),
+                    orderId: formatPublicId("order", 2n),
                     symbolId: 101,
                     sideLabel: "sell",
                     liquidityLabel: "maker",
@@ -159,7 +159,7 @@ describe("TradesService", () => {
         );
 
         const result = await service.list({
-            lineageId: formatId(7n),
+            lineageId: formatPublicId("order", 7n),
             throughGeneration: 2,
             includeTransfers: true,
         });
@@ -171,7 +171,11 @@ describe("TradesService", () => {
         });
         expect(result).toMatchObject({
             nextPageToken: "next-page",
-            trades: [expect.objectContaining({ lineage: { id: formatId(7n), generation: 2 } })],
+            trades: [
+                expect.objectContaining({
+                    lineage: { id: formatPublicId("order", 7n), generation: 2 },
+                }),
+            ],
             transfers: [
                 expect.objectContaining({
                     txId: "tx-1",
@@ -192,7 +196,7 @@ describe("TradesService", () => {
             testScales(),
         );
 
-        await service.list({ orderId: formatId(2n) });
+        await service.list({ orderId: formatPublicId("order", 2n) });
 
         expect(transport.lastCall()?.message).toEqual({
             executionScope: { case: "orderId", value: 2n },
@@ -225,7 +229,7 @@ describe("TradesService", () => {
         const service = new TradesService(
             { authApi: transport.transport },
             realtimeClientStub().realtime,
-            subaccountResolverStub(formatId(12n)),
+            subaccountResolverStub(formatPublicId("account", 12n)),
             testScales(),
         );
 
@@ -375,15 +379,16 @@ describe("TradesService", () => {
             testScales(),
         );
 
+        const accountId = formatPublicId("account", 1n);
         const unsubscribe = service.subscribe({
-            accountId: "acct-1",
+            accountId,
             onEvent,
             onOpen,
             onClose,
             onError,
         });
 
-        expect(realtime.params?.channel).toBe("private:spot:trades:acc_acct-1:proto");
+        expect(realtime.params?.channel).toBe(`private:spot:trades:${accountId}:proto`);
         expect(realtime.params?.schema).toBe(ProtoRead.UserTradeBatchSchema);
 
         realtime.params?.onConnected?.();
@@ -402,7 +407,7 @@ describe("TradesService", () => {
         expect(onError).toHaveBeenCalledWith(error);
         expect(onEvent).toHaveBeenCalledWith(
             expect.objectContaining({
-                orderId: formatId(2n),
+                orderId: formatPublicId("order", 2n),
                 sideLabel: "sell",
                 liquidityLabel: "maker",
                 feeAsset: "quote",
@@ -412,7 +417,7 @@ describe("TradesService", () => {
                 referralShare: "0.00025",
                 feeIsRebate: false,
                 tsNs: "1700000000000000000",
-                lineage: { id: formatId(7n), generation: 2 },
+                lineage: { id: formatPublicId("order", 7n), generation: 2 },
             }),
         );
 
@@ -435,7 +440,7 @@ describe("TradesService", () => {
 
         expect(() =>
             service.subscribe({
-                accountId: "acct-1",
+                accountId: formatPublicId("account", 1n),
                 onEvent: vi.fn(),
             }),
         ).toThrow(AuthenticationError);
@@ -451,7 +456,7 @@ describe("TradesService", () => {
             testScales(),
         );
 
-        service.subscribe({ accountId: "acct-1", onEvent });
+        service.subscribe({ accountId: formatPublicId("account", 1n), onEvent });
 
         // Published synchronously after subscribing — before catalog readiness
         // resolves — so both must queue and then flush in arrival and array order.
@@ -484,7 +489,7 @@ describe("TradesService", () => {
             testScales(),
         );
 
-        service.subscribe({ accountId: "acct-1", onEvent, onError });
+        service.subscribe({ accountId: formatPublicId("account", 1n), onEvent, onError });
 
         realtime.params?.onPublication(
             create(ProtoRead.UserTradeBatchSchema, {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as v from "valibot";
 import * as Proto from "../../gen/auth/v1/resolve_pb.js";
 import { unaryTransportSequence } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { ResolveAccountInputSchema } from "./accounts.schemas.js";
 import { AccountsService } from "./accounts.js";
 
@@ -31,22 +31,22 @@ describe("AccountsService", () => {
             },
             {
                 input: {
-                    query: formatId(42n),
+                    query: formatPublicId("account", 42n),
                     hint: "RESOLVE_HINT_PUBLIC_ID",
                 },
                 expected: {
-                    query: `acc_${formatId(42n)}`,
+                    query: formatPublicId("account", 42n),
                     hint: Proto.ResolveHint.ID,
                     includeSubaccounts: false,
                 },
             },
             {
                 input: {
-                    query: `acc_${formatId(42n)}`,
+                    query: ` ${formatPublicId("account", 42n)} `,
                     hint: "id",
                 },
                 expected: {
-                    query: `acc_${formatId(42n)}`,
+                    query: formatPublicId("account", 42n),
                     hint: Proto.ResolveHint.ID,
                     includeSubaccounts: false,
                 },
@@ -99,7 +99,7 @@ describe("AccountsService", () => {
                 kind: "sub",
                 rootUsername: "alice",
                 subaccountLabel: "maker",
-                accountId: formatId(42n),
+                accountId: formatPublicId("account", 42n),
             },
         ]);
         await expect(service.resolve({ query: "missing" })).resolves.toEqual([]);
@@ -126,19 +126,19 @@ describe("AccountsService", () => {
 });
 
 describe("ResolveAccountInputSchema", () => {
-    it("parses aliases, prefixes bare ID queries for ID hints, and rejects blank queries", () => {
+    it("parses aliases, preserves ID queries verbatim without double-prefixing, and rejects blank queries", () => {
         for (const hint of ["USERNAME", "smart_account", "smartaccount"]) {
             expect(v.parse(ResolveAccountInputSchema, { query: " alice ", hint })).toMatchObject({
                 query: "alice",
             });
         }
         for (const hint of ["id", "PUBLIC_ID"]) {
-            expect(v.parse(ResolveAccountInputSchema, { query: " j ", hint })).toMatchObject({
+            expect(v.parse(ResolveAccountInputSchema, { query: " acc_j ", hint })).toMatchObject({
                 query: "acc_j",
                 hint: Proto.ResolveHint.ID,
             });
-            expect(v.parse(ResolveAccountInputSchema, { query: " acc_j ", hint })).toMatchObject({
-                query: "acc_j",
+            expect(v.parse(ResolveAccountInputSchema, { query: " j ", hint })).toMatchObject({
+                query: "j",
                 hint: Proto.ResolveHint.ID,
             });
         }

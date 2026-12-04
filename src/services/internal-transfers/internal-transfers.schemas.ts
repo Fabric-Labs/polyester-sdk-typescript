@@ -3,7 +3,12 @@ import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js";
 import { PositiveUint32InputSchema } from "../shared.js";
 import * as v from "valibot";
 import type * as Proto from "../../gen/transfer/v1/internal_transfer_pb.js";
-import { U128Schema } from "../../shared/schemas.js";
+import { positiveDecimalPublicIdInputSchema, U128Schema } from "../../shared/schemas.js";
+import {
+    formatDecimalPublicIdOrEmpty,
+    formatOptionalDecimalPublicId,
+    parseRoutePublicId,
+} from "../../utils/public-id.js";
 import { tsNsToMs } from "../../utils/time.js";
 import {
     E18_SCALE,
@@ -83,8 +88,8 @@ export const ResolvedInternalTransferDestinationSchema = v.pipe(
         smartAccountAddress: OptionalResponseStringSchema,
     }),
     v.transform(({ rootAccountPublicId, subaccountPublicId, smartAccountAddress }) => ({
-        rootAccountId: rootAccountPublicId,
-        subaccountId: subaccountPublicId,
+        rootAccountId: parseRoutePublicId("account", rootAccountPublicId, { allowBare: true })?.id,
+        subaccountId: parseRoutePublicId("account", subaccountPublicId, { allowBare: true })?.id,
         smartAccountAddress,
     })),
 );
@@ -97,7 +102,10 @@ export function createCreateInternalTransferResultSchema() {
     return v.pipe(
         v.object({
             requestId: NonEmptyResponseStringSchema,
-            transferId: NonEmptyResponseStringSchema,
+            transferId: v.pipe(
+                NonEmptyResponseStringSchema,
+                v.transform((value) => formatDecimalPublicIdOrEmpty("transfer", value)),
+            ),
             acceptedAtTsNs: v.bigint(),
             assetId: v.number(),
             assetCode: NonEmptyResponseStringSchema,
@@ -158,7 +166,10 @@ const InternalTransferBatchLegResultSchema = v.pipe(
         legIndex: v.number(),
         status: enumLabelSchema(InternalTransferBatchLegStatusCodec.protoToOutput),
         /** Set once the batch is accepted for processing. */
-        transferId: OptionalResponseStringSchema,
+        transferId: v.pipe(
+            OptionalResponseStringSchema,
+            v.transform((value) => formatOptionalDecimalPublicId("transfer", value)),
+        ),
         /** Lifecycle flow ID for `lifecycle.getAccountFlow`; set once the leg is credited. */
         flowId: OptionalResponseStringSchema,
         creditedAtTsNs: v.optional(v.bigint(), 0n),
@@ -316,7 +327,10 @@ export const GetInternalTransferInputSchema = v.pipe(
     v.union(
         [
             v.strictObject({ ...AccountScopeInputEntries, requestId: TransferLookupIdSchema }),
-            v.strictObject({ ...AccountScopeInputEntries, transferId: TransferLookupIdSchema }),
+            v.strictObject({
+                ...AccountScopeInputEntries,
+                transferId: positiveDecimalPublicIdInputSchema("transfer", "transferId"),
+            }),
         ],
         "Pass exactly one of requestId or transferId.",
     ),
@@ -338,7 +352,10 @@ export type GetInternalTransferInput = v.InferInput<typeof GetInternalTransferIn
 export const GetInternalTransferResultSchema = v.pipe(
     v.object({
         requestId: NonEmptyResponseStringSchema,
-        transferId: NonEmptyResponseStringSchema,
+        transferId: v.pipe(
+            NonEmptyResponseStringSchema,
+            v.transform((value) => formatDecimalPublicIdOrEmpty("transfer", value)),
+        ),
         flowId: NonEmptyResponseStringSchema,
         acceptedAtTsNs: v.bigint(),
     }),

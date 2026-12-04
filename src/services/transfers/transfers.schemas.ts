@@ -8,7 +8,8 @@ import {
 import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import { wireTimestampToMs } from "../../utils/time.js";
 import {
-    OptionalPublicIdSchema,
+    decimalPublicIdSchema,
+    optionalPublicIdSchema,
     OptionalTimestampMsToUsInputSchema,
     U128Schema,
 } from "../../shared/schemas.js";
@@ -33,7 +34,7 @@ const TransferSideKindSchema = enumLabelSchema(TransferSideKindCodec.protoToOutp
 
 export const LedgerTransferSideSchema = v.object({
     kind: TransferSideKindSchema,
-    accountId: OptionalPublicIdSchema,
+    accountId: optionalPublicIdSchema("account"),
     address: v.optional(v.string(), ""),
     chainId: v.optional(v.number()),
 });
@@ -55,7 +56,7 @@ export const LedgerTransferSchema = v.pipe(
         flowId: v.optional(v.string()),
         source: v.optional(LedgerTransferSideSchema),
         destination: v.optional(LedgerTransferSideSchema),
-        transferId: v.optional(v.string(), ""),
+        transferId: v.optional(decimalPublicIdSchema("transfer"), ""),
     }),
     v.transform((tr) => {
         const amount = fromU128(tr.amountE18);

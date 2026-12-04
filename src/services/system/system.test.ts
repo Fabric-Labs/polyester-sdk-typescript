@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { unaryTransport } from "../../testing/service-harness.js";
 import * as Proto from "../../gen/system/v1/system_pb.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { SystemService } from "./system.js";
 
 describe("SystemService", () => {
@@ -81,7 +81,7 @@ describe("SystemService", () => {
         });
         expect(result.nextPageToken).toBe("next");
         expect(result.events[0]).toEqual({
-            id: formatId(42n),
+            id: formatPublicId("statusEvent", 42n),
             kind: "incident",
             state: "canceled",
             title: "Deposits delayed",

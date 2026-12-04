@@ -16,7 +16,7 @@ import {
     unaryTransport,
     unaryTransportByMethod,
 } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { toU128 } from "../../utils/u128.js";
 import { TradingWithdrawsService, type TradingWithdrawWalletSigner } from "./trading-withdraws.js";
 
@@ -115,7 +115,7 @@ describe("TradingWithdrawsService", () => {
         });
         const service = new TradingWithdrawsService(
             { authApi: transport.transport },
-            { getDefaultSubaccountId: () => formatId(42n) },
+            { getDefaultSubaccountId: () => formatPublicId("account", 42n) },
             signingConfig,
             testScales(),
         );
@@ -251,7 +251,7 @@ describe("TradingWithdrawsService", () => {
                 idempotencyKey: "withdraw-1",
                 walletSigner: {
                     signerWallet: "0x1111111111111111111111111111111111111111",
-                    accountId: formatId(1n),
+                    accountId: formatPublicId("account", 1n),
                     signMessage: vi.fn(async (value): Promise<`0x${string}`> => {
                         message = value;
                         return validWalletSignature;
@@ -306,7 +306,7 @@ describe("TradingWithdrawsService", () => {
             idempotencyKey: "withdraw-1",
             walletSigner: {
                 signerWallet: "0x1111111111111111111111111111111111111111",
-                accountId: formatId(1n),
+                accountId: formatPublicId("account", 1n),
                 signMessage: vi.fn(async (value): Promise<`0x${string}`> => {
                     message = value;
                     return validWalletSignature;
@@ -333,14 +333,14 @@ describe("TradingWithdrawsService", () => {
 
         await expect(
             service.createToFunding({
-                account: { subaccountId: formatId(2n) },
+                account: { subaccountId: formatPublicId("account", 2n) },
                 assetId: 1,
                 quantity: "100",
                 destinationAddress: "funding",
                 idempotencyKey: "withdraw-1",
                 walletSigner: {
                     signerWallet: " 0x1111111111111111111111111111111111111111 ",
-                    accountId: formatId(1n),
+                    accountId: formatPublicId("account", 1n),
                     signMessage: vi.fn(async (value): Promise<`0x${string}`> => {
                         message = value;
                         return validWalletSignature;
@@ -387,7 +387,7 @@ describe("TradingWithdrawsService", () => {
             idempotencyKey: "withdraw-1",
             walletSigner: {
                 signerWallet: account.address,
-                accountId: formatId(1n),
+                accountId: formatPublicId("account", 1n),
                 signMessage: async (message) => {
                     signedMessage = message;
                     return account.signMessage({ message });
@@ -444,7 +444,7 @@ describe("TradingWithdrawsService", () => {
         );
 
         const prepared = await service.prepareToFundingBatch({
-            account: { subaccountId: formatId(2n) },
+            account: { subaccountId: formatPublicId("account", 2n) },
             legs: [
                 { assetId: 1, quantity: "100" },
                 {
@@ -457,7 +457,7 @@ describe("TradingWithdrawsService", () => {
             deadline: new Date(1_900_000_000_000),
             walletSigner: {
                 signerWallet: account.address,
-                accountId: formatId(1n),
+                accountId: formatPublicId("account", 1n),
                 signMessage: async (message) => {
                     signedMessage = message;
                     return account.signMessage({ message });
@@ -539,7 +539,7 @@ describe("TradingWithdrawsService", () => {
         );
         const walletSigner = {
             signerWallet: "0x1111111111111111111111111111111111111111",
-            accountId: formatId(1n),
+            accountId: formatPublicId("account", 1n),
             signMessage,
         };
         for (const legs of [
@@ -576,7 +576,7 @@ describe("TradingWithdrawsService", () => {
 
         await expect(
             service.createToExternalChain({
-                account: { subaccountId: formatId(2n) },
+                account: { subaccountId: formatPublicId("account", 2n) },
                 assetId: 1,
                 quantity: "1.25",
                 destinationChainId: 10_009,
@@ -584,7 +584,7 @@ describe("TradingWithdrawsService", () => {
                 idempotencyKey: "withdraw-external-1",
                 walletSigner: {
                     signerWallet: "0x1111111111111111111111111111111111111111",
-                    accountId: formatId(1n),
+                    accountId: formatPublicId("account", 1n),
                     signMessage: vi.fn(async (value): Promise<`0x${string}`> => {
                         message = value;
                         return validWalletSignature;
@@ -628,7 +628,7 @@ describe("TradingWithdrawsService", () => {
                     idempotencyKey: "withdraw-funding",
                     walletSigner: {
                         signerWallet: "0x1111111111111111111111111111111111111111",
-                        accountId: formatId(1n),
+                        accountId: formatPublicId("account", 1n),
                         signMessage,
                     },
                 }),
@@ -648,7 +648,7 @@ describe("TradingWithdrawsService", () => {
                     idempotencyKey: "withdraw-external",
                     walletSigner: {
                         signerWallet: "0x1111111111111111111111111111111111111111",
-                        accountId: formatId(1n),
+                        accountId: formatPublicId("account", 1n),
                         signMessage,
                     },
                 }),
@@ -782,7 +782,7 @@ describe("TradingWithdrawsService", () => {
                 idempotencyKey: "withdraw-step-up",
                 walletSigner: {
                     signerWallet: "0x1111111111111111111111111111111111111111",
-                    accountId: formatId(1n),
+                    accountId: formatPublicId("account", 1n),
                     signMessage,
                 },
             });
@@ -873,7 +873,7 @@ describe("TradingWithdrawsService", () => {
         });
         const service = new TradingWithdrawsService(
             { authApi: transport.transport },
-            subaccountResolverStub(formatId(77n)),
+            subaccountResolverStub(formatPublicId("account", 77n)),
             signingConfig,
             testScales(),
             undefined,
@@ -886,7 +886,10 @@ describe("TradingWithdrawsService", () => {
         };
 
         await expect(
-            service.prepareToFunding({ ...input, account: { subaccountId: formatId(42n) } }),
+            service.prepareToFunding({
+                ...input,
+                account: { subaccountId: formatPublicId("account", 42n) },
+            }),
         ).rejects.toThrow(/cannot target a subaccount/);
         await expect(
             service.prepareToExternalChain({
@@ -980,7 +983,7 @@ describe("TradingWithdrawsService", () => {
                     ...input,
                     walletSigner: {
                         signerWallet: "0x1111111111111111111111111111111111111111",
-                        accountId: formatId(1n),
+                        accountId: formatPublicId("account", 1n),
                         signMessage,
                     },
                 }),
@@ -1024,7 +1027,7 @@ describe("TradingWithdrawsService", () => {
                 idempotencyKey: "withdraw-1",
                 walletSigner: {
                     signerWallet,
-                    accountId: formatId(1n),
+                    accountId: formatPublicId("account", 1n),
                     signMessage: vi.fn(
                         async (): Promise<`0x${string}`> => signature as `0x${string}`,
                     ),
@@ -1057,7 +1060,7 @@ describe("TradingWithdrawsService", () => {
                     idempotencyKey: "withdraw-1",
                     walletSigner: {
                         signerWallet: "0x1111111111111111111111111111111111111111",
-                        accountId: formatId(1n),
+                        accountId: formatPublicId("account", 1n),
                         signMessage: vi.fn(async (): Promise<`0x${string}`> => signature),
                     },
                 }),
@@ -1105,7 +1108,7 @@ describe("TradingWithdrawsService", () => {
         const signMessage = vi.fn(async (): Promise<`0x${string}`> => validWalletSignature);
         const walletSigner = {
             signerWallet: "0x1111111111111111111111111111111111111111" as const,
-            accountId: formatId(1n),
+            accountId: formatPublicId("account", 1n),
             signMessage,
         };
         const service = new TradingWithdrawsService(

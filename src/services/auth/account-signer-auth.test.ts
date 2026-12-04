@@ -7,13 +7,14 @@ import { WalletChallengePurpose } from "../../gen/auth/v1/auth_pb.js";
 import type { AccountSigner, AccountSignerConfig } from "../../account-signer/index.js";
 import { POLYESTER_DEVNET_ENVIRONMENT } from "../../environment.js";
 import { RealtimeClient } from "../../realtime/index.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { SubaccountsService } from "../subaccounts/index.js";
 import { AccountSignerAuthService } from "./account-signer-auth.js";
 import {
     AuthenticationError,
     ConfigurationError,
     ServiceUnavailableError,
+    ValidationError,
 } from "../../shared/errors.js";
 import type { LoginWithWalletInput, LoginWithWalletResponse, Me } from "./auth.js";
 import { polyesterSession } from "./session.js";
@@ -133,7 +134,7 @@ function mockLogin(auth: AccountSignerAuthService) {
         )
         .mockResolvedValue({
             accessToken: "token-1",
-            accountId: "account-1",
+            accountId: "acc_2",
             username: "hunter",
             expiresAt: {
                 seconds: 1n,
@@ -420,7 +421,7 @@ describe("AccountSignerAuthService", () => {
         await auth.login({ uri: "https://app.example", provider: "turnkey" });
         loginWithWallet.mockResolvedValueOnce({
             accessToken: "token-2",
-            accountId: "account-1",
+            accountId: "acc_2",
             username: "hunter",
             expiresAt: {
                 seconds: 1n,
@@ -446,13 +447,13 @@ describe("AccountSignerAuthService", () => {
         installDocument();
 
         await auth.login({ uri: "https://app.example", provider: "turnkey" });
-        auth.switchAccount("sub-1", {
+        auth.switchAccount("acc_4", {
             label: "Operations",
             smartAccountAddress: "0x3333333333333333333333333333333333333333",
         });
         loginWithWallet.mockResolvedValueOnce({
             accessToken: "token-2",
-            accountId: "account-1",
+            accountId: "acc_2",
             username: "hunter",
             expiresAt: { seconds: 2n, nanos: 0 },
         });
@@ -460,14 +461,14 @@ describe("AccountSignerAuthService", () => {
         await auth.refreshSession({ uri: "https://app.example" });
 
         expect(auth.getState().activeAccount).toMatchObject({
-            accountId: "sub-1",
+            accountId: "acc_4",
             isMain: false,
-            mainAccountId: "account-1",
+            mainAccountId: "acc_2",
         });
         expect(polyesterSession.get()?.activeAccount).toEqual({
-            accountId: "sub-1",
+            accountId: "acc_4",
             isMain: false,
-            mainAccountId: "account-1",
+            mainAccountId: "acc_2",
             label: "Operations",
             smartAccountAddress: "0x3333333333333333333333333333333333333333",
         });
@@ -478,10 +479,10 @@ describe("AccountSignerAuthService", () => {
         const { loginWithWallet } = mockLogin(auth);
 
         await auth.login({ uri: "https://app.example", provider: "turnkey" });
-        auth.switchAccount("sub-1");
+        auth.switchAccount("acc_4");
         loginWithWallet.mockResolvedValueOnce({
             accessToken: "token-2",
-            accountId: "account-1",
+            accountId: "acc_2",
             username: "hunter",
             expiresAt: { seconds: 2n, nanos: 0 },
         });
@@ -490,9 +491,9 @@ describe("AccountSignerAuthService", () => {
 
         expect(polyesterSession.get()).toBeNull();
         expect(auth.getState().activeAccount).toMatchObject({
-            accountId: "sub-1",
+            accountId: "acc_4",
             isMain: false,
-            mainAccountId: "account-1",
+            mainAccountId: "acc_2",
         });
     });
 
@@ -502,10 +503,10 @@ describe("AccountSignerAuthService", () => {
         installDocument();
 
         await auth.login({ uri: "https://app.example", provider: "turnkey" });
-        auth.switchAccount("sub-1", { label: "Operations" });
+        auth.switchAccount("acc_4", { label: "Operations" });
         loginWithWallet.mockResolvedValueOnce({
             accessToken: "token-2",
-            accountId: "account-2",
+            accountId: "acc_3",
             username: "hunter",
             expiresAt: { seconds: 2n, nanos: 0 },
         });
@@ -513,14 +514,14 @@ describe("AccountSignerAuthService", () => {
         await auth.refreshSession({ uri: "https://app.example" });
 
         expect(auth.getState().activeAccount).toMatchObject({
-            accountId: "account-2",
+            accountId: "acc_3",
             isMain: true,
-            mainAccountId: "account-2",
+            mainAccountId: "acc_3",
         });
         expect(polyesterSession.get()?.activeAccount).toMatchObject({
-            accountId: "account-2",
+            accountId: "acc_3",
             isMain: true,
-            mainAccountId: "account-2",
+            mainAccountId: "acc_3",
         });
     });
 
@@ -569,21 +570,21 @@ describe("AccountSignerAuthService", () => {
             primaryWallet: accountSigner.ownerAddress ?? accountSigner.accountAddress,
             smartAccount: accountSigner.accountAddress,
             activeAccount: {
-                accountId: "account-1",
+                accountId: "acc_2",
                 isMain: true,
-                mainAccountId: "account-1",
+                mainAccountId: "acc_2",
             },
             username: "stale-name",
         });
         vi.spyOn(auth, "me").mockResolvedValue({
-            accountId: "account-1",
+            accountId: "acc_2",
             username: "hunter",
             rootSmartAccountAddress: "",
             apiKeyScope: "unspecified",
         });
 
         await expect(auth.restoreSession()).resolves.toEqual({
-            accountId: "account-1",
+            accountId: "acc_2",
             username: "hunter",
         });
 
@@ -591,7 +592,7 @@ describe("AccountSignerAuthService", () => {
         expect(polyesterSession.get()?.username).toBe("hunter");
         expect(auth.getState()).toMatchObject({
             isAuthenticated: true,
-            mainAccountId: "account-1",
+            mainAccountId: "acc_2",
         });
     });
 
@@ -609,7 +610,7 @@ describe("AccountSignerAuthService", () => {
             primaryWallet: accountSigner.ownerAddress ?? accountSigner.accountAddress,
             smartAccount: accountSigner.accountAddress,
         });
-        auth.hydrateAuthState({ mainAccountId: "account-1", username: "user" });
+        auth.hydrateAuthState({ mainAccountId: "acc_2", username: "user" });
         const stateChange = vi.fn();
         const loggedOut = vi.fn();
         auth.events.on("stateChange", stateChange);
@@ -648,7 +649,7 @@ describe("AccountSignerAuthService", () => {
         const { loginWithWallet } = mockLogin(auth);
         loginWithWallet.mockResolvedValue({
             accessToken: freshToken,
-            accountId: "fresh-account",
+            accountId: "acc_5",
             username: "fresh-user",
         });
 
@@ -660,7 +661,7 @@ describe("AccountSignerAuthService", () => {
         expect(tokenStorage.get()).toBe(freshToken);
         expect(auth.getState()).toMatchObject({
             isAuthenticated: true,
-            mainAccountId: "fresh-account",
+            mainAccountId: "acc_5",
         });
         expect(polyesterSession.get()?.username).toBe("fresh-user");
     });
@@ -676,7 +677,7 @@ describe("AccountSignerAuthService", () => {
             .mockImplementationOnce(() => firstResponse.promise)
             .mockResolvedValueOnce({
                 accessToken: freshToken,
-                accountId: "fresh-account",
+                accountId: "acc_5",
                 username: "fresh-user",
             });
 
@@ -693,7 +694,7 @@ describe("AccountSignerAuthService", () => {
         await expect(firstLogin).rejects.toMatchObject({ name: "AbortError" });
         expect(auth.getState()).toMatchObject({
             isAuthenticated: true,
-            mainAccountId: "fresh-account",
+            mainAccountId: "acc_5",
         });
         expect(polyesterSession.get()?.username).toBe("fresh-user");
     });
@@ -750,14 +751,14 @@ describe("AccountSignerAuthService", () => {
         const { loginWithWallet } = mockLogin(auth);
         loginWithWallet.mockResolvedValue({
             accessToken: token,
-            accountId: "fresh",
+            accountId: "acc_6",
             username: "fresh",
         });
         await auth.login({ provider: "other", uri: "https://app.example" });
         pendingSigner.resolve(signer());
         await expect(restoring).resolves.toBeNull();
         expect(auth.getAccountSigner()).toBe(freshSigner);
-        expect(auth.getState().mainAccountId).toBe("fresh");
+        expect(auth.getState().mainAccountId).toBe("acc_6");
     });
 
     it.each(["rejected", "expired-during-request"])(
@@ -767,7 +768,7 @@ describe("AccountSignerAuthService", () => {
             const token = jwtWithExp(Math.floor(Date.now() / 1000) + 60);
             const storage = createTestStorage(token);
             const { auth } = authFixture(signer(), storage);
-            auth.hydrateAuthState({ mainAccountId: "account-1", username: "user" });
+            auth.hydrateAuthState({ mainAccountId: "acc_2", username: "user" });
             const stateChange = vi.fn();
             const loggedOut = vi.fn();
             auth.events.on("stateChange", stateChange);
@@ -780,7 +781,7 @@ describe("AccountSignerAuthService", () => {
             else {
                 vi.advanceTimersByTime(61000);
                 pending.resolve({
-                    accountId: "account-1",
+                    accountId: "acc_2",
                     username: "user",
                     rootSmartAccountAddress: "",
                     apiKeyScope: "unspecified",
@@ -801,7 +802,7 @@ describe("AccountSignerAuthService", () => {
             throw failure;
         }, storage);
         vi.spyOn(auth, "me").mockResolvedValue({
-            accountId: "account-1",
+            accountId: "acc_2",
             username: "user",
             rootSmartAccountAddress: "",
             apiKeyScope: "unspecified",
@@ -824,15 +825,15 @@ describe("AccountSignerAuthService", () => {
             primaryWallet: accountSigner.ownerAddress ?? accountSigner.accountAddress,
             smartAccount: accountSigner.accountAddress,
             activeAccount: {
-                accountId: "account-1",
+                accountId: "acc_2",
                 isMain: true,
-                mainAccountId: "account-1",
+                mainAccountId: "acc_2",
             },
             username: "hunter",
         });
 
         auth.hydrateAuthState({
-            mainAccountId: "account-1",
+            mainAccountId: "acc_2",
             username: "hunter",
             smartAccountAddress: accountSigner.accountAddress,
             ownerAddress: accountSigner.ownerAddress,
@@ -843,7 +844,7 @@ describe("AccountSignerAuthService", () => {
             isAuthenticated: true,
             accountAddress: accountSigner.accountAddress,
             ownerAddress: accountSigner.ownerAddress,
-            mainAccountId: "account-1",
+            mainAccountId: "acc_2",
         });
 
         const { createWalletChallenge } = mockLogin(auth);
@@ -922,7 +923,7 @@ describe("AccountSignerAuthService", () => {
             subaccountSigner.accountAddress,
         );
         const create = vi.spyOn(subaccounts, "create");
-        const subaccountId = formatId(123n);
+        const subaccountId = formatPublicId("account", 123n);
 
         create.mockResolvedValue({
             subaccountId,
@@ -974,7 +975,7 @@ describe("AccountSignerAuthService", () => {
             subaccountSigner.accountAddress,
         );
         const create = vi.spyOn(subaccounts, "create");
-        const subaccountId = formatId(123n);
+        const subaccountId = formatPublicId("account", 123n);
 
         create.mockResolvedValue({
             subaccountId,
@@ -1049,7 +1050,7 @@ describe("AccountSignerAuthService", () => {
             const tokenStorage = createTestStorage(token);
             const { auth } = authFixture(signer(), tokenStorage);
             installDocument();
-            auth.hydrateAuthState({ mainAccountId: "account-1", username: "hunter" });
+            auth.hydrateAuthState({ mainAccountId: "acc_2", username: "hunter" });
             const loggedOut = vi.fn();
             auth.events.on("loggedOut", loggedOut);
             const me = vi.spyOn(auth, "me");
@@ -1072,7 +1073,7 @@ describe("AccountSignerAuthService", () => {
         it("keeps the session when me() still accepts the token", async () => {
             const { auth, token, loggedOut, me } = rejectedSession();
             me.mockResolvedValue({
-                accountId: "account-1",
+                accountId: "acc_2",
                 username: "hunter",
                 rootSmartAccountAddress: "",
                 apiKeyScope: "unspecified",
@@ -1127,6 +1128,191 @@ describe("AccountSignerAuthService", () => {
 
             expect(me).not.toHaveBeenCalled();
             expect(loggedOut).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("prefixed public ID validation and v5 session cookie upgrade", () => {
+        it("validates and canonicalizes account IDs in switchAccount and hydrateAuthState", () => {
+            installDocument();
+            const token = jwtWithExp(Math.floor(Date.now() / 1000) + 3600);
+            const tokenStorage = createMemoryAuthTokenStorage(token);
+            const { auth } = authFixture(undefined, tokenStorage);
+
+            expect(() => auth.hydrateAuthState({ mainAccountId: "2", username: "hunter" })).toThrow(
+                ValidationError,
+            );
+            expect(() =>
+                auth.hydrateAuthState({ mainAccountId: "ord_2", username: "hunter" }),
+            ).toThrow(ValidationError);
+            expect(() =>
+                auth.hydrateAuthState({ mainAccountId: "acc_1", username: "hunter" }),
+            ).toThrow(ValidationError);
+            expect(() =>
+                auth.hydrateAuthState({
+                    mainAccountId: "acc_2",
+                    activeAccountId: "3",
+                    username: "hunter",
+                }),
+            ).toThrow(ValidationError);
+
+            auth.hydrateAuthState({
+                mainAccountId: " acc_2 ",
+                activeAccountId: " acc_3 ",
+                username: "hunter",
+            });
+            expect(auth.getState().activeAccount).toEqual({
+                accountId: "acc_3",
+                isMain: false,
+                mainAccountId: "acc_2",
+            });
+
+            expect(() => auth.switchAccount("2")).toThrow(ValidationError);
+            expect(() => auth.switchAccount("ord_2")).toThrow(ValidationError);
+            expect(() => auth.switchAccount("acc_1")).toThrow(ValidationError);
+
+            const switched = auth.switchAccount(" acc_2 ");
+            expect(switched).toEqual({ accountId: "acc_2", isMain: true });
+            expect(auth.getState().activeAccount).toMatchObject({
+                accountId: "acc_2",
+                isMain: true,
+                mainAccountId: "acc_2",
+            });
+        });
+
+        it("restores cleanly from me() when only a legacy v4 bare-ID cookie is present", async () => {
+            installDocument();
+            const token = jwtWithExp(Math.floor(Date.now() / 1000) + 3600);
+            const tokenStorage = createMemoryAuthTokenStorage(token);
+            document.cookie = `polyester_session_4=${encodeURIComponent(
+                JSON.stringify({
+                    environmentFingerprint: POLYESTER_DEVNET_ENVIRONMENT.fingerprint,
+                    provider: "metamask",
+                    loginMethod: "metamask",
+                    primaryWallet: "0xowner",
+                    smartAccount: "0xsmart",
+                    activeAccount: {
+                        accountId: "2",
+                        isMain: true,
+                        mainAccountId: "2",
+                    },
+                }),
+            )}`;
+            const { auth } = authFixture(signer(), tokenStorage);
+            vi.spyOn(auth, "me").mockResolvedValue({
+                accountId: "acc_2",
+                username: "hunter",
+                rootSmartAccountAddress: "0xsmart",
+                apiKeyScope: "unspecified",
+            });
+
+            await expect(auth.restoreSession()).resolves.toEqual({
+                accountId: "acc_2",
+                username: "hunter",
+            });
+            expect(auth.getState().activeAccount).toMatchObject({
+                accountId: "acc_2",
+                isMain: true,
+                mainAccountId: "acc_2",
+            });
+            expect(polyesterSession.get()?.activeAccount).toEqual({
+                accountId: "acc_2",
+                isMain: true,
+                mainAccountId: "acc_2",
+            });
+        });
+
+        it("replaces a mismatched v5 display cookie and discards prior hydrated subaccount state on restoreSession", async () => {
+            installDocument();
+            const token = jwtWithExp(Math.floor(Date.now() / 1000) + 3600);
+            const tokenStorage = createMemoryAuthTokenStorage(token);
+            polyesterSession.set({
+                environmentFingerprint: POLYESTER_DEVNET_ENVIRONMENT.fingerprint,
+                provider: "metamask",
+                loginMethod: "metamask",
+                primaryWallet: "0xold",
+                smartAccount: "0xoldsmart",
+                activeAccount: {
+                    accountId: "acc_3",
+                    isMain: false,
+                    mainAccountId: "acc_2",
+                },
+                username: "old-user",
+            });
+
+            // With signer: hydrates old account first, then restoreSession() sees token belongs to acc_5.
+            const { auth } = authFixture(signer(), tokenStorage);
+            auth.hydrateAuthState({
+                mainAccountId: "acc_2",
+                activeAccountId: "acc_3",
+                username: "old-user",
+            });
+            vi.spyOn(auth, "me").mockResolvedValue({
+                accountId: "acc_5",
+                username: "new-user",
+                rootSmartAccountAddress: "0x1111111111111111111111111111111111111111",
+                apiKeyScope: "unspecified",
+            });
+
+            await expect(auth.restoreSession()).resolves.toEqual({
+                accountId: "acc_5",
+                username: "new-user",
+            });
+            expect(auth.getState().activeAccount).toMatchObject({
+                accountId: "acc_5",
+                isMain: true,
+                mainAccountId: "acc_5",
+            });
+            expect(polyesterSession.get()?.activeAccount).toEqual({
+                accountId: "acc_5",
+                isMain: true,
+                mainAccountId: "acc_5",
+            });
+
+            // Switching accounts afterward persists mainAccountId: "acc_5", not the stale "acc_2".
+            auth.switchAccount("acc_6");
+            expect(polyesterSession.get()?.activeAccount).toEqual({
+                accountId: "acc_6",
+                isMain: false,
+                mainAccountId: "acc_5",
+            });
+        });
+
+        it("clears a mismatched v5 display cookie without clearing the JWT when restoring without a signer", async () => {
+            installDocument();
+            const token = jwtWithExp(Math.floor(Date.now() / 1000) + 3600);
+            const tokenStorage = createMemoryAuthTokenStorage(token);
+            polyesterSession.set({
+                environmentFingerprint: POLYESTER_DEVNET_ENVIRONMENT.fingerprint,
+                provider: "metamask",
+                loginMethod: "metamask",
+                primaryWallet: "0xold",
+                smartAccount: "0xoldsmart",
+                activeAccount: {
+                    accountId: "acc_3",
+                    isMain: false,
+                    mainAccountId: "acc_2",
+                },
+                username: "old-user",
+            });
+            const { auth } = authFixture(undefined, tokenStorage);
+            vi.spyOn(auth, "me").mockResolvedValue({
+                accountId: "acc_5",
+                username: "new-user",
+                rootSmartAccountAddress: "0xsmart",
+                apiKeyScope: "unspecified",
+            });
+
+            await expect(auth.restoreSession()).resolves.toEqual({
+                accountId: "acc_5",
+                username: "new-user",
+            });
+            expect(auth.getState().activeAccount).toMatchObject({
+                accountId: "acc_5",
+                isMain: true,
+                mainAccountId: "acc_5",
+            });
+            expect(polyesterSession.get()).toBeNull();
+            expect(tokenStorage.get()).toBe(token);
         });
     });
 });

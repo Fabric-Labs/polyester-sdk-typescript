@@ -96,7 +96,7 @@ export class ProfileService {
     }
 
     /**
-     * Subscribes to public identity updates and emits normalized account identity records with base58 account IDs, username, avatar URL, and root smart-account address.
+     * Subscribes to public identity updates and emits normalized account identity records with `acc_`-prefixed account IDs, username, avatar URL, and root smart-account address.
      */
     subscribeIdentity(input: SubscribeIdentityInput): () => void {
         const channel = "public:identity:updates:proto";

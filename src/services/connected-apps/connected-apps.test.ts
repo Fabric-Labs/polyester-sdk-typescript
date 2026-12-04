@@ -6,7 +6,7 @@ import { createErrorMappingTransport } from "../../shared/connect-error-mapping.
 import { PreconditionFailedError, ValidationError } from "../../shared/errors.js";
 import { AUTH_STEP_UP_HEADER_NAME } from "../../shared/request-options.js";
 import { rejectingUnaryTransport, unaryTransport } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { ConnectedAppsService } from "./connected-apps.js";
 
 const APP_ID = 1234567890123n;
@@ -110,7 +110,7 @@ describe("ConnectedAppsService", () => {
         });
         await expect(service.list()).resolves.toEqual([
             {
-                connectedAppId: formatId(APP_ID),
+                connectedAppId: formatPublicId("connectedApp", APP_ID),
                 client: { ...client, clientIdHost: "" },
                 scopes: ["account:read"],
                 resource: "https://mcp.polyester.test/",
@@ -144,7 +144,7 @@ describe("ConnectedAppsService", () => {
         });
         await expect(service.list()).resolves.toEqual([
             {
-                connectedAppId: formatId(APP_ID),
+                connectedAppId: formatPublicId("connectedApp", APP_ID),
                 client: {
                     clientId: "https://cli.example.com/client.json",
                     name: "Polyester CLI",
@@ -164,7 +164,7 @@ describe("ConnectedAppsService", () => {
     it("revokes by base58 ID and rejects a malformed one before sending", async () => {
         const { transport, service } = serviceWith();
         await expect(
-            service.revoke({ connectedAppId: ` ${formatId(APP_ID)} ` }),
+            service.revoke({ connectedAppId: ` ${formatPublicId("connectedApp", APP_ID)} ` }),
         ).resolves.toBeUndefined();
         expect(transport.lastCall()?.message).toEqual({ connectedAppId: APP_ID });
 

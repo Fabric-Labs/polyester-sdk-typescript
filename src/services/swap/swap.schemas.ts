@@ -14,13 +14,13 @@ import {
 } from "../../shared/decimal-surface.js";
 import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import {
-    idInputSchema,
-    OptionalPublicIdSchema,
+    optionalPublicIdSchema,
     OptionalTimestampMsSchema,
-    PublicIdSchema,
+    publicIdInputSchema,
+    publicIdSchema,
     U128Schema,
 } from "../../shared/schemas.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatNullablePublicId } from "../../utils/public-id.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import { fromU128, toU128, type U128Value } from "../../utils/u128.js";
@@ -177,7 +177,7 @@ export type CreateSwapInput = v.InferInput<typeof CreateSwapInputSchema>;
 
 export const GetSwapInputSchema = v.pipe(
     v.union([
-        v.strictObject({ swapId: idInputSchema("swapId") }),
+        v.strictObject({ swapId: publicIdInputSchema("swap", "swapId") }),
         v.strictObject({ idempotencyKey: IdempotencyKeySchema }),
     ]),
     v.transform(
@@ -195,7 +195,7 @@ export const GetSwapInputSchema = v.pipe(
 export type GetSwapInput = v.InferInput<typeof GetSwapInputSchema>;
 
 export const CancelSwapInputSchema = v.pipe(
-    v.strictObject({ swapId: idInputSchema("swapId") }),
+    v.strictObject({ swapId: publicIdInputSchema("swap", "swapId") }),
     v.transform(
         ({ swapId }) =>
             ({ swapId }) satisfies MessageInitShape<typeof Proto.CancelSwapRequestSchema>,
@@ -232,7 +232,7 @@ export type ListSwapsInput = v.InferInput<typeof ListSwapsInputSchema>;
 export const ListSwapOrdersInputSchema = v.pipe(
     v.strictObject({
         /** Public swap ID. */
-        swapId: idInputSchema("swapId"),
+        swapId: publicIdInputSchema("swap", "swapId"),
         /** Page size: 0 or omitted means 50, at most 200. */
         limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(200))),
         /** Previous `nextPageToken`; reuse only with the same `swapId`. */
@@ -311,7 +311,7 @@ const IntermediateAssetIdSchema = v.pipe(
 
 /** Root account is `null`. */
 const SubaccountIdOutputSchema = v.pipe(
-    OptionalPublicIdSchema,
+    optionalPublicIdSchema("account"),
     v.transform((id) => id ?? null),
 );
 
@@ -364,7 +364,7 @@ export const SwapQuoteSchema = v.pipe(
     }),
     v.transform((quote) => ({
         /** Subaccount the quote is for; `null` for the root account. */
-        subaccountId: quote.terms.subaccountId === 0n ? null : formatId(quote.terms.subaccountId),
+        subaccountId: formatNullablePublicId("account", quote.terms.subaccountId),
         sourceAssetId: quote.terms.sourceAssetId,
         destinationAssetId: quote.terms.destinationAssetId,
         /** Source amount quoted. */
@@ -409,7 +409,7 @@ export const SwapOrderSchema = v.pipe(
     }),
     v.transform((order) => ({
         /** Spot order ID once the market accepted it; `null` before. */
-        orderId: order.orderId === 0n ? null : formatId(order.orderId),
+        orderId: formatNullablePublicId("order", order.orderId),
         symbolId: order.symbolId,
         side: order.side,
         /** Zero-based position of the order's market in the route. */
@@ -548,7 +548,7 @@ export type SwapProgress = v.InferOutput<typeof SwapProgressSchema>;
 
 export const SwapSchema = v.pipe(
     v.object({
-        swapId: PublicIdSchema,
+        swapId: publicIdSchema("swap"),
         idempotencyKey: v.string(),
         subaccountId: SubaccountIdOutputSchema,
         sourceAssetId: v.number(),

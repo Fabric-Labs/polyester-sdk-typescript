@@ -2,7 +2,7 @@ import * as v from "valibot";
 import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import {
     OptionalTimestampMsSchema,
-    PublicIdSchema,
+    publicIdSchema,
     TimestampMsSchema,
 } from "../../shared/schemas.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
@@ -93,12 +93,12 @@ const ChangelogEnvironmentStatusSchema = v.object({
 });
 
 /**
- * `id` is the public base58 identifier, stable across environments. `environmentExceptions`
+ * `id` is the `chg_`-prefixed public identifier, stable across environments. `environmentExceptions`
  * lists every environment where the change differs from its release's status; it is empty
  * outside release posts and when the change follows its release everywhere.
  */
 export const ChangelogChangeSchema = v.object({
-    id: PublicIdSchema,
+    id: publicIdSchema("changelogChange"),
     title: v.string(),
     summary: v.string(),
     details: v.optional(v.string()),

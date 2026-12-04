@@ -25,9 +25,9 @@ function validSession(): SessionData {
         primaryWallet: "0xprimary",
         smartAccount: "0xsmart",
         activeAccount: {
-            accountId: "sub-1",
+            accountId: "acc_3",
             isMain: false,
-            mainAccountId: "main-1",
+            mainAccountId: "acc_2",
         },
         username: "hunter",
     };
@@ -53,7 +53,12 @@ describe("polyesterSession", () => {
 
     it("ignores the previous display-session cookie version", () => {
         vi.stubGlobal("document", {
-            cookie: `polyester_session_3=${encodeURIComponent(JSON.stringify(validSession()))}`,
+            cookie: `polyester_session_4=${encodeURIComponent(
+                JSON.stringify({
+                    ...validSession(),
+                    activeAccount: { accountId: "3", isMain: false, mainAccountId: "2" },
+                }),
+            )}`,
         });
         expect(polyesterSession.get()).toBeNull();
     });
@@ -89,19 +94,19 @@ describe("polyesterSession", () => {
         expect(polyesterSession.get()).toEqual(session);
     });
 
-    it("clears and ignores display session data that fails schema validation", () => {
-        const session = {
-            ...validSession(),
-            activeAccount: {
-                accountId: "sub-1",
-                isMain: "false",
-                mainAccountId: "main-1",
-            },
-        };
-        vi.stubGlobal("document", { cookie: sessionCookie(session) });
+    it("clears and ignores display session data that fails schema validation or holds bare IDs", () => {
+        for (const activeAccount of [
+            { accountId: "acc_3", isMain: "false", mainAccountId: "acc_2" },
+            { accountId: "3", isMain: false, mainAccountId: "2" },
+            { accountId: "acc_1", isMain: true, mainAccountId: "acc_1" },
+            { accountId: "ord_3", isMain: false, mainAccountId: "acc_2" },
+        ]) {
+            const session = { ...validSession(), activeAccount };
+            vi.stubGlobal("document", { cookie: sessionCookie(session) });
 
-        expect(polyesterSession.get()).toBeNull();
-        expect(polyesterSession.get()).toBeNull();
+            expect(polyesterSession.get()).toBeNull();
+            expect(polyesterSession.get()).toBeNull();
+        }
     });
 });
 
@@ -194,16 +199,16 @@ describe("AuthSessionStore", () => {
         });
 
         store.setActiveAccount({
-            accountId: "sub-2",
+            accountId: "acc_4",
             isMain: false,
             label: "Operations",
             smartAccountAddress: "0xsub2",
         });
 
         expect(store.get()?.activeAccount).toEqual({
-            accountId: "sub-2",
+            accountId: "acc_4",
             isMain: false,
-            mainAccountId: "main-1",
+            mainAccountId: "acc_2",
             label: "Operations",
             smartAccountAddress: "0xsub2",
         });
@@ -221,7 +226,7 @@ describe("AuthSessionStore", () => {
             loginMethod: session.loginMethod,
             primaryWallet: session.primaryWallet,
             smartAccount: session.smartAccount,
-            accountId: session.activeAccount?.mainAccountId ?? "main-1",
+            accountId: session.activeAccount?.mainAccountId ?? "acc_2",
             username: "alice",
         });
 

@@ -1,9 +1,8 @@
 import * as Proto from "../../../gen/auth/v1/policies_pb.js";
-import { formatId } from "../../../utils/base58-id.js";
+import { formatNullablePublicId, requireCanonicalPublicId } from "../../../utils/public-id.js";
 import { createClient, type Client } from "@connectrpc/connect";
 import * as v from "valibot";
 import { parse } from "../../../shared/validation.js";
-import { formatRestAccountId } from "../../../shared/rest-account-id.js";
 import { removeUndefined } from "../../../utils/remove-undefined.js";
 import {
     toConnectCallOptions,
@@ -69,7 +68,7 @@ export class SubaccountPoliciesService {
     }
 
     /**
-     * Fetches one subaccount policy template by base58 policy ID and returns null when no policy is returned. API keys need `read-subaccount-policies`.
+     * Fetches one subaccount policy template by `pol_`-prefixed policy ID and returns null when no policy is returned. API keys need `read-subaccount-policies`.
      */
     async get(
         input: v.InferInput<typeof GetSubaccountPolicyInputSchema>,
@@ -141,15 +140,16 @@ export class SubaccountPoliciesService {
             removeUndefined(validatedInput),
             toConnectCallOptions(options),
         );
-        return { policyId: res.policyId ? formatId(res.policyId) : null };
+        return { policyId: formatNullablePublicId("policy", res.policyId) };
     }
 
     /**
      * Subscribes to private subaccount policy updates for an account and emits normalized policy views.
      */
     subscribePolicies(input: SubscribePoliciesInput) {
+        const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
         const scope = input.delegated ? "delegated:" : "";
-        const channel = `private:auth:subaccount-policies:${scope}${formatRestAccountId(input.accountId)}:proto`;
+        const channel = `private:auth:subaccount-policies:${scope}${accountId}:proto`;
 
         return this.#realtime.connectProtoChannel({
             channel,

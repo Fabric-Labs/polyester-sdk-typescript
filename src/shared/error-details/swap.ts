@@ -1,6 +1,6 @@
 import { scaledToDecimal } from "../../catalogs/decimal.js";
 import { ErrorCode, ErrorDetailSchema } from "../../gen/swap/v1/swap_pb.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { fromU128 } from "../../utils/u128.js";
 import {
     codeName,
@@ -16,7 +16,7 @@ export function decode(raw: ConnectErrorDetail): PolyesterErrorDetail | undefine
     return {
         service: "swap",
         code,
-        ...(swap.swapId ? { swapId: formatId(swap.swapId) } : {}),
+        ...(swap.swapId ? { swapId: formatPublicId("swap", swap.swapId) } : {}),
         ...(swap.minAmountE18
             ? { minAmount: scaledToDecimal(fromU128(swap.minAmountE18), 18) }
             : {}),

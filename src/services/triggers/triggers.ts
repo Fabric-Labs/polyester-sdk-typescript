@@ -18,7 +18,7 @@ import {
 } from "../../shared/decimal-surface.js";
 import type { AuthApiTransports } from "../../shared/transports.js";
 import { deliverBatch } from "../../shared/subscription-errors.js";
-import { formatRestAccountId } from "../../shared/rest-account-id.js";
+import { requireCanonicalPublicId } from "../../utils/public-id.js";
 import { connectReadyGatedProtoChannel } from "../../realtime/ready-gated-subscription.js";
 import { createMutationRequestId } from "../../shared/request-id.js";
 import {
@@ -368,12 +368,13 @@ export class TriggersService {
     }
 
     /**
-     * Subscribes to private trigger state updates on `private:spot:triggers:acc_{accountId}:proto` (accepts bare or `acc_`-prefixed `accountId`) and emits parsed trigger records.
+     * Subscribes to private trigger state updates on `private:spot:triggers:{accountId}:proto` (`acc_`-prefixed `accountId`) and emits parsed trigger records.
      * Keep the copy of each trigger with the highest `version`, across list reads and updates, and ignore any copy whose
      * version is not higher than the one you hold: a reconnect can repeat an earlier state, and list results can lag.
      */
     subscribe(input: SubscribeTriggersInput): () => void {
-        const channel = `private:spot:triggers:${formatRestAccountId(input.accountId)}:proto`;
+        const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
+        const channel = `private:spot:triggers:${accountId}:proto`;
         let open = true;
         const queue = createCatalogRefreshQueue(this.#scales, channel, input.onError, () => open);
         const stop = connectReadyGatedProtoChannel(this.#realtime, {
@@ -395,12 +396,13 @@ export class TriggersService {
     }
 
     /**
-     * Subscribes to private trigger lifecycle events on `private:spot:triggers:events:acc_{accountId}:proto` (accepts bare or `acc_`-prefixed `accountId`) and emits parsed trigger event records.
+     * Subscribes to private trigger lifecycle events on `private:spot:triggers:events:{accountId}:proto` (`acc_`-prefixed `accountId`) and emits parsed trigger event records.
      * Each publication batches events, emitted one at a time; `(triggerId, eventType, childSeq,
      * tsNs)` identifies an event, and a repeated identity replaces the earlier copy.
      */
     subscribeEvents(input: SubscribeTriggerEventsInput): () => void {
-        const channel = `private:spot:triggers:events:${formatRestAccountId(input.accountId)}:proto`;
+        const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
+        const channel = `private:spot:triggers:events:${accountId}:proto`;
         return connectReadyGatedProtoChannel(this.#realtime, {
             channel,
             schema: Proto.TriggerEventBatchSchema,

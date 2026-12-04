@@ -10,7 +10,7 @@ import {
     ValidationError,
 } from "../../shared/errors.js";
 import { rejectingUnaryTransport, unaryTransport } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { NotificationsService } from "./notifications.js";
 
 const E9 = 1_000_000_000n;
@@ -72,7 +72,7 @@ describe("NotificationsService", () => {
             nextPageToken: "n",
             notifications: [
                 {
-                    notificationId: formatId(501n),
+                    notificationId: formatPublicId("notification", 501n),
                     type: "price_alert",
                     category: "alerts",
                     title: "Price alert",
@@ -81,7 +81,7 @@ describe("NotificationsService", () => {
                     readAt: null,
                     detail: {
                         type: "price_alert",
-                        alertId: formatId(77n),
+                        alertId: formatPublicId("priceAlert", 77n),
                         symbolId: 3,
                         direction: "above",
                         priceSource: "last_price",
@@ -113,7 +113,9 @@ describe("NotificationsService", () => {
                 },
             }),
         });
-        const notification = await service.get({ notificationId: formatId(501n) });
+        const notification = await service.get({
+            notificationId: formatPublicId("notification", 501n),
+        });
 
         expect(transport.lastCall()?.message).toEqual({ notificationId: 501n });
         expect(notification).toMatchObject({
@@ -122,9 +124,9 @@ describe("NotificationsService", () => {
             readAt: 1_700_000_100_000,
             detail: {
                 type: "telegram_approval",
-                approvalId: formatId(9n),
+                approvalId: formatPublicId("approval", 9n),
                 action: "cancel_all_orders",
-                accountId: formatId(12n),
+                accountId: formatPublicId("account", 12n),
                 summary: "Cancel all BTC/USDT orders",
                 parameters: [{ label: "Market", value: "BTC/USDT" }],
                 approvedAt: 1_700_000_050_000,
@@ -151,7 +153,9 @@ describe("NotificationsService", () => {
             }),
         });
 
-        await expect(service.get({ notificationId: formatId(501n) })).resolves.toMatchObject({
+        await expect(
+            service.get({ notificationId: formatPublicId("notification", 501n) }),
+        ).resolves.toMatchObject({
             detail: {
                 type: "telegram_approval",
                 action: "cancel_swap",
@@ -181,20 +185,22 @@ describe("NotificationsService", () => {
             }),
         });
 
-        expect(await service.get({ notificationId: formatId(501n) })).toMatchObject({
+        expect(
+            await service.get({ notificationId: formatPublicId("notification", 501n) }),
+        ).toMatchObject({
             type: "broker_allowlist_change",
             category: "security",
             detail: {
                 type: "broker_allowlist_change",
                 broker: "acme",
-                vaultAccountId: formatId(21n),
-                changeId: formatId(22n),
+                vaultAccountId: formatPublicId("account", 21n),
+                changeId: formatPublicId("allowlistChange", 22n),
                 event: "change_requested",
                 action: "add_destination",
                 destinationChainId: "18446744073709551615",
                 destinationAddress: "0x1111111111111111111111111111111111111111",
                 label: "Treasury",
-                requestedByAccountId: formatId(23n),
+                requestedByAccountId: formatPublicId("account", 23n),
             },
         });
     });
@@ -208,7 +214,9 @@ describe("NotificationsService", () => {
             }),
         });
 
-        expect(await service.get({ notificationId: formatId(501n) })).toMatchObject({
+        expect(
+            await service.get({ notificationId: formatPublicId("notification", 501n) }),
+        ).toMatchObject({
             type: "telegram_linked",
             category: "security",
             detail: { type: "telegram_linked", linkedAt: 1_700_000_060_000 },
@@ -235,7 +243,9 @@ describe("NotificationsService", () => {
             }),
         });
 
-        expect(await service.get({ notificationId: formatId(501n) })).toMatchObject({
+        expect(
+            await service.get({ notificationId: formatPublicId("notification", 501n) }),
+        ).toMatchObject({
             type: "admin_key_action",
             detail: {
                 type: "admin_key_action",
@@ -243,7 +253,7 @@ describe("NotificationsService", () => {
                 action: "set_api_key_policy",
                 keyId: "ak_target",
                 subaccountId: null,
-                policyId: formatId(31n),
+                policyId: formatPublicId("policy", 31n),
                 sourceIp: "203.0.113.7",
                 changedAt: 1_700_000_120_000,
             },
@@ -289,7 +299,7 @@ describe("NotificationsService", () => {
 
     it("marks notifications read, unread and all read", async () => {
         const { transport, service } = serviceWith({ changed: 2 });
-        const ids = [formatId(1n), formatId(2n)];
+        const ids = [formatPublicId("notification", 1n), formatPublicId("notification", 2n)];
 
         expect(await service.markRead({ notificationIds: ids })).toEqual({ changed: 2 });
         expect(transport.lastCall()?.message).toEqual({ notificationIds: [1n, 2n] });
@@ -321,13 +331,20 @@ describe("NotificationsService", () => {
             "101 IDs to mark",
             (s: NotificationsService) =>
                 s.markUnread({
-                    notificationIds: Array.from({ length: 101 }, (_, i) => formatId(BigInt(i + 1))),
+                    notificationIds: Array.from({ length: 101 }, (_, i) =>
+                        formatPublicId("notification", BigInt(i + 1)),
+                    ),
                 }),
         ],
         [
             "a repeated ID",
             (s: NotificationsService) =>
-                s.markRead({ notificationIds: [formatId(1n), formatId(1n)] }),
+                s.markRead({
+                    notificationIds: [
+                        formatPublicId("notification", 1n),
+                        formatPublicId("notification", 1n),
+                    ],
+                }),
         ],
     ])("rejects %s before sending", async (_name, call) => {
         const { transport, service } = serviceWith({});
@@ -338,7 +355,9 @@ describe("NotificationsService", () => {
     it("accepts 100 IDs to mark", async () => {
         const { transport, service } = serviceWith({ changed: 100 });
         await service.markRead({
-            notificationIds: Array.from({ length: 100 }, (_, i) => formatId(BigInt(i + 1))),
+            notificationIds: Array.from({ length: 100 }, (_, i) =>
+                formatPublicId("notification", BigInt(i + 1)),
+            ),
         });
         expect(transport.calls).toHaveLength(1);
     });
@@ -358,7 +377,7 @@ describe("NotificationsService", () => {
             const service = new NotificationsService({
                 authApi: createErrorMappingTransport(rejectingUnaryTransport(error)),
             });
-            const rejected = service.get({ notificationId: formatId(1n) });
+            const rejected = service.get({ notificationId: formatPublicId("notification", 1n) });
             await expect(rejected).rejects.toBeInstanceOf(type);
             await expect(rejected).rejects.toMatchObject({
                 retryable: type === ServiceUnavailableError,

@@ -6,19 +6,24 @@ import {
 } from "../auth/wallet-challenge.schemas.js";
 import * as v from "valibot";
 import {
+    accountIdInputSchema,
     BigIntStringSchema,
-    OptionalPublicIdSchema,
+    optionalPublicIdSchema,
     OptionalTimestampMsSchema,
-    PublicIdOrEmptySchema,
-    PublicIdSchema,
+    publicIdInputSchema,
+    publicIdOrEmptySchema,
+    publicIdSchema,
     TimestampSchema,
-    idInputSchema,
     positiveBigintStringInputSchema,
 } from "../../shared/schemas.js";
 import { create } from "@bufbuild/protobuf";
 import * as Proto from "../../gen/auth/v1/subaccounts_pb.js";
 import { tsObjToMs, tsObjToNsString } from "../../utils/time.js";
-import { formatId } from "../../utils/base58-id.js";
+import {
+    formatOptionalPublicId,
+    formatPublicIdOrEmpty,
+    type StandardPublicIdKind,
+} from "../../utils/public-id.js";
 import { QUOTE_NOTIONAL_SCALE, scaledToDecimalOutput } from "../../shared/decimal-surface.js";
 import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import {
@@ -101,7 +106,7 @@ export type SubaccountRoleCatalog = v.InferOutput<typeof SubaccountRoleCatalogSc
 export const EffectiveSubaccountPermissionsSchema = v.object({
     role: ProtoSubaccountRoleSchema,
     permissions: v.optional(v.array(ProtoSubaccountPermissionSchema), []),
-    subaccountPolicyId: PublicIdOrEmptySchema,
+    subaccountPolicyId: publicIdOrEmptySchema("policy"),
 });
 
 export type EffectiveSubaccountPermissions = v.InferOutput<
@@ -145,20 +150,20 @@ export const CreateSubaccountInputSchema = v.strictObject({
 export type CreateSubaccountInput = v.InferInput<typeof CreateSubaccountInputSchema>;
 
 export const SubaccountIdInputSchema = v.strictObject({
-    subaccountId: idInputSchema("subaccountId"),
+    subaccountId: accountIdInputSchema("subaccountId"),
 });
 
 export type SubaccountIdInput = v.InferInput<typeof SubaccountIdInputSchema>;
 
 export const GetSubaccountInputSchema = v.strictObject({
-    subaccountId: idInputSchema("subaccountId"),
+    subaccountId: accountIdInputSchema("subaccountId"),
     includeBalances: v.optional(v.boolean()),
 });
 
 export type GetSubaccountInput = v.InferInput<typeof GetSubaccountInputSchema>;
 
 export const CreateSubaccountResultSchema = v.object({
-    subaccountId: PublicIdSchema,
+    subaccountId: publicIdSchema("account"),
     totalCreated: v.number(),
     smartAccountSaltNonce: v.number(),
     revision: BigIntStringSchema,
@@ -194,7 +199,7 @@ const SUBACCOUNT_PATCH_FIELDS = defineProtoPatchFields<SubaccountPatch>()({
 
 export const UpdateSubaccountInputSchema = v.pipe(
     v.strictObject({
-        subaccountId: idInputSchema("subaccountId"),
+        subaccountId: accountIdInputSchema("subaccountId"),
         expectedRevision: positiveBigintStringInputSchema("expectedRevision"),
         label: v.optional(v.string()),
         icon: v.optional(v.string()),
@@ -223,8 +228,8 @@ export const UpdateSubaccountInputSchema = v.pipe(
 export type UpdateSubaccountInput = v.InferInput<typeof UpdateSubaccountInputSchema>;
 
 export const InviteSubaccountMemberInputSchema = v.strictObject({
-    subaccountId: idInputSchema("subaccountId"),
-    granteeAccountId: idInputSchema("granteeAccountId"),
+    subaccountId: accountIdInputSchema("subaccountId"),
+    granteeAccountId: accountIdInputSchema("granteeAccountId"),
     role: v.pipe(
         SubaccountRoleSchema,
         v.transform((role) => SubaccountRoleCodec.inputToProto[role]),
@@ -234,8 +239,8 @@ export const InviteSubaccountMemberInputSchema = v.strictObject({
 export type InviteSubaccountMemberInput = v.InferInput<typeof InviteSubaccountMemberInputSchema>;
 
 export const RemoveSubaccountMemberInputSchema = v.strictObject({
-    subaccountId: idInputSchema("subaccountId"),
-    granteeAccountId: idInputSchema("granteeAccountId"),
+    subaccountId: accountIdInputSchema("subaccountId"),
+    granteeAccountId: accountIdInputSchema("granteeAccountId"),
 });
 
 export type RemoveSubaccountMemberInput = v.InferInput<typeof RemoveSubaccountMemberInputSchema>;
@@ -247,7 +252,7 @@ export type UpdateSubaccountMemberRoleInput = v.InferInput<
 >;
 
 export const SetSubaccountMemberMfaRequirementInputSchema = v.strictObject({
-    subaccountId: idInputSchema("subaccountId"),
+    subaccountId: accountIdInputSchema("subaccountId"),
     requireMemberMfa: v.boolean(),
 });
 
@@ -273,7 +278,7 @@ export type SubaccountInviteStatus = v.InferOutput<typeof InviteStatusSchema>;
 const ProtoInviteStatusSchema = v.number();
 
 export const RespondSubaccountInviteInputSchema = v.strictObject({
-    inviteId: idInputSchema("inviteId"),
+    inviteId: publicIdInputSchema("invite", "inviteId"),
     action: v.pipe(
         InviteActionSchema,
         v.transform((v) => InviteActionCodec.inputToProto[v]),
@@ -288,7 +293,7 @@ export type SubaccountStatus = v.InferOutput<typeof ProtoSubaccountStatusSchema>
 
 export const SubaccountSchema = v.pipe(
     v.object({
-        id: PublicIdSchema,
+        id: publicIdSchema("account"),
         role: ProtoSubaccountRoleSchema,
         label: v.optional(v.string(), ""),
         icon: v.optional(v.string(), ""),
@@ -299,7 +304,7 @@ export const SubaccountSchema = v.pipe(
         ownerUsername: v.optional(v.string(), ""),
         ownerAvatarUrl: v.optional(v.string(), ""),
         ownerRootSmartAccountAddress: v.string(),
-        subaccountPolicyId: PublicIdOrEmptySchema,
+        subaccountPolicyId: publicIdOrEmptySchema("policy"),
         requireMemberMfa: v.optional(v.boolean(), false),
         updatedAt: v.optional(TimestampSchema),
         revision: BigIntStringSchema,
@@ -334,7 +339,7 @@ export const SubaccountSchema = v.pipe(
 export type Subaccount = v.InferOutput<typeof SubaccountSchema>;
 
 export const SubaccountMemberSchema = v.object({
-    accountId: PublicIdSchema,
+    accountId: publicIdSchema("account"),
     role: ProtoSubaccountRoleSchema,
     username: v.optional(v.string(), ""),
     smartAccountAddress: v.string(),
@@ -346,10 +351,10 @@ export type SubaccountMember = v.InferOutput<typeof SubaccountMemberSchema>;
 
 export const SubaccountInviteSchema = v.pipe(
     v.object({
-        id: PublicIdSchema,
-        subaccountId: PublicIdSchema,
-        granteeAccountId: PublicIdSchema,
-        inviterAccountId: PublicIdSchema,
+        id: publicIdSchema("invite"),
+        subaccountId: publicIdSchema("account"),
+        granteeAccountId: publicIdSchema("account"),
+        inviterAccountId: publicIdSchema("account"),
         role: ProtoSubaccountRoleSchema,
         status: v.pipe(
             ProtoInviteStatusSchema,
@@ -384,7 +389,7 @@ export const SubaccountInviteSchema = v.pipe(
 export type SubaccountInvite = v.InferOutput<typeof SubaccountInviteSchema>;
 
 export const SubaccountActivityInputSchema = v.strictObject({
-    subaccountId: idInputSchema("subaccountId"),
+    subaccountId: accountIdInputSchema("subaccountId"),
     limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(200)), 50),
     pageToken: v.optional(v.pipe(v.string(), v.trim()), ""),
 });
@@ -394,14 +399,13 @@ export type SubaccountActivityInput = v.InferInput<typeof SubaccountActivityInpu
 /*
  * Activity events are formatted straight from the decoded protobuf messages. `item` and
  * `details` are `type`-tagged unions; a case this build does not know reads as
- * `{ type: "unspecified" }`. Opaque IDs are public base58 IDs, `undefined` when unset.
+ * `{ type: "unspecified" }`. Opaque IDs are kind-prefixed public IDs, `undefined` when unset.
  */
 
 const labelWith =
     <T>(mapping: Readonly<Partial<Record<number, T>>>) =>
     (value: number) =>
         enumLabel(mapping, value);
-const optionalId = (id: bigint) => (id ? formatId(id) : undefined);
 
 /** A value before and after the event; `undefined` when the event did not record it. */
 function change<F, T>(c: { from: F; to: F } | undefined, map: (value: F) => T) {
@@ -414,8 +418,11 @@ const boolChange = (c: Proto.ActivityBoolChange | undefined) => change(c, (b) =>
 const timeChange = (c: Proto.ActivityTimeChange | undefined) =>
     c && { from: tsObjToMs(c.from), to: tsObjToMs(c.to) };
 /** `undefined` is none. */
-const idChange = (c: Proto.ActivityIdChange | undefined) =>
-    c && { fromId: optionalId(c.fromId), toId: optionalId(c.toId) };
+const idChange = (kind: StandardPublicIdKind, c: Proto.ActivityIdChange | undefined) =>
+    c && {
+        fromId: formatOptionalPublicId(kind, c.fromId),
+        toId: formatOptionalPublicId(kind, c.toId),
+    };
 const listChange = (c: Proto.ActivityListChange | undefined) =>
     c && { added: c.added, removed: c.removed };
 
@@ -427,7 +434,7 @@ function formatActivityActor(actor: Proto.ActivityActor = create(Proto.ActivityA
          * QuickSwap broker key's broker account. `undefined` for the system and an
          * unauthenticated request.
          */
-        accountId: optionalId(actor.accountId),
+        accountId: formatOptionalPublicId("account", actor.accountId),
         username: actor.username,
         /** API key the request was signed with, as `ApiKey.keyId` names it; `""` unless `kind` is `"api_key"`. */
         apiKeyId: actor.apiKeyId,
@@ -451,6 +458,19 @@ const ACTIVITY_ITEM_TYPES = {
     connectedAppId: "connected_app",
 } as const satisfies Record<NonNullable<Proto.ActivityItem["id"]["case"]>, string>;
 
+type BigIntActivityItemCase = Extract<Proto.ActivityItem["id"], { value: bigint }>["case"];
+
+const ACTIVITY_ITEM_ID_KINDS = {
+    accountId: "account",
+    subaccountId: "account",
+    inviteId: "invite",
+    subaccountPolicyId: "policy",
+    apiPolicyId: "policy",
+    addressBookEntryId: "addressBookEntry",
+    brokerAllowlistChangeId: "allowlistChange",
+    connectedAppId: "connectedApp",
+} as const satisfies Record<BigIntActivityItemCase, StandardPublicIdKind>;
+
 function formatActivityItem(item: Proto.ActivityItem | undefined) {
     if (!item) return undefined;
     const { id, name } = item;
@@ -458,8 +478,11 @@ function formatActivityItem(item: Proto.ActivityItem | undefined) {
     if (id.case === undefined) return { type: "unspecified" as const, id: undefined, name };
     return {
         type: ACTIVITY_ITEM_TYPES[id.case],
-        /** Base58 public ID; `ApiKey.keyId` for an API key, `MFAFactor.factorId` for an MFA factor. */
-        id: typeof id.value === "string" ? id.value : formatId(id.value),
+        /** Kind-prefixed public ID; `ApiKey.keyId` for an API key, `MFAFactor.factorId` for an MFA factor. */
+        id:
+            typeof id.value === "string"
+                ? id.value
+                : formatPublicIdOrEmpty(ACTIVITY_ITEM_ID_KINDS[id.case], id.value),
         /** Display name when the event was recorded. */
         name,
     };
@@ -503,9 +526,9 @@ function formatActivityDetails(details: Proto.ActivityDetails | undefined) {
                 color: textChange(d.color),
                 ipAllowlist: listChange(d.ipAllowlist),
                 expiresAt: timeChange(d.expiresAt),
-                apiPolicyId: idChange(d.apiPolicyId),
+                apiPolicyId: idChange("policy", d.apiPolicyId),
                 /** Strategy bot the key belongs to, as `ApiKey.strategyBotId` is. */
-                strategyBotId: optionalId(d.strategyBotId),
+                strategyBotId: formatOptionalPublicId("bot", d.strategyBotId),
             };
         }
         case "policy": {
@@ -534,13 +557,13 @@ function formatActivityDetails(details: Proto.ActivityDetails | undefined) {
                     d.assistantPreset,
                 ),
                 /** Policy this one was copied from. */
-                sourceTemplateId: optionalId(d.sourceTemplateId),
+                sourceTemplateId: formatOptionalPublicId("policy", d.sourceTemplateId),
                 /** Revision of that template when it was copied, as a decimal string. */
                 sourceTemplateRevision: d.sourceTemplateRevision.toString(),
                 /** Sub-account policy bound to the event's sub-account. */
-                subaccountPolicyId: idChange(d.subaccountPolicyId),
+                subaccountPolicyId: idChange("policy", d.subaccountPolicyId),
                 /** Strategy bot the policy was made for, as `ApiKey.strategyBotId` is. */
-                strategyBotId: optionalId(d.strategyBotId),
+                strategyBotId: formatOptionalPublicId("bot", d.strategyBotId),
             };
         }
         case "subaccount": {
@@ -570,7 +593,7 @@ function formatActivityDetails(details: Proto.ActivityDetails | undefined) {
             const d = kind.value;
             return {
                 type: "invite" as const,
-                granteeAccountId: optionalId(d.granteeAccountId),
+                granteeAccountId: formatOptionalPublicId("account", d.granteeAccountId),
                 role: enumLabel(SubaccountRoleCodec.protoToOutput, d.role),
                 brokerRole: enumLabel(ActivityBrokerRoleCodec.protoToOutput, d.brokerRole),
                 status: change(d.status, labelWith(InviteStatusCodec.protoToOutput)),
@@ -584,8 +607,12 @@ function formatActivityDetails(details: Proto.ActivityDetails | undefined) {
                 /** The entry's note changed; the note itself is not shown. */
                 noteChanged: d.noteChanged,
                 tagIds: d.tagIds && {
-                    addedIds: d.tagIds.addedIds.map(formatId),
-                    removedIds: d.tagIds.removedIds.map(formatId),
+                    addedIds: d.tagIds.addedIds.map((tagId) =>
+                        formatPublicIdOrEmpty("addressBookTag", tagId),
+                    ),
+                    removedIds: d.tagIds.removedIds.map((tagId) =>
+                        formatPublicIdOrEmpty("addressBookTag", tagId),
+                    ),
                 },
             };
         }
@@ -631,7 +658,7 @@ export const SubaccountActivityEventSchema = v.pipe(
         ip: v.optional(v.string()),
         userAgent: v.optional(v.string()),
         /** Sub-account the event belongs to; undefined for an event of the main account itself. */
-        subaccountId: OptionalPublicIdSchema,
+        subaccountId: optionalPublicIdSchema("account"),
         actor: protoMessage<Proto.ActivityActor>(),
         item: protoMessage<Proto.ActivityItem>(),
         details: protoMessage<Proto.ActivityDetails>(),

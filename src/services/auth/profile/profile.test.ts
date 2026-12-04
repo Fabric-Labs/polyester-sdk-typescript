@@ -3,7 +3,7 @@ import * as v from "valibot";
 import * as Proto from "../../../gen/auth/v1/profile_pb.js";
 import { AUTH_STEP_UP_HEADER_NAME } from "../../../shared/request-options.js";
 import { realtimeClientStub, unaryTransportSequence } from "../../../testing/service-harness.js";
-import { formatId } from "../../../utils/base58-id.js";
+import { formatPublicId } from "../../../utils/public-id.js";
 import { PROTOBUF_UINT32_MAX } from "../../../shared/wire-bounds.js";
 import { ProfileService } from "./profile.js";
 import {
@@ -201,7 +201,7 @@ describe("ProfileService", () => {
         expect(onClose).toHaveBeenCalledOnce();
         expect(onError).toHaveBeenCalledWith({ type: "subscription" });
         expect(onEvent).toHaveBeenCalledWith({
-            accountId: formatId(9n),
+            accountId: formatPublicId("account", 9n),
             username: "alice",
             avatarUrl: "https://example.com/avatar.png",
             rootSmartAccountAddress: "0xabc",
@@ -231,7 +231,7 @@ describe("profile schemas", () => {
                 rootSmartAccountAddress: "0xabc",
             }),
         ).toEqual({
-            accountId: formatId(10n),
+            accountId: formatPublicId("account", 10n),
             rootSmartAccountAddress: "0xabc",
         });
     });

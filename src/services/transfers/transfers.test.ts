@@ -3,7 +3,7 @@ import { create, fromBinary, fromJson, toBinary, toJson } from "@bufbuild/protob
 import * as Proto from "../../gen/ledger/read/v1/ledger_read_pb.js";
 import { U128Schema } from "../../gen/polyester/type/v1/u128_pb.js";
 import { realtimeClientStub, unaryTransport } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatDecimalPublicId, formatPublicId } from "../../utils/public-id.js";
 import type { SubaccountResolver } from "../subaccount-resolver.js";
 import { TransfersService } from "./transfers.js";
 
@@ -44,7 +44,7 @@ describe("TransfersService", () => {
     it("normalizes list inputs, resolver defaults, signals, and converts decimal amounts", async () => {
         const controller = new AbortController();
         const resolver: SubaccountResolver = {
-            getDefaultSubaccountId: () => formatId(11n),
+            getDefaultSubaccountId: () => formatPublicId("account", 11n),
         };
         const transport = unaryTransport({
             transfers: [transferRow()],
@@ -72,7 +72,10 @@ describe("TransfersService", () => {
         ).resolves.toEqual({
             transfers: [
                 {
-                    transferId: "340282366920938463463374607431768211455",
+                    transferId: formatDecimalPublicId(
+                        "transfer",
+                        "340282366920938463463374607431768211455",
+                    ),
                     assetId: 1,
                     amount: "1.5",
                     type: "internal_transfer",
@@ -85,7 +88,7 @@ describe("TransfersService", () => {
                     flowId: "flow-1",
                     source: {
                         kind: "funding_account",
-                        accountId: formatId(11n),
+                        accountId: formatPublicId("account", 11n),
                         address: "0x1111111111111111111111111111111111111111",
                     },
                     destination: {
@@ -303,15 +306,16 @@ describe("TransfersService", () => {
         const onClose = vi.fn();
         const onError = vi.fn();
 
+        const accountId = formatPublicId("account", 1n);
         const unsubscribe = service.subscribe({
-            accountId: "account-1",
+            accountId,
             onEvent,
             onOpen,
             onClose,
             onError,
         });
 
-        expect(realtime.params?.channel).toBe("private:ledger:transfers:acc_account-1:proto");
+        expect(realtime.params?.channel).toBe(`private:ledger:transfers:${accountId}:proto`);
         expect(realtime.params?.schema).toBe(Proto.TransferRowBatchSchema);
         realtime.params?.onConnected?.();
         realtime.params?.onDisconnected?.();
@@ -331,7 +335,10 @@ describe("TransfersService", () => {
         });
         expect(onEvent).toHaveBeenCalledWith(
             expect.objectContaining({
-                transferId: "340282366920938463463374607431768211455",
+                transferId: formatDecimalPublicId(
+                    "transfer",
+                    "340282366920938463463374607431768211455",
+                ),
                 assetId: 1,
                 amount: "1.5",
                 balanceAfter: "2.5",
@@ -366,7 +373,8 @@ describe("TransfersService", () => {
             undefined,
         );
 
-        service.subscribe({ accountId: "account-1", onEvent, onError });
+        const accountId = formatPublicId("account", 1n);
+        service.subscribe({ accountId, onEvent, onError });
 
         realtime.params?.onPublication({
             events: [transferRow({ tsUs: undefined }), transferRow()],
@@ -376,7 +384,7 @@ describe("TransfersService", () => {
         expect(onEvent).toHaveBeenCalledTimes(1);
         expect(onError).toHaveBeenCalledTimes(1);
         expect(onError).toHaveBeenCalledWith({
-            channel: "private:ledger:transfers:acc_account-1:proto",
+            channel: `private:ledger:transfers:${accountId}:proto`,
             type: "publication_handler",
             error: expect.any(Error),
         });

@@ -15,7 +15,7 @@ import {
     subaccountResolverStub,
     unaryTransport,
 } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { StatementExportsService } from "./statement-exports.js";
 
 const EXPORT_ID = 991n;
@@ -62,7 +62,10 @@ const createInput = {
 
 describe("StatementExportsService", () => {
     it("creates an export for the resolved account and surfaces every field", async () => {
-        const { transport, service } = serviceWith({ export: rawExport() }, formatId(7n));
+        const { transport, service } = serviceWith(
+            { export: rawExport() },
+            formatPublicId("account", 7n),
+        );
         const result = await service.create({
             ...createInput,
             assetId: 2,
@@ -80,11 +83,11 @@ describe("StatementExportsService", () => {
             type: Proto.StatementExportType.LEDGER,
         });
         expect(result).toEqual({
-            exportId: formatId(EXPORT_ID),
+            exportId: formatPublicId("statementExport", EXPORT_ID),
             type: "ledger",
             format: "csv",
             reportingCurrency: null,
-            subaccountId: formatId(7n),
+            subaccountId: formatPublicId("account", 7n),
             startTime: 1_700_000_000_000,
             endTime: 1_710_000_000_000,
             assetId: 2,
@@ -130,7 +133,9 @@ describe("StatementExportsService", () => {
                 failureReason: Proto.StatementExportFailureReason.TOO_LARGE,
             }),
         });
-        const result = await service.get({ exportId: formatId(EXPORT_ID) });
+        const result = await service.get({
+            exportId: formatPublicId("statementExport", EXPORT_ID),
+        });
         expect(transport.lastCall()?.message).toEqual({ exportId: EXPORT_ID });
         expect(result).toMatchObject({ status: "failed", failureReason: "too_large" });
     });
@@ -144,7 +149,9 @@ describe("StatementExportsService", () => {
                 historyAvailableFrom: ts(1_700_500_000),
             }),
         });
-        const result = await service.get({ exportId: formatId(EXPORT_ID) });
+        const result = await service.get({
+            exportId: formatPublicId("statementExport", EXPORT_ID),
+        });
         expect(result).toMatchObject({
             type: "balances",
             failureReason: "history_unavailable",
@@ -180,7 +187,9 @@ describe("StatementExportsService", () => {
 
     it("keeps an export of a type or format this build doesn't know", async () => {
         const { service } = serviceWith({ export: rawExport({ type: 99, format: 99 }) });
-        await expect(service.get({ exportId: formatId(EXPORT_ID) })).resolves.toMatchObject({
+        await expect(
+            service.get({ exportId: formatPublicId("statementExport", EXPORT_ID) }),
+        ).resolves.toMatchObject({
             type: "unspecified",
             format: "unspecified",
         });
@@ -194,7 +203,7 @@ describe("StatementExportsService", () => {
                 inProgressExports: 2,
                 maxInProgressExports: 5,
             },
-            formatId(7n),
+            formatPublicId("account", 7n),
         );
         const page = await service.list({ limit: 100, pageToken: " p " });
         expect(transport.lastCall()?.message).toEqual({
@@ -218,7 +227,9 @@ describe("StatementExportsService", () => {
                 expiresAt: undefined,
             }),
         });
-        const result = await service.cancel({ exportId: formatId(EXPORT_ID) });
+        const result = await service.cancel({
+            exportId: formatPublicId("statementExport", EXPORT_ID),
+        });
         expect(transport.lastCall()?.method.name).toBe("CancelStatementExport");
         expect(transport.lastCall()?.message).toEqual({ exportId: EXPORT_ID });
         expect(result).toMatchObject({ status: "canceled", readyAt: null });
@@ -230,7 +241,9 @@ describe("StatementExportsService", () => {
             expiresAt: ts(1_705_000_060),
             filename: "statement-x.csv",
         });
-        const result = await service.getDownloadUrl({ exportId: formatId(EXPORT_ID) });
+        const result = await service.getDownloadUrl({
+            exportId: formatPublicId("statementExport", EXPORT_ID),
+        });
         expect(transport.lastCall()?.method.name).toBe("GetStatementExportDownloadUrl");
         expect(transport.lastCall()?.message).toEqual({ exportId: EXPORT_ID });
         expect(result).toEqual({
@@ -250,7 +263,9 @@ describe("StatementExportsService", () => {
         const service = new StatementExportsService({
             authApi: createErrorMappingTransport(rejectingUnaryTransport(error)),
         });
-        const rejected = service[method]({ exportId: formatId(EXPORT_ID) });
+        const rejected = service[method]({
+            exportId: formatPublicId("statementExport", EXPORT_ID),
+        });
         await expect(rejected).rejects.toBeInstanceOf(PreconditionFailedError);
         await expect(rejected).rejects.toMatchObject({
             detail: { service: "ledger", code: ErrorCode[code] },

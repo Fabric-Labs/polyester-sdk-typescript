@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { subaccountResolverStub, unaryTransport } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { FeesService } from "./fees.js";
 
 describe("FeesService", () => {
@@ -24,7 +24,7 @@ describe("FeesService", () => {
         });
         const service = new FeesService(
             { authApi: transport.transport },
-            subaccountResolverStub(formatId(42n)),
+            subaccountResolverStub(formatPublicId("account", 42n)),
         );
         const signal = new AbortController().signal;
 
@@ -55,7 +55,7 @@ describe("FeesService", () => {
         const transport = unaryTransport({ feeRates: [] });
         const service = new FeesService(
             { authApi: transport.transport },
-            subaccountResolverStub(formatId(42n)),
+            subaccountResolverStub(formatPublicId("account", 42n)),
         );
 
         await expect(service.getSpotRates({ account: "main" })).resolves.toEqual([]);

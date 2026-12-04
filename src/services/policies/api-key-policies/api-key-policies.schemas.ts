@@ -12,11 +12,12 @@ import {
     policyMarketScopeLabelFor,
     policyActionLabelFor,
 } from "../shared.codecs.js";
-import { idToBigInt } from "../../../utils/base58-id.js";
+import { publicIdToBigInt } from "../../../utils/public-id.js";
 import {
-    OptionalPublicIdSchema,
+    optionalPublicIdSchema,
     BigIntStringSchema,
-    PublicIdSchema,
+    publicIdInputSchema,
+    publicIdSchema,
     TimestampMsSchema,
     TimestampSchema,
     positiveBigintStringInputSchema,
@@ -40,7 +41,7 @@ export const GetApiKeyPolicyInputSchema = v.pipe(
         keyId: OptionalApiKeyContextSchema,
     }),
     v.transform(({ policyId, keyId }) => ({
-        policyId: policyId ? idToBigInt(policyId, "policyId") : undefined,
+        policyId: policyId ? publicIdToBigInt("policy", policyId, "policyId") : undefined,
         keyId,
     })),
 );
@@ -53,7 +54,7 @@ export type GetApiKeyPolicyInput = v.InferInput<typeof GetApiKeyPolicyInputSchem
  */
 export const ApiKeyPolicySchema = v.pipe(
     v.object({
-        id: PublicIdSchema,
+        id: publicIdSchema("policy"),
         name: v.string(),
         description: v.string(),
         spotMarkets: v.optional(v.array(SpotMarketRuleSchema), []),
@@ -66,7 +67,7 @@ export const ApiKeyPolicySchema = v.pipe(
             v.transform((v) => v.map((action) => policyActionLabelFor(action))),
         ),
         isTemplate: v.optional(v.boolean(), false),
-        sourceTemplateId: OptionalPublicIdSchema,
+        sourceTemplateId: optionalPublicIdSchema("policy"),
         /** Template revision this policy was copied at; `"0"` when it is not a copy. */
         sourceTemplateRevision: v.optional(BigIntStringSchema, 0n),
         createdAt: TimestampMsSchema,
@@ -145,10 +146,7 @@ const API_KEY_POLICY_PATCH_FIELDS = defineProtoPatchFields<ApiKeyPolicyPatch>()(
 export const UpdateApiKeyPolicyInputSchema = v.pipe(
     v.strictObject({
         ...ApiKeyPolicyPatchSchema.entries,
-        policyId: v.pipe(
-            v.string(),
-            v.transform((v) => idToBigInt(v, "policyId")),
-        ),
+        policyId: publicIdInputSchema("policy", "policyId"),
         expectedRevision: positiveBigintStringInputSchema("expectedRevision"),
     }),
     v.check(
@@ -173,8 +171,10 @@ export const ApplyApiKeyPolicyInputSchema = v.strictObject({
     keyId: v.pipe(v.string(), v.trim(), v.minLength(1)),
     policyId: v.pipe(
         v.nullable(v.string()),
-        // Only null clears the binding; a blank string is rejected by idToBigInt.
-        v.transform((value) => (value === null ? undefined : idToBigInt(value, "policyId"))),
+        // Only null clears the binding; a blank string is rejected by publicIdToBigInt.
+        v.transform((value) =>
+            value === null ? undefined : publicIdToBigInt("policy", value.trim(), "policyId"),
+        ),
     ),
 });
 

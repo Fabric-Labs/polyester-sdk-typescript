@@ -1,5 +1,14 @@
 import * as v from "valibot";
+import { parsePublicId } from "../../utils/public-id.js";
 import type { SessionData } from "./session.types.js";
+
+const SessionAccountIdSchema = v.pipe(
+    v.string(),
+    v.check((value) => {
+        const parsed = parsePublicId("account", value);
+        return parsed !== undefined && parsed > 0n;
+    }, 'Expected a canonical non-zero "acc_" public ID'),
+);
 
 export const AuthLoginMethodSchema = v.picklist([
     "google",
@@ -11,9 +20,9 @@ export const AuthLoginMethodSchema = v.picklist([
 ]);
 
 export const ActiveAccountInfoSchema = v.object({
-    accountId: v.string(),
+    accountId: SessionAccountIdSchema,
     isMain: v.boolean(),
-    mainAccountId: v.string(),
+    mainAccountId: SessionAccountIdSchema,
     smartAccountAddress: v.optional(v.string()),
     label: v.optional(v.string()),
 });

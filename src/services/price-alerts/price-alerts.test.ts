@@ -11,7 +11,7 @@ import {
     ValidationError,
 } from "../../shared/errors.js";
 import { rejectingUnaryTransport, unaryTransport } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { PriceAlertsService } from "./price-alerts.js";
 
 const E9 = 1_000_000_000n;
@@ -73,7 +73,7 @@ describe("PriceAlertsService", () => {
             idempotencyKey: " key-1 ",
         });
         expect(alert).toEqual({
-            alertId: formatId(ALERT_ID),
+            alertId: formatPublicId("priceAlert", ALERT_ID),
             symbolId: 3,
             direction: "above",
             priceSource: "index_price",
@@ -98,7 +98,7 @@ describe("PriceAlertsService", () => {
                 triggeredPriceTicks: 90_001n * E9,
             }),
         });
-        const alert = await service.cancel({ alertId: formatId(ALERT_ID) });
+        const alert = await service.cancel({ alertId: formatPublicId("priceAlert", ALERT_ID) });
         expect(alert).toMatchObject({
             status: "triggered",
             triggeredAt: 1_700_000_120_000,
@@ -201,7 +201,7 @@ describe("PriceAlertsService", () => {
             outcome: Proto.UpdateOutcome.APPLIED,
         });
         const result = await service.update({
-            alertId: formatId(ALERT_ID),
+            alertId: formatPublicId("priceAlert", ALERT_ID),
             expectedRevision: "4",
             price: "91000.25",
             channels: ["in_app"],
@@ -221,7 +221,7 @@ describe("PriceAlertsService", () => {
             outcome: Proto.UpdateOutcome.REPLAYED,
         });
         const result = await service.update({
-            alertId: formatId(ALERT_ID),
+            alertId: formatPublicId("priceAlert", ALERT_ID),
             expectedRevision: "4",
             idempotencyKey: "rearm",
         });
@@ -237,7 +237,10 @@ describe("PriceAlertsService", () => {
         const { transport, service } = serviceWith();
         for (const expectedRevision of ["0", "18446744073709551616", "1.5"]) {
             await expect(
-                service.update({ alertId: formatId(ALERT_ID), expectedRevision }),
+                service.update({
+                    alertId: formatPublicId("priceAlert", ALERT_ID),
+                    expectedRevision,
+                }),
             ).rejects.toBeInstanceOf(ValidationError);
         }
         expect(transport.calls).toHaveLength(0);
@@ -251,7 +254,9 @@ describe("PriceAlertsService", () => {
         [Code.Unavailable, Proto.ErrorCode.PRICE_UNAVAILABLE, ServiceUnavailableError],
         [Code.PermissionDenied, Proto.ErrorCode.SUBACCOUNT_KEY_REFUSED, PermissionError],
     ])("maps %s %s to its typed error with the alerts detail", async (code, alertCode, type) => {
-        const rejected = rejectingService(code, alertCode).cancel({ alertId: formatId(ALERT_ID) });
+        const rejected = rejectingService(code, alertCode).cancel({
+            alertId: formatPublicId("priceAlert", ALERT_ID),
+        });
         await expect(rejected).rejects.toBeInstanceOf(type);
         await expect(rejected).rejects.toMatchObject({
             detail: { service: "alerts", code: Proto.ErrorCode[alertCode] },

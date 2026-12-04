@@ -4,7 +4,7 @@ import * as Proto from "../../gen/ledger/read/v1/ledger_read_pb.js";
 import { AccountCode, TransferCode } from "../../gen/ledger/v1/catalog_pb.js";
 import { createCatalogSdkScales } from "../../shared/decimal-surface.js";
 import { createTestCatalog } from "../../testing/catalog.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { toU128 } from "../../utils/u128.js";
 import {
     BalanceHistoryInputSchema,
@@ -303,7 +303,7 @@ describe("equity history response schema", () => {
 describe("balance history input schemas", () => {
     it("maps balance ranges, subaccounts, and defaults to proto inputs", () => {
         const input = v.parse(BalanceHistoryInputSchema, {
-            account: { subaccountId: ` ${formatId(12n)} ` },
+            account: { subaccountId: ` ${formatPublicId("account", 12n)} ` },
             range: "90d",
         });
 

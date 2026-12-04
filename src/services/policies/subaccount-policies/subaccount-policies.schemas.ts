@@ -12,16 +12,17 @@ import {
     policyMarketScopeLabelFor,
     policyActionLabelFor,
 } from "../shared.codecs.js";
-import { idToBigInt } from "../../../utils/base58-id.js";
+import { publicIdToBigInt } from "../../../utils/public-id.js";
 import {
+    accountIdInputSchema,
     OptionalNumberToIntOrZeroSchema,
-    OptionalPublicIdSchema,
+    optionalPublicIdSchema,
     OptionalTimestampMsSchema,
     BigIntStringSchema,
-    PublicIdSchema,
+    publicIdInputSchema,
+    publicIdSchema,
     TimestampSchema,
     TimestampMsSchema,
-    idInputSchema,
     optionalSubaccountIdInputSchema,
     positiveBigintStringInputSchema,
 } from "../../../shared/schemas.js";
@@ -50,11 +51,11 @@ export type ListSubaccountPoliciesInput = v.InferInput<typeof ListSubaccountPoli
 
 export const GetSubaccountPolicyInputSchema = v.pipe(
     v.strictObject({
-        policyId: v.pipe(v.string(), v.trim(), v.minLength(1)),
+        policyId: publicIdInputSchema("policy", "policyId"),
         ...AccountScopeInputEntries,
     }),
     v.transform(({ policyId, account }) => ({
-        policyId: idToBigInt(policyId, "policyId"),
+        policyId,
         subaccountId: accountScopeToSubaccountId(account),
     })),
 );
@@ -66,7 +67,7 @@ export type GetSubaccountPolicyInput = v.InferInput<typeof GetSubaccountPolicyIn
  */
 export const SubaccountPolicySchema = v.pipe(
     v.object({
-        id: PublicIdSchema,
+        id: publicIdSchema("policy"),
         name: v.string(),
         description: v.string(),
         spotMarkets: v.optional(v.array(SpotMarketRuleSchema), []),
@@ -79,7 +80,7 @@ export const SubaccountPolicySchema = v.pipe(
             v.transform((v) => v.map((action) => policyActionLabelFor(action))),
         ),
         isTemplate: v.optional(v.boolean(), false),
-        sourceTemplateId: OptionalPublicIdSchema,
+        sourceTemplateId: optionalPublicIdSchema("policy"),
         /** Template revision this policy was copied at; `"0"` when it is not a copy. */
         sourceTemplateRevision: v.optional(BigIntStringSchema, 0n),
         maxOrderNotional: v.pipe(
@@ -242,10 +243,7 @@ const SUBACCOUNT_POLICY_PATCH_FIELDS = defineProtoPatchFields<SubaccountPolicyPa
 export const UpdateSubaccountPolicyInputSchema = v.pipe(
     v.strictObject({
         ...SubaccountPolicyPatchSchema.entries,
-        policyId: v.pipe(
-            v.string(),
-            v.transform((v) => idToBigInt(v, "policyId")),
-        ),
+        policyId: publicIdInputSchema("policy", "policyId"),
         expectedRevision: positiveBigintStringInputSchema("expectedRevision"),
     }),
     v.check(
@@ -268,19 +266,16 @@ export const UpdateSubaccountPolicyInputSchema = v.pipe(
 );
 export type SubaccountPolicyUpdateInput = v.InferInput<typeof UpdateSubaccountPolicyInputSchema>;
 
-export const PolicyIdSchema = v.pipe(
-    v.string(),
-    v.trim(),
-    v.minLength(1),
-    v.transform((v) => idToBigInt(v, "policyId")),
-);
+export const PolicyIdSchema = publicIdInputSchema("policy", "policyId");
 
 export const ApplySubaccountPolicyInputSchema = v.strictObject({
-    subaccountId: idInputSchema("subaccountId"),
+    subaccountId: accountIdInputSchema("subaccountId"),
     policyId: v.pipe(
         v.nullable(v.string()),
-        // Only null clears the binding; a blank string is rejected by idToBigInt.
-        v.transform((value) => (value === null ? undefined : idToBigInt(value, "policyId"))),
+        // Only null clears the binding; a blank string is rejected by publicIdToBigInt.
+        v.transform((value) =>
+            value === null ? undefined : publicIdToBigInt("policy", value.trim(), "policyId"),
+        ),
     ),
 });
 

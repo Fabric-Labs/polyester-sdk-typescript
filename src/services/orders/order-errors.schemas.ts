@@ -3,7 +3,7 @@ import * as v from "valibot";
 import { PRICE_SCALE } from "../../catalogs/readers.js";
 import { scaledToDecimalOutput } from "../../shared/decimal-surface.js";
 import { RateLimitDetailSchema } from "../../shared/rate-limit.schemas.js";
-import { OptionalPublicIdSchema } from "../../shared/schemas.js";
+import { optionalPublicIdSchema } from "../../shared/schemas.js";
 
 export type OrderErrorCode = keyof typeof ProtoWrite.ErrorCode;
 
@@ -28,7 +28,7 @@ export const OrderErrorDetailSchema = v.pipe(
         ),
         rateLimit: v.optional(RateLimitDetailSchema),
         /** Order holding the client order ID on a `CONFLICT_DUPLICATE_CLIENT_ORDER_ID` rejection, when known. */
-        existingOrderId: OptionalPublicIdSchema,
+        existingOrderId: optionalPublicIdSchema("order"),
         /**
          * With `LADDER_LEVEL_REJECTED`: the code the refused ladder order would return as a single
          * order, such as `MAX_OPEN_ORDERS_PER_PAIR`. Absent for every other error.

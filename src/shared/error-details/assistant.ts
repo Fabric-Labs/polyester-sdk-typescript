@@ -1,5 +1,5 @@
 import { ErrorCode, ErrorDetailSchema } from "../../gen/ai/v1/assistant_pb.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import {
     codeName,
     decodeDetail,
@@ -13,7 +13,7 @@ export function decode(raw: ConnectErrorDetail): PolyesterErrorDetail | undefine
     if (!code) return undefined;
     const detail: PolyesterErrorDetail = { service: "assistant", code };
     if (assistant.pendingApprovalId !== 0n) {
-        detail.pendingApprovalId = formatId(assistant.pendingApprovalId);
+        detail.pendingApprovalId = formatPublicId("approval", assistant.pendingApprovalId);
     }
     return detail;
 }

@@ -9,7 +9,12 @@ import {
 import { E18_SCALE, scaledToDecimalOutput } from "../../shared/decimal-surface.js";
 import { codeName } from "../../shared/error-detail.js";
 import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
-import { OptionalTimestampMsSchema, U128Schema } from "../../shared/schemas.js";
+import {
+    decimalPublicIdSchema,
+    OptionalTimestampMsSchema,
+    positiveDecimalPublicIdInputSchema,
+    U128Schema,
+} from "../../shared/schemas.js";
 import { fromU128, type U128Value } from "../../utils/u128.js";
 import { PositiveUint32InputSchema } from "../shared.js";
 import { DustAssetEligibilityCodec, DustConversionStateCodec } from "./dust-conversion.codecs.js";
@@ -75,7 +80,7 @@ export type CreateDustConversionInput = v.InferInput<typeof CreateDustConversion
 export const GetDustConversionInputSchema = v.pipe(
     v.strictObject({
         ...AccountScopeInputEntries,
-        conversionId: RequiredInputStringSchema,
+        conversionId: positiveDecimalPublicIdInputSchema("dustConversion", "conversionId"),
     }),
     v.transform(
         ({ account, conversionId }) =>
@@ -159,7 +164,7 @@ export type DustAssetPrice = v.InferOutput<typeof DustAssetPriceSchema>;
 
 export const DustConversionSchema = v.pipe(
     v.object({
-        conversionId: v.pipe(v.string(), v.minLength(1)),
+        conversionId: v.pipe(v.string(), v.minLength(1), decimalPublicIdSchema("dustConversion")),
         quoteId: v.pipe(v.string(), v.minLength(1)),
         state: enumLabelSchema(DustConversionStateCodec.protoToOutput),
         refusalCode: v.number(),

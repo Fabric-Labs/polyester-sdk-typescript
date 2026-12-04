@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import {
     OptionalTimestampMsSchema,
-    PublicIdSchema,
+    publicIdSchema,
     TimestampSchema,
 } from "../../../shared/schemas.js";
 import { PROTOBUF_UINT32_MAX } from "../../../shared/wire-bounds.js";
@@ -67,7 +67,7 @@ export const ClaimGeneratedUsernameInputSchema = v.strictObject({
 export type ClaimGeneratedUsernameInput = v.InferInput<typeof ClaimGeneratedUsernameInputSchema>;
 
 export const AccountIdentitySchema = v.object({
-    accountId: PublicIdSchema,
+    accountId: publicIdSchema("account"),
     username: v.optional(v.string()),
     avatarUrl: v.optional(v.string()),
     rootSmartAccountAddress: v.string(),

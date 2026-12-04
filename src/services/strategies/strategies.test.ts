@@ -13,7 +13,7 @@ import {
     ValidationError,
 } from "../../shared/errors.js";
 import { rejectingUnaryTransport, unaryTransportByMethod } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { isSessionElevationRequiredError } from "../../utils/connect-mfa-errors.js";
 import { isStrategyBotNewer } from "./bot-version.js";
 import { StrategiesService } from "./strategies.js";
@@ -62,7 +62,7 @@ describe("StrategiesService", () => {
         await service.getReference();
         await service.listTemplates();
         await service.listCommunity();
-        await service.getCommunity({ listingId: formatId(1n) });
+        await service.getCommunity({ listingId: formatPublicId("listing", 1n) });
         await service.list();
 
         expect(publicApi.calls.map((c) => c.method.localName)).toEqual([
@@ -105,7 +105,7 @@ describe("StrategiesService", () => {
         });
         expect(result).toMatchObject({
             strategy: {
-                strategyId: formatId(5n),
+                strategyId: formatPublicId("strategy", 5n),
                 revision: "1",
                 origin: { kind: "template", templateId: "grid" },
                 bot: null,
@@ -148,7 +148,7 @@ describe("StrategiesService", () => {
         });
 
         const result = await service.saveDraftVersion({
-            strategyId: formatId(5n),
+            strategyId: formatPublicId("strategy", 5n),
             expectedRevision: "1",
             name: " Grid ",
             manifest,
@@ -198,16 +198,22 @@ describe("StrategiesService", () => {
             }),
         });
 
-        await expect(service.get({ strategyId: formatId(5n) })).resolves.toMatchObject({
+        await expect(
+            service.get({ strategyId: formatPublicId("strategy", 5n) }),
+        ).resolves.toMatchObject({
             strategy: {
                 revision: "3",
                 origin: { kind: "duplicate", sourceVersionId: "v0" },
-                bot: { botId: formatId(3n), status: "running" },
+                bot: { botId: formatPublicId("bot", 3n), status: "running" },
                 markets: ["BTC/USDT"],
                 summary: "Buys dips",
             },
             head: { versionId: "v3", code: "bot()", manifest: { name: "Grid" }, createdAt: null },
-            notes: { strategyId: formatId(5n), notesRevision: "0", savedAt: null },
+            notes: {
+                strategyId: formatPublicId("strategy", 5n),
+                notesRevision: "0",
+                savedAt: null,
+            },
         });
         expect(transport.lastCall()?.message).toEqual({ strategyId: 5n });
     });
@@ -230,13 +236,23 @@ describe("StrategiesService", () => {
         });
 
         await expect(service.list({ limit: 20 })).resolves.toMatchObject({
-            strategies: [{ strategyId: formatId(5n), name: "Grid", revision: "0", origin: null }],
+            strategies: [
+                {
+                    strategyId: formatPublicId("strategy", 5n),
+                    name: "Grid",
+                    revision: "0",
+                    origin: null,
+                },
+            ],
             nextPageToken: "next",
         });
         expect(transport.lastCall()?.message).toEqual({ limit: 20, pageToken: "" });
 
         await expect(
-            service.listRevisions({ strategyId: formatId(5n), pageToken: "next" }),
+            service.listRevisions({
+                strategyId: formatPublicId("strategy", 5n),
+                pageToken: "next",
+            }),
         ).resolves.toEqual({
             revisions: [
                 { revision: "2", versionId: "v2", valid: false, savedAt: null, savedBy: "api_key" },
@@ -255,11 +271,13 @@ describe("StrategiesService", () => {
         });
 
         await expect(
-            service.rename({ strategyId: formatId(5n), name: " Renamed " }),
-        ).resolves.toMatchObject({ strategyId: formatId(5n), name: "Renamed" });
+            service.rename({ strategyId: formatPublicId("strategy", 5n), name: " Renamed " }),
+        ).resolves.toMatchObject({ strategyId: formatPublicId("strategy", 5n), name: "Renamed" });
         expect(transport.lastCall()?.message).toEqual({ strategyId: 5n, name: "Renamed" });
 
-        await expect(service.delete({ strategyId: formatId(5n) })).resolves.toBeUndefined();
+        await expect(
+            service.delete({ strategyId: formatPublicId("strategy", 5n) }),
+        ).resolves.toBeUndefined();
         expect(transport.lastCall()?.method.name).toBe("DeleteStrategy");
         expect(transport.lastCall()?.message).toEqual({ strategyId: 5n });
     });
@@ -328,7 +346,11 @@ describe("StrategiesService", () => {
                 settings: [{ name: "grid", value: "5" }],
                 idempotencyKey: "bt-1",
             }),
-        ).resolves.toEqual({ backtestId: formatId(42n), status: "queued", estimatedSeconds: 30 });
+        ).resolves.toEqual({
+            backtestId: formatPublicId("backtest", 42n),
+            status: "queued",
+            estimatedSeconds: 30,
+        });
         expect(transport.lastCall()?.message).toMatchObject({
             versionId: "v1",
             startTime: { seconds: 1_700_000_000n, nanos: 0 },
@@ -338,10 +360,10 @@ describe("StrategiesService", () => {
         });
         expect(transport.lastCall()?.message).not.toHaveProperty("endTime");
 
-        const backtest = await service.getBacktest({ backtestId: formatId(42n) });
+        const backtest = await service.getBacktest({ backtestId: formatPublicId("backtest", 42n) });
         expect(transport.lastCall()?.message).toEqual({ backtestId: 42n });
         expect(backtest).toMatchObject({
-            backtestId: formatId(42n),
+            backtestId: formatPublicId("backtest", 42n),
             status: "done",
             createdAt: 1_700_000_000_000,
             finishedAt: null,
@@ -371,7 +393,7 @@ describe("StrategiesService", () => {
             }),
         });
         const input = {
-            strategyId: formatId(5n),
+            strategyId: formatPublicId("strategy", 5n),
             revision: "3",
             botName: "Grid",
             funding: [{ asset: "USDT", amount: "50" }],
@@ -386,10 +408,10 @@ describe("StrategiesService", () => {
             settings: [],
         });
         expect(result).toMatchObject({
-            proposalId: formatId(7n),
+            proposalId: formatPublicId("proposal", 7n),
             deployUrl: "https://polyester.test/deploy/7",
             summary: {
-                strategyId: formatId(5n),
+                strategyId: formatPublicId("strategy", 5n),
                 revision: "3",
                 fundingSubaccountId: null,
                 funding: [{ asset: "USDT", amount: "50" }],
@@ -397,7 +419,10 @@ describe("StrategiesService", () => {
             expiresAt: null,
         });
 
-        await service.proposeDeploy({ ...input, fundingSubaccountId: formatId(9n) });
+        await service.proposeDeploy({
+            ...input,
+            fundingSubaccountId: formatPublicId("account", 9n),
+        });
         expect(transport.lastCall()?.message).toMatchObject({ fundingSubaccountId: 9n });
         await expect(service.proposeDeploy({ ...input, funding: [] })).rejects.toBeInstanceOf(
             ValidationError,
@@ -420,12 +445,14 @@ describe("StrategiesService", () => {
             },
         });
 
-        await expect(service.deployBot({ proposalId: formatId(7n) })).resolves.toMatchObject({
-            proposalId: formatId(7n),
+        await expect(
+            service.deployBot({ proposalId: formatPublicId("proposal", 7n) }),
+        ).resolves.toMatchObject({
+            proposalId: formatPublicId("proposal", 7n),
             state: "deploying",
             step: "Starting the bot…",
-            botId: formatId(42n),
-            subaccountId: formatId(99n),
+            botId: formatPublicId("bot", 42n),
+            subaccountId: formatPublicId("account", 99n),
         });
         expect(transport.lastCall()?.message).toEqual({ proposalId: 7n });
 
@@ -434,7 +461,10 @@ describe("StrategiesService", () => {
             message: "Authorize bot subaccount",
             signature: "0xsig",
         };
-        await service.deployBot({ proposalId: formatId(7n), subaccountAuthorization: auth });
+        await service.deployBot({
+            proposalId: formatPublicId("proposal", 7n),
+            subaccountAuthorization: auth,
+        });
         expect(transport.lastCall()?.message).toEqual({
             proposalId: 7n,
             subaccountAuthorization: auth,
@@ -443,7 +473,7 @@ describe("StrategiesService", () => {
 
     it("rejects invalid deployBot subaccount authorization before calling the transport", async () => {
         const { transport, service } = serviceWith({});
-        const proposalId = formatId(7n);
+        const proposalId = formatPublicId("proposal", 7n);
 
         await expect(
             service.deployBot({
@@ -474,7 +504,9 @@ describe("StrategiesService", () => {
         const service = rejectingService(Code.PermissionDenied, {
             code: Proto.ErrorCode.MFA_ELEVATION_REQUIRED,
         });
-        const error = await service.deployBot({ proposalId: formatId(7n) }).catch((e) => e);
+        const error = await service
+            .deployBot({ proposalId: formatPublicId("proposal", 7n) })
+            .catch((e) => e);
         expect(error).toBeInstanceOf(SessionElevationRequiredError);
         expect(error).toMatchObject({
             detail: { service: "strategies", code: "MFA_ELEVATION_REQUIRED" },
@@ -493,8 +525,10 @@ describe("StrategiesService", () => {
             },
         });
 
-        await expect(service.getDeployStatus({ proposalId: formatId(7n) })).resolves.toMatchObject({
-            proposalId: formatId(7n),
+        await expect(
+            service.getDeployStatus({ proposalId: formatPublicId("proposal", 7n) }),
+        ).resolves.toMatchObject({
+            proposalId: formatPublicId("proposal", 7n),
             state: "setting_access",
             botId: null,
             subaccountId: null,
@@ -522,9 +556,9 @@ describe("StrategiesService", () => {
         });
 
         await expect(
-            service.getDeployProposal({ proposalId: formatId(7n) }),
+            service.getDeployProposal({ proposalId: formatPublicId("proposal", 7n) }),
         ).resolves.toMatchObject({
-            proposalId: formatId(7n),
+            proposalId: formatPublicId("proposal", 7n),
             summary: {
                 versionId: "v1",
                 strategyId: null,
@@ -590,14 +624,14 @@ describe("StrategiesService", () => {
         await expect(service.listBots({ limit: 10 })).resolves.toEqual({
             bots: [
                 expect.objectContaining({
-                    botId: formatId(3n),
-                    subaccountId: formatId(4n),
+                    botId: formatPublicId("bot", 3n),
+                    subaccountId: formatPublicId("account", 4n),
                     status: "paused",
                     pauseReason: "unrecorded_order",
                     activity: [{ start: 1_700_000_000_000, decisions: 3, fills: 1, expired: 2 }],
                     markets: ["BTC/USDT"],
                     funding: {
-                        subaccountId: formatId(6n),
+                        subaccountId: formatPublicId("account", 6n),
                         subaccountLabel: "Savings",
                         initialFunding: [{ asset: "USDT", amount: "200" }],
                     },
@@ -605,7 +639,7 @@ describe("StrategiesService", () => {
                     runningSince: null,
                 }),
                 expect.objectContaining({
-                    botId: formatId(5n),
+                    botId: formatPublicId("bot", 5n),
                     funding: expect.objectContaining({ subaccountId: null }),
                 }),
             ],
@@ -613,7 +647,11 @@ describe("StrategiesService", () => {
             statusCounts: [{ status: "paused", count: 1 }],
         });
         await expect(
-            service.listBotLogs({ botId: formatId(3n), startTime: 1_000, pageToken: " p " }),
+            service.listBotLogs({
+                botId: formatPublicId("bot", 3n),
+                startTime: 1_000,
+                pageToken: " p ",
+            }),
         ).resolves.toEqual({
             entries: [{ sequence: "9", time: null, kind: "error", message: "boom" }],
             nextPageToken: "",
@@ -636,7 +674,9 @@ describe("StrategiesService", () => {
             }),
         });
 
-        await expect(service.listBotVersions({ botId: formatId(3n), limit: 5 })).resolves.toEqual({
+        await expect(
+            service.listBotVersions({ botId: formatPublicId("bot", 3n), limit: 5 }),
+        ).resolves.toEqual({
             versions: [
                 {
                     versionId: "v1",
@@ -661,9 +701,13 @@ describe("StrategiesService", () => {
         });
 
         await expect(
-            service.stopBot({ botId: formatId(3n), mode: "cancel_orders", idempotencyKey: "s-1" }),
+            service.stopBot({
+                botId: formatPublicId("bot", 3n),
+                mode: "cancel_orders",
+                idempotencyKey: "s-1",
+            }),
         ).resolves.toMatchObject({
-            bot: { botId: formatId(3n), status: "stopping" },
+            bot: { botId: formatPublicId("bot", 3n), status: "stopping" },
             mode: "cancel_orders",
         });
         expect(transport.lastCall()?.message).toEqual({
@@ -672,8 +716,12 @@ describe("StrategiesService", () => {
             idempotencyKey: "s-1",
         });
         await expect(
-            // @ts-expect-error: an unknown mode is rejected before the call
-            service.stopBot({ botId: formatId(3n), mode: "pause", idempotencyKey: "s-1" }),
+            service.stopBot({
+                botId: formatPublicId("bot", 3n),
+                // @ts-expect-error: an unknown mode is rejected before the call
+                mode: "pause",
+                idempotencyKey: "s-1",
+            }),
         ).rejects.toBeInstanceOf(ValidationError);
     });
 
@@ -705,7 +753,7 @@ describe("StrategiesService", () => {
             }),
         });
 
-        const details = await service.getBot({ botId: formatId(3n) });
+        const details = await service.getBot({ botId: formatPublicId("bot", 3n) });
         expect(Object.keys(details).sort()).toEqual([
             "bot",
             "decisions",
@@ -761,7 +809,7 @@ describe("StrategiesService", () => {
             }),
         });
 
-        const backtest = await service.getBacktest({ backtestId: formatId(42n) });
+        const backtest = await service.getBacktest({ backtestId: formatPublicId("backtest", 42n) });
         expect(backtest).toMatchObject({
             status: "done",
             attempts: 3,
@@ -810,7 +858,9 @@ describe("StrategiesService", () => {
             }),
         });
 
-        await expect(service.getBacktest({ backtestId: formatId(42n) })).resolves.toMatchObject({
+        await expect(
+            service.getBacktest({ backtestId: formatPublicId("backtest", 42n) }),
+        ).resolves.toMatchObject({
             status: "not_backtestable",
             notBacktestableReason: "reads_volume",
             report: null,
@@ -839,12 +889,12 @@ describe("StrategiesService", () => {
         });
 
         await expect(
-            service.listBacktests({ strategyId: formatId(5n), limit: 50 }),
+            service.listBacktests({ strategyId: formatPublicId("strategy", 5n), limit: 50 }),
         ).resolves.toEqual({
             backtests: [
                 {
                     summary: {
-                        backtestId: formatId(42n),
+                        backtestId: formatPublicId("backtest", 42n),
                         status: "done",
                         metrics: expect.objectContaining({ returnPercent: "2.5" }),
                         heldBackMetrics: null,
@@ -864,7 +914,7 @@ describe("StrategiesService", () => {
         expect(transport.lastCall()?.method.name).toBe("ListBacktests");
         expect(transport.lastCall()?.message).toEqual({ strategyId: 5n, limit: 50, pageToken: "" });
         await expect(
-            service.listBacktests({ strategyId: formatId(5n), limit: 51 }),
+            service.listBacktests({ strategyId: formatPublicId("strategy", 5n), limit: 51 }),
         ).rejects.toBeInstanceOf(ValidationError);
     });
 
@@ -890,7 +940,7 @@ describe("StrategiesService", () => {
 
         await expect(
             service.listBacktestTrades({
-                backtestId: formatId(42n),
+                backtestId: formatPublicId("backtest", 42n),
                 limit: 1000,
                 pageToken: "p",
             }),
@@ -929,7 +979,7 @@ describe("StrategiesService", () => {
             savedBy: Proto.StrategyRevision_SavedBy.API_KEY,
         };
         const formatted = {
-            strategyId: formatId(5n),
+            strategyId: formatPublicId("strategy", 5n),
             notesRevision: "2",
             summary: "Buys dips",
             body: "# Plan\n",
@@ -945,13 +995,15 @@ describe("StrategiesService", () => {
             }),
         });
 
-        await expect(service.getNotes({ strategyId: formatId(5n) })).resolves.toEqual(formatted);
+        await expect(
+            service.getNotes({ strategyId: formatPublicId("strategy", 5n) }),
+        ).resolves.toEqual(formatted);
         expect(transport.lastCall()?.method.name).toBe("GetStrategyNotes");
         expect(transport.lastCall()?.message).toEqual({ strategyId: 5n });
 
         await expect(
             service.saveNotes({
-                strategyId: formatId(5n),
+                strategyId: formatPublicId("strategy", 5n),
                 expectedNotesRevision: "1",
                 summary: "Buys dips",
                 body: "# Plan\n",
@@ -967,7 +1019,7 @@ describe("StrategiesService", () => {
         expect(transport.lastCall()?.message).not.toHaveProperty("expectedRevision");
 
         await service.saveNotes({
-            strategyId: formatId(5n),
+            strategyId: formatPublicId("strategy", 5n),
             expectedNotesRevision: "0",
             summary: "",
             body: "",
@@ -981,12 +1033,12 @@ describe("StrategiesService", () => {
         });
 
         await expect(
-            service.listNotesRevisions({ strategyId: formatId(5n), limit: 20 }),
+            service.listNotesRevisions({ strategyId: formatPublicId("strategy", 5n), limit: 20 }),
         ).resolves.toEqual({
             revisions: [
                 formatted,
                 {
-                    strategyId: formatId(5n),
+                    strategyId: formatPublicId("strategy", 5n),
                     notesRevision: "0",
                     summary: "",
                     body: "",
@@ -999,7 +1051,7 @@ describe("StrategiesService", () => {
         expect(transport.lastCall()?.method.name).toBe("ListStrategyNotesRevisions");
         expect(transport.lastCall()?.message).toEqual({ strategyId: 5n, limit: 20, pageToken: "" });
         await expect(
-            service.listNotesRevisions({ strategyId: formatId(5n), limit: 21 }),
+            service.listNotesRevisions({ strategyId: formatPublicId("strategy", 5n), limit: 21 }),
         ).rejects.toBeInstanceOf(ValidationError);
     });
 
@@ -1011,7 +1063,7 @@ describe("StrategiesService", () => {
             }),
         });
         const input = {
-            strategyId: formatId(6n),
+            strategyId: formatPublicId("strategy", 6n),
             expectedRevision: "0",
             name: "Grid",
             manifest: {},
@@ -1038,7 +1090,7 @@ describe("StrategiesService", () => {
             notesConflict: { notesRevision: 4n },
         });
         const rejected = service.saveNotes({
-            strategyId: formatId(5n),
+            strategyId: formatPublicId("strategy", 5n),
             expectedNotesRevision: "3",
             summary: "",
             body: "",
@@ -1095,7 +1147,7 @@ describe("StrategiesService", () => {
             revisionConflict: { revision: 4n, headVersionId: "v4" },
         });
         const rejected = service.saveDraftVersion({
-            strategyId: formatId(5n),
+            strategyId: formatPublicId("strategy", 5n),
             expectedRevision: "3",
             name: "Grid",
             manifest: {},
@@ -1132,7 +1184,7 @@ describe("StrategiesService", () => {
             shortfall: [{ asset: "USDT", amount: "12.5" }],
         });
         const rejected = service.proposeDeploy({
-            strategyId: formatId(5n),
+            strategyId: formatPublicId("strategy", 5n),
             revision: "1",
             botName: "Grid",
             funding: [{ asset: "USDT", amount: "50" }],
@@ -1185,7 +1237,7 @@ describe("StrategiesService", () => {
             ).rejects.toBeInstanceOf(ValidationError);
             await expect(
                 service.saveDraftVersion({
-                    strategyId: formatId(6n),
+                    strategyId: formatPublicId("strategy", 6n),
                     expectedRevision: "0",
                     name: "Grid",
                     manifest: {},
@@ -1198,7 +1250,7 @@ describe("StrategiesService", () => {
             ).rejects.toBeInstanceOf(ValidationError);
             await expect(
                 service.proposeDeploy({
-                    strategyId: formatId(6n),
+                    strategyId: formatPublicId("strategy", 6n),
                     revision: "1",
                     botName: "Grid",
                     funding: [{ asset: "USDT", amount: "50" }],
@@ -1207,7 +1259,7 @@ describe("StrategiesService", () => {
             ).rejects.toBeInstanceOf(ValidationError);
             await expect(
                 service.stopBot({
-                    botId: formatId(3n),
+                    botId: formatPublicId("bot", 3n),
                     mode: "keep_orders",
                     idempotencyKey: badKey,
                 }),
@@ -1232,7 +1284,7 @@ describe("StrategiesService", () => {
         });
 
         await service.saveDraftVersion({
-            strategyId: formatId(6n),
+            strategyId: formatPublicId("strategy", 6n),
             expectedRevision: "0",
             name: "Grid",
             manifest: {},
@@ -1241,7 +1293,7 @@ describe("StrategiesService", () => {
         expect(transport.lastCall()?.message).toMatchObject({ idempotencyKey: "" });
 
         await service.saveDraftVersion({
-            strategyId: formatId(6n),
+            strategyId: formatPublicId("strategy", 6n),
             expectedRevision: "1",
             name: "Grid",
             manifest: {},
@@ -1268,14 +1320,14 @@ describe("StrategiesService", () => {
 
         await expect(
             service.publishVersion({
-                strategyId: formatId(5n),
+                strategyId: formatPublicId("strategy", 5n),
                 versionId: "v3",
                 title: " Weekly DCA ",
                 tags: ["dca", "trend"],
                 idempotencyKey: "pub-1",
             }),
         ).resolves.toEqual({
-            listingId: formatId(9n),
+            listingId: formatPublicId("listing", 9n),
             state: "public",
             versionId: "v3",
             publishedAt: 1_700_000_000_000,
@@ -1292,7 +1344,7 @@ describe("StrategiesService", () => {
         });
         await expect(
             service.publishVersion({
-                strategyId: formatId(5n),
+                strategyId: formatPublicId("strategy", 5n),
                 versionId: "v3",
                 title: "Weekly DCA",
                 // @ts-expect-error not a strategy tag
@@ -1302,7 +1354,9 @@ describe("StrategiesService", () => {
         ).rejects.toBeInstanceOf(ValidationError);
         expect(transport.calls).toHaveLength(1);
 
-        await expect(service.unpublish({ listingId: formatId(9n) })).resolves.toMatchObject({
+        await expect(
+            service.unpublish({ listingId: formatPublicId("listing", 9n) }),
+        ).resolves.toMatchObject({
             state: "hidden",
             publishedAt: null,
             holdReason: "",
@@ -1359,7 +1413,7 @@ describe("StrategiesService", () => {
         ).resolves.toMatchObject({
             strategies: [
                 {
-                    listingId: formatId(9n),
+                    listingId: formatPublicId("listing", 9n),
                     tags: ["dca"],
                     authorUsername: "ada",
                     backtest: {
@@ -1396,8 +1450,10 @@ describe("StrategiesService", () => {
         await service.listCommunity();
         expect(transport.lastCall()?.message).toEqual({ tags: [], markets: [], pageToken: "" });
 
-        await expect(service.getCommunity({ listingId: formatId(9n) })).resolves.toMatchObject({
-            listingId: formatId(9n),
+        await expect(
+            service.getCommunity({ listingId: formatPublicId("listing", 9n) }),
+        ).resolves.toMatchObject({
+            listingId: formatPublicId("listing", 9n),
             description: "Buys BTC every Monday.",
             tags: [],
             manifest: { name: "Weekly DCA" },
@@ -1436,12 +1492,20 @@ describe("StrategiesService", () => {
             }),
         });
 
-        await expect(service.get({ strategyId: formatId(5n) })).resolves.toMatchObject({
+        await expect(
+            service.get({ strategyId: formatPublicId("strategy", 5n) }),
+        ).resolves.toMatchObject({
             strategy: {
-                listing: { listingId: formatId(9n), state: "hidden", versionId: "v3" },
+                listing: {
+                    listingId: formatPublicId("listing", 9n),
+                    state: "hidden",
+                    versionId: "v3",
+                },
             },
         });
-        await expect(service.getDeployStatus({ proposalId: formatId(7n) })).resolves.toMatchObject({
+        await expect(
+            service.getDeployStatus({ proposalId: formatPublicId("proposal", 7n) }),
+        ).resolves.toMatchObject({
             state: "funding",
             wait: {
                 reason: "whitelist_required",
@@ -1453,7 +1517,7 @@ describe("StrategiesService", () => {
     it("surfaces community listing refusals with their typed errors and details", async () => {
         const publish = (service: StrategiesService) =>
             service.publishVersion({
-                strategyId: formatId(5n),
+                strategyId: formatPublicId("strategy", 5n),
                 versionId: "v3",
                 title: "Weekly DCA",
                 idempotencyKey: "pub-1",
@@ -1490,7 +1554,7 @@ describe("StrategiesService", () => {
         await expect(
             rejectingService(Code.NotFound, {
                 code: Proto.ErrorCode.LISTING_NOT_FOUND,
-            }).getCommunity({ listingId: formatId(9n) }),
+            }).getCommunity({ listingId: formatPublicId("listing", 9n) }),
         ).rejects.toBeInstanceOf(ResourceNotFoundError);
     });
 
@@ -1504,12 +1568,17 @@ describe("StrategiesService", () => {
             }),
         });
 
-        await expect(service.getBot({ botId: formatId(3n) })).resolves.toMatchObject({
-            bot: { strategy: { strategyId: formatId(5n), revision: "18446744073709551615" } },
+        await expect(service.getBot({ botId: formatPublicId("bot", 3n) })).resolves.toMatchObject({
+            bot: {
+                strategy: {
+                    strategyId: formatPublicId("strategy", 5n),
+                    revision: "18446744073709551615",
+                },
+            },
         });
-        const { versions } = await service.listBotVersions({ botId: formatId(3n) });
+        const { versions } = await service.listBotVersions({ botId: formatPublicId("bot", 3n) });
         expect(versions.map((v) => v.strategy)).toEqual([
-            { strategyId: formatId(5n), revision: "2" },
+            { strategyId: formatPublicId("strategy", 5n), revision: "2" },
             null,
         ]);
     });
@@ -1536,10 +1605,10 @@ describe("StrategiesService", () => {
         });
 
         await expect(
-            service.returnBotFunds({ botId: formatId(3n), idempotencyKey: "ret-1" }),
+            service.returnBotFunds({ botId: formatPublicId("bot", 3n), idempotencyKey: "ret-1" }),
         ).resolves.toEqual({
-            returnId: formatId(11n),
-            botId: formatId(3n),
+            returnId: formatPublicId("fundsReturn", 11n),
+            botId: formatPublicId("bot", 3n),
             status: "processing",
             assets: [{ asset: "USDT", amount: "120.5" }],
             requestedAt: 1_700_000_000_000,
@@ -1548,16 +1617,16 @@ describe("StrategiesService", () => {
         });
         expect(transport.lastCall()?.message).toEqual({ botId: 3n, idempotencyKey: "ret-1" });
 
-        await expect(service.getBotFundsReturn({ returnId: formatId(11n) })).resolves.toMatchObject(
-            { status: "completed", held: [], finishedAt: 1_700_000_060_000 },
-        );
+        await expect(
+            service.getBotFundsReturn({ returnId: formatPublicId("fundsReturn", 11n) }),
+        ).resolves.toMatchObject({ status: "completed", held: [], finishedAt: 1_700_000_060_000 });
         expect(transport.lastCall()?.message).toEqual({ returnId: 11n });
 
         await expect(
-            service.getLatestBotFundsReturn({ botId: formatId(3n) }),
+            service.getLatestBotFundsReturn({ botId: formatPublicId("bot", 3n) }),
         ).resolves.toMatchObject({
-            returnId: formatId(11n),
-            botId: formatId(3n),
+            returnId: formatPublicId("fundsReturn", 11n),
+            botId: formatPublicId("bot", 3n),
             status: "completed",
         });
         expect(transport.lastCall()?.message).toEqual({ botId: 3n });
@@ -1613,7 +1682,7 @@ describe("StrategiesService", () => {
             { status: "paused", pauseReason: "start_failed" },
         ]);
         await expect(
-            pauseAndBacktest.service.getCommunity({ listingId: formatId(10n) }),
+            pauseAndBacktest.service.getCommunity({ listingId: formatPublicId("listing", 10n) }),
         ).resolves.toMatchObject({
             backtest: {
                 status: "not_backtestable",
@@ -1623,7 +1692,7 @@ describe("StrategiesService", () => {
 
         const notStopped = rejectingService(Code.FailedPrecondition, {
             code: Proto.ErrorCode.BOT_NOT_STOPPED,
-        }).returnBotFunds({ botId: formatId(3n), idempotencyKey: "ret-1" });
+        }).returnBotFunds({ botId: formatPublicId("bot", 3n), idempotencyKey: "ret-1" });
         await expect(notStopped).rejects.toBeInstanceOf(PreconditionFailedError);
         await expect(notStopped).rejects.toMatchObject({
             retryable: false,
@@ -1660,14 +1729,18 @@ describe("StrategiesService", () => {
         });
 
         await expect(
-            service.fork({ listingId: formatId(9n), name: "My DCA", idempotencyKey: "fork-1" }),
+            service.fork({
+                listingId: formatPublicId("listing", 9n),
+                name: "My DCA",
+                idempotencyKey: "fork-1",
+            }),
         ).resolves.toMatchObject({
             strategy: {
-                strategyId: formatId(8n),
+                strategyId: formatPublicId("strategy", 8n),
                 revision: "1",
                 origin: {
                     kind: "fork",
-                    listingId: formatId(9n),
+                    listingId: formatPublicId("listing", 9n),
                     title: "Weekly DCA",
                     authorUsername: "ada",
                     sourceVersionId: "v3",
@@ -1682,7 +1755,9 @@ describe("StrategiesService", () => {
         });
 
         // Once the source listing is no longer public, the fork still shows it was forked.
-        await expect(service.get({ strategyId: formatId(8n) })).resolves.toMatchObject({
+        await expect(
+            service.get({ strategyId: formatPublicId("strategy", 8n) }),
+        ).resolves.toMatchObject({
             strategy: {
                 origin: {
                     kind: "fork",
@@ -1704,7 +1779,7 @@ describe("StrategiesService", () => {
 
         await expect(
             service.reportCommunity({
-                listingId: formatId(9n),
+                listingId: formatPublicId("listing", 9n),
                 versionId: "v3",
                 reason: "copied_without_credit",
                 note: "Copy of another listing",
@@ -1719,7 +1794,7 @@ describe("StrategiesService", () => {
 
         await expect(
             service.reportCommunity({
-                listingId: formatId(9n),
+                listingId: formatPublicId("listing", 9n),
                 versionId: "v3",
                 // @ts-expect-error: an unknown reason is rejected before the call
                 reason: "rude",
@@ -1730,7 +1805,11 @@ describe("StrategiesService", () => {
         const limited = rejectingService(Code.FailedPrecondition, {
             code: Proto.ErrorCode.REPORT_LIMIT_REACHED,
             retryAfter: ts(1_700_003_600),
-        }).reportCommunity({ listingId: formatId(9n), versionId: "v3", reason: "spam" });
+        }).reportCommunity({
+            listingId: formatPublicId("listing", 9n),
+            versionId: "v3",
+            reason: "spam",
+        });
         await expect(limited).rejects.toBeInstanceOf(PreconditionFailedError);
         await expect(limited).rejects.toMatchObject({
             retryable: false,
@@ -1758,13 +1837,17 @@ describe("StrategiesService", () => {
             }),
         });
 
-        await expect(service.get({ strategyId: formatId(5n) })).resolves.toMatchObject({
+        await expect(
+            service.get({ strategyId: formatPublicId("strategy", 5n) }),
+        ).resolves.toMatchObject({
             strategy: { listing: { state: "held", holdReason: "Under review" } },
         });
         await expect(service.listCommunity()).resolves.toMatchObject({
             strategies: [{ forks: 4 }],
         });
-        await expect(service.getCommunity({ listingId: formatId(9n) })).resolves.toMatchObject({
+        await expect(
+            service.getCommunity({ listingId: formatPublicId("listing", 9n) }),
+        ).resolves.toMatchObject({
             forks: 4,
             forkedFrom: { listingId: null, title: "", authorUsername: "" },
         });
@@ -1786,11 +1869,11 @@ describe("StrategiesService", () => {
         });
 
         await expect(
-            service.resumeBot({ botId: formatId(12n), idempotencyKey: "resume-1" }),
+            service.resumeBot({ botId: formatPublicId("bot", 12n), idempotencyKey: "resume-1" }),
         ).resolves.toMatchObject({
-            botId: formatId(12n),
+            botId: formatPublicId("bot", 12n),
             name: "Grid Bot",
-            subaccountId: formatId(5n),
+            subaccountId: formatPublicId("account", 5n),
             status: "paused",
             pauseReason: "start_failed",
         });
@@ -1799,14 +1882,14 @@ describe("StrategiesService", () => {
             idempotencyKey: "resume-1",
         });
 
-        await service.resumeBot({ botId: formatId(12n) });
+        await service.resumeBot({ botId: formatPublicId("bot", 12n) });
         const generated = transport.calls[1]?.message as Proto.ResumeBotRequest | undefined;
         expect(generated?.botId).toBe(12n);
         expect(generated?.idempotencyKey).toMatch(/^[A-Za-z0-9._:-]{1,128}$/u);
 
         const notPaused = rejectingService(Code.FailedPrecondition, {
             code: Proto.ErrorCode.BOT_NOT_PAUSED,
-        }).resumeBot({ botId: formatId(12n), idempotencyKey: "resume-2" });
+        }).resumeBot({ botId: formatPublicId("bot", 12n), idempotencyKey: "resume-2" });
         await expect(notPaused).rejects.toBeInstanceOf(PreconditionFailedError);
         await expect(notPaused).rejects.toMatchObject({
             retryable: false,
@@ -1925,11 +2008,15 @@ describe("StrategiesService", () => {
             }),
         });
 
-        await expect(service.getBacktest({ backtestId: formatId(44n) })).resolves.toMatchObject({
+        await expect(
+            service.getBacktest({ backtestId: formatPublicId("backtest", 44n) }),
+        ).resolves.toMatchObject({
             settings: [{ name: "order_size", value: "50" }],
             initialBalances: [{ asset: "USDT", amount: "1000" }],
         });
-        await expect(service.listBacktests({ strategyId: formatId(3n) })).resolves.toMatchObject({
+        await expect(
+            service.listBacktests({ strategyId: formatPublicId("strategy", 3n) }),
+        ).resolves.toMatchObject({
             backtests: [
                 {
                     settings: [{ name: "order_size", value: "50" }],
@@ -1938,7 +2025,7 @@ describe("StrategiesService", () => {
             ],
         });
 
-        const details = await service.getBot({ botId: formatId(12n) });
+        const details = await service.getBot({ botId: formatPublicId("bot", 12n) });
         expect(details.version).toBe("9");
 
         const update = formatBotUpdate(
@@ -1950,7 +2037,7 @@ describe("StrategiesService", () => {
             }),
         );
         expect(update).toMatchObject({
-            bot: { botId: formatId(12n), status: "paused" },
+            bot: { botId: formatPublicId("bot", 12n), status: "paused" },
             decisions: [{ decidedAt: 1_700_000_010_000, event: "on_timer", orders: [], logs: [] }],
             errors: [{ time: 1_700_000_020_000, event: "on_timer", message: "boom" }],
             version: "10",
@@ -1960,7 +2047,7 @@ describe("StrategiesService", () => {
         expect(isStrategyBotNewer(update, update)).toBe(false);
         expect(
             isStrategyBotNewer(
-                { ...update, bot: { ...update.bot, botId: formatId(99n) } },
+                { ...update, bot: { ...update.bot, botId: formatPublicId("bot", 99n) } },
                 details,
             ),
         ).toBe(false);
@@ -1970,7 +2057,7 @@ describe("StrategiesService", () => {
             fieldPath: "funding[0].amount",
             requiredFunding: { asset: "USDT", amount: "201.5" },
         }).proposeDeploy({
-            strategyId: formatId(3n),
+            strategyId: formatPublicId("strategy", 3n),
             revision: "1",
             botName: "Grid",
             funding: [{ asset: "USDT", amount: "100" }],

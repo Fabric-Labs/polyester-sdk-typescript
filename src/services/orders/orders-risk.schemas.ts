@@ -21,7 +21,7 @@ import {
 } from "../trailing-oneof-inputs.js";
 import { CatalogConversionError } from "../../catalogs/types.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { tsNsToMs } from "../../utils/time.js";
 import { AttachedRiskLegStatusCodec, TriggerPriceSourceCodec } from "./orders.codecs.js";
 import { TriggerPriceSourceInputSchema } from "./order-enums.codecs.js";
@@ -386,11 +386,11 @@ function formatRiskLegState(state: v.InferOutput<typeof ReadAttachedRiskLegState
         terminalTsNs: state.terminalTsNs > 0n ? state.terminalTsNs.toString() : undefined,
         triggerId:
             state.triggerId !== undefined && state.triggerId > 0n
-                ? formatId(state.triggerId)
+                ? formatPublicId("trigger", state.triggerId)
                 : undefined,
         childOrderId:
             state.childOrderId !== undefined && state.childOrderId > 0n
-                ? formatId(state.childOrderId)
+                ? formatPublicId("order", state.childOrderId)
                 : undefined,
     };
 }

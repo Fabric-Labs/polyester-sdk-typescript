@@ -3,7 +3,7 @@ import * as Proto from "../../gen/auth/v1/api_keys_pb.js";
 import type { AuthApiTransports } from "../../shared/transports.js";
 import type * as v from "valibot";
 import { parse } from "../../shared/validation.js";
-import { formatRestAccountId } from "../../shared/rest-account-id.js";
+import { requireCanonicalPublicId } from "../../utils/public-id.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import {
     toConnectCallOptions,
@@ -235,7 +235,8 @@ export class ApiKeysService {
      * Subscribes to private API key updates for an account and emits normalized API key metadata from realtime protobuf publications.
      */
     subscribe(input: SubscribeApiKeysInput) {
-        const channel = `private:auth:api-keys:${formatRestAccountId(input.accountId)}:proto`;
+        const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
+        const channel = `private:auth:api-keys:${accountId}:proto`;
 
         return this.#realtime.connectProtoChannel({
             channel,

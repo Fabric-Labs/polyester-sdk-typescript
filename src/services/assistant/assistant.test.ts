@@ -17,7 +17,7 @@ import {
     ValidationError,
 } from "../../shared/errors.js";
 import { rejectingUnaryTransport, unaryTransport } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { FailureCategoryCodec } from "./assistant.codecs.js";
 import { AssistantService } from "./assistant.js";
 import type { AssistantRunEvent } from "./assistant.types.js";
@@ -61,14 +61,17 @@ describe("AssistantService unary calls", () => {
         const { transport, service } = serviceWith({ runId: 7n, conversationId: 8n });
 
         const result = await service.sendMessage({
-            conversationId: formatId(8n),
+            conversationId: formatPublicId("conversation", 8n),
             text: "buy 1 SOL",
             idempotencyKey: " key-1 ",
-            subaccountId: formatId(42n),
+            subaccountId: formatPublicId("account", 42n),
             destinations: [{ id: "page-subaccounts", title: "Subaccounts" }],
         });
 
-        expect(result).toEqual({ runId: formatId(7n), conversationId: formatId(8n) });
+        expect(result).toEqual({
+            runId: formatPublicId("assistantRun", 7n),
+            conversationId: formatPublicId("conversation", 8n),
+        });
         expect(transport.lastCall()?.method.localName).toBe("sendMessage");
         expect(transport.lastCall()?.message).toEqual({
             conversationId: 8n,
@@ -118,10 +121,10 @@ describe("AssistantService unary calls", () => {
         const data = new Uint8Array([0x89, 0x50]);
 
         await service.sendMessage({
-            conversationId: formatId(8n),
+            conversationId: formatPublicId("conversation", 8n),
             idempotencyKey: "k",
             images: [{ data, mimeType: "image/png" }],
-            expectedLatestRunId: formatId(5n),
+            expectedLatestRunId: formatPublicId("assistantRun", 5n),
         });
 
         expect(transport.lastCall()?.message).toEqual({
@@ -169,7 +172,10 @@ describe("AssistantService unary calls", () => {
         const { transport, service } = serviceWith({ status: Proto.ApprovalStatus.REJECTED });
 
         await expect(
-            service.decideApproval({ approvalId: formatId(5n), decision: "reject" }),
+            service.decideApproval({
+                approvalId: formatPublicId("approval", 5n),
+                decision: "reject",
+            }),
         ).resolves.toBe("rejected");
         expect(transport.lastCall()?.message).toEqual({
             approvalId: 5n,
@@ -180,7 +186,10 @@ describe("AssistantService unary calls", () => {
     it("returns cancelled for an approval whose run ended before a decision", async () => {
         const { service } = serviceWith({ status: Proto.ApprovalStatus.APPROVAL_CANCELLED });
         await expect(
-            service.decideApproval({ approvalId: formatId(5n), decision: "approve" }),
+            service.decideApproval({
+                approvalId: formatPublicId("approval", 5n),
+                decision: "approve",
+            }),
         ).resolves.toBe("cancelled");
     });
 
@@ -203,7 +212,11 @@ describe("AssistantService unary calls", () => {
         const waiting = send(9n);
         await expect(waiting).rejects.toBeInstanceOf(PreconditionFailedError);
         await expect(waiting).rejects.toMatchObject({
-            detail: { service: "assistant", code: "RUN_ACTIVE", pendingApprovalId: formatId(9n) },
+            detail: {
+                service: "assistant",
+                code: "RUN_ACTIVE",
+                pendingApprovalId: formatPublicId("approval", 9n),
+            },
         });
         await expect(send(0n)).rejects.toHaveProperty("detail", {
             service: "assistant",
@@ -228,17 +241,17 @@ describe("AssistantService unary calls", () => {
             messages: [],
             subject: { kind: { case: "strategy", value: { strategyId: 7n } } },
         });
-        const subject = { strategyId: formatId(7n) };
+        const subject = { strategyId: formatPublicId("strategy", 7n) };
         const protoSubject = { kind: { case: "strategy", value: { strategyId: 7n } } };
 
         await expect(service.listConversations({ subject })).resolves.toMatchObject({
-            conversations: [{ conversationId: formatId(1n), subject }],
+            conversations: [{ conversationId: formatPublicId("conversation", 1n), subject }],
         });
         expect(transport.lastCall()?.message).toEqual({ subject: protoSubject });
 
-        await expect(service.listMessages({ conversationId: formatId(1n) })).resolves.toMatchObject(
-            { subject },
-        );
+        await expect(
+            service.listMessages({ conversationId: formatPublicId("conversation", 1n) }),
+        ).resolves.toMatchObject({ subject });
 
         await service.sendMessage({ text: "hi", idempotencyKey: "k-1", subject });
         expect(transport.lastCall()?.message).toMatchObject({ subject: protoSubject });
@@ -280,25 +293,33 @@ describe("AssistantService unary calls", () => {
 
         await expect(service.listConversations({ limit: 10 })).resolves.toEqual({
             conversations: [
-                { conversationId: formatId(1n), title: "SOL", createdAt: 1000, updatedAt: 2000 },
+                {
+                    conversationId: formatPublicId("conversation", 1n),
+                    title: "SOL",
+                    createdAt: 1000,
+                    updatedAt: 2000,
+                },
             ],
             nextPageToken: "next",
         });
         expect(transport.lastCall()?.message).toEqual({ limit: 10 });
 
         await expect(
-            service.listMessages({ conversationId: formatId(1n), pageToken: "p" }),
+            service.listMessages({
+                conversationId: formatPublicId("conversation", 1n),
+                pageToken: "p",
+            }),
         ).resolves.toEqual({
             messages: [
                 {
-                    messageId: formatId(2n),
+                    messageId: formatPublicId("message", 2n),
                     role: "user",
                     text: "What is this?",
                     createdAt: 3000,
-                    runId: formatId(4n),
+                    runId: formatPublicId("assistantRun", 4n),
                     images: [
                         {
-                            imageId: formatId(6n),
+                            imageId: formatPublicId("image", 6n),
                             mimeType: "image/png",
                             width: 800,
                             height: 600,
@@ -314,7 +335,7 @@ describe("AssistantService unary calls", () => {
         await expect(service.listMemories()).resolves.toEqual({
             memories: [
                 {
-                    memoryId: formatId(9n),
+                    memoryId: formatPublicId("memory", 9n),
                     text: "likes SOL",
                     createdAt: 4000,
                     conversationId: undefined,
@@ -342,16 +363,16 @@ describe("AssistantService unary calls", () => {
 
         const { conversations } = await service.listConversations();
         expect(conversations.map((c) => c.lastAccount)).toEqual([
-            { accountSelection: undefined, subaccountId: formatId(7n) },
+            { accountSelection: undefined, subaccountId: formatPublicId("account", 7n) },
             { accountSelection: "none", subaccountId: undefined },
             { accountSelection: undefined, subaccountId: undefined },
             undefined,
         ]);
-        await expect(service.listMessages({ conversationId: formatId(1n) })).resolves.toMatchObject(
-            {
-                lastAccount: { subaccountId: formatId(7n) },
-            },
-        );
+        await expect(
+            service.listMessages({ conversationId: formatPublicId("conversation", 1n) }),
+        ).resolves.toMatchObject({
+            lastAccount: { subaccountId: formatPublicId("account", 7n) },
+        });
     });
 
     it("prepares keys with hex public keys and refuses duplicate accounts", async () => {
@@ -371,14 +392,14 @@ describe("AssistantService unary calls", () => {
         });
 
         const result = await service.prepareKeys({
-            accounts: [{}, { subaccountId: formatId(42n) }],
+            accounts: [{}, { subaccountId: formatPublicId("account", 42n) }],
         });
         expect(transport.lastCall()?.message).toEqual({ accounts: [{}, { subaccountId: 42n }] });
         expect(result).toEqual({
-            setupId: formatId(3n),
+            setupId: formatPublicId("setup", 3n),
             keys: [
                 {
-                    subaccountId: formatId(42n),
+                    subaccountId: formatPublicId("account", 42n),
                     publicKeyEd25519: publicKey,
                     publicKeyHex: "01".repeat(32),
                     registrationProof: proof,
@@ -431,7 +452,7 @@ describe("AssistantService unary calls", () => {
         });
 
         await expect(service.listKeys({ view: "full" })).resolves.toMatchObject([
-            { keyId: "ak_2", subaccountId: formatId(42n), label: "Bot" },
+            { keyId: "ak_2", subaccountId: formatPublicId("account", 42n), label: "Bot" },
         ]);
         expect(transport.lastCall()?.message).toEqual({ view: Proto.AssistantKeyView.FULL });
         await service.listKeys();
@@ -442,7 +463,9 @@ describe("AssistantService unary calls", () => {
         const data = new Uint8Array([1, 2, 3]);
         const { transport, service } = serviceWith({ data, mimeType: "image/webp" });
 
-        await expect(service.getMessageImage({ imageId: formatId(6n) })).resolves.toEqual({
+        await expect(
+            service.getMessageImage({ imageId: formatPublicId("image", 6n) }),
+        ).resolves.toEqual({
             data,
             mimeType: "image/webp",
         });
@@ -583,7 +606,9 @@ describe("AssistantService.watchRun", () => {
             },
         ]);
 
-        const events = await collect(service.watchRun({ runId: formatId(1n) }));
+        const events = await collect(
+            service.watchRun({ runId: formatPublicId("assistantRun", 1n) }),
+        );
 
         expect(
             events.map((e) => e.type === "display_setting_action" && [e.setting, e.value]),
@@ -638,13 +663,19 @@ describe("AssistantService.watchRun", () => {
             },
         ]);
 
-        const events = await collect(service.watchRun({ runId: formatId(1n) }));
+        const events = await collect(
+            service.watchRun({ runId: formatPublicId("assistantRun", 1n) }),
+        );
 
         expect(events[0]).toMatchObject({ funding: "sponsored", creditCap: 500 });
         expect(events[1]).toMatchObject({ type: "tool_started", subagentId: "s1" });
         expect(events[2]).toMatchObject({
             deployUrl: "https://polyester.test/d",
-            draftVersion: { strategyId: formatId(8n), revision: "3", versionId: "v3" },
+            draftVersion: {
+                strategyId: formatPublicId("strategy", 8n),
+                revision: "3",
+                versionId: "v3",
+            },
         });
         expect(events[3]).toMatchObject({ funding: "unspecified", creditCap: null });
         expect(events[4]).toMatchObject({ funding: "unspecified" });
@@ -710,7 +741,9 @@ describe("AssistantService.watchRun", () => {
             }),
         ]);
 
-        const [oco, pegged, proceeds] = await collect(service.watchRun({ runId: formatId(1n) }));
+        const [oco, pegged, proceeds] = await collect(
+            service.watchRun({ runId: formatPublicId("assistantRun", 1n) }),
+        );
 
         expect(oco).toMatchObject({
             preview: {
@@ -787,15 +820,17 @@ describe("AssistantService.watchRun", () => {
             },
         ]);
 
-        const [event] = await collect(service.watchRun({ runId: formatId(1n) }));
+        const [event] = await collect(
+            service.watchRun({ runId: formatPublicId("assistantRun", 1n) }),
+        );
 
         expect(event).toMatchObject({
             type: "approval_requested",
             preview: {
                 type: "cancel_triggers",
                 triggers: [
-                    { triggerId: formatId(5n), side: "sell", triggerPrice: "140" },
-                    { triggerId: formatId(6n), symbol: "SOL-USDT" },
+                    { triggerId: formatPublicId("trigger", 5n), side: "sell", triggerPrice: "140" },
+                    { triggerId: formatPublicId("trigger", 6n), symbol: "SOL-USDT" },
                 ],
             },
         });
@@ -886,7 +921,9 @@ describe("AssistantService.watchRun", () => {
             },
         ]);
 
-        const events = await collect(service.watchRun({ runId: formatId(1n), afterSeq: 2 }));
+        const events = await collect(
+            service.watchRun({ runId: formatPublicId("assistantRun", 1n), afterSeq: 2 }),
+        );
 
         expect(requests[0]).toMatchObject({ runId: 1n, afterSeq: 2n });
         expect(scales.ready).toHaveBeenCalled();
@@ -904,11 +941,11 @@ describe("AssistantService.watchRun", () => {
                 seq: 5,
                 createdAt: undefined,
                 type: "approval_requested",
-                approvalId: formatId(11n),
+                approvalId: formatPublicId("approval", 11n),
                 summary: "Buy 1 SOL at 150",
                 expiresAt: undefined,
                 parameters: [{ label: "Price", value: "150 USDT" }],
-                accountId: formatId(42n),
+                accountId: formatPublicId("account", 42n),
                 preview: {
                     type: "order",
                     symbolId: 1,
@@ -940,7 +977,7 @@ describe("AssistantService.watchRun", () => {
                 view: {
                     type: "price_alert",
                     alert: expect.objectContaining({
-                        alertId: formatId(9n),
+                        alertId: formatPublicId("priceAlert", 9n),
                         price: "150.5",
                         direction: "above",
                         channels: ["in_app"],
@@ -966,7 +1003,9 @@ describe("AssistantService.watchRun", () => {
 
         const received: AssistantRunEvent[] = [];
         await expect(async () => {
-            for await (const event of service.watchRun({ runId: formatId(1n) })) {
+            for await (const event of service.watchRun({
+                runId: formatPublicId("assistantRun", 1n),
+            })) {
                 received.push(event);
             }
         }).rejects.toBeInstanceOf(ServiceUnavailableError);

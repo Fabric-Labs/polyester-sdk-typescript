@@ -86,9 +86,9 @@ function sessionCookie(fingerprint: string): string {
             primaryWallet: "0xprimary",
             smartAccount: "0xsmart",
             activeAccount: {
-                accountId: "main-1",
+                accountId: "acc_2",
                 isMain: true,
-                mainAccountId: "main-1",
+                mainAccountId: "acc_2",
             },
         }),
     );
