@@ -1,7 +1,7 @@
 import * as Proto from "../../../gen/auth/v1/policies_pb.js";
 import { AUTH_STEP_UP_HEADER_NAME } from "../../../shared/request-options.js";
 import { unaryTransport } from "../../../testing/service-harness.js";
-import { formatId } from "../../../utils/base58-id.js";
+import { formatPublicId } from "../../../utils/public-id.js";
 import { describe, expect, it } from "vitest";
 import * as v from "valibot";
 import {
@@ -55,7 +55,7 @@ describe("ApiKeyPoliciesService", () => {
 
         await expect(service.list({ keyId: " key-1 " }, { signal })).resolves.toMatchObject([
             {
-                id: "8",
+                id: formatPublicId("policy", 7n),
                 actions: ["read-balances"],
                 createdAt: 1_234,
                 updatedAt: 2_345,
@@ -63,9 +63,12 @@ describe("ApiKeyPoliciesService", () => {
             },
         ]);
         await expect(
-            service.get({ policyId: ` ${formatId(7n)} `, keyId: " key-1 " }, { signal }),
+            service.get(
+                { policyId: ` ${formatPublicId("policy", 7n)} `, keyId: " key-1 " },
+                { signal },
+            ),
         ).resolves.toMatchObject({
-            id: "8",
+            id: formatPublicId("policy", 7n),
             name: "Restricted key",
             createdAt: 1_234,
             updatedAt: 2_345,
@@ -81,7 +84,7 @@ describe("ApiKeyPoliciesService", () => {
         const transport = unaryTransport({});
         const service = new ApiKeyPoliciesService({ authApi: transport.transport });
 
-        await expect(service.get({ policyId: formatId(9n) })).resolves.toEqual(
+        await expect(service.get({ policyId: formatPublicId("policy", 9n) })).resolves.toEqual(
             DEFAULT_API_KEY_POLICY,
         );
         expect(transport.lastCall()?.message).toEqual({ policyId: 9n });
@@ -92,9 +95,9 @@ describe("ApiKeyPoliciesService", () => {
         await expect(
             new ApiKeyPoliciesService({ authApi: copy.transport }).apply({
                 keyId: "ak_1234567890abcdef1234567890abcdef",
-                policyId: formatId(9n),
+                policyId: formatPublicId("policy", 9n),
             }),
-        ).resolves.toEqual({ policyId: formatId(12n) });
+        ).resolves.toEqual({ policyId: formatPublicId("policy", 12n) });
 
         const cleared = unaryTransport({ policyId: 0n });
         await expect(
@@ -133,7 +136,7 @@ describe("ApiKeyPoliciesService", () => {
                 run: () =>
                     service.update(
                         {
-                            policyId: formatId(7n),
+                            policyId: formatPublicId("policy", 7n),
                             expectedRevision: "5",
                             name: "Updated",
                             spotMarketScope: "allowlist",
@@ -155,7 +158,10 @@ describe("ApiKeyPoliciesService", () => {
                 },
             },
             {
-                run: () => service.delete(` ${formatId(7n)} `, { stepUpToken: " fresh-token " }),
+                run: () =>
+                    service.delete(` ${formatPublicId("policy", 7n)} `, {
+                        stepUpToken: " fresh-token ",
+                    }),
                 expected: { policyId: 7n },
             },
             {
@@ -191,7 +197,7 @@ describe("ApiKeyPoliciesService", () => {
 
         expect(() =>
             v.parse(UpdateApiKeyPolicyInputSchema, {
-                policyId: formatId(7n),
+                policyId: formatPublicId("policy", 7n),
                 expectedRevision: "5",
                 name: "Update",
                 dailyWithdrawLimit: 20,

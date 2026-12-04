@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { idInputSchema } from "../../shared/schemas.js";
+import { accountIdInputSchema } from "../../shared/schemas.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import {
     ACTIVITY_ENTITY_KIND_VALUES,
@@ -31,7 +31,7 @@ export const ListAccountActivityInputSchema = v.pipe(
          * Sub-accounts to include. With neither this nor `includeMainAccount`, the list covers
          * the main account and every sub-account the caller may read.
          */
-        subaccountIds: v.optional(v.array(idInputSchema("subaccountIds"))),
+        subaccountIds: v.optional(v.array(accountIdInputSchema("subaccountIds"))),
         /** Include the main account's own events, those of no sub-account. */
         includeMainAccount: v.optional(v.boolean()),
         entityKinds: v.optional(v.array(v.picklist(ACTIVITY_ENTITY_KIND_VALUES))),

@@ -22,7 +22,7 @@ import {
     subaccountResolverStub,
     unaryTransport,
 } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { isFreshStepUpRequiredError } from "../../utils/connect-mfa-errors.js";
 import { isRevisionConflictError } from "../../utils/errors.js";
 import { toU128 } from "../../utils/u128.js";
@@ -259,7 +259,7 @@ describe("AutoWithdrawService U128 decimal conversions", () => {
         });
 
         await expect(service.getRule()).resolves.toEqual({
-            subaccountId: formatId(42n),
+            subaccountId: formatPublicId("account", 42n),
             version: 3,
             enabled: true,
             schedule: { cadence: "weekly", weekday: "friday", minuteOfDay: 90 },
@@ -274,7 +274,7 @@ describe("AutoWithdrawService U128 decimal conversions", () => {
                 },
             ],
             createdAt: 1_700_000_000_000,
-            createdByAccountId: formatId(77n),
+            createdByAccountId: formatPublicId("account", 77n),
             pause: {
                 assetId: 2,
                 reason: "destination_not_whitelisted",
@@ -415,7 +415,7 @@ describe("AutoWithdrawService payout asset", () => {
             {
                 sourceAssetId: 1,
                 amount: "0.5",
-                swapId: formatId(77n),
+                swapId: formatPublicId("swap", 77n),
                 execution: {
                     type: "twap",
                     durationMs: 600_000,
@@ -522,7 +522,7 @@ describe("AutoWithdrawService account scope", () => {
         const transport = unaryTransport({});
         const service = new AutoWithdrawService(
             { authApi: transport.transport },
-            subaccountResolverStub(formatId(42n)),
+            subaccountResolverStub(formatPublicId("account", 42n)),
         );
 
         await expect(service.getRule()).resolves.toBeNull();
@@ -531,11 +531,11 @@ describe("AutoWithdrawService account scope", () => {
         await service.getRule({ account: "main" });
         expect(transport.lastCall()?.message).toEqual({});
 
-        await service.getRule({ account: { subaccountId: formatId(7n) } });
+        await service.getRule({ account: { subaccountId: formatPublicId("account", 7n) } });
         expect(transport.lastCall()?.message).toEqual({ subaccountId: 7n });
 
         await expect(
-            service.getRule({ subaccountId: formatId(7n) } as never),
+            service.getRule({ subaccountId: formatPublicId("account", 7n) } as never),
         ).rejects.toBeInstanceOf(ValidationError);
     });
 });
@@ -554,7 +554,7 @@ describe("AutoWithdrawService step-up", () => {
         // A paused version keeps its destinations, so it can resume to them.
         await expect(
             service.setRuleEnabled({
-                account: { subaccountId: formatId(9n) },
+                account: { subaccountId: formatPublicId("account", 9n) },
                 expectedVersion: 3,
                 enabled: false,
             }),
@@ -851,7 +851,7 @@ describe("AutoWithdrawService preview", () => {
         });
 
         await expect(
-            service.previewRun({ account: { subaccountId: formatId(9n) } }),
+            service.previewRun({ account: { subaccountId: formatPublicId("account", 9n) } }),
         ).resolves.toEqual({
             status: "will_pay",
             nextRunAt: 1_700_003_600_000,

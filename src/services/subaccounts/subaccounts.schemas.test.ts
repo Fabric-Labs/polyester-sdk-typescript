@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import * as v from "valibot";
 import * as ProtoMfa from "../../gen/auth/v1/mfa_pb.js";
 
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import * as Proto from "../../gen/auth/v1/subaccounts_pb.js";
 import {
     CreateSubaccountResultSchema,
@@ -45,7 +45,7 @@ describe("subaccount policy IDs", () => {
                 ...baseSubaccount,
                 status: Proto.SubaccountStatus.ACTIVE,
             }).subaccountPolicyId,
-        ).toBe(formatId(1n));
+        ).toBe(formatPublicId("policy", 1n));
     });
 });
 
@@ -87,7 +87,7 @@ describe("subaccount status schemas", () => {
                 revision: 18_446_744_073_709_551_615n,
             }),
         ).toEqual({
-            subaccountId: formatId(1n),
+            subaccountId: formatPublicId("account", 1n),
             totalCreated: 7,
             smartAccountSaltNonce: 7,
             revision: "18446744073709551615",
@@ -104,7 +104,7 @@ describe("subaccount status schemas", () => {
         for (const [status, expected] of cases) {
             expect(
                 v.parse(UpdateSubaccountInputSchema, {
-                    subaccountId: formatId(1n),
+                    subaccountId: formatPublicId("account", 1n),
                     expectedRevision: "7",
                     status,
                 }).subaccount.status,
@@ -113,7 +113,7 @@ describe("subaccount status schemas", () => {
 
         expect(() =>
             v.parse(UpdateSubaccountInputSchema, {
-                subaccountId: formatId(1n),
+                subaccountId: formatPublicId("account", 1n),
                 expectedRevision: "7",
                 status: "frozen",
             }),
@@ -123,7 +123,7 @@ describe("subaccount status schemas", () => {
     it("builds a one-field patch without synthesizing omitted values", () => {
         expect(
             v.parse(UpdateSubaccountInputSchema, {
-                subaccountId: formatId(1n),
+                subaccountId: formatPublicId("account", 1n),
                 expectedRevision: "7",
                 label: "",
             }),

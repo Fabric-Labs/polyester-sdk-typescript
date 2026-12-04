@@ -17,7 +17,7 @@ import {
 import { isDev } from "../../utils/is-dev.js";
 import * as v from "valibot";
 import { parse } from "../../shared/validation.js";
-import { formatRestAccountId } from "../../shared/rest-account-id.js";
+import { requireCanonicalPublicId } from "../../utils/public-id.js";
 import {
     GetLifecycleAccountFlowInputSchema,
     GetLifecycleFlowInputSchema,
@@ -159,13 +159,13 @@ export class LifecycleService {
     }
 
     /**
-     * Subscribes to open lifecycle flow summary updates, using `private:chain:lifecycle:flows:acc_{accountId}:proto` (accepts bare or `acc_`-prefixed `accountId`) when `accountId` is set and the public all-accounts flow channel only when it is omitted.
+     * Subscribes to open lifecycle flow summary updates, using `private:chain:lifecycle:flows:{accountId}:proto` (`acc_`-prefixed `accountId`) when `accountId` is set and the public all-accounts flow channel only when it is omitted.
      */
     subscribeOpenFlows(input: SubscribeOpenLifecycleFlowsInput): () => void {
         const channel =
             input.accountId === undefined
                 ? "public:chain:lifecycle:flows:proto"
-                : `private:chain:lifecycle:flows:${formatRestAccountId(input.accountId)}:proto`;
+                : `private:chain:lifecycle:flows:${requireCanonicalPublicId("account", input.accountId, "accountId").id}:proto`;
         return this.#realtime.connectProtoChannel({
             channel,
             schema: FlowSummaryViewSchema,

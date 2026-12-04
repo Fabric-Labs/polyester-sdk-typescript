@@ -7,7 +7,7 @@ import { WalletChallengePurpose } from "../../gen/auth/v1/auth_pb.js";
 import type { AccountSigner, AccountSignerConfig } from "../../account-signer/index.js";
 import { POLYESTER_DEVNET_ENVIRONMENT } from "../../environment.js";
 import { RealtimeClient } from "../../realtime/index.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { SubaccountsService } from "../subaccounts/index.js";
 import { AccountSignerAuthService } from "./account-signer-auth.js";
 import {
@@ -922,7 +922,7 @@ describe("AccountSignerAuthService", () => {
             subaccountSigner.accountAddress,
         );
         const create = vi.spyOn(subaccounts, "create");
-        const subaccountId = formatId(123n);
+        const subaccountId = formatPublicId("account", 123n);
 
         create.mockResolvedValue({
             subaccountId,
@@ -974,7 +974,7 @@ describe("AccountSignerAuthService", () => {
             subaccountSigner.accountAddress,
         );
         const create = vi.spyOn(subaccounts, "create");
-        const subaccountId = formatId(123n);
+        const subaccountId = formatPublicId("account", 123n);
 
         create.mockResolvedValue({
             subaccountId,

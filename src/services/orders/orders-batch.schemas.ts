@@ -5,11 +5,16 @@ import {
     AccountScopeInputEntries,
     accountScopeToSubaccountId,
 } from "../../shared/account-scope.js";
-import { OptionalPublicIdSchema, PublicIdSchema, idInputSchema } from "../../shared/schemas.js";
+import {
+    optionalPublicIdSchema,
+    positivePublicIdInputSchema,
+    positivePublicIdSchema,
+    publicIdSchema,
+} from "../../shared/schemas.js";
 import { ValidationError } from "../../shared/errors.js";
 import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import { tsNsToMs } from "../../utils/time.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicIdOrEmpty } from "../../utils/public-id.js";
 import { SideSchema, SymbolIdInputSchema } from "../shared.js";
 import {
     positiveDecimalInputToScaled,
@@ -39,11 +44,7 @@ import { OrderErrorDetailSchema } from "./order-errors.schemas.js";
 
 const BatchCountSchema = v.pipe(v.number(), v.integer(), v.minValue(0));
 const BatchItemIndexSchema = v.pipe(v.number(), v.integer(), v.minValue(0));
-const PositivePublicIdSchema = v.pipe(
-    v.bigint(),
-    v.gtValue(0n),
-    v.transform((value) => formatId(value)),
-);
+const PositiveBatchRequestIdSchema = positivePublicIdSchema("batchRequest");
 const OptionalSideInputSchema = v.pipe(
     v.optional(SideSchema),
     v.transform((side) => (side ? OrderSideCodec.inputToProto[side] : undefined)),
@@ -90,7 +91,7 @@ export const CancelAllAfterResultSchema = v.pipe(
         ...result,
         // Absent while disabled; an unset symbol or side covers all of them.
         effectiveScope: effectiveScope && {
-            accountId: formatId(effectiveScope.accountId),
+            accountId: formatPublicIdOrEmpty("account", effectiveScope.accountId),
             symbolId: effectiveScope.symbolId || undefined,
             side:
                 effectiveScope.side === ProtoWrite.Side.BUY
@@ -142,10 +143,10 @@ const BatchCreateOrderResultRawSchema = v.object({
         v.object({
             case: v.literal("accepted"),
             value: v.object({
-                orderId: PublicIdSchema,
-                takeProfitTriggerId: OptionalPublicIdSchema,
-                stopLossTriggerId: OptionalPublicIdSchema,
-                trailingStopTriggerId: OptionalPublicIdSchema,
+                orderId: publicIdSchema("order"),
+                takeProfitTriggerId: optionalPublicIdSchema("trigger"),
+                stopLossTriggerId: optionalPublicIdSchema("trigger"),
+                trailingStopTriggerId: optionalPublicIdSchema("trigger"),
                 resolvedBaseQtyScaled: v.bigint(),
                 submittedMaxQuoteDebitScaled: v.optional(v.bigint()),
                 submittedQuoteProceedsScaled: v.optional(v.bigint()),
@@ -254,10 +255,7 @@ export function assertKnownBatchReplaceOrderItemInputKeys(input: object): void {
 const BatchReplaceTargetInputSchema = v.union([
     v.pipe(
         v.object({
-            orderId: v.pipe(
-                idInputSchema("items.orderId"),
-                v.check((value) => value > 0n, "items.orderId must be greater than zero"),
-            ),
+            orderId: positiveOrderIdInputSchema("items.orderId"),
             clientOrderId: v.optional(v.never()),
         }),
         v.transform(({ orderId }) => ({
@@ -353,8 +351,8 @@ const BatchReplaceAdmissionItemSchema = v.pipe(
     v.object({
         itemIndex: BatchItemIndexSchema,
         status: enumLabelSchema(BatchReplaceItemAdmissionStatusCodec.protoToOutput),
-        oldOrderId: OptionalPublicIdSchema,
-        replacementOrderId: OptionalPublicIdSchema,
+        oldOrderId: optionalPublicIdSchema("order"),
+        replacementOrderId: optionalPublicIdSchema("order"),
         actionTaken: enumLabelSchema(ModifyActionCodec.protoToOutput),
         clientOrderId: v.string(),
         code: v.string(),
@@ -370,7 +368,7 @@ export type BatchReplaceAdmissionItem = v.InferOutput<typeof BatchReplaceAdmissi
 
 export const BatchReplaceOrdersResultSchema = v.pipe(
     v.object({
-        batchRequestId: PositivePublicIdSchema,
+        batchRequestId: PositiveBatchRequestIdSchema,
         status: enumLabelSchema(BatchReplaceAdmissionStatusCodec.protoToOutput),
         results: v.array(BatchReplaceAdmissionItemSchema),
         acceptedCount: BatchCountSchema,
@@ -397,10 +395,7 @@ export type BatchReplaceOrdersResult = v.InferOutput<typeof BatchReplaceOrdersRe
 export const GetBatchReplaceStatusInputSchema = v.pipe(
     v.strictObject({
         ...AccountScopeInputEntries,
-        batchRequestId: v.pipe(
-            idInputSchema("batchRequestId"),
-            v.check((value) => value > 0n, "batchRequestId must be greater than zero"),
-        ),
+        batchRequestId: positivePublicIdInputSchema("batchRequest", "batchRequestId"),
     }),
     v.transform(({ account, ...input }) => ({
         ...input,
@@ -414,8 +409,8 @@ const BatchReplaceStatusItemSchema = v.pipe(
     v.object({
         itemIndex: BatchItemIndexSchema,
         phase: enumLabelSchema(BatchReplacePhaseCodec.protoToOutput),
-        oldOrderId: OptionalPublicIdSchema,
-        replacementOrderId: OptionalPublicIdSchema,
+        oldOrderId: optionalPublicIdSchema("order"),
+        replacementOrderId: optionalPublicIdSchema("order"),
         actionTaken: enumLabelSchema(ModifyActionCodec.protoToOutput),
         orderStatus: enumLabelSchema(OrderStatusCodec.protoToOutput),
         code: v.string(),
@@ -431,7 +426,7 @@ const BatchReplaceStatusItemSchema = v.pipe(
 
 export const GetBatchReplaceStatusResultSchema = v.pipe(
     v.object({
-        batchRequestId: PositivePublicIdSchema,
+        batchRequestId: PositiveBatchRequestIdSchema,
         admissionStatus: enumLabelSchema(BatchReplaceAdmissionStatusCodec.protoToOutput),
         items: v.array(BatchReplaceStatusItemSchema),
         acceptedCount: BatchCountSchema,
@@ -499,7 +494,7 @@ export type BatchCancelOrdersInput = v.InferInput<typeof BatchCancelOrdersInputS
 
 const BatchCancelOrderResultSchema = v.object({
     status: enumLabelSchema(BatchCancelOrderStatusCodec.protoToOutput),
-    orderId: OptionalPublicIdSchema,
+    orderId: optionalPublicIdSchema("order"),
     clientOrderId: v.string(),
     code: v.string(),
     error: v.optional(OrderErrorDetailSchema),

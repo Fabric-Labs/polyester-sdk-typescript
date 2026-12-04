@@ -12,7 +12,7 @@ import type { BaseSubscribeInput } from "../../shared/types.js";
 import { type SubaccountResolver, resolveAccountScopedInput } from "../subaccount-resolver.js";
 import type { AccountScopedInput } from "../../shared/account-scope.js";
 import { parse } from "../../shared/validation.js";
-import { formatRestAccountId } from "../../shared/rest-account-id.js";
+import { requireCanonicalPublicId } from "../../utils/public-id.js";
 import {
     AddressBookEntriesSchema,
     AddressBookEntrySchema,
@@ -307,8 +307,13 @@ export class AddressBookService {
      * Use `scope` and `invalidatedAt` for diagnostics and ordering, then refetch `getView` for the canonical aggregate (entries, tags, recent destinations, whitelist), passing the event's `viewRevision` as `minimumViewRevision` to avoid reading an older view. Do not patch individual rows from these events.
      */
     subscribeViewInvalidations(input: SubscribeViewInvalidationsInput): () => void {
+        const { id: rootAccountId } = requireCanonicalPublicId(
+            "account",
+            input.rootAccountPublicId,
+            "rootAccountPublicId",
+        );
         const scope = input.subaccounts ? "subaccounts:" : "";
-        const channel = `private:auth:address-books:${scope}${formatRestAccountId(input.rootAccountPublicId)}:proto`;
+        const channel = `private:auth:address-books:${scope}${rootAccountId}:proto`;
 
         return this.#realtime.connectProtoChannel({
             channel,

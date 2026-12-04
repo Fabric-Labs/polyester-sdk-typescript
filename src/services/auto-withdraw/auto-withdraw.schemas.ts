@@ -14,12 +14,12 @@ import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import {
     BigIntStringSchema,
     OptionalTimestampMsSchema,
-    PublicIdOrEmptySchema,
+    publicIdOrEmptySchema,
     TimestampMsSchema,
     U128Schema,
 } from "../../shared/schemas.js";
 import { PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatNullablePublicId } from "../../utils/public-id.js";
 import type { DecodedEnum } from "../../utils/types.js";
 import { fromU128, toU128 } from "../../utils/u128.js";
 import { PositiveUint32InputSchema } from "../shared.js";
@@ -330,7 +330,7 @@ export type AutoWithdrawPause = v.InferOutput<typeof AutoWithdrawPauseSchema>;
 
 export const AutoWithdrawRuleSchema = v.pipe(
     v.object({
-        subaccountId: v.optional(PublicIdOrEmptySchema, 0n),
+        subaccountId: v.optional(publicIdOrEmptySchema("account"), 0n),
         version: v.number(),
         enabled: v.boolean(),
         schedule: v.optional(AutoWithdrawScheduleSchema),
@@ -338,7 +338,7 @@ export const AutoWithdrawRuleSchema = v.pipe(
         createdAt: TimestampMsSchema,
         pause: v.optional(AutoWithdrawPauseSchema),
         minUsdValueE18: v.optional(U128Schema),
-        createdByAccountId: v.optional(PublicIdOrEmptySchema, 0n),
+        createdByAccountId: v.optional(publicIdOrEmptySchema("account"), 0n),
         payoutAssetId: v.optional(v.number(), 0),
         conversionTwapDurationMs: v.optional(v.bigint(), 0n),
     }),
@@ -445,7 +445,7 @@ const AutoWithdrawConversionSchema = v.pipe(
     v.transform((c) => ({
         sourceAssetId: c.sourceAssetId,
         amount: e18ToDecimal(c.amountE18),
-        swapId: c.swapId === 0n ? null : formatId(c.swapId),
+        swapId: formatNullablePublicId("swap", c.swapId),
         execution: c.execution ?? null,
         status: c.status === 0 ? null : enumLabel(SwapStatusCodec.protoToOutput, c.status),
         reason: c.reason === 0 ? null : enumLabel(SwapReasonCodec.protoToOutput, c.reason),

@@ -7,7 +7,7 @@ import type { EnrichedPairConfig } from "../../catalogs/index.js";
 import { createCatalogSdkScales } from "../../shared/decimal-surface.js";
 import { PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
 import { createTestCatalog } from "../../testing/catalog.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import {
     BatchCancelOrdersInputSchema,
     BatchCancelOrdersResultSchema,
@@ -75,7 +75,7 @@ describe("CancelAllAfter schemas", () => {
     it.each([0, 10, 120])("accepts timeoutSec %s", (timeoutSec) => {
         expect(
             v.parse(CancelAllAfterInputSchema, {
-                account: { subaccountId: formatId(11n) },
+                account: { subaccountId: formatPublicId("account", 11n) },
                 timeoutSec,
                 symbolId: 1,
                 side: "sell",
@@ -153,12 +153,12 @@ describe("CancelAllAfter schemas", () => {
             }).effectiveScope;
 
         expect(scope(7, ProtoWrite.Side.SELL)).toEqual({
-            accountId: formatId(42n),
+            accountId: formatPublicId("account", 42n),
             symbolId: 7,
             side: "sell",
         });
         expect(scope(0, ProtoWrite.Side.SIDE_UNSPECIFIED)).toEqual({
-            accountId: formatId(42n),
+            accountId: formatPublicId("account", 42n),
             symbolId: undefined,
             side: undefined,
         });
@@ -168,7 +168,7 @@ describe("CancelAllAfter schemas", () => {
 describe("batch create schemas", () => {
     it("reuses the single-order decimal contract for every item", () => {
         const input = v.parse(createBatchCreateOrdersInputSchema(testScales()), {
-            account: { subaccountId: formatId(11n) },
+            account: { subaccountId: formatPublicId("account", 11n) },
             requestId: "batch-create-1",
             items: [limitOrder("order-a"), limitOrder("order-b")],
         });
@@ -380,8 +380,8 @@ describe("batch create schemas", () => {
                 {
                     status: "accepted",
                     clientOrderId: "order-a",
-                    orderId: formatId(11n),
-                    takeProfitTriggerId: formatId(12n),
+                    orderId: formatPublicId("order", 11n),
+                    takeProfitTriggerId: formatPublicId("trigger", 12n),
                     stopLossTriggerId: undefined,
                     trailingStopTriggerId: undefined,
                     resolvedBaseQty: "0.5",
@@ -440,12 +440,12 @@ describe("batch create schemas", () => {
 describe("batch replace schemas", () => {
     it("encodes same-symbol replacement targets and decimal patches", () => {
         const input = v.parse(createBatchReplaceOrdersInputSchema(testScales()), {
-            account: { subaccountId: formatId(11n) },
+            account: { subaccountId: formatPublicId("account", 11n) },
             symbolId: 1,
             requestId: "batch-replace-1",
             items: [
                 {
-                    orderId: formatId(11n),
+                    orderId: formatPublicId("order", 11n),
                     newPrice: "101.5",
                     newQty: "0.25",
                 },
@@ -480,14 +480,14 @@ describe("batch replace schemas", () => {
     it("enforces the symbol, target, patch, uniqueness, and 1–50 item contract", () => {
         const schema = createBatchReplaceOrdersInputSchema(testScales());
         const item = {
-            orderId: formatId(11n),
+            orderId: formatPublicId("order", 11n),
             newQty: "0.25",
         };
 
         expect(
             v.parse(schema, {
                 symbolId: PROTOBUF_UINT32_MAX,
-                items: [{ orderId: formatId(11n), newPrice: "1" }],
+                items: [{ orderId: formatPublicId("order", 11n), newPrice: "1" }],
             }).symbolId,
         ).toBe(PROTOBUF_UINT32_MAX);
         expect(() =>
@@ -495,14 +495,14 @@ describe("batch replace schemas", () => {
         ).toThrow();
         expect(() => v.parse(schema, { symbolId: 1, items: [] })).toThrow();
         expect(() =>
-            v.parse(schema, { symbolId: 1, items: [{ orderId: formatId(11n) }] }),
+            v.parse(schema, { symbolId: 1, items: [{ orderId: formatPublicId("order", 11n) }] }),
         ).toThrow();
         expect(() =>
             v.parse(schema, {
                 symbolId: 1,
                 items: [
                     {
-                        orderId: formatId(11n),
+                        orderId: formatPublicId("order", 11n),
                         clientOrderId: "order-a",
                         newQty: "0.25",
                     },
@@ -534,8 +534,8 @@ describe("batch replace schemas", () => {
         const input = v.parse(schema, {
             symbolId: 1,
             items: [
-                { orderId: formatId(11n), newPrice: "49999", clearRisk: true },
-                { orderId: formatId(12n), newQty: "0.25", clearRisk: true },
+                { orderId: formatPublicId("order", 11n), newPrice: "49999", clearRisk: true },
+                { orderId: formatPublicId("order", 12n), newQty: "0.25", clearRisk: true },
             ],
         });
 
@@ -546,7 +546,7 @@ describe("batch replace schemas", () => {
         expect(() =>
             v.parse(schema, {
                 symbolId: 1,
-                items: [{ orderId: formatId(11n), newPrice: "1", clearRisk: false }],
+                items: [{ orderId: formatPublicId("order", 11n), newPrice: "1", clearRisk: false }],
             }),
         ).not.toThrow();
     });
@@ -595,14 +595,14 @@ describe("batch replace schemas", () => {
         };
 
         expect(v.parse(BatchReplaceOrdersResultSchema, response)).toEqual({
-            batchRequestId: formatId(21n),
+            batchRequestId: formatPublicId("batchRequest", 21n),
             status: "partially_admitted",
             results: [
                 {
                     itemIndex: 0,
                     status: "admitted",
-                    oldOrderId: formatId(11n),
-                    replacementOrderId: formatId(12n),
+                    oldOrderId: formatPublicId("order", 11n),
+                    replacementOrderId: formatPublicId("order", 12n),
                     actionTaken: "replaced",
                     clientOrderId: "order-a-v2",
                     code: undefined,
@@ -610,7 +610,7 @@ describe("batch replace schemas", () => {
                 {
                     itemIndex: 1,
                     status: "rejected",
-                    oldOrderId: formatId(13n),
+                    oldOrderId: formatPublicId("order", 13n),
                     replacementOrderId: undefined,
                     actionTaken: "unspecified",
                     clientOrderId: "order-b",
@@ -699,7 +699,7 @@ describe("batch replace schemas", () => {
                 updatedTsNs: 4_000_000n,
             });
             const expectedItem = {
-                oldOrderId: formatId(11n),
+                oldOrderId: formatPublicId("order", 11n),
                 replacementOrderId: undefined,
                 actionTaken: expected,
             };
@@ -715,8 +715,8 @@ describe("batch replace schemas", () => {
     it("normalizes durable status reads and validates their batch identity", () => {
         expect(
             v.parse(GetBatchReplaceStatusInputSchema, {
-                account: { subaccountId: formatId(11n) },
-                batchRequestId: formatId(21n),
+                account: { subaccountId: formatPublicId("account", 11n) },
+                batchRequestId: formatPublicId("batchRequest", 21n),
             }),
         ).toEqual({ subaccountId: 11n, batchRequestId: 21n });
         expect(() => v.parse(GetBatchReplaceStatusInputSchema, { batchRequestId: "0" })).toThrow();
@@ -743,14 +743,14 @@ describe("batch replace schemas", () => {
         };
 
         expect(v.parse(GetBatchReplaceStatusResultSchema, response)).toEqual({
-            batchRequestId: formatId(21n),
+            batchRequestId: formatPublicId("batchRequest", 21n),
             admissionStatus: "admitted",
             items: [
                 {
                     itemIndex: 0,
                     phase: "working",
-                    oldOrderId: formatId(11n),
-                    replacementOrderId: formatId(12n),
+                    oldOrderId: formatPublicId("order", 11n),
+                    replacementOrderId: formatPublicId("order", 12n),
                     actionTaken: "replaced",
                     orderStatus: "working",
                     code: undefined,
@@ -779,7 +779,10 @@ describe("batch cancel schemas", () => {
         expect(
             v.parse(BatchCancelOrdersInputSchema, {
                 requestId: "batch-cancel-1",
-                items: [{ orderId: formatId(11n), symbolId: 1 }, { clientOrderId: "order-b" }],
+                items: [
+                    { orderId: formatPublicId("order", 11n), symbolId: 1 },
+                    { clientOrderId: "order-b" },
+                ],
             }),
         ).toMatchObject({
             requestId: "batch-cancel-1",
@@ -788,7 +791,7 @@ describe("batch cancel schemas", () => {
 
         expect(() =>
             v.parse(BatchCancelOrdersInputSchema, {
-                items: [{ orderId: formatId(11n), clientOrderId: "order-a" }],
+                items: [{ orderId: formatPublicId("order", 11n), clientOrderId: "order-a" }],
             }),
         ).toThrow();
         expect(() =>
@@ -817,12 +820,14 @@ describe("batch cancel schemas", () => {
     it("enforces the uint32 ceiling on each optional symbol ID", () => {
         expect(
             v.parse(BatchCancelOrdersInputSchema, {
-                items: [{ orderId: formatId(11n), symbolId: PROTOBUF_UINT32_MAX }],
+                items: [{ orderId: formatPublicId("order", 11n), symbolId: PROTOBUF_UINT32_MAX }],
             }).items[0]?.symbolId,
         ).toBe(PROTOBUF_UINT32_MAX);
         expect(() =>
             v.parse(BatchCancelOrdersInputSchema, {
-                items: [{ orderId: formatId(11n), symbolId: PROTOBUF_UINT32_MAX + 1 }],
+                items: [
+                    { orderId: formatPublicId("order", 11n), symbolId: PROTOBUF_UINT32_MAX + 1 },
+                ],
             }),
         ).toThrow();
     });
@@ -856,7 +861,7 @@ describe("batch cancel schemas", () => {
             results: [
                 {
                     status: "accepted",
-                    orderId: formatId(11n),
+                    orderId: formatPublicId("order", 11n),
                     clientOrderId: "",
                     code: "",
                 },

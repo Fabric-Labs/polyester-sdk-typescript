@@ -4,8 +4,7 @@ import { createClient, type Client } from "@connectrpc/connect";
 import * as v from "valibot";
 import { parse } from "../../shared/validation.js";
 import { type ApiKey, ApiKeySchema } from "../api-keys/index.js";
-import { formatId } from "../../utils/base58-id.js";
-import { formatRestAccountId } from "../../shared/rest-account-id.js";
+import { formatPublicId, requireCanonicalPublicId } from "../../utils/public-id.js";
 import {
     toConnectCallOptions,
     type PolyesterMutationOptions,
@@ -129,7 +128,7 @@ export class SubaccountsService {
         }
     > {
         const validatedInput = parse(GetSubaccountInputSchema, input);
-        const subaccountId = formatId(validatedInput.subaccountId);
+        const subaccountId = formatPublicId("account", validatedInput.subaccountId);
         const includeBalances = validatedInput.includeBalances === true;
         const res = await this.#viewClient.getSubaccount(
             {
@@ -369,8 +368,9 @@ export class SubaccountsService {
      * Subscribes to private updates of the subaccounts an account owns, or with `delegated` of those it holds a delegated role on, and emits normalized subaccount records. A record with `removed: true` means the caller lost access to that subaccount; remove it locally. Losing access also ends the caller's subscriptions to that subaccount's channels.
      */
     subscribe(input: SubscribeSubaccountsInput) {
+        const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
         const scope = input.delegated ? "delegated:" : "";
-        const channel = `private:auth:subaccounts:${scope}${formatRestAccountId(input.accountId)}:proto`;
+        const channel = `private:auth:subaccounts:${scope}${accountId}:proto`;
 
         return this.#realtime.connectProtoChannel({
             channel,
@@ -389,7 +389,8 @@ export class SubaccountsService {
      * Subscribes to private API key updates for an account through the subaccount realtime channel helper.
      */
     subscribeApiKeys(input: SubscribeApiKeysInput) {
-        const channel = `private:auth:api-keys:${formatRestAccountId(input.accountId)}:proto`;
+        const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
+        const channel = `private:auth:api-keys:${accountId}:proto`;
 
         return this.#realtime.connectProtoChannel({
             channel,

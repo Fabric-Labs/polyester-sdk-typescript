@@ -8,8 +8,8 @@ import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import {
     BigIntStringSchema,
     OptionalTimestampMsSchema,
-    PublicIdSchema,
-    idInputSchema,
+    publicIdInputSchema,
+    publicIdSchema,
     positiveBigintStringInputSchema,
 } from "../../shared/schemas.js";
 import { PROTOBUF_UINT64_MAX } from "../../shared/wire-bounds.js";
@@ -28,7 +28,7 @@ import {
     type PriceAlertDirection,
 } from "./price-alerts.codecs.js";
 
-const AlertIdInputSchema = idInputSchema("alertId");
+const AlertIdInputSchema = publicIdInputSchema("priceAlert", "alertId");
 
 /** Decimal alert price; sent as int64 ticks at the protocol price scale (1e9). */
 function priceInputSchema(field: string) {
@@ -149,7 +149,7 @@ const PriceSchema = v.pipe(
 /** A price alert of the caller's root account. Prices are decimal strings. */
 export const PriceAlertSchema = v.pipe(
     v.object({
-        alertId: PublicIdSchema,
+        alertId: publicIdSchema("priceAlert"),
         symbolId: v.number(),
         direction: enumLabelSchema(PriceAlertDirectionCodec.protoToOutput),
         priceSource: enumLabelSchema(PriceAlertPriceSourceCodec.protoToOutput),

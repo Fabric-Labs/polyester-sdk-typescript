@@ -7,7 +7,7 @@ import { removeUndefined } from "../../utils/remove-undefined.js";
 import { type SubaccountResolver, resolveAccountScopedInput } from "../subaccount-resolver.js";
 import type { PolyesterRealtime } from "../../realtime/types.js";
 import { deliverBatch } from "../../shared/subscription-errors.js";
-import { formatRestAccountId } from "../../shared/rest-account-id.js";
+import { requireCanonicalPublicId } from "../../utils/public-id.js";
 import { connectReadyGatedProtoChannel } from "../../realtime/ready-gated-subscription.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
 import { readyCallOptions, type PolyesterRequestOptions } from "../../shared/request-options.js";
@@ -73,12 +73,13 @@ export class TradesService {
     }
 
     /**
-     * Subscribes to private user trade updates on `private:spot:trades:acc_{accountId}:proto` (accepts bare or `acc_`-prefixed `accountId`) and emits parsed fills.
+     * Subscribes to private user trade updates on `private:spot:trades:{accountId}:proto` (`acc_`-prefixed `accountId`) and emits parsed fills.
      * Each publication batches fills, emitted one at a time; `(matchId, orderId)` identifies a
      * fill, and a repeated identity replaces the earlier copy.
      */
     subscribe(input: SubscribeTradesInput): () => void {
-        const channel = `private:spot:trades:${formatRestAccountId(input.accountId)}:proto`;
+        const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
+        const channel = `private:spot:trades:${accountId}:proto`;
         const scales = this.#scales;
         let open = true;
         const queue = createCatalogRefreshQueue(scales, channel, input.onError, () => open);

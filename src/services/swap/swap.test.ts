@@ -19,7 +19,7 @@ import {
     rejectingUnaryTransport,
     unaryTransport,
 } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { toU128 } from "../../utils/u128.js";
 import type { SubaccountResolver } from "../subaccount-resolver.js";
 import { SwapExecutionSchema } from "./swap.schemas.js";
@@ -32,7 +32,9 @@ import {
 } from "./index.js";
 
 const E18 = 10n ** 18n;
-const activeSubaccount: SubaccountResolver = { getDefaultSubaccountId: () => formatId(11n) };
+const activeSubaccount: SubaccountResolver = {
+    getDefaultSubaccountId: () => formatPublicId("account", 11n),
+};
 
 const terms = { sourceAssetId: 1, destinationAssetId: 2, amount: "0.5" };
 const createInput = {
@@ -127,7 +129,7 @@ describe("SwapService", () => {
             maxSlippageBps: 50,
         });
         expect(quote).toEqual({
-            subaccountId: formatId(11n),
+            subaccountId: formatPublicId("account", 11n),
             sourceAssetId: 1,
             destinationAssetId: 2,
             amount: "0.5",
@@ -249,12 +251,12 @@ describe("SwapService", () => {
         });
         const service = new SwapService({ authApi: transport.transport });
 
-        await expect(service.get({ swapId: formatId(77n) })).resolves.toMatchObject({
+        await expect(service.get({ swapId: formatPublicId("swap", 77n) })).resolves.toMatchObject({
             reason: "intermediate_below_minimum",
             execution: { type: "twap", durationMs: 120_000, sliceIntervalMs: 60_000 },
             intermediateAssetId: 3,
             intermediateRemainder: "0.01",
-            orders: [{ orderId: formatId(5n), leg: 1, slice: 1 }],
+            orders: [{ orderId: formatPublicId("order", 5n), leg: 1, slice: 1 }],
             progress: {
                 completedSlices: 1,
                 totalSlices: 2,
@@ -323,7 +325,7 @@ describe("SwapService", () => {
             selector: { case: "idempotencyKey", value: "swap-1" },
         });
         expect(swap).toEqual({
-            swapId: formatId(77n),
+            swapId: formatPublicId("swap", 77n),
             idempotencyKey: "swap-1",
             subaccountId: null,
             sourceAssetId: 1,
@@ -399,11 +401,11 @@ describe("SwapService", () => {
             authApi: createErrorMappingTransport(transport.transport),
         });
 
-        const first = service.cancel({ swapId: formatId(77n) });
+        const first = service.cancel({ swapId: formatPublicId("swap", 77n) });
         await expect(first).rejects.toBeInstanceOf(TimeoutError);
         await expect(first).rejects.toMatchObject({ retryable: true });
 
-        const swap = await service.cancel({ swapId: formatId(77n) });
+        const swap = await service.cancel({ swapId: formatPublicId("swap", 77n) });
         expect(transport.lastCall()?.method.localName).toBe("cancelSwap");
         expect(transport.lastCall()?.message).toEqual({ swapId: 77n });
         expect(swap).toMatchObject({
@@ -428,7 +430,9 @@ describe("SwapService", () => {
         });
         const service = new SwapService({ authApi: transport.transport });
 
-        await expect(service.cancel({ swapId: formatId(77n) })).resolves.toMatchObject({
+        await expect(
+            service.cancel({ swapId: formatPublicId("swap", 77n) }),
+        ).resolves.toMatchObject({
             status: "canceling",
             reason: null,
             isTerminal: false,
@@ -453,7 +457,7 @@ describe("SwapService", () => {
             pageToken: "cursor-1",
         });
         expect(page).toMatchObject({
-            swaps: [{ swapId: formatId(77n), cancelRequestedAt: null }],
+            swaps: [{ swapId: formatPublicId("swap", 77n), cancelRequestedAt: null }],
             nextPageToken: "next-cursor",
         });
 
@@ -493,7 +497,7 @@ describe("SwapService", () => {
         await expect(first).rejects.toBeInstanceOf(TimeoutError);
         await expect(first).rejects.toMatchObject({ retryable: true });
         await expect(service.create(createInput)).resolves.toMatchObject({
-            swapId: formatId(77n),
+            swapId: formatPublicId("swap", 77n),
         });
         expect(transport.calls[1]?.message).toEqual(transport.calls[0]?.message);
     });
@@ -527,7 +531,7 @@ describe("SwapService", () => {
             Code.AlreadyExists,
             { code: Proto.ErrorCode.IDEMPOTENCY_CONFLICT, swapId: 77n },
             AlreadyExistsError,
-            { service: "swap", code: "IDEMPOTENCY_CONFLICT", swapId: formatId(77n) },
+            { service: "swap", code: "IDEMPOTENCY_CONFLICT", swapId: formatPublicId("swap", 77n) },
         ],
         [
             Code.InvalidArgument,
@@ -549,7 +553,7 @@ describe("SwapService", () => {
             Code.FailedPrecondition,
             { code: Proto.ErrorCode.SWAP_ALREADY_FINAL, swapId: 77n },
             PreconditionFailedError,
-            { service: "swap", code: "SWAP_ALREADY_FINAL", swapId: formatId(77n) },
+            { service: "swap", code: "SWAP_ALREADY_FINAL", swapId: formatPublicId("swap", 77n) },
         ],
         [
             Code.FailedPrecondition,
@@ -602,7 +606,7 @@ describe("SwapService", () => {
             swap: rawSwap({ ordersTruncated: true, version: 12n }),
         });
         const service = new SwapService({ authApi: transport.transport });
-        const swap = await service.get({ swapId: formatId(77n) });
+        const swap = await service.get({ swapId: formatPublicId("swap", 77n) });
         expect(swap.ordersTruncated).toBe(true);
         expect(swap.version).toBe("12");
         expect(() => JSON.stringify(swap)).not.toThrow();
@@ -610,7 +614,9 @@ describe("SwapService", () => {
         expect(isSwapNewer({ swapId: swap.swapId, version: "100" }, swap)).toBe(true);
         expect(isSwapNewer({ swapId: swap.swapId, version: "12" }, swap)).toBe(false);
         expect(isSwapNewer({ swapId: swap.swapId, version: "9" }, swap)).toBe(false);
-        expect(isSwapNewer({ swapId: formatId(78n), version: "99" }, swap)).toBe(false);
+        expect(isSwapNewer({ swapId: formatPublicId("swap", 78n), version: "99" }, swap)).toBe(
+            false,
+        );
     });
 
     it("lists a swap's orders newest first with pagination and validates limits", async () => {
@@ -633,7 +639,7 @@ describe("SwapService", () => {
         });
         const service = new SwapService({ authApi: transport.transport });
         const page = await service.listOrders({
-            swapId: formatId(77n),
+            swapId: formatPublicId("swap", 77n),
             limit: 200,
             pageToken: " tok ",
         });
@@ -647,7 +653,7 @@ describe("SwapService", () => {
         expect(page).toEqual({
             orders: [
                 {
-                    orderId: formatId(91n),
+                    orderId: formatPublicId("order", 91n),
                     symbolId: 9,
                     side: "sell",
                     leg: 0,
@@ -662,14 +668,14 @@ describe("SwapService", () => {
             nextPageToken: "older-page",
         });
 
-        await service.listOrders({ swapId: formatId(77n), limit: 0 });
+        await service.listOrders({ swapId: formatPublicId("swap", 77n), limit: 0 });
         expect(transport.lastCall()?.message).toEqual({ swapId: 77n, limit: 0 });
 
         await expect(
-            service.listOrders({ swapId: formatId(77n), limit: 201 }),
+            service.listOrders({ swapId: formatPublicId("swap", 77n), limit: 201 }),
         ).rejects.toBeInstanceOf(ValidationError);
         await expect(
-            service.listOrders({ swapId: formatId(77n), limit: -1 }),
+            service.listOrders({ swapId: formatPublicId("swap", 77n), limit: -1 }),
         ).rejects.toBeInstanceOf(ValidationError);
         await expect(service.listOrders({ swapId: "" })).rejects.toBeInstanceOf(ValidationError);
         expect(transport.calls).toHaveLength(2);
@@ -729,7 +735,9 @@ describe("SwapService", () => {
             swap: rawSwap({ purpose: SwapPurpose.EMERGENCY_FUND_DISPOSAL }),
         });
         const disposalService = new SwapService({ authApi: disposalTransport.transport });
-        await expect(disposalService.get({ swapId: formatId(77n) })).resolves.toMatchObject({
+        await expect(
+            disposalService.get({ swapId: formatPublicId("swap", 77n) }),
+        ).resolves.toMatchObject({
             purpose: "emergency_fund_disposal",
         });
     });
@@ -746,7 +754,7 @@ describe("SwapService", () => {
         const onReady = vi.fn();
         const onOpen = vi.fn();
         const onClose = vi.fn();
-        const accountId = formatId(42n);
+        const accountId = formatPublicId("account", 42n);
 
         const stop = service.subscribe({
             accountId: ` ${accountId} `,
@@ -769,7 +777,7 @@ describe("SwapService", () => {
         params?.onEvent({ type: "snapshot", swaps: [initial] });
         expect(onSnapshot).toHaveBeenCalledWith([
             expect.objectContaining({
-                swapId: formatId(77n),
+                swapId: formatPublicId("swap", 77n),
                 version: "2",
                 purpose: "user",
             }),
@@ -802,13 +810,13 @@ describe("SwapService", () => {
         expect(onEvent).toHaveBeenCalledTimes(1);
         expect(onEvent).toHaveBeenCalledWith(
             expect.objectContaining({
-                swapId: formatId(77n),
+                swapId: formatPublicId("swap", 77n),
                 version: "5",
                 status: "completed",
                 isTerminal: true,
             }),
         );
-        expect(onRemoved).toHaveBeenCalledWith([formatId(88n)]);
+        expect(onRemoved).toHaveBeenCalledWith([formatPublicId("swap", 88n)]);
 
         params?.onDisconnected?.();
         expect(onClose).toHaveBeenCalledOnce();
@@ -819,9 +827,9 @@ describe("SwapService", () => {
     it("requires a realtime client and valid base58 accountId for subscribe", () => {
         const transport = unaryTransport({});
         const noRt = new SwapService({ authApi: transport.transport });
-        expect(() => noRt.subscribe({ accountId: formatId(1n), onEvent: vi.fn() })).toThrow(
-            ConfigurationError,
-        );
+        expect(() =>
+            noRt.subscribe({ accountId: formatPublicId("account", 1n), onEvent: vi.fn() }),
+        ).toThrow(ConfigurationError);
 
         const rt = realtimeClientStub();
         const service = new SwapService({ authApi: transport.transport }, undefined, rt.realtime);

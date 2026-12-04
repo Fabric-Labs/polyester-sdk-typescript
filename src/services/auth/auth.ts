@@ -6,9 +6,9 @@ import { ProfileService } from "./profile/profile.js";
 import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import { AccountScopeType } from "../../gen/auth/v1/account_scope_pb.js";
 import {
-    OptionalPublicIdSchema,
+    optionalPublicIdSchema,
     OptionalTimestampMsSchema,
-    PublicIdSchema,
+    publicIdSchema,
     TimestampSchema,
 } from "../../shared/schemas.js";
 import {
@@ -61,7 +61,7 @@ const API_KEY_SCOPE_LABELS = {
 } as const;
 
 const MeSchema = v.object({
-    accountId: PublicIdSchema,
+    accountId: publicIdSchema("account"),
     apiKeyId: v.optional(v.string()),
     username: v.string(),
     /** Root smart-account EVM address (lowercase 0x hex); empty when not set, which a new account can briefly be. */
@@ -70,7 +70,7 @@ const MeSchema = v.object({
     /** Scope of the API key that signed the request: `root`, `subaccount`, or `unspecified` for a session. */
     apiKeyScope: v.optional(enumLabelSchema(API_KEY_SCOPE_LABELS), 0),
     /** Sub-account a `subaccount` key is bound to; its private channels and account reads name this ID. */
-    subaccountId: OptionalPublicIdSchema,
+    subaccountId: optionalPublicIdSchema("account"),
 });
 
 export type Me = v.InferOutput<typeof MeSchema>;
@@ -78,7 +78,7 @@ export type Me = v.InferOutput<typeof MeSchema>;
 const LoginWithWalletResponseSchema = v.object({
     accessToken: v.string(),
     expiresAt: v.optional(TimestampSchema),
-    accountId: PublicIdSchema,
+    accountId: publicIdSchema("account"),
     username: v.string(),
     session: v.optional(MfaSessionInfoSchema),
 });

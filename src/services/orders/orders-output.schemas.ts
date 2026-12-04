@@ -4,9 +4,13 @@ import * as v from "valibot";
 import { tsNsToMs, tsObjToMs } from "../../utils/time.js";
 import type * as ProtoRead from "../../gen/orders/v1/orders_read_pb.js";
 import { parse } from "../../shared/validation.js";
-import { formatId } from "../../utils/base58-id.js";
 import {
-    OptionalPublicIdSchema,
+    formatDecimalPublicId,
+    formatPublicId,
+    formatPublicIdOrEmpty,
+} from "../../utils/public-id.js";
+import {
+    optionalPublicIdSchema,
     OptionalTimestampMsSchema,
     U128Schema,
 } from "../../shared/schemas.js";
@@ -37,8 +41,8 @@ const OrderStatusOutputSchema = enumLabelSchema(OrderStatusCodec.protoToOutput);
 const ReadOrderOriginSchema = v.object({
     scope: enumLabelSchema(OrderOriginScopeCodec.protoToOutput),
     triggerType: enumLabelSchema(OrderTriggerTypeCodec.protoToOutput),
-    triggerId: OptionalPublicIdSchema,
-    parentOrderId: OptionalPublicIdSchema,
+    triggerId: optionalPublicIdSchema("trigger"),
+    parentOrderId: optionalPublicIdSchema("order"),
     childSeq: v.number(),
 });
 
@@ -115,7 +119,7 @@ function toOrder(
         o.marketMaxSlippageBps,
     );
     return {
-        orderId: formatId(o.orderId),
+        orderId: formatPublicIdOrEmpty("order", o.orderId),
         ...(n.lineage === undefined ? {} : { lineage: n.lineage }),
         symbolId: o.symbolId,
         clientOrderId: o.clientOrderId,
@@ -173,7 +177,9 @@ function toOrder(
         ...(n.origin ? { origin: n.origin } : {}),
         ...(marketClientRefPrice ? { marketClientRefPrice } : {}),
         ...(marketMaxSlippage ? { marketMaxSlippage } : {}),
-        ...(o.batchRequestId > 0n ? { batchRequestId: formatId(o.batchRequestId) } : {}),
+        ...(o.batchRequestId > 0n
+            ? { batchRequestId: formatPublicId("batchRequest", o.batchRequestId) }
+            : {}),
         ...(o.submittedMaxQuoteDebitScaled === undefined
             ? {}
             : {
@@ -242,7 +248,7 @@ export function createOrderTransferSchema() {
             tsNs: v.bigint(),
         }),
         v.transform((tr) => ({
-            txId: tr.txId,
+            txId: formatDecimalPublicId("transfer", tr.txId),
             matchId: tr.matchId,
             symbolId: tr.symbolId,
             assetId: tr.assetId,

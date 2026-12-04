@@ -12,7 +12,7 @@ import {
     ValidationError,
 } from "../../shared/errors.js";
 import { rejectingUnaryTransport, unaryTransport } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import type { SubaccountResolver } from "../subaccount-resolver.js";
 import { DustConversionService } from "./dust-conversion.js";
 
@@ -34,7 +34,7 @@ const unpricedBalance = {
 
 function rawConversion(overrides: Record<string, unknown> = {}) {
     return {
-        conversionId: "conv-1",
+        conversionId: "77001",
         quoteId: "quote-1",
         state: Proto.DustConversionState.PROCESSING,
         refusalCode: ErrorCode.UNSPECIFIED,
@@ -57,7 +57,9 @@ function serviceWith(response: Record<string, unknown>, resolver?: SubaccountRes
     };
 }
 
-const activeSubaccount: SubaccountResolver = { getDefaultSubaccountId: () => formatId(11n) };
+const activeSubaccount: SubaccountResolver = {
+    getDefaultSubaccountId: () => formatPublicId("account", 11n),
+};
 
 describe("DustConversionService", () => {
     it("lists balances for the active subaccount with exact decimal amounts", async () => {
@@ -159,7 +161,7 @@ describe("DustConversionService", () => {
         const { transport, service } = serviceWith({ conversion: rawConversion() });
 
         const conversion = await service.create({
-            account: { subaccountId: formatId(12n) },
+            account: { subaccountId: formatPublicId("account", 12n) },
             quoteId: " quote-1 ",
             idempotencyKey: " dust-1 ",
         });
@@ -171,7 +173,7 @@ describe("DustConversionService", () => {
             idempotencyKey: " dust-1 ",
         });
         expect(conversion).toEqual({
-            conversionId: "conv-1",
+            conversionId: formatPublicId("dustConversion", 77001n),
             quoteId: "quote-1",
             state: "processing",
             refusalCode: null,
@@ -194,9 +196,11 @@ describe("DustConversionService", () => {
             }),
         });
 
-        const conversion = await service.get({ conversionId: "conv-1" });
+        const conversion = await service.get({
+            conversionId: formatPublicId("dustConversion", 77001n),
+        });
 
-        expect(transport.lastCall()?.message).toEqual({ conversionId: "conv-1" });
+        expect(transport.lastCall()?.message).toEqual({ conversionId: "77001" });
         expect(conversion).toMatchObject({ state: "refused", refusalCode: "DUST_BALANCE_CHANGED" });
     });
 
@@ -252,12 +256,26 @@ describe("DustConversionService", () => {
         ],
         ["a blank conversion ID", (s: DustConversionService) => s.get({ conversionId: "" })],
         [
+            "a bare decimal conversion ID",
+            (s: DustConversionService) => s.get({ conversionId: "77001" }),
+        ],
+        [
+            "a wrong-kind conversion ID",
+            (s: DustConversionService) =>
+                s.get({ conversionId: formatPublicId("transfer", 77001n) }),
+        ],
+        [
             "an unknown key",
-            (s: DustConversionService) => s.get({ conversionId: "c", extra: 1 } as never),
+            (s: DustConversionService) =>
+                s.get({ conversionId: formatPublicId("dustConversion", 1n), extra: 1 } as never),
         ],
         [
             "a legacy subaccountId",
-            (s: DustConversionService) => s.get({ conversionId: "c", subaccountId: "x" } as never),
+            (s: DustConversionService) =>
+                s.get({
+                    conversionId: formatPublicId("dustConversion", 1n),
+                    subaccountId: "x",
+                } as never),
         ],
     ])("rejects %s before sending", async (_name, call) => {
         const { transport, service } = serviceWith({ conversion: rawConversion() });
@@ -266,12 +284,13 @@ describe("DustConversionService", () => {
     });
 
     it("rejects malformed responses", async () => {
-        await expect(
-            serviceWith({}).service.get({ conversionId: "conv-1" }),
-        ).rejects.toBeInstanceOf(ValidationError);
+        const conversionId = formatPublicId("dustConversion", 77001n);
+        await expect(serviceWith({}).service.get({ conversionId })).rejects.toBeInstanceOf(
+            ValidationError,
+        );
         await expect(
             serviceWith({ conversion: rawConversion({ conversionId: "" }) }).service.get({
-                conversionId: "conv-1",
+                conversionId,
             }),
         ).rejects.toBeInstanceOf(ValidationError);
         await expect(

@@ -12,7 +12,7 @@ import {
     PROTOBUF_INT64_MAX,
     PROTOBUF_UINT32_MAX,
 } from "../../shared/wire-bounds.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { toU128 } from "../../utils/u128.js";
 import { parse } from "../../shared/validation.js";
 import { ValidationError } from "../../shared/errors.js";
@@ -163,7 +163,7 @@ describe("ListTriggerEventsInputSchema", () => {
         >();
         expect(
             v.safeParse(ListTriggerEventsInputSchema, {
-                triggerId: formatId(11n),
+                triggerId: formatPublicId("trigger", 11n),
                 eventType: "unspecified",
             }).success,
         ).toBe(false);
@@ -172,7 +172,7 @@ describe("ListTriggerEventsInputSchema", () => {
     it("normalizes page tokens and maps event filters to protobuf values", () => {
         expect(
             v.parse(ListTriggerEventsInputSchema, {
-                triggerId: formatId(11n),
+                triggerId: formatPublicId("trigger", 11n),
                 eventType: "fired",
                 pageToken: " cursor-1 ",
             }),
@@ -181,20 +181,22 @@ describe("ListTriggerEventsInputSchema", () => {
             eventType: Proto.TriggerEventType.EVENT_FIRED,
             pageToken: "cursor-1",
         });
-        expect(v.parse(ListTriggerEventsInputSchema, { triggerId: formatId(11n) })).toMatchObject({
+        expect(
+            v.parse(ListTriggerEventsInputSchema, { triggerId: formatPublicId("trigger", 11n) }),
+        ).toMatchObject({
             triggerId: 11n,
             eventType: undefined,
             pageToken: "",
         });
         expect(
             v.parse(ListTriggerEventsInputSchema, {
-                triggerId: formatId(11n),
+                triggerId: formatPublicId("trigger", 11n),
                 eventType: "failed",
             }),
         ).toMatchObject({ eventType: Proto.TriggerEventType.EVENT_FAILED });
         expect(
             v.parse(ListTriggerEventsInputSchema, {
-                triggerId: formatId(11n),
+                triggerId: formatPublicId("trigger", 11n),
                 eventType: "armed",
             }),
         ).toMatchObject({ eventType: Proto.TriggerEventType.EVENT_ARMED });
@@ -949,9 +951,9 @@ describe("ModifyTriggerInputSchema", () => {
     it("requires at least one patch field", () => {
         const schema = createModifyTriggerInputSchema(testScales());
 
-        expect(() => v.parse(schema, { triggerId: formatId(11n), symbolId: 1 })).toThrow(
-            "At least one patch field is required",
-        );
+        expect(() =>
+            v.parse(schema, { triggerId: formatPublicId("trigger", 11n), symbolId: 1 }),
+        ).toThrow("At least one patch field is required");
     });
 
     it("converts decimal patch fields", () => {
@@ -959,9 +961,9 @@ describe("ModifyTriggerInputSchema", () => {
 
         expect(
             v.parse(schema, {
-                triggerId: formatId(11n),
+                triggerId: formatPublicId("trigger", 11n),
                 symbolId: 1,
-                account: { subaccountId: formatId(22n) },
+                account: { subaccountId: formatPublicId("account", 22n) },
                 triggerPrice: "101.25",
                 trailingDistance: { kind: "distance", distance: "0.5" },
                 maxSlippage: { kind: "bps", bps: 25 },
@@ -978,7 +980,7 @@ describe("ModifyTriggerInputSchema", () => {
 
     it("accepts a 10000 bps distance and a buy market child's 10000 bps slippage", () => {
         const schema = createModifyTriggerInputSchema(testScales());
-        const input = { triggerId: formatId(11n), symbolId: 1 };
+        const input = { triggerId: formatPublicId("trigger", 11n), symbolId: 1 };
 
         expect(
             v.parse(schema, {
@@ -1012,7 +1014,11 @@ describe("ModifyTriggerInputSchema", () => {
         const schema = createModifyTriggerInputSchema(testScales());
 
         expect(() =>
-            v.parse(schema, { triggerId: formatId(11n), symbolId: 1, limitPrice: "101" }),
+            v.parse(schema, {
+                triggerId: formatPublicId("trigger", 11n),
+                symbolId: 1,
+                limitPrice: "101",
+            }),
         ).toThrow();
     });
 
@@ -1021,7 +1027,7 @@ describe("ModifyTriggerInputSchema", () => {
 
         expect(
             v.parse(schema, {
-                triggerId: formatId(11n),
+                triggerId: formatPublicId("trigger", 11n),
                 symbolId: 1,
                 triggerPrice: "100",
             }),
@@ -1031,7 +1037,7 @@ describe("ModifyTriggerInputSchema", () => {
         });
         expect(
             v.parse(schema, {
-                triggerId: formatId(11n),
+                triggerId: formatPublicId("trigger", 11n),
                 symbolId: 1,
                 activationPrice: { kind: "none" },
                 maxSlippage: { kind: "none" },
@@ -1045,26 +1051,27 @@ describe("ModifyTriggerInputSchema", () => {
     it("defaults an omitted symbol ID to the trigger's market and bounds a given one", () => {
         const schema = createModifyTriggerInputSchema(testScales());
 
-        expect(v.parse(schema, { triggerId: formatId(11n), triggerPrice: "101.25" }).symbolId).toBe(
-            0,
-        );
+        expect(
+            v.parse(schema, { triggerId: formatPublicId("trigger", 11n), triggerPrice: "101.25" })
+                .symbolId,
+        ).toBe(0);
         expect(() =>
             v.parse(schema, {
-                triggerId: formatId(11n),
+                triggerId: formatPublicId("trigger", 11n),
                 symbolId: 0,
                 triggerPrice: "101.25",
             }),
         ).toThrow();
         expect(
             v.parse(schema, {
-                triggerId: formatId(11n),
+                triggerId: formatPublicId("trigger", 11n),
                 symbolId: PROTOBUF_UINT32_MAX,
                 triggerPrice: "101.25",
             }).symbolId,
         ).toBe(PROTOBUF_UINT32_MAX);
         expect(() =>
             v.parse(schema, {
-                triggerId: formatId(11n),
+                triggerId: formatPublicId("trigger", 11n),
                 symbolId: PROTOBUF_UINT32_MAX + 1,
                 triggerPrice: "101.25",
             }),
@@ -1074,29 +1081,34 @@ describe("ModifyTriggerInputSchema", () => {
 
 describe("ResumeTriggerInputSchema", () => {
     it("forwards an optional positive symbol ID", () => {
-        expect(v.parse(ResumeTriggerInputSchema, { triggerId: formatId(11n) })).toEqual({
+        expect(
+            v.parse(ResumeTriggerInputSchema, { triggerId: formatPublicId("trigger", 11n) }),
+        ).toEqual({
             triggerId: 11n,
             subaccountId: undefined,
         });
         expect(() =>
-            v.parse(ResumeTriggerInputSchema, { triggerId: formatId(11n), symbolId: 0 }),
+            v.parse(ResumeTriggerInputSchema, {
+                triggerId: formatPublicId("trigger", 11n),
+                symbolId: 0,
+            }),
         ).toThrow();
         expect(
             v.parse(ResumeTriggerInputSchema, {
-                triggerId: formatId(11n),
+                triggerId: formatPublicId("trigger", 11n),
                 symbolId: 1,
-                account: { subaccountId: formatId(22n) },
+                account: { subaccountId: formatPublicId("account", 22n) },
             }),
         ).toEqual({ triggerId: 11n, symbolId: 1, subaccountId: 22n });
         expect(
             v.parse(ResumeTriggerInputSchema, {
-                triggerId: formatId(11n),
+                triggerId: formatPublicId("trigger", 11n),
                 symbolId: PROTOBUF_UINT32_MAX,
             }).symbolId,
         ).toBe(PROTOBUF_UINT32_MAX);
         expect(() =>
             v.parse(ResumeTriggerInputSchema, {
-                triggerId: formatId(11n),
+                triggerId: formatPublicId("trigger", 11n),
                 symbolId: PROTOBUF_UINT32_MAX + 1,
             }),
         ).toThrow();
@@ -1627,7 +1639,7 @@ describe("Trigger result and output schemas", () => {
 
 describe("OCO and batch cancel schemas", () => {
     const ids = (count: number) =>
-        Array.from({ length: count }, (_, index) => formatId(BigInt(index + 1)));
+        Array.from({ length: count }, (_, index) => formatPublicId("trigger", BigInt(index + 1)));
 
     it("bounds batch cancel to 1 to 50 distinct non-zero trigger IDs", () => {
         const parseBatch = (input: BatchCancelTriggersInput) =>
@@ -1636,8 +1648,14 @@ describe("OCO and batch cancel schemas", () => {
         expect(parseBatch({ requestId: "r-1", triggerIds: ids(50) }).triggerIds).toHaveLength(50);
         expect(() => parseBatch({ triggerIds: [] })).toThrow("At least one trigger");
         expect(() => parseBatch({ triggerIds: ids(51) })).toThrow("at most 50");
-        expect(() => parseBatch({ triggerIds: [formatId(7n), formatId(7n)] })).toThrow("distinct");
-        expect(() => parseBatch({ triggerIds: [formatId(0n)] })).toThrow("greater than zero");
+        expect(() =>
+            parseBatch({
+                triggerIds: [formatPublicId("trigger", 7n), formatPublicId("trigger", 7n)],
+            }),
+        ).toThrow("distinct");
+        expect(() => parseBatch({ triggerIds: [formatPublicId("trigger", 0n)] })).toThrow(
+            "greater than zero",
+        );
         expect(() => parseBatch({ requestId: "has space", triggerIds: ids(1) })).toThrow();
     });
 
@@ -1680,7 +1698,7 @@ describe("OCO and batch cancel schemas", () => {
     it("filters listed triggers by OCO", () => {
         expect(
             v.parse(ListTriggersInputSchema, {
-                orderListId: formatId(70n),
+                orderListId: formatPublicId("orderList", 70n),
                 clientListId: "x".repeat(36),
             }),
         ).toMatchObject({ orderListId: 70n, clientListId: "x".repeat(36) });
@@ -1741,7 +1759,7 @@ describe("OCO and batch cancel schemas", () => {
                 }),
             ),
         ).toMatchObject({
-            orderListId: formatId(70n),
+            orderListId: formatPublicId("orderList", 70n),
             clientListId: "my-oco-1",
             clientTriggerId: "",
             failureReason: "quote_size_too_small",
@@ -1944,7 +1962,7 @@ describe("OCO and batch cancel schemas", () => {
         // ModifyTrigger carries no side, so it permits up to 10000 bps and lets the server enforce SELL's cap.
         expect(
             parse(modifySchema, {
-                triggerId: formatId(11n),
+                triggerId: formatPublicId("trigger", 11n),
                 trailingDistance: { kind: "bps", bps: 10_000 },
             }).trailingDistance,
         ).toEqual({ case: "trailingDistanceBps", value: 10_000 });

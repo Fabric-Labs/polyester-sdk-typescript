@@ -7,7 +7,7 @@ import { createCatalogSdkScales } from "../../shared/decimal-surface.js";
 import { ValidationError } from "../../shared/errors.js";
 import { AUTH_STEP_UP_HEADER_NAME } from "../../shared/request-options.js";
 import { createTestCatalog } from "../../testing/catalog.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { realtimeClientStub, unaryTransportByMethod } from "../../testing/service-harness.js";
 import type { SubaccountResolver } from "../subaccount-resolver.js";
 import { TriggersService } from "./triggers.js";
@@ -129,7 +129,7 @@ describe("TriggersService", () => {
             {
                 name: "stop-loss market IOC",
                 input: {
-                    account: { subaccountId: formatId(11n) },
+                    account: { subaccountId: formatPublicId("account", 11n) },
                     triggerType: "stop_loss",
                     symbolId: 1,
                     side: "sell",
@@ -426,7 +426,7 @@ describe("TriggersService", () => {
     it("normalizes reads and returns configuration separately from runtime state", async () => {
         const controller = new AbortController();
         const resolver: SubaccountResolver = {
-            getDefaultSubaccountId: () => formatId(11n),
+            getDefaultSubaccountId: () => formatPublicId("account", 11n),
         };
         const transport = unaryTransportByMethod({
             getTrigger: {},
@@ -444,12 +444,12 @@ describe("TriggersService", () => {
         );
 
         await expect(
-            service.get({ triggerId: formatId(22n), account: "main" }),
+            service.get({ triggerId: formatPublicId("trigger", 22n), account: "main" }),
         ).resolves.toBeNull();
         await expect(
             service.list(
                 {
-                    parentOrderId: formatId(33n),
+                    parentOrderId: formatPublicId("order", 33n),
                     symbolId: 1,
                     status: ["armed", "paused", "canceled"],
                     triggerType: "twap",
@@ -478,7 +478,11 @@ describe("TriggersService", () => {
             ],
         });
         await expect(
-            service.listEvents({ triggerId: formatId(22n), limit: 2, eventType: "fired" }),
+            service.listEvents({
+                triggerId: formatPublicId("trigger", 22n),
+                limit: 2,
+                eventType: "fired",
+            }),
         ).resolves.toMatchObject({
             nextPageToken: "event-page",
             events: [
@@ -539,7 +543,7 @@ describe("TriggersService", () => {
         const { triggers } = await service.list();
         await expect(service.fromProto(message)).resolves.toEqual(triggers[0]);
         await expect(service.fromProto(message)).resolves.toMatchObject({
-            triggerId: formatId(11n),
+            triggerId: formatPublicId("trigger", 11n),
             qty: "0.5",
             configuration: { type: "stop_loss", triggerPrice: "100" },
         });
@@ -590,7 +594,7 @@ describe("TriggersService", () => {
         await expect(service.list()).resolves.toMatchObject({
             triggers: [
                 {
-                    triggerId: "C",
+                    triggerId: formatPublicId("trigger", 11n),
                     configuration: {
                         type: "stop_loss",
                         side: "sell",
@@ -694,15 +698,18 @@ describe("TriggersService", () => {
 
         await expect(
             service.cancel(
-                { triggerId: formatId(22n), account: { subaccountId: formatId(11n) } },
+                {
+                    triggerId: formatPublicId("trigger", 22n),
+                    account: { subaccountId: formatPublicId("account", 11n) },
+                },
                 { stepUpToken: " fresh " },
             ),
         ).resolves.toMatchObject({ status: "canceled", ts: 1, tsNs: "1000123" });
         await expect(
             service.modify({
-                triggerId: formatId(22n),
+                triggerId: formatPublicId("trigger", 22n),
                 symbolId: 1,
-                account: { subaccountId: formatId(11n) },
+                account: { subaccountId: formatPublicId("account", 11n) },
                 triggerPrice: "101.25",
                 activationPrice: { kind: "none" },
                 maxSlippage: { kind: "none" },
@@ -710,15 +717,15 @@ describe("TriggersService", () => {
         ).resolves.toMatchObject({ status: "armed", ts: 2, tsNs: "2000234" });
         await expect(
             service.pause({
-                triggerId: formatId(22n),
-                account: { subaccountId: formatId(11n) },
+                triggerId: formatPublicId("trigger", 22n),
+                account: { subaccountId: formatPublicId("account", 11n) },
             }),
         ).resolves.toMatchObject({ status: "paused", ts: 3, tsNs: "3000345" });
         await expect(
             service.resume({
-                triggerId: formatId(22n),
+                triggerId: formatPublicId("trigger", 22n),
                 symbolId: 1,
-                account: { subaccountId: formatId(11n) },
+                account: { subaccountId: formatPublicId("account", 11n) },
             }),
         ).resolves.toMatchObject({ status: "running", ts: 4, tsNs: "4000456" });
 
@@ -768,7 +775,7 @@ describe("TriggersService", () => {
                 side: "sell",
                 triggerTypes: ["stop_loss", "twap", "pov"],
                 dryRun: true,
-                account: { subaccountId: formatId(11n) },
+                account: { subaccountId: formatPublicId("account", 11n) },
             }),
         ).resolves.toEqual({ status: "dry_run", matchedTriggers: 3, ts: 4, tsNs: "4000000" });
 
@@ -841,30 +848,36 @@ describe("TriggersService", () => {
                 stopLoss: { triggerPrice: "90", execution: { type: "market_ioc" } },
             }),
         ).resolves.toEqual({
-            orderListId: formatId(70n),
+            orderListId: formatPublicId("orderList", 70n),
             clientListId: "my-oco-1",
-            takeProfitTriggerId: formatId(71n),
-            stopLossTriggerId: formatId(72n),
+            takeProfitTriggerId: formatPublicId("trigger", 71n),
+            stopLossTriggerId: formatPublicId("trigger", 72n),
             acceptedAt: 1_250,
             acceptedAtNs: "1250000000",
         });
         await expect(
             service.cancelOco({
-                orderListId: formatId(70n),
-                account: { subaccountId: formatId(11n) },
+                orderListId: formatPublicId("orderList", 70n),
+                account: { subaccountId: formatPublicId("account", 11n) },
             }),
         ).resolves.toEqual({
-            orderListId: formatId(70n),
+            orderListId: formatPublicId("orderList", 70n),
             status: "canceled",
             ts: 2,
             tsNs: "2000000",
         });
         await expect(
-            service.batchCancel({ triggerIds: [formatId(71n), formatId(72n)] }),
+            service.batchCancel({
+                triggerIds: [formatPublicId("trigger", 71n), formatPublicId("trigger", 72n)],
+            }),
         ).resolves.toMatchObject({
             results: [
-                { status: "accepted", triggerId: formatId(71n), code: "" },
-                { status: "rejected", triggerId: formatId(72n), code: "TRIGGER_STATUS_INVALID" },
+                { status: "accepted", triggerId: formatPublicId("trigger", 71n), code: "" },
+                {
+                    status: "rejected",
+                    triggerId: formatPublicId("trigger", 72n),
+                    code: "TRIGGER_STATUS_INVALID",
+                },
             ],
             acceptedCount: 1,
             rejectedCount: 1,
@@ -916,7 +929,10 @@ describe("TriggersService", () => {
             testScales(),
         );
         await expect(
-            short.batchCancel({ requestId: "retry-1", triggerIds: [formatId(71n)] }),
+            short.batchCancel({
+                requestId: "retry-1",
+                triggerIds: [formatPublicId("trigger", 71n)],
+            }),
         ).rejects.toThrow("batchCancel returned 0 results for 1 requested triggers.");
     });
 
@@ -934,14 +950,16 @@ describe("TriggersService", () => {
         const onError = vi.fn();
 
         const unsubscribe = service.subscribe({
-            accountId: "account-1",
+            accountId: formatPublicId("account", 1n),
             onEvent,
             onOpen,
             onClose,
             onError,
         });
 
-        expect(realtime.params?.channel).toBe("private:spot:triggers:acc_account-1:proto");
+        expect(realtime.params?.channel).toBe(
+            `private:spot:triggers:${formatPublicId("account", 1n)}:proto`,
+        );
         expect(realtime.params?.schema).toBe(Proto.TriggerSchema);
         realtime.params?.onConnected?.();
         realtime.params?.onDisconnected?.();
@@ -993,12 +1011,14 @@ describe("TriggersService", () => {
         const onError = vi.fn();
 
         service.subscribeEvents({
-            accountId: "account-1",
+            accountId: formatPublicId("account", 1n),
             onEvent,
             onError,
         });
 
-        expect(realtime.params?.channel).toBe("private:spot:triggers:events:acc_account-1:proto");
+        expect(realtime.params?.channel).toBe(
+            `private:spot:triggers:events:${formatPublicId("account", 1n)}:proto`,
+        );
         expect(realtime.params?.schema).toBe(Proto.TriggerEventBatchSchema);
         realtime.params?.onPublication(
             create(Proto.TriggerEventBatchSchema, { events: [triggerEvent()] }),
@@ -1052,7 +1072,9 @@ describe("TriggersService", () => {
         ).rejects.toThrow();
         expect(transport.unary).not.toHaveBeenCalled();
 
-        await expect(service.get({ triggerId: formatId(22n) })).resolves.toMatchObject({
+        await expect(
+            service.get({ triggerId: formatPublicId("trigger", 22n) }),
+        ).resolves.toMatchObject({
             status: "unspecified",
         });
     });

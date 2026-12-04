@@ -2,7 +2,7 @@ import { create, toJson } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
 import * as Proto from "../../gen/pnl/v1/pnl_pb.js";
 import { subaccountResolverStub, unaryTransport } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { ProfitAndLossService } from "./profit-and-loss.js";
 
 const ts = (seconds: number) => ({ seconds: BigInt(seconds), nanos: 0 });
@@ -55,7 +55,7 @@ describe("ProfitAndLossService", () => {
                 ],
                 notices: [Proto.ProfitAndLossNotice.MARK_UNAVAILABLE],
             }),
-            formatId(42n),
+            formatPublicId("account", 42n),
         );
 
         await expect(
@@ -208,7 +208,7 @@ describe("ProfitAndLossService", () => {
 
         await expect(
             service.getTradingStatistics({
-                account: { subaccountId: formatId(7n) },
+                account: { subaccountId: formatPublicId("account", 7n) },
                 window: "days_30",
             }),
         ).resolves.toEqual({

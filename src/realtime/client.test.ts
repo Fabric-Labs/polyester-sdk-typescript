@@ -131,7 +131,7 @@ import {
     RealtimeClient,
 } from "./client.js";
 import { OrderSchema } from "../gen/orders/v1/orders_read_pb.js";
-import { formatId } from "../utils/base58-id.js";
+import { formatPublicId } from "../utils/public-id.js";
 import {
     AuthenticationError,
     NetworkError,
@@ -452,7 +452,7 @@ describe("RealtimeClient", () => {
 
         client.subscribe("private:test", { onPublication: () => {}, onError: canceled })();
         client.connectPrivateOrders({
-            accountId: formatId(1n),
+            accountId: formatPublicId("account", 1n),
             onEvent: () => {},
             onError: canceledOrders,
         })();
@@ -2486,7 +2486,11 @@ describe("RealtimeClient", () => {
         const onDisconnected = vi.fn();
 
         const unsubscribePublic = client.subscribe("public:test", { onPublication: () => {} });
-        client.connectPrivateOrders({ accountId: formatId(42n), onEvent: vi.fn(), onDisconnected });
+        client.connectPrivateOrders({
+            accountId: formatPublicId("account", 42n),
+            onEvent: vi.fn(),
+            onDisconnected,
+        });
         await vi.waitFor(() => expect(IdleWebSocket.instances).toHaveLength(1));
         unsubscribePublic();
         await waitForAsyncTokens();
@@ -2536,7 +2540,7 @@ describe("RealtimeClient", () => {
         const onDisconnected = vi.fn();
 
         const disconnect = client.connectPrivateOrders({
-            accountId: formatId(42n),
+            accountId: formatPublicId("account", 42n),
             onEvent: vi.fn(),
             onDisconnected,
         });
@@ -2684,7 +2688,10 @@ describe("RealtimeClient", () => {
         });
 
         // Warm up the lazy PrivateOrderStream module, then disconnect before testing sync attach.
-        const warm = client.connectPrivateOrders({ accountId: formatId(42n), onEvent: vi.fn() });
+        const warm = client.connectPrivateOrders({
+            accountId: formatPublicId("account", 42n),
+            onEvent: vi.fn(),
+        });
         warm();
         client.disconnect();
         await new Promise((resolve) => setTimeout(resolve, 10));
@@ -2693,7 +2700,7 @@ describe("RealtimeClient", () => {
         // Second call hits the already-loaded synchronous PrivateOrderStream path.
         const onError = vi.fn();
         const stop = client.connectPrivateOrders({
-            accountId: formatId(42n),
+            accountId: formatPublicId("account", 42n),
             onEvent: vi.fn(),
             onError,
         });
@@ -2706,7 +2713,7 @@ describe("RealtimeClient", () => {
 
         // Unsubscribe-only (without disconnect) also suppresses token fetches and reports no errors.
         const stopUnsubOnly = client.connectPrivateOrders({
-            accountId: formatId(42n),
+            accountId: formatPublicId("account", 42n),
             onEvent: vi.fn(),
             onError,
         });
@@ -2718,13 +2725,13 @@ describe("RealtimeClient", () => {
 
         // Same-turn remount (unsubscribe + resubscribe synchronously) keeps the connection alive.
         const stopFirst = client.connectPrivateOrders({
-            accountId: formatId(42n),
+            accountId: formatPublicId("account", 42n),
             onEvent: vi.fn(),
             onError,
         });
         stopFirst();
         const stopSecond = client.connectPrivateOrders({
-            accountId: formatId(42n),
+            accountId: formatPublicId("account", 42n),
             onEvent: vi.fn(),
             onError,
         });
@@ -2783,7 +2790,7 @@ describe("RealtimeClient", () => {
         // then subscribe consumer 2 before releasing consumer 1's stale headers.
         const onError = vi.fn();
         const stop1 = client.connectPrivateOrders({
-            accountId: formatId(42n),
+            accountId: formatPublicId("account", 42n),
             onEvent: vi.fn(),
             onError,
         });
@@ -2793,7 +2800,7 @@ describe("RealtimeClient", () => {
         await Promise.resolve();
 
         const stop2 = client.connectPrivateOrders({
-            accountId: formatId(42n),
+            accountId: formatPublicId("account", 42n),
             onEvent: vi.fn(),
             onError,
         });
@@ -2814,7 +2821,7 @@ describe("RealtimeClient", () => {
         // replace the orders subscriber while its subscribe auth headers are pending.
         const ws = OrderSocket.instances[0]!;
         const stopSwaps = client.connectPrivateSwaps({
-            accountId: formatId(42n),
+            accountId: formatPublicId("account", 42n),
             onEvent: vi.fn(),
             onError,
         });
@@ -2838,7 +2845,7 @@ describe("RealtimeClient", () => {
         await Promise.resolve();
 
         const stop3 = client.connectPrivateOrders({
-            accountId: formatId(42n),
+            accountId: formatPublicId("account", 42n),
             onEvent: vi.fn(),
             onError,
         });
@@ -3081,7 +3088,7 @@ describe("RealtimeClient", () => {
 
             const onError = vi.fn();
             client.connectPrivateOrders({
-                accountId: formatId(42n),
+                accountId: formatPublicId("account", 42n),
                 onEvent: vi.fn(),
                 onError,
             });
@@ -3092,7 +3099,7 @@ describe("RealtimeClient", () => {
 
             // Queue a second subscription on the open socket so it enters the 30s Retry-After sleep.
             client.connectPrivateSwaps({
-                accountId: formatId(42n),
+                accountId: formatPublicId("account", 42n),
                 onEvent: vi.fn(),
                 onError,
             });

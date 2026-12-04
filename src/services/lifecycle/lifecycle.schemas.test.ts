@@ -3,7 +3,7 @@ import * as v from "valibot";
 import * as Proto from "../../gen/chain/lifecycle/v1/types_pb.js";
 import * as ProtoRead from "../../gen/chain/lifecycle/v1/lifecycle_read_pb.js";
 import * as ProtoZipper from "../../gen/chain/zipper/v1/reason_pb.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import {
     createLifecycleFlowTxMatchSchema,
     createLifecycleFlowStepSchema,
@@ -132,8 +132,8 @@ describe("ListLifecycleFlowsInputSchema", () => {
 
     it("refuses the removed account ID selectors", () => {
         for (const accountSelector of [
-            { kind: "accountId", accountId: formatId(12n) },
-            { kind: "ownerAccountId", ownerAccountId: formatId(12n) },
+            { kind: "accountId", accountId: formatPublicId("account", 12n) },
+            { kind: "ownerAccountId", ownerAccountId: formatPublicId("account", 12n) },
         ]) {
             expect(() => v.parse(ListLifecycleFlowsInputSchema, { accountSelector })).toThrow();
         }
@@ -177,7 +177,7 @@ describe("ListLifecycleFlowsInputSchema", () => {
 describe("ListLifecycleAccountFlowsInputSchema", () => {
     it("maps the account scope to subaccountId and allows participation without a selector", () => {
         const input = v.parse(ListLifecycleAccountFlowsInputSchema, {
-            account: { subaccountId: formatId(5n) },
+            account: { subaccountId: formatPublicId("account", 5n) },
             participation: "owner",
         });
 

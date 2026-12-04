@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
-import { OptionalTimestampMsSchema, PublicIdSchema } from "../../shared/schemas.js";
+import { OptionalTimestampMsSchema, publicIdSchema } from "../../shared/schemas.js";
 import {
     STATUS_EVENT_KIND_VALUES,
     STATUS_EVENT_STATE_VALUES,
@@ -40,7 +40,7 @@ const StatusEventUpdateSchema = v.object({
 /** One scheduled maintenance or incident. Times are epoch milliseconds. */
 export const StatusEventSchema = v.pipe(
     v.object({
-        id: PublicIdSchema,
+        id: publicIdSchema("statusEvent"),
         kind: enumLabelSchema(StatusEventKindCodec.protoToOutput),
         state: enumLabelSchema(StatusEventStateCodec.protoToOutput),
         title: v.string(),

@@ -220,6 +220,25 @@ export {
 } from "./shared/reconciliation.js";
 export { validateCreateAddressBookEntryInput } from "./services/address-book/address-book.schemas.js";
 export { tsObjToNsString as timestampToNanoseconds } from "./utils/time.js";
+// Re-exported from its leaf module so consumers that only need public ID helpers
+// never pull in client or protobuf code.
+export {
+    formatDecimalPublicId,
+    formatPublicId,
+    isPublicId,
+    parseAnyPublicId,
+    parsePublicId,
+    parseRoutePublicId,
+    publicIdPrefixes,
+} from "./utils/public-id.js";
+export type {
+    ParsedRoutePublicId,
+    PublicIdKind,
+    PublicIdParseError,
+    PublicIdPrefix,
+    StandardPublicIdKind,
+    WidePublicIdKind,
+} from "./utils/public-id.js";
 export {
     checksumEvmAddress,
     evmHexToBytes,

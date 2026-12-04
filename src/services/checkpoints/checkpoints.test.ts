@@ -4,7 +4,7 @@ import * as Proto from "../../gen/checkpoints/v1/checkpoints_pb.js";
 import { Side } from "../../gen/orders/v1/orders_pb.js";
 import { ValidationError } from "../../shared/errors.js";
 import { unaryTransport } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { CheckpointsService } from "./checkpoints.js";
 
 type CheckpointInit = Exclude<MessageInitShape<typeof Proto.CheckpointSchema>, Proto.Checkpoint>;
@@ -130,7 +130,9 @@ describe("CheckpointsService", () => {
     it("sends the subaccount and returns an empty list", async () => {
         const { authApi, service } = serviceReturning();
 
-        await expect(service.list({ subaccountId: formatId(7n) })).resolves.toEqual([]);
+        await expect(
+            service.list({ subaccountId: formatPublicId("account", 7n) }),
+        ).resolves.toEqual([]);
         expect(authApi.lastCall()?.message).toEqual({ subaccountId: 7n });
     });
 

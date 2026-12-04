@@ -14,7 +14,7 @@ import {
     AccountScopeInputEntries,
     accountScopeToSubaccountId,
 } from "../../shared/account-scope.js";
-import { PublicIdSchema, U128Schema } from "../../shared/schemas.js";
+import { publicIdSchema, U128Schema } from "../../shared/schemas.js";
 import { PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
 import { AccountCode } from "../../gen/ledger/v1/catalog_pb.js";
 import { LedgerTransferSchema, type LedgerTransfer } from "../transfers/transfers.schemas.js";
@@ -394,7 +394,7 @@ export type EquityHistoryResponse = v.InferOutput<
 
 const PortfolioAccountGroupingSchema = v.variant("remaining", [
     v.object({
-        accountId: PublicIdSchema,
+        accountId: publicIdSchema("account"),
         remaining: v.literal(false),
     }),
     v.object({
@@ -471,7 +471,7 @@ export type PortfolioEquityHistoryResponse = v.InferOutput<
 
 const PortfolioAccountEquitySchema = v.pipe(
     v.object({
-        accountId: PublicIdSchema,
+        accountId: publicIdSchema("account"),
         equityQ: v.bigint(),
         topAssetIds: v.array(v.number()),
     }),

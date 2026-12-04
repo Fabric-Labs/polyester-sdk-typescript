@@ -9,13 +9,18 @@ import {
 } from "../auth/wallet-challenge.schemas.js";
 import {
     JsonObjectSchema,
+    accountIdInputSchema,
     bigintStringInputSchema,
-    idInputSchema,
     positiveBigintStringInputSchema,
+    publicIdInputSchema,
 } from "../../shared/schemas.js";
 import { PROTOBUF_UINT64_MAX } from "../../shared/wire-bounds.js";
 import { createMutationRequestId } from "../../shared/request-id.js";
-import { formatId } from "../../utils/base58-id.js";
+import {
+    formatNullablePublicId,
+    formatPublicId,
+    formatPublicIdOrEmpty,
+} from "../../utils/public-id.js";
 import { tsObjToMs } from "../../utils/time.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import {
@@ -65,7 +70,12 @@ const TimestampMsInputSchema = v.pipe(
 );
 const PageTokenInputSchema = v.optional(TrimmedStringSchema, "");
 const VersionIdInputSchema = RequiredStringSchema;
-const StrategyIdSchema = idInputSchema("strategyId");
+const StrategyIdSchema = publicIdInputSchema("strategy", "strategyId");
+const BacktestIdSchema = publicIdInputSchema("backtest", "backtestId");
+const ProposalIdSchema = publicIdInputSchema("proposal", "proposalId");
+const ListingIdSchema = publicIdInputSchema("listing", "listingId");
+const BotIdSchema = publicIdInputSchema("bot", "botId");
+const FundsReturnIdSchema = publicIdInputSchema("fundsReturn", "returnId");
 /** A uint64 revision as a decimal string, e.g. `"0"`. */
 const revisionInputSchema = (fieldName: string) =>
     v.pipe(
@@ -204,7 +214,7 @@ export const StartBacktestInputSchema = v.strictObject({
 });
 export type StartBacktestInput = v.InferInput<typeof StartBacktestInputSchema>;
 
-export const BacktestIdInputSchema = v.strictObject({ backtestId: idInputSchema("backtestId") });
+export const BacktestIdInputSchema = v.strictObject({ backtestId: BacktestIdSchema });
 export type StrategyBacktestInput = v.InferInput<typeof BacktestIdInputSchema>;
 
 export const ProposeDeployInputSchema = v.pipe(
@@ -223,7 +233,7 @@ export const ProposeDeployInputSchema = v.pipe(
         /** Reusing a key with the same request returns the proposal it recorded. */
         idempotencyKey: IdempotencyKeySchema,
         /** Subaccount that funds the bot. Omit to fund it from the main account. */
-        fundingSubaccountId: v.optional(idInputSchema("fundingSubaccountId")),
+        fundingSubaccountId: v.optional(accountIdInputSchema("fundingSubaccountId")),
     }),
     v.transform(({ fundingSubaccountId, ...input }) => ({
         ...input,
@@ -233,7 +243,7 @@ export const ProposeDeployInputSchema = v.pipe(
 export type ProposeDeployInput = v.InferInput<typeof ProposeDeployInputSchema>;
 
 export const DeployProposalInputSchema = v.strictObject({
-    proposalId: idInputSchema("proposalId"),
+    proposalId: ProposalIdSchema,
 });
 export type StrategyDeployProposalInput = v.InferInput<typeof DeployProposalInputSchema>;
 
@@ -248,7 +258,7 @@ export type StrategySubaccountAuthorizationInput = v.InferInput<
 >;
 
 export const DeployBotInputSchema = v.strictObject({
-    proposalId: idInputSchema("proposalId"),
+    proposalId: ProposalIdSchema,
     /**
      * Signed authorization for the bot's new subaccount, from `subaccounts.createChallenge`.
      * Needed only when the deploy creates a subaccount; omit when reusing a closed bot subaccount.
@@ -324,7 +334,7 @@ export const ListBacktestsInputSchema = v.strictObject({
 export type ListBacktestsInput = v.InferInput<typeof ListBacktestsInputSchema>;
 
 export const ListBacktestTradesInputSchema = v.strictObject({
-    backtestId: idInputSchema("backtestId"),
+    backtestId: BacktestIdSchema,
     /** Page size: default 100, at most 1000. */
     limit: limitInputSchema(1000),
     /** Previous `nextPageToken`; reuse only with the same `backtestId`. */
@@ -358,11 +368,11 @@ export const PublishStrategyVersionInputSchema = v.strictObject({
 });
 export type PublishStrategyVersionInput = v.InferInput<typeof PublishStrategyVersionInputSchema>;
 
-export const ListingIdInputSchema = v.strictObject({ listingId: idInputSchema("listingId") });
+export const ListingIdInputSchema = v.strictObject({ listingId: ListingIdSchema });
 export type StrategyListingInput = v.InferInput<typeof ListingIdInputSchema>;
 
 export const ForkStrategyInputSchema = v.strictObject({
-    listingId: idInputSchema("listingId"),
+    listingId: ListingIdSchema,
     /** Name of the new strategy. */
     name: RequiredStringSchema,
     /**
@@ -375,7 +385,7 @@ export type ForkStrategyInput = v.InferInput<typeof ForkStrategyInputSchema>;
 
 export const ReportCommunityStrategyInputSchema = v.pipe(
     v.strictObject({
-        listingId: idInputSchema("listingId"),
+        listingId: ListingIdSchema,
         /** The version the reader saw, as `getCommunity` returned it. */
         versionId: VersionIdInputSchema,
         reason: v.picklist(STRATEGY_REPORT_REASON_VALUES),
@@ -404,11 +414,11 @@ export const ListCommunityStrategiesInputSchema = v.strictObject({
 });
 export type ListCommunityStrategiesInput = v.InferInput<typeof ListCommunityStrategiesInputSchema>;
 
-export const BotIdInputSchema = v.strictObject({ botId: idInputSchema("botId") });
+export const BotIdInputSchema = v.strictObject({ botId: BotIdSchema });
 export type StrategyBotInput = v.InferInput<typeof BotIdInputSchema>;
 
 export const ListBotVersionsInputSchema = v.strictObject({
-    botId: idInputSchema("botId"),
+    botId: BotIdSchema,
     /** Page size: default 50, at most 200. */
     limit: LimitInputSchema,
     /** Previous `nextPageToken`; reuse only with the same `botId`. */
@@ -418,7 +428,7 @@ export type ListBotVersionsInput = v.InferInput<typeof ListBotVersionsInputSchem
 
 export const StopBotInputSchema = v.pipe(
     v.strictObject({
-        botId: idInputSchema("botId"),
+        botId: BotIdSchema,
         /** `keep_orders` leaves its open orders with its subaccount; `cancel_orders` cancels them. */
         mode: v.picklist(STRATEGY_BOT_STOP_MODE_VALUES),
         /** Reusing a key with the same request returns the stop it recorded. */
@@ -429,7 +439,7 @@ export const StopBotInputSchema = v.pipe(
 export type StopBotInput = v.InferInput<typeof StopBotInputSchema>;
 
 export const ResumeBotInputSchema = v.strictObject({
-    botId: idInputSchema("botId"),
+    botId: BotIdSchema,
     /**
      * Client-chosen key making retries idempotent. Generated automatically when omitted; pass your
      * own key to reuse it across retries.
@@ -439,7 +449,7 @@ export const ResumeBotInputSchema = v.strictObject({
 export type ResumeBotInput = v.InferInput<typeof ResumeBotInputSchema>;
 
 export const ReturnBotFundsInputSchema = v.strictObject({
-    botId: idInputSchema("botId"),
+    botId: BotIdSchema,
     /**
      * Reusing a key for the same bot returns the same return as it stands now and never starts a
      * second; the same key for another bot throws `AlreadyExistsError`.
@@ -448,11 +458,11 @@ export const ReturnBotFundsInputSchema = v.strictObject({
 });
 export type ReturnBotFundsInput = v.InferInput<typeof ReturnBotFundsInputSchema>;
 
-export const BotFundsReturnIdInputSchema = v.strictObject({ returnId: idInputSchema("returnId") });
+export const BotFundsReturnIdInputSchema = v.strictObject({ returnId: FundsReturnIdSchema });
 export type StrategyBotFundsReturnInput = v.InferInput<typeof BotFundsReturnIdInputSchema>;
 
 export const ListBotLogsInputSchema = v.strictObject({
-    botId: idInputSchema("botId"),
+    botId: BotIdSchema,
     /**
      * Earliest entry, epoch ms, inclusive, by the time of the event behind it, which doesn't follow
      * the log's order. Omit to read from the oldest entry kept. To read later entries, pass
@@ -471,11 +481,10 @@ export type ListBotLogsInput = v.InferInput<typeof ListBotLogsInputSchema>;
 
 // ---------------------------------------------------------------------------
 // Outputs. Formatted straight from decoded protobuf messages: amounts stay exact decimal
-// strings, times are epoch ms (null when unset), IDs are base58 public IDs.
+// strings, times are epoch ms (null when unset), IDs are canonical kind-prefixed public IDs.
 // ---------------------------------------------------------------------------
 
 const ms = (t: Proto.Backtest["createdAt"]) => tsObjToMs(t) ?? null;
-const optionalId = (id: bigint) => (id === 0n ? null : formatId(id));
 
 /** An exact decimal amount of an asset, e.g. `{ asset: "USDT", amount: "50" }`. */
 export type StrategyMoney = { asset: string; amount: string };
@@ -678,7 +687,7 @@ function origin(o: Proto.StrategyOrigin | undefined) {
                  * The listing forked, while it is public; null once it isn't, with `title` and
                  * `authorUsername` empty: show "forked from a community strategy" then.
                  */
-                listingId: optionalId(listingId),
+                listingId: formatNullablePublicId("listing", listingId),
                 title,
                 authorUsername,
                 /** The published version copied: the strategy's revision 1. */
@@ -692,7 +701,7 @@ function origin(o: Proto.StrategyOrigin | undefined) {
 
 export function formatStrategy(s: Proto.Strategy) {
     return {
-        strategyId: formatId(s.strategyId),
+        strategyId: formatPublicIdOrEmpty("strategy", s.strategyId),
         name: s.name,
         /** The current revision, a decimal string; `"0"` until the first save. */
         revision: s.revision.toString(),
@@ -710,7 +719,7 @@ export function formatStrategy(s: Proto.Strategy) {
          */
         bot: s.bot
             ? {
-                  botId: formatId(s.bot.botId),
+                  botId: formatPublicIdOrEmpty("bot", s.bot.botId),
                   status: enumLabel(BotStatusCodec.protoToOutput, s.bot.status),
               }
             : null,
@@ -732,7 +741,7 @@ export type Strategy = ReturnType<typeof formatStrategy>;
 
 export function formatStrategyListing(l: Proto.StrategyListing) {
     return {
-        listingId: formatId(l.listingId),
+        listingId: formatPublicIdOrEmpty("listing", l.listingId),
         /** `hidden` once its author unpublished it; the next publish makes it `public` again. */
         state: enumLabel(ListingStateCodec.protoToOutput, l.state),
         /** The version it shows: the one last published. */
@@ -800,7 +809,7 @@ export type StrategyRevision = ReturnType<typeof formatStrategyRevision>;
 
 export function formatStrategyNotes(n: Proto.StrategyNotes) {
     return {
-        strategyId: formatId(n.strategyId),
+        strategyId: formatPublicIdOrEmpty("strategy", n.strategyId),
         /**
          * One per save that changed them, a decimal string from `"1"`; `"0"` when never saved. It
          * counts apart from the strategy's `revision`.
@@ -937,7 +946,7 @@ function report(r: Proto.BacktestReport | undefined) {
 
 export function formatStartBacktestResult(r: Proto.StartBacktestResponse) {
     return {
-        backtestId: formatId(r.backtestId),
+        backtestId: formatPublicIdOrEmpty("backtest", r.backtestId),
         status: enumLabel(BacktestStatusCodec.protoToOutput, r.status),
         estimatedSeconds: r.estimatedSeconds,
     };
@@ -946,7 +955,7 @@ export type StartStrategyBacktestResult = ReturnType<typeof formatStartBacktestR
 
 export function formatBacktest(b: Proto.Backtest) {
     return {
-        backtestId: formatId(b.backtestId),
+        backtestId: formatPublicIdOrEmpty("backtest", b.backtestId),
         versionId: b.versionId,
         /** `done`, `failed` and `not_backtestable` are final. */
         status: enumLabel(BacktestStatusCodec.protoToOutput, b.status),
@@ -978,7 +987,7 @@ export type StrategyBacktest = ReturnType<typeof formatBacktest>;
 function backtestSummary(b: Proto.BacktestSummary | undefined) {
     if (!b) return null;
     return {
-        backtestId: formatId(b.backtestId),
+        backtestId: formatPublicIdOrEmpty("backtest", b.backtestId),
         status: enumLabel(BacktestStatusCodec.protoToOutput, b.status),
         metrics: metrics(b.metrics),
         heldBackMetrics: metrics(b.heldBackMetrics),
@@ -1033,14 +1042,14 @@ function deployProposalSummary(s: Proto.DeployProposalSummary | undefined) {
     return {
         versionId: s.versionId,
         /** The strategy it came from; null once that strategy is deleted. */
-        strategyId: optionalId(s.strategyId),
+        strategyId: formatNullablePublicId("strategy", s.strategyId),
         /** The strategy's revision, a decimal string; null once that strategy is deleted. */
         revision: s.revision === 0n ? null : s.revision.toString(),
         botName: s.botName,
         moneyCard: moneyCard(s.moneyCard),
         settings: settingValues(s.settings),
         /** Null when the main account funds the bot. */
-        fundingSubaccountId: optionalId(s.fundingSubaccountId),
+        fundingSubaccountId: formatNullablePublicId("account", s.fundingSubaccountId),
         funding: moneyList(s.funding),
         scenariosPassed: s.scenariosPassed,
         /** The version's latest backtest; null when the bot cannot be backtested. */
@@ -1057,7 +1066,7 @@ function deployProposalSummary(s: Proto.DeployProposalSummary | undefined) {
 
 export function formatProposeDeployResult(r: Proto.ProposeDeployResponse) {
     return {
-        proposalId: formatId(r.proposalId),
+        proposalId: formatPublicIdOrEmpty("proposal", r.proposalId),
         /** Website page where the user deploys the bot; open it, never parse it. */
         deployUrl: r.deployUrl,
         summary: deployProposalSummary(r.summary),
@@ -1068,15 +1077,15 @@ export type ProposeStrategyDeployResult = ReturnType<typeof formatProposeDeployR
 
 export function formatDeployStatus(d: Proto.DeployStatus) {
     return {
-        proposalId: formatId(d.proposalId),
+        proposalId: formatPublicIdOrEmpty("proposal", d.proposalId),
         /** `live`, `failed` and `expired` are final. */
         state: enumLabel(DeployStateCodec.protoToOutput, d.state),
         /** The current step as the user sees it, e.g. `"Funding the account…"`. */
         step: d.step,
         /** Null until the bot exists. */
-        botId: optionalId(d.botId),
+        botId: formatNullablePublicId("bot", d.botId),
         /** Null until the bot's subaccount exists. */
-        subaccountId: optionalId(d.subaccountId),
+        subaccountId: formatNullablePublicId("account", d.subaccountId),
         /** Why the deploy stopped; empty unless `state` is `failed`. */
         failure: d.failure,
         /** The step a `failed` deploy failed in; `unspecified` otherwise. */
@@ -1106,7 +1115,7 @@ export type StrategyDeployWait = NonNullable<StrategyDeployStatus["wait"]>;
 export function formatDeployProposal(r: Proto.GetDeployProposalResponse) {
     if (!r.status) throw new Error("GetDeployProposal response is missing its status");
     return {
-        proposalId: formatId(r.proposalId),
+        proposalId: formatPublicIdOrEmpty("proposal", r.proposalId),
         summary: deployProposalSummary(r.summary),
         status: formatDeployStatus(r.status),
         createdAt: ms(r.createdAt),
@@ -1121,15 +1130,17 @@ export type StrategyDeployProposal = ReturnType<typeof formatDeployProposal>;
  * null when it has no linked strategy, e.g. once the strategy is deleted.
  */
 const strategyRef = (strategyId: bigint, revision: bigint) =>
-    strategyId === 0n ? null : { strategyId: formatId(strategyId), revision: revision.toString() };
+    strategyId === 0n
+        ? null
+        : { strategyId: formatPublicId("strategy", strategyId), revision: revision.toString() };
 export type StrategyBotStrategyRef = NonNullable<ReturnType<typeof strategyRef>>;
 
 export function formatBot(b: Proto.Bot) {
     return {
-        botId: formatId(b.botId),
+        botId: formatPublicIdOrEmpty("bot", b.botId),
         name: b.name,
         /** The bot's own subaccount. */
-        subaccountId: formatId(b.subaccountId),
+        subaccountId: formatPublicIdOrEmpty("account", b.subaccountId),
         status: enumLabel(BotStatusCodec.protoToOutput, b.status),
         /**
          * Why a `paused` bot paused, in words: its own message when it decided to pause, else a
@@ -1158,7 +1169,7 @@ export function formatBot(b: Proto.Bot) {
         funding: b.funding
             ? {
                   /** Null when the main account funded it. */
-                  subaccountId: optionalId(b.funding.subaccountId),
+                  subaccountId: formatNullablePublicId("account", b.funding.subaccountId),
                   /** The funding subaccount's current label. */
                   subaccountLabel: b.funding.subaccountLabel,
                   initialFunding: moneyList(b.funding.initialFunding),
@@ -1283,8 +1294,8 @@ export type StrategyBotLogEntry = ReturnType<typeof formatBotLogEntry>;
 
 export function formatBotFundsReturn(r: Proto.BotFundsReturn) {
     return {
-        returnId: formatId(r.returnId),
-        botId: formatId(r.botId),
+        returnId: formatPublicIdOrEmpty("fundsReturn", r.returnId),
+        botId: formatPublicIdOrEmpty("bot", r.botId),
         /** Poll `getBotFundsReturn` while `processing`. */
         status: enumLabel(BotFundsReturnStatusCodec.protoToOutput, r.status),
         /** Confirmed amounts moved to the main account so far, one per asset; grows while `processing`. */
@@ -1358,7 +1369,7 @@ const strategyTags = (tags: Proto.StrategyTag[]) =>
 
 export function formatCommunityStrategySummary(s: Proto.CommunityStrategySummary) {
     return {
-        listingId: formatId(s.listingId),
+        listingId: formatPublicIdOrEmpty("listing", s.listingId),
         title: s.title,
         tags: strategyTags(s.tags),
         /** The markets the published version trades, e.g. `BTC-USDT`. */
@@ -1378,7 +1389,7 @@ export type CommunityStrategySummary = ReturnType<typeof formatCommunityStrategy
 
 export function formatCommunityStrategy(s: Proto.CommunityStrategy) {
     return {
-        listingId: formatId(s.listingId),
+        listingId: formatPublicIdOrEmpty("listing", s.listingId),
         title: s.title,
         description: s.description,
         tags: strategyTags(s.tags),
@@ -1409,7 +1420,7 @@ export function formatCommunityStrategy(s: Proto.CommunityStrategy) {
          */
         forkedFrom: s.forkedFrom
             ? {
-                  listingId: optionalId(s.forkedFrom.listingId),
+                  listingId: formatNullablePublicId("listing", s.forkedFrom.listingId),
                   title: s.forkedFrom.title,
                   authorUsername: s.forkedFrom.authorUsername,
               }

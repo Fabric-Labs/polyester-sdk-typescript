@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as v from "valibot";
 import { SocialProvider } from "../gen/auth/v1/social_verification_pb.js";
 import { ValidationError } from "../shared/errors.js";
-import { formatId } from "../utils/base58-id.js";
+import { formatPublicId } from "../utils/public-id.js";
 import { ResolveAccountInputSchema } from "./accounts/accounts.schemas.js";
 import { ApiKeyIdInputSchema } from "./api-keys/api-keys.schemas.js";
 import { BalanceHistoryInputSchema, BalancesListInputSchema } from "./balances/balances.schemas.js";
@@ -35,7 +35,7 @@ describe("standard object method inputs", () => {
 
     it("parses subaccount ID input", () => {
         const input = v.parse(SubaccountIdInputSchema, {
-            subaccountId: ` ${formatId(2n)} `,
+            subaccountId: ` ${formatPublicId("account", 2n)} `,
         });
 
         expect(input).toEqual({ subaccountId: 2n });
@@ -64,14 +64,14 @@ describe("strict method inputs reject unknown keys", () => {
     it("rejects unknown keys inside the account scope object", () => {
         expect(
             v.parse(BalancesListInputSchema, {
-                account: { subaccountId: formatId(2n) },
+                account: { subaccountId: formatPublicId("account", 2n) },
             }),
         ).toEqual({
-            account: { subaccountId: formatId(2n) },
+            account: { subaccountId: formatPublicId("account", 2n) },
         });
         expect(() =>
             v.parse(BalancesListInputSchema, {
-                account: { subaccountId: formatId(2n), extra: true },
+                account: { subaccountId: formatPublicId("account", 2n), extra: true },
             }),
         ).toThrow();
     });
@@ -99,7 +99,7 @@ describe("strict method inputs reject unknown keys", () => {
                 requestId: "req",
                 behavior: "amend_or_replace",
                 newClientOrderId: "c1",
-                orderId: formatId(1n),
+                orderId: formatPublicId("order", 1n),
                 clientOrderId: "c0",
                 newPrice: "1",
                 newQty: "2",

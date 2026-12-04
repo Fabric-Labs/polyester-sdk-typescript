@@ -3,7 +3,8 @@ import * as Proto from "../../gen/claims/v1/claims_pb.js";
 import { E18_SCALE, scaledToDecimalOutput } from "../../shared/decimal-surface.js";
 import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import {
-    OptionalPublicIdSchema,
+    decimalPublicIdSchema,
+    optionalPublicIdSchema,
     OptionalTimestampMsSchema,
     optionalSubaccountIdInputSchema,
     U128Schema,
@@ -54,7 +55,7 @@ export type DailyClaimReward = v.InferOutput<typeof DailyClaimRewardSchema>;
 
 export const DailyClaimTransferSchema = v.object({
     assetId: v.number(),
-    transferId: v.string(),
+    transferId: decimalPublicIdSchema("transfer"),
 });
 
 export type DailyClaimTransfer = v.InferOutput<typeof DailyClaimTransferSchema>;
@@ -65,7 +66,7 @@ export const DailyClaimStatusSchema = v.object({
     rewards: v.optional(v.array(DailyClaimRewardSchema), []),
     claimId: v.string(),
     campaign: v.optional(ClaimCampaignSchema),
-    subaccountId: OptionalPublicIdSchema,
+    subaccountId: optionalPublicIdSchema("account"),
     payoutDelayReason: PayoutDelayReasonSchema,
 });
 
@@ -79,7 +80,7 @@ export const ClaimDailyRewardResultSchema = v.object({
     transfers: v.optional(v.array(DailyClaimTransferSchema), []),
     resetAt: OptionalTimestampMsSchema,
     campaign: v.optional(ClaimCampaignSchema),
-    subaccountId: OptionalPublicIdSchema,
+    subaccountId: optionalPublicIdSchema("account"),
 });
 
 export type ClaimDailyRewardResult = v.InferOutput<typeof ClaimDailyRewardResultSchema>;

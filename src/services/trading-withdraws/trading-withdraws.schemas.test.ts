@@ -3,7 +3,7 @@ import { createCatalogSdkScales } from "../../shared/decimal-surface.js";
 import { CatalogConversionError } from "../../catalogs/types.js";
 import { ConfigurationError } from "../../shared/errors.js";
 import { createTestCatalog } from "../../testing/catalog.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { WithdrawDestinationValidationCode } from "../../gen/chain/withdraw/v1/withdraw_pb.js";
 import {
     createCreateTradingWithdrawToExternalChainInputSchema,
@@ -61,7 +61,7 @@ describe("CreateTradingWithdrawToFundingInputSchema", () => {
     it("converts decimal quantities and source subaccount to proto fields", () => {
         stubSecureNonce(42n);
         const input = v.parse(CreateTradingWithdrawToFundingInputSchema, {
-            account: { subaccountId: formatId(11n) },
+            account: { subaccountId: formatPublicId("account", 11n) },
             assetId: 1,
             quantity: "1.25",
             idempotencyKey: "withdraw-1",
@@ -160,7 +160,7 @@ describe("CreateTradingWithdrawToExternalChainInputSchema", () => {
     it("requires destination chain details and converts decimal quantities", () => {
         stubSecureNonce(1n);
         const input = v.parse(CreateTradingWithdrawToExternalChainInputSchema, {
-            account: { subaccountId: formatId(11n) },
+            account: { subaccountId: formatPublicId("account", 11n) },
             assetId: 1,
             quantity: "1.25",
             destinationChainId: 10_009,

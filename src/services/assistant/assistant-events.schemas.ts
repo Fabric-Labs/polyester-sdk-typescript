@@ -2,7 +2,7 @@ import type * as Proto from "../../gen/ai/v1/assistant_pb.js";
 import type { SdkScales } from "../../shared/decimal-surface.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
 import { parse } from "../../shared/validation.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicIdOrEmpty } from "../../utils/public-id.js";
 import { tsObjToMs } from "../../utils/time.js";
 import {
     createBalanceHistoryResponseSchema,
@@ -268,7 +268,7 @@ function formatTriggerSettings(s: Proto.TriggerSettings | undefined) {
 
 function formatCancelTriggerPreview(t: Proto.CancelTriggerPreview) {
     return {
-        triggerId: formatId(t.triggerId),
+        triggerId: formatPublicIdOrEmpty("trigger", t.triggerId),
         symbolId: t.symbolId,
         symbol: t.symbol,
         triggerType: enumLabel(TriggerTypeCodec.protoToOutput, t.type),
@@ -301,7 +301,7 @@ function formatApprovalPreview(p: Proto.ApprovalRequested["preview"]) {
             return {
                 type: "cancel_orders" as const,
                 orders: p.value.orders.map((o) => ({
-                    orderId: formatId(o.orderId),
+                    orderId: formatPublicIdOrEmpty("order", o.orderId),
                     symbol: o.symbol,
                     side: side(o.side),
                     price: o.price,
@@ -322,7 +322,7 @@ function formatApprovalPreview(p: Proto.ApprovalRequested["preview"]) {
                 baseAsset: p.value.baseAsset,
                 quoteAsset: p.value.quoteAsset,
                 orders: p.value.orders.map((o) => ({
-                    orderId: formatId(o.orderId),
+                    orderId: formatPublicIdOrEmpty("order", o.orderId),
                     side: side(o.side),
                     price: o.price,
                     newPrice: o.newPrice,
@@ -336,7 +336,7 @@ function formatApprovalPreview(p: Proto.ApprovalRequested["preview"]) {
             const t = p.value;
             return {
                 type: "trigger_change" as const,
-                triggerId: formatId(t.triggerId),
+                triggerId: formatPublicIdOrEmpty("trigger", t.triggerId),
                 symbolId: t.symbolId,
                 symbol: t.symbol,
                 baseAsset: t.baseAsset,
@@ -402,7 +402,7 @@ function formatViewKind(k: Proto.View["kind"], scales: SdkScales) {
                 type: "orders_table" as const,
                 orders: k.value.orders.map((o) => formatOrder(scales, o)),
                 truncated: k.value.truncated,
-                accountId: formatId(k.value.accountId),
+                accountId: formatPublicIdOrEmpty("account", k.value.accountId),
             };
         case "triggersTable": {
             const schema = createTriggerSchema(scales);
@@ -411,14 +411,14 @@ function formatViewKind(k: Proto.View["kind"], scales: SdkScales) {
                 /** subaccountId, feeAsset, selfTradePreventionMode, updatedTs, armedTs and version are not set. */
                 triggers: k.value.triggers.map((t) => parse(schema, t)),
                 truncated: k.value.truncated,
-                accountId: formatId(k.value.accountId),
+                accountId: formatPublicIdOrEmpty("account", k.value.accountId),
             };
         }
         case "balancesTable":
             return {
                 type: "balances_table" as const,
                 balances: k.value.balances.map(formatLedgerBalance),
-                accountId: formatId(k.value.accountId),
+                accountId: formatPublicIdOrEmpty("account", k.value.accountId),
             };
         case "priceChart": {
             const schema = createCandleRowSchema(scales);
@@ -446,7 +446,7 @@ function formatViewKind(k: Proto.View["kind"], scales: SdkScales) {
                     ? parse(DepositAddressSchema, k.value.depositAddress)
                     : undefined,
                 assetId: k.value.assetId,
-                accountId: formatId(k.value.accountId),
+                accountId: formatPublicIdOrEmpty("account", k.value.accountId),
             };
         case "balanceHistoryChart":
             return {
@@ -454,7 +454,7 @@ function formatViewKind(k: Proto.View["kind"], scales: SdkScales) {
                 history: k.value.history
                     ? parse(createBalanceHistoryResponseSchema(), k.value.history)
                     : undefined,
-                accountId: formatId(k.value.accountId),
+                accountId: formatPublicIdOrEmpty("account", k.value.accountId),
             };
         case "equityHistoryChart":
             return {
@@ -462,14 +462,14 @@ function formatViewKind(k: Proto.View["kind"], scales: SdkScales) {
                 history: k.value.history
                     ? parse(createEquityHistoryResponseSchema(scales), k.value.history)
                     : undefined,
-                accountId: formatId(k.value.accountId),
+                accountId: formatPublicIdOrEmpty("account", k.value.accountId),
             };
         case "transfersTable":
             return {
                 type: "transfers_table" as const,
                 transfers: k.value.transfers.map((t) => parse(LedgerTransferSchema, t)),
                 truncated: k.value.truncated,
-                accountId: formatId(k.value.accountId),
+                accountId: formatPublicIdOrEmpty("account", k.value.accountId),
             };
         default:
             return { type: "unspecified" as const };
@@ -524,7 +524,7 @@ function formatEvent(e: Proto.RunEvent["event"], scales: SdkScales) {
                 type: "memories_recalled" as const,
                 toolCallId: e.value.toolCallId,
                 memories: e.value.memories.map((m) => ({
-                    memoryId: formatId(m.memoryId),
+                    memoryId: formatPublicIdOrEmpty("memory", m.memoryId),
                     text: m.text,
                     kind: enumLabel(MemoryKindCodec.protoToOutput, m.kind),
                 })),
@@ -574,7 +574,10 @@ function formatEvent(e: Proto.RunEvent["event"], scales: SdkScales) {
                  */
                 draftVersion: e.value.draftVersion
                     ? {
-                          strategyId: formatId(e.value.draftVersion.strategyId),
+                          strategyId: formatPublicIdOrEmpty(
+                              "strategy",
+                              e.value.draftVersion.strategyId,
+                          ),
                           /** A decimal string, from `"1"`. */
                           revision: e.value.draftVersion.revision.toString(),
                           versionId: e.value.draftVersion.versionId,
@@ -584,18 +587,18 @@ function formatEvent(e: Proto.RunEvent["event"], scales: SdkScales) {
         case "approvalRequested":
             return {
                 type: "approval_requested" as const,
-                approvalId: formatId(e.value.approvalId),
+                approvalId: formatPublicIdOrEmpty("approval", e.value.approvalId),
                 summary: e.value.summary,
                 expiresAt: tsObjToMs(e.value.expiresAt),
                 parameters: e.value.parameters.map((p) => ({ label: p.label, value: p.value })),
-                accountId: formatId(e.value.accountId),
+                accountId: formatPublicIdOrEmpty("account", e.value.accountId),
                 /** The action as typed values; `type: "unspecified"` means show the summary only. */
                 preview: formatApprovalPreview(e.value.preview),
             };
         case "approvalResolved":
             return {
                 type: "approval_resolved" as const,
-                approvalId: formatId(e.value.approvalId),
+                approvalId: formatPublicIdOrEmpty("approval", e.value.approvalId),
                 status: enumLabel(ApprovalStatusCodec.protoToOutput, e.value.status),
             };
         case "view":

@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { idToBigInt } from "../../utils/base58-id.js";
+import { publicIdInputSchema } from "../../shared/schemas.js";
 import { SymbolIdInputSchema } from "../shared.js";
 import { POLICY_ACTION_LABELS, PRODUCT_POLICY_ACTION_LABELS } from "./shared.codecs.js";
 
@@ -21,9 +21,4 @@ export type PolicyMarketScope = v.InferOutput<typeof PolicyMarketScopeEnumSchema
 
 export type PolicyAction = v.InferOutput<typeof PolicyActionEnumSchema>;
 
-export const PolicyIdSchema = v.pipe(
-    v.string(),
-    v.trim(),
-    v.minLength(1),
-    v.transform((v) => idToBigInt(v, "policyId")),
-);
+export const PolicyIdSchema = publicIdInputSchema("policy", "policyId");

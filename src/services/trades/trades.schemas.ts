@@ -4,7 +4,7 @@ import { parse } from "../../shared/validation.js";
 import { tsNsToISO, tsNsToMs } from "../../utils/time.js";
 import { SideSchema, SymbolIdInputSchema } from "../shared.js";
 import { FeeAssetCodec, OrderSideCodec } from "../orders/orders.codecs.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicIdOrEmpty } from "../../utils/public-id.js";
 import { optionalUint64DecimalFilterSchema, U128Schema } from "../../shared/schemas.js";
 import { parseOptionalUint64DecimalStrict } from "../../utils/numbers.js";
 import { PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
@@ -45,7 +45,7 @@ function toUserTrade(
 ) {
     const feeAsset = enumLabel(FeeAssetCodec.protoToOutput, t.feeAsset);
     return {
-        orderId: formatId(t.orderId),
+        orderId: formatPublicIdOrEmpty("order", t.orderId),
         symbolId: t.symbolId,
         sideLabel: enumLabel(OrderSideCodec.protoToOutput, t.side),
         liquidityLabel: t.isMaker ? ("maker" as const) : ("taker" as const),

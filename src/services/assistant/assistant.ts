@@ -9,7 +9,7 @@ import {
 } from "../../shared/request-options.js";
 import type { AuthApiTransports } from "../../shared/transports.js";
 import { parse } from "../../shared/validation.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicIdOrEmpty } from "../../utils/public-id.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import { formatRunEvent, type AssistantRunEvent } from "./assistant-events.schemas.js";
 import { ApprovalStatusCodec, type AssistantApprovalStatus } from "./assistant.codecs.js";
@@ -95,8 +95,8 @@ export class AssistantService {
             toConnectCallOptions(options),
         );
         return {
-            runId: formatId(response.runId),
-            conversationId: formatId(response.conversationId),
+            runId: formatPublicIdOrEmpty("assistantRun", response.runId),
+            conversationId: formatPublicIdOrEmpty("conversation", response.conversationId),
         };
     }
 

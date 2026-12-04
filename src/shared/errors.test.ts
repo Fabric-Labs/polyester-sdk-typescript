@@ -8,7 +8,7 @@ import {
     CatalogValidationFailedError,
 } from "../catalogs/types.js";
 import { AuthErrorCode, AuthErrorDetailSchema } from "../gen/auth/v1/auth_pb.js";
-import { formatId } from "../utils/base58-id.js";
+import { formatPublicId } from "../utils/public-id.js";
 import { loadErrorDetailDecoders } from "./error-detail.js";
 import {
     RequestErrorCode,
@@ -783,7 +783,7 @@ describe("connectErrorToPolyesterError", () => {
         expect(detail(42n)).toMatchObject({
             service: "orders",
             code: "CONFLICT_DUPLICATE_CLIENT_ORDER_ID",
-            existingOrderId: formatId(42n),
+            existingOrderId: formatPublicId("order", 42n),
         });
         expect(detail()).not.toHaveProperty("existingOrderId");
     });

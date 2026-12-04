@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import * as Proto from "../../gen/changelog/v1/changelog_pb.js";
 import { ValidationError } from "../../shared/errors.js";
 import { unaryTransport } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { parseChangelogArtworkDocument, parseChangelogArtworkSeed } from "./artwork.js";
 import { ChangelogService } from "./changelog.js";
 
@@ -101,7 +101,7 @@ describe("ChangelogService", () => {
                     surface: "market_data",
                     changes: [
                         {
-                            id: formatId(42n),
+                            id: formatPublicId("changelogChange", 42n),
                             category: "new_feature",
                             actionRequired: true,
                             audiences: ["developers"],
@@ -139,7 +139,7 @@ describe("ChangelogService", () => {
         });
 
         expect(result.changes[0]).toMatchObject({
-            id: formatId(42n),
+            id: formatPublicId("changelogChange", 42n),
             category: "breaking_change",
             postSlug: "2026-11-02",
             publishedAt: 1_700_000_000_000,
@@ -287,7 +287,7 @@ describe("ChangelogService", () => {
             posts: [],
             attention: [
                 {
-                    id: formatId(42n),
+                    id: formatPublicId("changelogChange", 42n),
                     category: "breaking_change",
                     postSlug: "v0.93.1",
                     releaseVersion: "0.93.1",

@@ -13,7 +13,7 @@ import {
     PROTOBUF_INT64_MAX,
     PROTOBUF_UINT32_MAX,
 } from "../../shared/wire-bounds.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { formatOrder } from "./orders-output.schemas.js";
 import {
     BaseOrdersFilterInputSchema,
@@ -247,7 +247,7 @@ type _InvalidModifyWithBothStopLegs = AssertModifyOrderInput<{
 describe("OrderHistoryInputSchema", () => {
     it("parses supplied trigger and timestamp filters", () => {
         const input = v.parse(OrderHistoryInputSchema, {
-            triggerId: formatId(22n),
+            triggerId: formatPublicId("trigger", 22n),
             startTsNs: " 100 ",
             endTsNs: "200",
         });
@@ -400,7 +400,7 @@ describe("NewOrderInputSchema", () => {
             {
                 name: "limit",
                 input: {
-                    account: { subaccountId: formatId(11n) },
+                    account: { subaccountId: formatPublicId("account", 11n) },
                     symbolId: 1,
                     side: "buy",
                     qty: "0.5",
@@ -1571,7 +1571,7 @@ describe("ModifyOrderInputSchema", () => {
 
         expect(() =>
             v.parse(schema, {
-                orderId: formatId(11n),
+                orderId: formatPublicId("order", 11n),
                 clientOrderId: "client-1",
                 symbolId: 1,
                 newQty: "0.5",
@@ -1579,7 +1579,7 @@ describe("ModifyOrderInputSchema", () => {
         ).toThrow();
         expect(() =>
             v.parse(schema, {
-                orderId: formatId(11n),
+                orderId: formatPublicId("order", 11n),
                 symbolId: 1,
             }),
         ).toThrow();
@@ -1638,7 +1638,7 @@ describe("ModifyOrderInputSchema", () => {
 
     it("accepts lowercase behaviors only", () => {
         const schema = createModifyOrderInputSchema(testScales());
-        const base = { orderId: formatId(11n), symbolId: 1, newQty: "0.5" };
+        const base = { orderId: formatPublicId("order", 11n), symbolId: 1, newQty: "0.5" };
 
         for (const [behavior, expected] of [
             ["amend_or_replace", ProtoWrite.ModifyBehavior.AMEND_OR_REPLACE],
@@ -1703,14 +1703,14 @@ describe("ModifyOrderInputSchema", () => {
 
         expect(() =>
             v.parse(schema, {
-                orderId: formatId(11n),
+                orderId: formatPublicId("order", 11n),
                 symbolId: 1,
                 risk: {},
             }),
         ).toThrow();
         expect(() =>
             v.parse(schema, {
-                orderId: formatId(11n),
+                orderId: formatPublicId("order", 11n),
                 symbolId: 1,
                 risk: {
                     takeProfit: {
@@ -1723,7 +1723,7 @@ describe("ModifyOrderInputSchema", () => {
         ).toThrow();
         expect(() =>
             v.parse(schema, {
-                orderId: formatId(11n),
+                orderId: formatPublicId("order", 11n),
                 symbolId: 1,
                 risk: {
                     stopLoss: {
@@ -1744,7 +1744,7 @@ describe("ModifyOrderInputSchema", () => {
         const schema = createModifyOrderInputSchema(testScales());
 
         const patch = v.parse(schema, {
-            orderId: formatId(11n),
+            orderId: formatPublicId("order", 11n),
             symbolId: 1,
             risk: {
                 takeProfit: {
@@ -1770,7 +1770,9 @@ describe("ModifyOrderInputSchema", () => {
 
 describe("CancelOrderInputSchema", () => {
     it("normalizes order id and client order id keys", () => {
-        expect(v.parse(CancelOrderInputSchema, { orderId: formatId(11n) })).toMatchObject({
+        expect(
+            v.parse(CancelOrderInputSchema, { orderId: formatPublicId("order", 11n) }),
+        ).toMatchObject({
             key: { case: "orderId", value: 11n },
         });
         expect(v.parse(CancelOrderInputSchema, { clientOrderId: "client-1" })).toMatchObject({
@@ -1779,8 +1781,10 @@ describe("CancelOrderInputSchema", () => {
         for (const clientOrderId of [" client-1 ", "   "]) {
             expect(() => v.parse(CancelOrderInputSchema, { clientOrderId })).toThrow();
         }
-        expect(formatId(58n)).toBe("21");
-        expect(v.parse(CancelOrderInputSchema, { orderId: formatId(58n) })).toMatchObject({
+        expect(formatPublicId("order", 58n)).toBe("ord_21");
+        expect(
+            v.parse(CancelOrderInputSchema, { orderId: formatPublicId("order", 58n) }),
+        ).toMatchObject({
             key: { case: "orderId", value: 58n },
         });
     });
@@ -1789,16 +1793,16 @@ describe("CancelOrderInputSchema", () => {
         expect(() => v.parse(CancelOrderInputSchema, {})).toThrow();
         expect(() =>
             v.parse(CancelOrderInputSchema, {
-                orderId: formatId(11n),
+                orderId: formatPublicId("order", 11n),
                 clientOrderId: "client-1",
             }),
         ).toThrow();
     });
 
     it("enforces public ID and symbol wire contracts", () => {
-        expect(() => v.parse(CancelOrderInputSchema, { orderId: formatId(0n) })).toThrow(
-            "orderId must be greater than zero",
-        );
+        expect(() =>
+            v.parse(CancelOrderInputSchema, { orderId: formatPublicId("order", 0n) }),
+        ).toThrow("orderId must be greater than zero");
         expect(() =>
             v.parse(CancelOrderInputSchema, {
                 clientOrderId: "界".repeat(72),
@@ -1806,7 +1810,7 @@ describe("CancelOrderInputSchema", () => {
         ).toThrow();
         expect(() =>
             v.parse(CancelOrderInputSchema, {
-                orderId: formatId(11n),
+                orderId: formatPublicId("order", 11n),
                 symbolId: -1.5,
             }),
         ).toThrow();
@@ -1816,18 +1820,19 @@ describe("CancelOrderInputSchema", () => {
 describe("GetOrderDetailsInputSchema", () => {
     it.each([0, -1, 1.5, 1001, Infinity, NaN])("rejects execution page limit %s", (limit) => {
         expect(() =>
-            v.parse(GetOrderDetailsInputSchema, { orderId: formatId(11n), limit }),
+            v.parse(GetOrderDetailsInputSchema, { orderId: formatPublicId("order", 11n), limit }),
         ).toThrow();
     });
 
     it.each([1, 1000])("accepts execution page limit %s", (limit) => {
-        expect(v.parse(GetOrderDetailsInputSchema, { orderId: formatId(11n), limit }).limit).toBe(
-            limit,
-        );
+        expect(
+            v.parse(GetOrderDetailsInputSchema, { orderId: formatPublicId("order", 11n), limit })
+                .limit,
+        ).toBe(limit);
     });
 
     it("preserves state-only polling and rejects pagination with disabled history", () => {
-        const input = { orderId: formatId(11n), includeExecutionHistory: false };
+        const input = { orderId: formatPublicId("order", 11n), includeExecutionHistory: false };
         expect(v.parse(GetOrderDetailsInputSchema, input).includeExecutionHistory).toBe(false);
         for (const pagination of [{ limit: 1 }, { pageToken: "next" }, { pageToken: "" }]) {
             expect(() =>
@@ -1837,14 +1842,18 @@ describe("GetOrderDetailsInputSchema", () => {
     });
 
     it("uses the same bounded keys as order mutations", () => {
-        expect(v.parse(GetOrderDetailsInputSchema, { orderId: formatId(11n) }).key).toEqual({
+        expect(
+            v.parse(GetOrderDetailsInputSchema, { orderId: formatPublicId("order", 11n) }).key,
+        ).toEqual({
             case: "orderId",
             value: 11n,
         });
         expect(() =>
             v.parse(GetOrderDetailsInputSchema, { clientOrderId: "界".repeat(72) }),
         ).toThrow();
-        expect(() => v.parse(GetOrderDetailsInputSchema, { orderId: formatId(0n) })).toThrow();
+        expect(() =>
+            v.parse(GetOrderDetailsInputSchema, { orderId: formatPublicId("order", 0n) }),
+        ).toThrow();
     });
 });
 
@@ -2157,7 +2166,7 @@ describe("OrderSchema", () => {
         );
 
         expect(order).toMatchObject({
-            batchRequestId: formatId(22n),
+            batchRequestId: formatPublicId("batchRequest", 22n),
             submittedMaxQuoteDebit: "125.5",
         });
     });
@@ -2259,8 +2268,8 @@ describe("OrderSchema", () => {
                 armedTsNs: "1000000123",
                 terminalTs: 2_000,
                 terminalTsNs: "2000000456",
-                triggerId: formatId(33n),
-                childOrderId: formatId(44n),
+                triggerId: formatPublicId("trigger", 33n),
+                childOrderId: formatPublicId("order", 44n),
             },
         });
         expect(order.attachedRisk?.stopLoss).toMatchObject({
@@ -2272,7 +2281,7 @@ describe("OrderSchema", () => {
                 status: "armed",
                 armedTs: 1_500,
                 terminalTs: undefined,
-                triggerId: formatId(55n),
+                triggerId: formatPublicId("trigger", 55n),
             },
         });
         expect(order.attachedRisk?.trailingStop).toMatchObject({
@@ -2309,7 +2318,7 @@ describe("OrderSchema", () => {
         expect(trailingStopOf(ProtoWrite.Side.BUY, 0n)?.limitPrice).toBeUndefined();
 
         const modify = v.parse(createModifyOrderInputSchema(testScales()), {
-            orderId: formatId(11n),
+            orderId: formatPublicId("order", 11n),
             symbolId: 1,
             risk: {
                 trailingStop: {
@@ -2555,7 +2564,7 @@ describe("OrderTransferSchema", () => {
         expect(() =>
             parse(modifySchema, {
                 symbolId: 1,
-                orderId: formatId(10n),
+                orderId: formatPublicId("order", 10n),
                 newPrice: "101",
                 newClientOrderId: "trg:replacement",
             }),
@@ -2566,7 +2575,7 @@ describe("OrderTransferSchema", () => {
                 symbolId: 1,
                 items: [
                     {
-                        orderId: formatId(10n),
+                        orderId: formatPublicId("order", 10n),
                         newPrice: "101",
                         newClientOrderId: "trg:replacement",
                     },
@@ -2626,7 +2635,7 @@ describe("OrderTransferSchema", () => {
         expect(order.origin).toMatchObject({
             scope: "standalone_trigger",
             triggerType: "pov",
-            triggerId: formatId(12n),
+            triggerId: formatPublicId("trigger", 12n),
             childSeq: 3,
         });
 

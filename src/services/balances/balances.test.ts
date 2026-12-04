@@ -10,7 +10,7 @@ import {
     unaryTransport,
     unaryTransportByMethod,
 } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { toU128 } from "../../utils/u128.js";
 
 const E18 = 10n ** 18n;
@@ -61,19 +61,19 @@ describe("BalancesService", () => {
             {
                 name: "resolver default",
                 input: {},
-                resolverDefault: formatId(7n),
+                resolverDefault: formatPublicId("account", 7n),
                 expected: 7n,
             },
             {
                 name: "explicit subaccount",
-                input: { account: { subaccountId: ` ${formatId(8n)} ` } },
-                resolverDefault: formatId(7n),
+                input: { account: { subaccountId: ` ${formatPublicId("account", 8n)} ` } },
+                resolverDefault: formatPublicId("account", 7n),
                 expected: 8n,
             },
             {
                 name: "explicit main account",
                 input: { account: "main" },
-                resolverDefault: formatId(7n),
+                resolverDefault: formatPublicId("account", 7n),
                 expected: undefined,
             },
         ] as const;
@@ -167,7 +167,7 @@ describe("BalancesService", () => {
         );
 
         const history = await service.getBalanceHistory({
-            account: { subaccountId: ` ${formatId(9n)} ` },
+            account: { subaccountId: ` ${formatPublicId("account", 9n)} ` },
             range: "7d",
             ledger: 1,
             accountCodes: ["trading"],
@@ -233,7 +233,7 @@ describe("BalancesService", () => {
         const service = new BalancesService(
             { authApi: transport.transport },
             realtimeClientStub().realtime,
-            subaccountResolverStub(formatId(12n)),
+            subaccountResolverStub(formatPublicId("account", 12n)),
             testScales(),
         );
 
@@ -345,7 +345,7 @@ describe("BalancesService", () => {
                 {
                     grouping: {
                         type: "portfolioAccount",
-                        accountId: formatId(42n),
+                        accountId: formatPublicId("account", 42n),
                         remaining: false,
                     },
                     equity: ["1.2345", "-0.01"],
@@ -361,7 +361,13 @@ describe("BalancesService", () => {
         await expect(service.getPortfolioEquitySnapshot()).resolves.toEqual({
             quoteAsset: "USDT",
             totalEquity: "100",
-            accounts: [{ accountId: formatId(42n), equity: "1.2345", topAssetIds: [1, 999] }],
+            accounts: [
+                {
+                    accountId: formatPublicId("account", 42n),
+                    equity: "1.2345",
+                    topAssetIds: [1, 999],
+                },
+            ],
             assets: [{ assetId: 999, balance: "12.3456789", equity: "-0.01" }],
             btcPrice: "0",
         });
@@ -518,16 +524,17 @@ describe("BalancesService", () => {
             testScales(),
         );
 
+        const accountId = formatPublicId("account", 8n);
         const unsubscribe = service.subscribe({
-            accountId: "acct-1",
-            account: { subaccountId: formatId(8n) },
+            accountId,
+            account: { subaccountId: formatPublicId("account", 8n) },
             onEvent,
             onOpen,
             onClose,
             onError,
         });
 
-        expect(realtime.params?.channel).toBe("private:ledger:balances:acc_acct-1:proto");
+        expect(realtime.params?.channel).toBe(`private:ledger:balances:${accountId}:proto`);
         expect(realtime.params?.schema).toBe(Proto.BalanceUpdateSchema);
 
         realtime.params?.onConnected?.();
@@ -572,7 +579,12 @@ describe("BalancesService", () => {
                 balances: [
                     expect.objectContaining({ assetId: 1, trading: "2", fundingRevision: "102" }),
                 ],
-                transfers: [expect.objectContaining({ transferId: "5", tsNs: "1000" })],
+                transfers: [
+                    expect.objectContaining({
+                        transferId: formatPublicId("transfer", 5n),
+                        tsNs: "1000",
+                    }),
+                ],
             }),
         ]);
         expect(onError).not.toHaveBeenCalled();
@@ -586,7 +598,7 @@ describe("BalancesService", () => {
     it("pins the snapshot scope when subscribing, so an account switch does not change it", async () => {
         const realtime = realtimeClientStub();
         const transport = unaryTransport({ balances: [] });
-        let active: string | null = formatId(8n);
+        let active: string | null = formatPublicId("account", 8n);
         const service = new BalancesService(
             { authApi: transport.transport },
             realtime.realtime,
@@ -594,8 +606,8 @@ describe("BalancesService", () => {
             testScales(),
         );
 
-        service.subscribe({ accountId: "acct-8", onEvent: vi.fn() });
-        active = formatId(9n);
+        service.subscribe({ accountId: formatPublicId("account", 8n), onEvent: vi.fn() });
+        active = formatPublicId("account", 9n);
         realtime.params?.onConnected?.();
         await flushAsync();
 
@@ -615,7 +627,7 @@ describe("BalancesService", () => {
             undefined,
             testScales(),
         );
-        service.subscribe({ accountId: "acct-1", onEvent });
+        service.subscribe({ accountId: formatPublicId("account", 1n), onEvent });
 
         // Logout marks the socket disconnected before its listeners run.
         realtime.params?.onConnected?.();
@@ -649,7 +661,8 @@ describe("BalancesService", () => {
             testScales(),
         );
 
-        service.subscribe({ accountId: "acct-1", onEvent, onError });
+        const accountId = formatPublicId("account", 1n);
+        service.subscribe({ accountId, onEvent, onError });
 
         realtime.params?.onPublication({
             account: AccountCode.TRADING,
@@ -660,7 +673,7 @@ describe("BalancesService", () => {
 
         expect(onEvent).not.toHaveBeenCalled();
         expect(onError.mock.calls[0]?.[0]).toMatchObject({
-            channel: "private:ledger:balances:acc_acct-1:proto",
+            channel: `private:ledger:balances:${accountId}:proto`,
             type: "publication_handler",
         });
         expect(onError.mock.calls[0]?.[0].error.message).toMatch(

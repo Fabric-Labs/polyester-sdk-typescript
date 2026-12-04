@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as Proto from "../../gen/claims/v1/claims_pb.js";
 import { ValidationError } from "../../shared/errors.js";
 import { unaryTransport } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatPublicId } from "../../utils/public-id.js";
 import { ClaimsService } from "./claims.js";
 
 describe("ClaimsService", () => {
@@ -69,8 +69,8 @@ describe("ClaimsService", () => {
         const service = new ClaimsService({ authApi: authApi.transport });
 
         await expect(
-            service.claimDailyReward({ subaccountId: formatId(7n) }),
-        ).resolves.toMatchObject({ subaccountId: formatId(7n) });
+            service.claimDailyReward({ subaccountId: formatPublicId("account", 7n) }),
+        ).resolves.toMatchObject({ subaccountId: formatPublicId("account", 7n) });
 
         expect(authApi.lastCall()?.message).toEqual({ subaccountId: 7n });
     });
@@ -79,8 +79,11 @@ describe("ClaimsService", () => {
         const authApi = unaryTransport({ claimId: "", state: 0 });
         const service = new ClaimsService({ authApi: authApi.transport });
 
-        // "1" is the base58 encoding of 0n, which the wire reads as the root account.
-        await expect(service.claimDailyReward({ subaccountId: "1" })).rejects.toThrow(
+        // "acc_1" encodes 0n, which the wire reads as the root account; bare IDs are also rejected.
+        await expect(service.claimDailyReward({ subaccountId: "acc_1" })).rejects.toThrow(
+            ValidationError,
+        );
+        await expect(service.claimDailyReward({ subaccountId: "2" })).rejects.toThrow(
             ValidationError,
         );
         await expect(

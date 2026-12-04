@@ -12,7 +12,7 @@ import {
     subaccountResolverStub,
     unaryTransport,
 } from "../../testing/service-harness.js";
-import { formatId } from "../../utils/base58-id.js";
+import { formatDecimalPublicId, formatPublicId } from "../../utils/public-id.js";
 import type { SubaccountResolver } from "../subaccount-resolver.js";
 import { hexToBytes } from "@noble/hashes/utils.js";
 import { InternalTransfersService } from "./internal-transfers.js";
@@ -62,7 +62,7 @@ describe("InternalTransfersService", () => {
     it("converts decimal quantities, resolver defaults, and mutation options", async () => {
         const controller = new AbortController();
         const resolver: SubaccountResolver = {
-            getDefaultSubaccountId: () => formatId(11n),
+            getDefaultSubaccountId: () => formatPublicId("account", 11n),
         };
         const transport = unaryTransport(acceptedTransfer);
         const service = new InternalTransfersService(
@@ -120,7 +120,7 @@ describe("InternalTransfersService", () => {
 
     it("treats explicit main scope as main account and bypasses the resolver", async () => {
         const resolver: SubaccountResolver = {
-            getDefaultSubaccountId: () => formatId(11n),
+            getDefaultSubaccountId: () => formatPublicId("account", 11n),
         };
         const transport = unaryTransport(acceptedTransfer);
         const service = new InternalTransfersService(
@@ -131,7 +131,7 @@ describe("InternalTransfersService", () => {
 
         await service.create({
             account: "main",
-            destination: { type: "account", accountId: formatId(22n) },
+            destination: { type: "account", accountId: formatPublicId("account", 22n) },
             assetId: 1,
             quantity: "0.000001",
             idempotencyKey: "transfer-2",
@@ -156,7 +156,7 @@ describe("InternalTransfersService", () => {
             testScales(),
         );
         const base = {
-            destination: { type: "account", accountId: formatId(22n) } as const,
+            destination: { type: "account", accountId: formatPublicId("account", 22n) } as const,
             assetId: 1,
             idempotencyKey: "transfer-3",
         };
@@ -186,7 +186,7 @@ describe("InternalTransfersService", () => {
 
         await expect(
             service.create({
-                destination: { type: "account", accountId: formatId(22n) },
+                destination: { type: "account", accountId: formatPublicId("account", 22n) },
                 assetId: 1,
                 quantity: "1",
                 idempotencyKey: "transfer-3",
@@ -202,7 +202,9 @@ describe("InternalTransfersService", () => {
     };
 
     it("reads an accepted transfer by transfer ID in the resolved source account", async () => {
-        const resolver: SubaccountResolver = { getDefaultSubaccountId: () => formatId(11n) };
+        const resolver: SubaccountResolver = {
+            getDefaultSubaccountId: () => formatPublicId("account", 11n),
+        };
         const transport = unaryTransport(receipt);
         const service = new InternalTransfersService(
             { authApi: transport.transport },
@@ -210,9 +212,10 @@ describe("InternalTransfersService", () => {
             testScales(),
         );
 
-        await expect(service.get({ transferId: ` ${receipt.transferId} ` })).resolves.toEqual({
+        const publicTransferId = formatDecimalPublicId("transfer", receipt.transferId);
+        await expect(service.get({ transferId: ` ${publicTransferId} ` })).resolves.toEqual({
             requestId: "req-1",
-            transferId: receipt.transferId,
+            transferId: publicTransferId,
             flowId: "flow-1",
             acceptedAtUnixMs: 1_700_000_000_123,
             acceptedAtNs: "1700000000123456789",
@@ -245,7 +248,15 @@ describe("InternalTransfersService", () => {
 
     it.each([
         { name: "neither identifier", input: {} },
-        { name: "both identifiers", input: { requestId: "req-1", transferId: "transfer-1" } },
+        {
+            name: "both identifiers",
+            input: { requestId: "req-1", transferId: formatPublicId("transfer", 1n) },
+        },
+        { name: "a bare decimal transfer ID", input: { transferId: receipt.transferId } },
+        {
+            name: "a wrong-kind transfer ID",
+            input: { transferId: formatPublicId("order", 1n) },
+        },
         { name: "a blank identifier", input: { requestId: " " } },
     ])("rejects $name before calling the server", async ({ input }) => {
         const transport = unaryTransport(receipt);
@@ -281,7 +292,7 @@ describe("InternalTransfersService", () => {
         });
         const service = new InternalTransfersService(
             { authApi: transport.transport },
-            { getDefaultSubaccountId: () => formatId(11n) },
+            { getDefaultSubaccountId: () => formatPublicId("account", 11n) },
             testScales(),
         );
 
@@ -289,18 +300,21 @@ describe("InternalTransfersService", () => {
             {
                 legs: [
                     {
-                        destination: { type: "account", accountId: formatId(22n) },
+                        destination: { type: "account", accountId: formatPublicId("account", 22n) },
                         assetId: 1,
                         quantity: "0.000000000000000001",
                     },
                     {
                         account: "main",
-                        destination: { type: "subaccount", subaccountId: formatId(33n) },
+                        destination: {
+                            type: "subaccount",
+                            subaccountId: formatPublicId("account", 33n),
+                        },
                         assetId: 1,
                         quantity: "2",
                     },
                     {
-                        account: { subaccountId: formatId(44n) },
+                        account: { subaccountId: formatPublicId("account", 44n) },
                         destination: { type: "smartAccountAddress", address: "0xabc" },
                         assetId: 1,
                         quantity: "3",
@@ -377,7 +391,7 @@ describe("InternalTransfersService", () => {
         const result = await service.batchCreate({
             legs: [
                 {
-                    destination: { type: "account", accountId: formatId(22n) },
+                    destination: { type: "account", accountId: formatPublicId("account", 22n) },
                     assetId: 1,
                     quantity: "1",
                 },
@@ -412,7 +426,7 @@ describe("InternalTransfersService", () => {
         });
         const service = new InternalTransfersService(
             { authApi: transport.transport },
-            { getDefaultSubaccountId: () => formatId(11n) },
+            { getDefaultSubaccountId: () => formatPublicId("account", 11n) },
             testScales(),
         );
 
@@ -573,7 +587,7 @@ describe("InternalTransfersService", () => {
         const rejected = service.batchCreate({
             legs: [
                 {
-                    destination: { type: "account", accountId: formatId(22n) },
+                    destination: { type: "account", accountId: formatPublicId("account", 22n) },
                     assetId: 1,
                     quantity: "1",
                 },
@@ -593,7 +607,7 @@ describe("InternalTransfersService", () => {
         {
             name: "more than 500 legs",
             legs: Array.from({ length: 501 }, () => ({
-                destination: { type: "account", accountId: formatId(22n) },
+                destination: { type: "account", accountId: formatPublicId("account", 22n) },
                 assetId: 1,
                 quantity: "1",
             })),
@@ -615,13 +629,16 @@ describe("InternalTransfersService", () => {
     it("computes internal transfer batch request fingerprints matching the protocol vectors", () => {
         const legA = {
             account: "main" as const,
-            destination: { type: "account" as const, accountId: formatId(11n) },
+            destination: { type: "account" as const, accountId: formatPublicId("account", 11n) },
             assetId: 7,
             quantity: "0.000000000000000005",
         };
         const legB = {
-            account: { subaccountId: formatId(13n) },
-            destination: { type: "subaccount" as const, subaccountId: formatId(17n) },
+            account: { subaccountId: formatPublicId("account", 13n) },
+            destination: {
+                type: "subaccount" as const,
+                subaccountId: formatPublicId("account", 17n),
+            },
             assetId: 9,
             // hi = 1, lo = 2 -> (1 << 64) + 2 = 18446744073709551618 in 1e18 units
             quantity: "18.446744073709551618",
@@ -696,7 +713,7 @@ describe("InternalTransfersService", () => {
     });
 
     it("captures omitted leg accounts before awaiting catalog readiness so batchCreate matches hashBatchRequest", async () => {
-        let activeSubaccount = formatId(13n);
+        let activeSubaccount = formatPublicId("account", 13n);
         let releaseCatalog!: () => void;
         const catalogReady = new Promise<void>((resolve) => {
             releaseCatalog = resolve;
@@ -724,7 +741,10 @@ describe("InternalTransfersService", () => {
             idempotencyKey: "batch-race-1",
             legs: [
                 {
-                    destination: { type: "subaccount" as const, subaccountId: formatId(17n) },
+                    destination: {
+                        type: "subaccount" as const,
+                        subaccountId: formatPublicId("account", 17n),
+                    },
                     assetId: 9,
                     quantity: "18.446744073709551618",
                 },
@@ -733,7 +753,7 @@ describe("InternalTransfersService", () => {
         const hash = service.hashBatchRequest(batchInput);
         const pending = service.batchCreate(batchInput);
         // Switch active subaccount while catalog readiness is still pending.
-        activeSubaccount = formatId(99n);
+        activeSubaccount = formatPublicId("account", 99n);
         releaseCatalog();
         await pending;
 
@@ -753,7 +773,7 @@ describe("InternalTransfersService", () => {
         const createCatalogReady = new Promise<void>((resolve) => {
             releaseCreateCatalog = resolve;
         });
-        activeSubaccount = formatId(13n);
+        activeSubaccount = formatPublicId("account", 13n);
         const createTransport = unaryTransport(acceptedTransfer);
         const createService = new InternalTransfersService(
             { authApi: createTransport.transport },
@@ -761,12 +781,12 @@ describe("InternalTransfersService", () => {
             { ...baseScales, ready: () => createCatalogReady },
         );
         const pendingCreate = createService.create({
-            destination: { type: "account", accountId: formatId(22n) },
+            destination: { type: "account", accountId: formatPublicId("account", 22n) },
             assetId: 1,
             quantity: "1",
             idempotencyKey: "single-race-1",
         });
-        activeSubaccount = formatId(99n);
+        activeSubaccount = formatPublicId("account", 99n);
         releaseCreateCatalog();
         await pendingCreate;
         expect(createTransport.lastCall()?.message).toMatchObject({ subaccountId: 13n });
@@ -826,7 +846,7 @@ describe("InternalTransfersService", () => {
     it("resolves omitted leg accounts in hashBatchRequest and sends/decodes requestHash", async () => {
         const expectedHex = "dba4f96724d14e5f6e35aaf5e5d8b1e075b0f8321d0f61243326695cc513d9b7";
         const expectedBytes = hexToBytes(expectedHex);
-        const resolver = subaccountResolverStub(formatId(13n));
+        const resolver = subaccountResolverStub(formatPublicId("account", 13n));
         const transport = unaryTransport({
             requestId: "batch-1",
             status: InternalTransferBatchStatus.BATCH_ACCEPTED,
@@ -843,13 +863,16 @@ describe("InternalTransfersService", () => {
             legs: [
                 {
                     account: "main",
-                    destination: { type: "account", accountId: formatId(11n) },
+                    destination: { type: "account", accountId: formatPublicId("account", 11n) },
                     assetId: 7,
                     quantity: "0.000000000000000005",
                 },
                 {
                     // Omitted account resolves through the active subaccount (13).
-                    destination: { type: "subaccount", subaccountId: formatId(17n) },
+                    destination: {
+                        type: "subaccount",
+                        subaccountId: formatPublicId("account", 17n),
+                    },
                     assetId: 9,
                     quantity: "18.446744073709551618",
                 },

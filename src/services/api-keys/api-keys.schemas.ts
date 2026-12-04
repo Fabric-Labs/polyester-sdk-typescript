@@ -2,15 +2,16 @@ import * as v from "valibot";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import { tsObjToMs, tsObjToNsString } from "../../utils/time.js";
 import {
-    OptionalPublicIdSchema,
-    PublicIdSchema,
-    PublicIdOrEmptySchema,
+    accountIdInputSchema,
+    optionalPublicIdSchema,
+    publicIdSchema,
+    publicIdOrEmptySchema,
     OptionalTimestampMsSchema,
     BigIntStringSchema,
     TimestampMsSchema,
     TimestampSchema,
     positiveBigintStringInputSchema,
-    idInputSchema,
+    publicIdInputSchema,
     optionalSubaccountIdInputSchema,
 } from "../../shared/schemas.js";
 import {
@@ -160,9 +161,9 @@ export const ApiKeySchema = v.pipe(
         icon: v.optional(v.string(), ""),
         color: v.optional(v.string(), ""),
         ipWhitelist: v.optional(v.array(v.string()), []),
-        subaccountId: OptionalPublicIdSchema,
+        subaccountId: optionalPublicIdSchema("account"),
         // Unset decodes to "", matching DEFAULT_API_KEY_POLICY.id.
-        policyId: v.optional(PublicIdOrEmptySchema, 0n),
+        policyId: v.optional(publicIdOrEmptySchema("policy"), 0n),
         createdAt: TimestampMsSchema,
         updatedAt: v.optional(TimestampSchema),
         lastUsedAt: OptionalTimestampMsSchema,
@@ -178,7 +179,7 @@ export const ApiKeySchema = v.pipe(
         /** `"standard"`, `"assistant"`, `"admin"`, `"strategy_bot"`, or `"unspecified"` from older servers. */
         purpose: v.optional(enumLabelSchema(ApiKeyPurposeCodec.protoToOutput), 0),
         /** The strategy bot a `strategy_bot` key trades for, as `strategies` bot IDs; absent otherwise. */
-        strategyBotId: OptionalPublicIdSchema,
+        strategyBotId: optionalPublicIdSchema("bot"),
         createdByActor: v.string(),
         revision: BigIntStringSchema,
     }),
@@ -211,7 +212,7 @@ const AssistantKeySpecInputSchema = v.pipe(
         /** 32-byte Ed25519 public key from `assistant.prepareKeys`. */
         publicKeyEd25519: v.pipe(BytesSchema, v.length(32, "publicKeyEd25519 must be 32 bytes")),
         /** API policy that bounds the key. It must not allow moving value out of the account. */
-        policyId: v.optional(idInputSchema("policyId")),
+        policyId: v.optional(publicIdInputSchema("policy", "policyId")),
         /**
          * Permission preset that bounds the key instead of `policyId`. The key is bound to the
          * account's policy named after the preset, created in the same change when missing; the
@@ -274,11 +275,11 @@ export const SetStrategyBotAccessInputSchema = v.pipe(
          */
         deployOperationId: DeployOperationIdSchema,
         /** The bot's own sub-account. */
-        subaccountId: idInputSchema("subaccountId"),
+        subaccountId: accountIdInputSchema("subaccountId"),
         /** 32-byte Ed25519 public key of the bot's trade key. Never send the private key. */
         publicKeyEd25519: v.pipe(BytesSchema, v.length(32, "publicKeyEd25519 must be 32 bytes")),
         /** The bot the key trades for, as `strategies.getBot` takes it. */
-        strategyBotId: idInputSchema("strategyBotId"),
+        strategyBotId: publicIdInputSchema("bot", "strategyBotId"),
         /** Trading limits; they become the sub-account's policy. */
         limits: v.strictObject({
             /** Markets the bot may trade when `spotMarketScope` is `allowlist`. */
@@ -309,9 +310,9 @@ export const StrategyBotAccessSchema = v.object({
     /** The bot's `strategy_bot` key. */
     keyId: v.string(),
     /** API policy bound to the key. */
-    apiPolicyId: PublicIdSchema,
+    apiPolicyId: publicIdSchema("policy"),
     /** Sub-account policy bound to the bot's sub-account. */
-    subaccountPolicyId: PublicIdSchema,
+    subaccountPolicyId: publicIdSchema("policy"),
 });
 
 export type StrategyBotAccess = v.InferOutput<typeof StrategyBotAccessSchema>;

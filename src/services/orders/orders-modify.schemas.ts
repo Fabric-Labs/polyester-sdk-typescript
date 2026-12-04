@@ -2,7 +2,7 @@ import * as ProtoWrite from "../../gen/orders/v1/orders_pb.js";
 import { create } from "@bufbuild/protobuf";
 import * as v from "valibot";
 import { tsNsToMs } from "../../utils/time.js";
-import { OptionalPublicIdSchema, PublicIdSchema } from "../../shared/schemas.js";
+import { optionalPublicIdSchema, publicIdSchema } from "../../shared/schemas.js";
 import { positiveDecimalInputToScaled, type SdkScales } from "../../shared/decimal-surface.js";
 import { ValidationError } from "../../shared/errors.js";
 import { PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
@@ -202,12 +202,12 @@ export type ModifyOrderInput = v.InferInput<ReturnType<typeof createModifyOrderI
 export const ModifyOrderResultSchema = v.pipe(
     v.object({
         actionTaken: enumLabelSchema(ModifyActionCodec.protoToOutput),
-        oldOrderId: PublicIdSchema,
-        finalOrderId: PublicIdSchema,
+        oldOrderId: publicIdSchema("order"),
+        finalOrderId: publicIdSchema("order"),
         code: v.string(),
-        takeProfitTriggerId: OptionalPublicIdSchema,
-        stopLossTriggerId: OptionalPublicIdSchema,
-        trailingStopTriggerId: OptionalPublicIdSchema,
+        takeProfitTriggerId: optionalPublicIdSchema("trigger"),
+        stopLossTriggerId: optionalPublicIdSchema("trigger"),
+        trailingStopTriggerId: optionalPublicIdSchema("trigger"),
         tsNs: v.bigint(),
     }),
     v.transform(({ tsNs, ...result }) => ({
@@ -235,12 +235,12 @@ export type GetModifyOrderResultInput = v.InferInput<typeof GetModifyOrderResult
 const ModifyOrderRecordedOutcomeSchema = v.pipe(
     v.object({
         actionTaken: enumLabelSchema(ModifyActionCodec.protoToOutput),
-        oldOrderId: OptionalPublicIdSchema,
-        finalOrderId: OptionalPublicIdSchema,
+        oldOrderId: optionalPublicIdSchema("order"),
+        finalOrderId: optionalPublicIdSchema("order"),
         code: v.string(),
-        takeProfitTriggerId: OptionalPublicIdSchema,
-        stopLossTriggerId: OptionalPublicIdSchema,
-        trailingStopTriggerId: OptionalPublicIdSchema,
+        takeProfitTriggerId: optionalPublicIdSchema("trigger"),
+        stopLossTriggerId: optionalPublicIdSchema("trigger"),
+        trailingStopTriggerId: optionalPublicIdSchema("trigger"),
         tsNs: v.bigint(),
     }),
     v.transform(({ tsNs, ...result }) => ({

@@ -1,10 +1,18 @@
 import * as v from "valibot";
-import { idToBigInt } from "../utils/base58-id.js";
+import { publicIdToBigInt } from "../utils/public-id.js";
 
 export const AccountScopeSchema = v.union([
     v.picklist(["active", "main"]),
     v.strictObject({
-        subaccountId: v.pipe(v.string(), v.trim(), v.minLength(1)),
+        subaccountId: v.pipe(
+            v.string(),
+            v.trim(),
+            v.minLength(1),
+            v.transform((value) => {
+                publicIdToBigInt("account", value, "subaccountId");
+                return value;
+            }),
+        ),
     }),
 ]);
 
@@ -22,7 +30,7 @@ export const AccountScopeInputEntries = {
 
 export function accountScopeToSubaccountId(account: AccountScope | undefined): bigint | undefined {
     if (account === undefined || account === "active" || account === "main") return undefined;
-    return idToBigInt(account.subaccountId, "subaccountId");
+    return publicIdToBigInt("account", account.subaccountId.trim(), "subaccountId");
 }
 
 export function accountScopeToSubaccountIdOrZero(account: AccountScope | undefined): bigint {

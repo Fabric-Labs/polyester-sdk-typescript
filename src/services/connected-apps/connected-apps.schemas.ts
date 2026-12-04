@@ -1,5 +1,9 @@
 import * as v from "valibot";
-import { OptionalTimestampMsSchema, PublicIdSchema, idInputSchema } from "../../shared/schemas.js";
+import {
+    OptionalTimestampMsSchema,
+    publicIdInputSchema,
+    publicIdSchema,
+} from "../../shared/schemas.js";
 import { PositiveStringInputSchema } from "../shared.js";
 
 /** Selects a pending app connection request. */
@@ -12,7 +16,7 @@ export type AppConnectionRequestInput = v.InferInput<typeof AppConnectionRequest
 
 export const RevokeConnectedAppInputSchema = v.strictObject({
     /** `connectedAppId` from `connectedApps.list`. */
-    connectedAppId: idInputSchema("connectedAppId"),
+    connectedAppId: publicIdInputSchema("connectedApp", "connectedAppId"),
 });
 
 export type RevokeConnectedAppInput = v.InferInput<typeof RevokeConnectedAppInputSchema>;
@@ -66,7 +70,7 @@ export type AppConnectionRequest = v.InferOutput<typeof AppConnectionRequestSche
 /** An app connected to the account. Times are epoch milliseconds. */
 export const ConnectedAppSchema = v.pipe(
     v.object({
-        connectedAppId: PublicIdSchema,
+        connectedAppId: publicIdSchema("connectedApp"),
         client: ClientSchema,
         scopes: v.array(v.string()),
         resource: v.string(),

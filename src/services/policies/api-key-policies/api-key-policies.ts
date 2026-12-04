@@ -1,5 +1,5 @@
 import * as Proto from "../../../gen/auth/v1/policies_pb.js";
-import { formatId } from "../../../utils/base58-id.js";
+import { formatNullablePublicId } from "../../../utils/public-id.js";
 import { createClient, type Client } from "@connectrpc/connect";
 import type { AuthApiTransports } from "../../../shared/transports.js";
 import type * as v from "valibot";
@@ -121,6 +121,6 @@ export class ApiKeyPoliciesService {
             removeUndefined(validatedInput),
             toConnectCallOptions(options),
         );
-        return { policyId: res.policyId ? formatId(res.policyId) : null };
+        return { policyId: formatNullablePublicId("policy", res.policyId) };
     }
 }

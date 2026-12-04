@@ -6,7 +6,7 @@ import {
     accountScopeToSubaccountIdOrZero,
 } from "../../shared/account-scope.js";
 import { positiveDecimalInputToE18 } from "../../shared/decimal-surface.js";
-import { idInputSchema } from "../../shared/schemas.js";
+import { accountIdInputSchema } from "../../shared/schemas.js";
 import { parse } from "../../shared/validation.js";
 import { toU128, type U128Value } from "../../utils/u128.js";
 import { PositiveUint32InputSchema } from "../shared.js";
@@ -22,11 +22,11 @@ export const InternalTransferDestinationInputSchema = v.pipe(
     v.variant("type", [
         v.strictObject({
             type: v.literal("account"),
-            accountId: idInputSchema("accountId"),
+            accountId: accountIdInputSchema("accountId"),
         }),
         v.strictObject({
             type: v.literal("subaccount"),
-            subaccountId: idInputSchema("subaccountId"),
+            subaccountId: accountIdInputSchema("subaccountId"),
         }),
         v.strictObject({
             type: v.literal("smartAccountAddress"),

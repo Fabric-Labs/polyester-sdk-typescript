@@ -6,11 +6,11 @@ import { tsNsToMs } from "../../utils/time.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import {
-    OptionalPublicIdSchema,
+    optionalPublicIdInputSchema,
+    optionalPublicIdSchema,
     OptionalTimestampMsSchema,
-    PublicIdSchema,
+    publicIdSchema,
     TimestampMsSchema,
-    optionalIdInputSchema,
     optionalUint64DecimalFilterSchema,
 } from "../../shared/schemas.js";
 import {
@@ -60,8 +60,8 @@ const SelfTradePreventionModeSchema = v.picklist(SELF_TRADE_PREVENTION_MODE_VALU
 const BaseOrdersFilterInputEntries = {
     ...AccountScopeInputEntries,
     symbolId: v.optional(v.array(SymbolIdInputSchema)),
-    triggerId: optionalIdInputSchema("triggerId"),
-    lineageId: optionalIdInputSchema("lineageId"),
+    triggerId: optionalPublicIdInputSchema("trigger", "triggerId"),
+    lineageId: optionalPublicIdInputSchema("order", "lineageId"),
     side: v.pipe(
         v.optional(SideSchema),
         v.transform((v) => (v ? OrderSideCodec.inputToProto[v] : undefined)),
@@ -551,7 +551,7 @@ export type CancelOrderInput = v.InferInput<typeof CancelOrderInputSchema>;
 export const CancelOrderResultSchema = v.pipe(
     v.object({
         status: enumLabelSchema(CancelOrderStatusCodec.protoToOutput),
-        orderId: PublicIdSchema,
+        orderId: publicIdSchema("order"),
         tsNs: v.bigint(),
     }),
     v.transform(({ tsNs, ...result }) => ({
@@ -592,7 +592,7 @@ export const CancelAllOrdersResponseSchema = v.pipe(
         failedCancels: v.number(),
         tsNs: v.bigint(),
         cancelledOrders: v.optional(
-            v.array(v.object({ orderId: PublicIdSchema, clientOrderId: v.string() })),
+            v.array(v.object({ orderId: publicIdSchema("order"), clientOrderId: v.string() })),
             [],
         ),
         totalCancelled: v.optional(v.number(), 0),
@@ -658,16 +658,16 @@ export type GetOrderDetailsInput = v.InferInput<typeof GetOrderDetailsInputSchem
 export function createCreateOrderResultSchema(scales: SdkScales, symbolId: number) {
     return v.pipe(
         v.object({
-            orderId: PublicIdSchema,
+            orderId: publicIdSchema("order"),
             clientOrderId: v.string(),
             acceptedAt: OptionalTimestampMsSchema,
             acceptedAtTsNs: v.bigint(),
             resolvedBaseQtyScaled: v.bigint(),
             submittedMaxQuoteDebitScaled: v.optional(v.bigint()),
             submittedQuoteProceedsScaled: v.optional(v.bigint()),
-            takeProfitTriggerId: OptionalPublicIdSchema,
-            stopLossTriggerId: OptionalPublicIdSchema,
-            trailingStopTriggerId: OptionalPublicIdSchema,
+            takeProfitTriggerId: optionalPublicIdSchema("trigger"),
+            stopLossTriggerId: optionalPublicIdSchema("trigger"),
+            trailingStopTriggerId: optionalPublicIdSchema("trigger"),
         }),
         v.transform(
             ({

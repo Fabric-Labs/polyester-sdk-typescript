@@ -11,8 +11,7 @@ import { deliverBatch } from "../../shared/subscription-errors.js";
 import type { AuthApiTransports } from "../../shared/transports.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
 import { parse } from "../../shared/validation.js";
-import { formatId, idToBigInt } from "../../utils/base58-id.js";
-import { formatRestAccountId, stripRestAccountIdPrefix } from "../../shared/rest-account-id.js";
+import { formatPublicId, requireCanonicalPublicId } from "../../utils/public-id.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import { resolveAccountScopedInput, type SubaccountResolver } from "../subaccount-resolver.js";
 import {
@@ -39,7 +38,7 @@ import {
 } from "./swap.schemas.js";
 
 export interface SubscribeSwapsInput extends BaseSubscribeInput<Swap> {
-    /** The funding account's base58 public ID, the root account's or a sub-account's. */
+    /** The funding account's canonical `acc_`-prefixed public ID, the root account's or a sub-account's. */
     accountId: string;
     /**
      * The account's full live swap view in `list` order (newest first). Sent when the subscription
@@ -214,7 +213,7 @@ export class SwapService {
      * returned unsubscribe function is called. Each changed swap arrives complete through `onEvent`
      * when its `version` is higher than the version currently held. Gaps, expired tokens, and
      * reconnects resume from the last applied position automatically.
-     * Throws ValidationError when `accountId` is not a base58 public ID (bare or `acc_`-prefixed).
+     * Throws ValidationError when `accountId` is not a canonical `acc_`-prefixed public ID.
      */
     subscribe(input: SubscribeSwapsInput): () => void {
         if (!this.#realtime?.connectPrivateSwaps) {
@@ -222,9 +221,8 @@ export class SwapService {
                 "SwapService.subscribe requires a realtime client with connectPrivateSwaps.",
             );
         }
-        const accountId = stripRestAccountIdPrefix(input.accountId);
-        idToBigInt(accountId, "accountId");
-        const channel = `private:swap:swaps:${formatRestAccountId(accountId)}`;
+        const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
+        const channel = `private:swap:swaps:${accountId}`;
         const onError = input.onError;
         const deliver = (swaps: readonly Proto.Swap[]) =>
             deliverBatch(channel, swaps, (s) => input.onEvent(parse(SwapSchema, s)), onError);
@@ -267,7 +265,9 @@ export class SwapService {
                     return;
                 }
                 deliver(event.swaps);
-                if (removed.length > 0) input.onRemoved?.(removed.map((id) => formatId(id)));
+                if (removed.length > 0) {
+                    input.onRemoved?.(removed.map((id) => formatPublicId("swap", id)));
+                }
                 return;
             }
             const { unit } = event;
@@ -282,7 +282,7 @@ export class SwapService {
             for (const id of unit.removedSwapIds) live.delete(id);
             if (changed.length > 0) deliver(changed);
             if (unit.removedSwapIds.length > 0) {
-                input.onRemoved?.(unit.removedSwapIds.map((id) => formatId(id)));
+                input.onRemoved?.(unit.removedSwapIds.map((id) => formatPublicId("swap", id)));
             }
         }
     }

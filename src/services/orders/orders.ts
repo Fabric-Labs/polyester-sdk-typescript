@@ -14,8 +14,7 @@ import {
 import type { PolyesterRealtime } from "../../realtime/types.js";
 import { connectReadyGated } from "../../realtime/ready-gated-subscription.js";
 import type { PrivateOrdersEvent } from "../../realtime/private-orders.js";
-import { formatId, idToBigInt } from "../../utils/base58-id.js";
-import { formatRestAccountId, stripRestAccountIdPrefix } from "../../shared/rest-account-id.js";
+import { formatPublicId, requireCanonicalPublicId } from "../../utils/public-id.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
 import {
     createCatalogRefreshQueue,
@@ -96,7 +95,7 @@ function isOrderNotFoundError(error: unknown): boolean {
 }
 
 export interface SubscribeOrdersInput extends BaseSubscribeInput<Order> {
-    /** The account's base58 public ID, the root account's or a sub-account's. */
+    /** The account's canonical `acc_`-prefixed public ID, the root account's or a sub-account's. */
     accountId: string;
     /**
      * The account's full live view: open orders, orders not yet on the book, and
@@ -496,12 +495,11 @@ export class OrdersService {
      * function is called. Each changed order arrives complete through `onEvent`; keep the
      * copy with the higher `version`, since equal versions are identical. Gaps, expired
      * tokens, and reconnects resume from the last applied position automatically.
-     * Throws ValidationError when `accountId` is not a base58 public ID (bare or `acc_`-prefixed).
+     * Throws ValidationError when `accountId` is not a canonical `acc_`-prefixed public ID.
      */
     subscribe(input: SubscribeOrdersInput): () => void {
-        const bareAccountId = stripRestAccountIdPrefix(input.accountId);
-        idToBigInt(bareAccountId, "accountId");
-        const channel = `private:spot:orders:${formatRestAccountId(bareAccountId)}`;
+        const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
+        const channel = `private:spot:orders:${accountId}`;
         const onError = input.onError;
         const scales = this.#scales;
         let open = true;
@@ -532,7 +530,7 @@ export class OrdersService {
             },
             (handlers) =>
                 this.#realtime.connectPrivateOrders({
-                    accountId: bareAccountId,
+                    accountId,
                     onEvent: handlers.onPublication,
                     onConnected: handlers.onConnected,
                     onDisconnected: handlers.onDisconnected,
@@ -552,7 +550,7 @@ export class OrdersService {
             if (event.type === "stale") {
                 input.onStale?.(
                     event.stale,
-                    event.orderIds?.map((id) => formatId(id)),
+                    event.orderIds?.map((id) => formatPublicId("order", id)),
                 );
                 return;
             }
@@ -573,7 +571,9 @@ export class OrdersService {
                     return;
                 }
                 deliver(event.orders);
-                if (removed.length > 0) input.onRemoved?.(removed.map((id) => formatId(id)));
+                if (removed.length > 0) {
+                    input.onRemoved?.(removed.map((id) => formatPublicId("order", id)));
+                }
                 return;
             }
             const { unit } = event;
@@ -581,7 +581,7 @@ export class OrdersService {
             for (const id of unit.removedOrderIds) live.delete(id);
             deliver(unit.orders);
             if (unit.removedOrderIds.length > 0) {
-                input.onRemoved?.(unit.removedOrderIds.map((id) => formatId(id)));
+                input.onRemoved?.(unit.removedOrderIds.map((id) => formatPublicId("order", id)));
             }
         }
     }
