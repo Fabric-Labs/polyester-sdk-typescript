@@ -527,7 +527,7 @@ describe("BalancesService", () => {
             onError,
         });
 
-        expect(realtime.params?.channel).toBe("private:ledger:balances:acct-1:proto");
+        expect(realtime.params?.channel).toBe("private:ledger:balances:acc_acct-1:proto");
         expect(realtime.params?.schema).toBe(Proto.BalanceUpdateSchema);
 
         realtime.params?.onConnected?.();
@@ -660,7 +660,7 @@ describe("BalancesService", () => {
 
         expect(onEvent).not.toHaveBeenCalled();
         expect(onError.mock.calls[0]?.[0]).toMatchObject({
-            channel: "private:ledger:balances:acct-1:proto",
+            channel: "private:ledger:balances:acc_acct-1:proto",
             type: "publication_handler",
         });
         expect(onError.mock.calls[0]?.[0].error.message).toMatch(

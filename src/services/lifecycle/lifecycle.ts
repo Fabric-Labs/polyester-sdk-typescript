@@ -17,6 +17,7 @@ import {
 import { isDev } from "../../utils/is-dev.js";
 import * as v from "valibot";
 import { parse } from "../../shared/validation.js";
+import { formatRestAccountId } from "../../shared/rest-account-id.js";
 import {
     GetLifecycleAccountFlowInputSchema,
     GetLifecycleFlowInputSchema,
@@ -164,7 +165,7 @@ export class LifecycleService {
         const channel =
             input.accountId === undefined
                 ? "public:chain:lifecycle:flows:proto"
-                : `private:chain:lifecycle:flows:${input.accountId.trim()}:proto`;
+                : `private:chain:lifecycle:flows:${formatRestAccountId(input.accountId)}:proto`;
         return this.#realtime.connectProtoChannel({
             channel,
             schema: FlowSummaryViewSchema,

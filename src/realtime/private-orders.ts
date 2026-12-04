@@ -14,7 +14,9 @@ import {
     publicationHandlerErrorContext,
     type SdkSubscriptionErrorContext,
 } from "../shared/subscription-errors.js";
+import { formatRestAccountId, stripRestAccountIdPrefix } from "../shared/rest-account-id.js";
 import { idToBigInt } from "../utils/base58-id.js";
+import { TokenFetchCancelledError } from "./token-fetch-cancelled.js";
 
 export const PRIVATE_WS_SUBPROTOCOL = "polyester.v1.proto";
 const HEARTBEAT_TIMEOUT_MS = 3_000;
@@ -115,6 +117,8 @@ interface Consumer<TParams extends BaseConsumerParams = BaseConsumerParams> {
 interface BaseStreamSubscription {
     channel: string;
     account: bigint;
+    /** Monotonic epoch for this subscription instance; bumped on replacement or resubscribe. */
+    tokenEpoch: number;
     /** Server subscription ID; empty until Subscribed. */
     sub: string;
     seq: bigint;
@@ -217,6 +221,10 @@ export class PrivateOrderStream {
     #connecting = false;
     /** Bumped on shutdown so a token fetch that outlived it opens nothing. */
     #generation = 0;
+    /** Bumped on every detach/shutdown so in-flight connection or subscribe token fetches become stale. */
+    #socketEpoch = 0;
+    /** Allocates monotonic per-subscription token epochs so replaced channels never revive stale token fetches. */
+    #subEpochSeq = 0;
     #authSent = false;
     #authSentAt = 0;
     /** Runtime detail from `ws.onerror` for the in-flight connect attempt. */
@@ -232,10 +240,11 @@ export class PrivateOrderStream {
         this.#config = config;
     }
 
-    /** Throws ValidationError when accountId is not a base58 public ID. */
+    /** Throws ValidationError when accountId is not a base58 public ID (bare or `acc_`-prefixed). */
     connect(params: ConnectPrivateOrdersParams): () => void {
-        const channel = `private:spot:orders:${params.accountId}`;
-        const account = idToBigInt(params.accountId, "accountId");
+        const bareAccountId = stripRestAccountIdPrefix(params.accountId);
+        const account = idToBigInt(bareAccountId, "accountId");
+        const channel = `private:spot:orders:${formatRestAccountId(bareAccountId)}`;
         const existing = this.#subs.get(channel);
         if (existing?.kind === "orders") {
             const consumer: Consumer<ConnectPrivateOrdersParams> = { params, caughtUp: false };
@@ -250,6 +259,7 @@ export class PrivateOrderStream {
             consumers: new Set([consumer]),
             channel,
             account,
+            tokenEpoch: ++this.#subEpochSeq,
             sub: "",
             seq: 0n,
             cursor: "",
@@ -265,10 +275,11 @@ export class PrivateOrderStream {
         return this.#register(s, consumer);
     }
 
-    /** Throws ValidationError when accountId is not a base58 public ID. */
+    /** Throws ValidationError when accountId is not a base58 public ID (bare or `acc_`-prefixed). */
     connectSwaps(params: ConnectPrivateSwapsParams): () => void {
-        const channel = `private:swap:swaps:${params.accountId}`;
-        const account = idToBigInt(params.accountId, "accountId");
+        const bareAccountId = stripRestAccountIdPrefix(params.accountId);
+        const account = idToBigInt(bareAccountId, "accountId");
+        const channel = `private:swap:swaps:${formatRestAccountId(bareAccountId)}`;
         const existing = this.#subs.get(channel);
         if (existing?.kind === "swaps") {
             const consumer: Consumer<ConnectPrivateSwapsParams> = { params, caughtUp: false };
@@ -283,6 +294,7 @@ export class PrivateOrderStream {
             consumers: new Set([consumer]),
             channel,
             account,
+            tokenEpoch: ++this.#subEpochSeq,
             sub: "",
             seq: 0n,
             cursor: "",
@@ -421,6 +433,7 @@ export class PrivateOrderStream {
             (error: unknown) => {
                 if (generation !== this.#generation) return;
                 this.#connecting = false;
+                if (error instanceof TokenFetchCancelledError) return;
                 if (isTerminalTokenError(error)) {
                     this.#terminateAll("connection_token", error);
                     return;
@@ -441,6 +454,16 @@ export class PrivateOrderStream {
         for (const s of this.#subs.values()) void this.#subscribe(ws, s);
     }
 
+    /** Monotonic epoch bumped whenever the socket detaches or the stream shuts down. */
+    get socketEpoch(): number {
+        return this.#socketEpoch;
+    }
+
+    /** Current subscription token epoch for a channel, or null if no subscription is active. */
+    channelTokenEpoch(channel: string): number | null {
+        return this.#subs.get(channel)?.tokenEpoch ?? null;
+    }
+
     /** Returns true while any subscription (or the given channel) still has an active consumer. */
     hasActiveConsumer(channel?: string): boolean {
         if (channel !== undefined) {
@@ -457,7 +480,7 @@ export class PrivateOrderStream {
             const token = await this.#config.fetchConnectToken();
             if (this.#ws === ws) this.#send(ws, { case: "auth", value: { token } });
         } catch (error) {
-            if (this.#ws !== ws) return;
+            if (this.#ws !== ws || error instanceof TokenFetchCancelledError) return;
             if (isTerminalTokenError(error)) this.#terminateAll("connection_token", error);
             else this.#reportAll("connection_token", error);
         }
@@ -478,6 +501,7 @@ export class PrivateOrderStream {
         } catch (error) {
             if (this.#pending.get(id)?.s !== s) return;
             this.#pending.delete(id);
+            if (error instanceof TokenFetchCancelledError) return;
             if (isTerminalTokenError(error)) {
                 this.#terminate(s, "subscription_token", error);
                 return;
@@ -549,6 +573,7 @@ export class PrivateOrderStream {
         try {
             token = await this.#config.fetchSubscribeToken(s.channel);
         } catch (error) {
+            if (error instanceof TokenFetchCancelledError) return;
             // An unrefreshed subscription ends with TOKEN_EXPIRED and resubscribes.
             if (this.#ws === ws && s.sub === sub) this.#report(s, "subscription_token", error);
             return;
@@ -564,6 +589,7 @@ export class PrivateOrderStream {
      * at once the first time, then with backoff until the subscription delivers data.
      */
     #resubscribe(ws: WebSocket, s: StreamSubscription): void {
+        s.tokenEpoch = ++this.#subEpochSeq;
         if (s.sub) {
             this.#bySub.delete(s.sub);
             this.#unsubscribe(ws, s.sub);
@@ -936,6 +962,7 @@ export class PrivateOrderStream {
 
     #detach(): void {
         const ws = this.#ws;
+        this.#socketEpoch++;
         this.#ws = null;
         this.#authSent = false;
         this.#connectError = null;

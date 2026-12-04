@@ -195,8 +195,8 @@ export const StartBacktestInputSchema = v.strictObject({
     /** Settings form values, each setting once; settings left out take their default. */
     settings: v.optional(v.array(SettingValueInputSchema), []),
     /**
-     * Starting balances, one per asset of the bot's markets, each more than 0. Omit for 1,000 of
-     * the bot's quote asset, e.g. 1000 USDT, whatever its settings.
+     * Starting balances, one per asset of the bot's markets, each more than 0. Omit for the greater
+     * of 1,000 of the bot's quote asset and the bot's required funding for the supplied settings.
      */
     initialBalances: v.optional(v.array(MoneyInputSchema), []),
     /** Reusing a key with the same request returns the backtest it started. */
@@ -562,6 +562,7 @@ function moneyCard(c: Proto.MoneyCard | undefined) {
         budget: money(c.budget),
         maxOrder: money(c.maxOrder),
         maxOpenGtcOrders: c.maxOpenGtcOrders,
+        /** Historical only: populated for versions deployed before removal; new manifests declaring it fail validation. */
         dailyLossThreshold: money(c.dailyLossThreshold),
         markets: c.markets,
         events: c.events,

@@ -383,7 +383,7 @@ describe("TradesService", () => {
             onError,
         });
 
-        expect(realtime.params?.channel).toBe("private:spot:trades:acct-1:proto");
+        expect(realtime.params?.channel).toBe("private:spot:trades:acc_acct-1:proto");
         expect(realtime.params?.schema).toBe(ProtoRead.UserTradeBatchSchema);
 
         realtime.params?.onConnected?.();

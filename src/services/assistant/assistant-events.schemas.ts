@@ -201,7 +201,10 @@ function formatOrderKind(k: Proto.OrderPreview["kind"]) {
                 type: "pegged_limit" as const,
                 /** The book side the price is taken from, once, when the exchange accepts the order. */
                 reference: enumLabel(PegReferenceCodec.protoToOutput, k.value.reference),
-                /** Signed count of the pair's ticks added to the reference's best price. */
+                /**
+                 * Signed count of the pair's ticks added to the reference's best price.
+                 * Upstream `ai.v1` still emits `offsetTicks`; pass as `offsetIncrements` when placing via `orders.place`.
+                 */
                 offsetTicks: Number(k.value.offsetTicks),
                 tickSize: k.value.tickSize,
                 /** The price the peg gave when previewed; the order's price can differ. */

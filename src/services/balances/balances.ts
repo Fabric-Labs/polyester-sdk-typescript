@@ -11,6 +11,7 @@ import {
 } from "../subaccount-resolver.js";
 import { readyCallOptions, type PolyesterRequestOptions } from "../../shared/request-options.js";
 import { accountScopeToSubaccountId, type AccountScopedInput } from "../../shared/account-scope.js";
+import { formatRestAccountId } from "../../shared/rest-account-id.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
 import type { SdkScales } from "../../shared/decimal-surface.js";
 import type { AuthApiTransports } from "../../shared/transports.js";
@@ -172,7 +173,7 @@ export class BalancesService {
      * retried while it is retryable.
      */
     subscribe(input: SubscribeBalancesInput): () => void {
-        const channel = `private:ledger:balances:${input.accountId}:proto`;
+        const channel = `private:ledger:balances:${formatRestAccountId(input.accountId)}:proto`;
         const resolved = resolveAccountScope(input.account, this.#resolver);
         const account = resolved === undefined ? "main" : resolved;
         const report = (type: string, error: unknown) => {

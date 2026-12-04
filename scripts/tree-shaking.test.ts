@@ -119,11 +119,19 @@ describe("core tree-shaking", () => {
         expect(modules).toContain("services/subaccounts/subaccounts.ts");
     });
 
-    it("keeps standalone swap and batch-hash helpers free of protobuf descriptors", async () => {
+    it("keeps standalone version and batch-hash helpers free of protobuf descriptors", async () => {
         const modules = await entryModules(`
-            import { computeInternalTransferBatchRequestHash, isSwapNewer } from "@sdk/index.ts";
+            import {
+                computeInternalTransferBatchRequestHash,
+                isStrategyBotNewer,
+                isSwapNewer,
+            } from "@sdk/index.ts";
             console.log(
                 isSwapNewer({ swapId: "1", version: "2" }, { swapId: "1", version: "1" }),
+                isStrategyBotNewer(
+                    { bot: { botId: "1" }, version: "2" },
+                    { bot: { botId: "1" }, version: "1" },
+                ),
                 computeInternalTransferBatchRequestHash([
                     { destination: { type: "account", accountId: "1" }, assetId: 1, quantity: "1" },
                 ]),

@@ -7,7 +7,7 @@ import {
 } from "../../shared/account-scope.js";
 import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import { BigIntStringSchema, TimestampMsSchema } from "../../shared/schemas.js";
-import { PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
+import { PROTOBUF_TIMESTAMP_MAX_MS, PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import { SymbolIdInputSchema } from "../shared.js";
 import {
@@ -54,7 +54,9 @@ export type GetProfitAndLossInput = v.InferInput<typeof GetProfitAndLossInputSch
 const UtcMidnightMsInputSchema = (fieldName: string) =>
     v.pipe(
         v.number(),
-        v.integer(),
+        v.safeInteger(),
+        v.minValue(0, `${fieldName} must be >= 0`),
+        v.maxValue(PROTOBUF_TIMESTAMP_MAX_MS, `${fieldName} exceeds the protobuf Timestamp range`),
         v.check((value) => value % UTC_DAY_MS === 0, `${fieldName} must be at 00:00 UTC`),
     );
 

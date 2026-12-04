@@ -21,9 +21,11 @@ import {
     ServiceUnavailableError,
 } from "../shared/errors.js";
 import { parseRetryAfterHeader } from "../shared/connect-error-mapping.js";
+import { formatRestAccountId, stripRestAccountIdPrefix } from "../shared/rest-account-id.js";
 import { makeFetch } from "../shared/transports.js";
 import { decodeProtoFrame } from "../utils/streams.js";
 import { idToBigInt } from "../utils/base58-id.js";
+import { TokenFetchCancelledError } from "./token-fetch-cancelled.js";
 import type {
     ConnectChannelParams,
     PolyesterRealtime,
@@ -128,13 +130,6 @@ const DISCONNECTED: RealtimeConnectionStatus = { state: "disconnected", error: n
 /** Centrifuge client `error` types that mean a connect attempt failed; each retry emits one. */
 const CONNECT_FAILURE_TYPES = new Set(["transport", "connect", "connectToken", "connectData"]);
 
-/** Thrown internally when a token fetch's client or subscription was torn down before fetch started. */
-class TokenFetchCancelledError extends Error {
-    constructor() {
-        super("Realtime token request cancelled");
-    }
-}
-
 interface SharedSubscription {
     channel: string;
     sub: Subscription | null;
@@ -168,6 +163,8 @@ export class RealtimeClient implements PolyesterRealtime {
     #privateTokenFailure: Error | null = null;
     /** Token requests wait until then after a 429 or 503 with `Retry-After`. */
     #tokenRetryAt = 0;
+    /** Active `Retry-After` sleep cancellers, woken on disconnect or subscription teardown. */
+    readonly #retryWaiters = new Set<() => void>();
     readonly #config: ResolvedRealtimeConfig;
     readonly #fetch: typeof fetch;
 
@@ -187,6 +184,25 @@ export class RealtimeClient implements PolyesterRealtime {
         return this.#config.getAuthHeaders(request);
     }
 
+    #wakeRetryWaiters(): void {
+        if (this.#retryWaiters.size === 0) return;
+        const waiters = [...this.#retryWaiters];
+        this.#retryWaiters.clear();
+        for (const wake of waiters) wake();
+    }
+
+    #waitForRetryDelay(ms: number): Promise<void> {
+        return new Promise((resolve) => {
+            const wake = () => {
+                clearTimeout(timer);
+                this.#retryWaiters.delete(wake);
+                resolve();
+            };
+            const timer = setTimeout(wake, ms);
+            this.#retryWaiters.add(wake);
+        });
+    }
+
     /**
      * Every realtime token request (connection, subscription, private order stream)
      * comes through here, so one wait honors `Retry-After` for all of them; the
@@ -197,27 +213,29 @@ export class RealtimeClient implements PolyesterRealtime {
         kind: "connection" | "subscription",
         isActive?: () => boolean,
     ): Promise<string> {
-        if (isActive && !isActive()) {
-            await Promise.resolve();
-            if (!isActive()) throw new TokenFetchCancelledError();
-        }
+        // Avoid adding microtasks on the active path; only yield once when inactive so a
+        // same-turn unsubscribe's queued teardown microtask finishes before cancelling.
+        const assertActiveOrWait = (): Promise<void> | undefined => {
+            if (!isActive || isActive()) return undefined;
+            return Promise.resolve().then(() => {
+                if (!isActive()) throw new TokenFetchCancelledError();
+            });
+        };
+
+        const initialCheck = assertActiveOrWait();
+        if (initialCheck) await initialCheck;
         // Recheck after each await: another request's 429 may have pushed the deadline out,
         // or the client/subscription may have been torn down while waiting or signing.
         let headers: HeadersInit;
         do {
             for (let wait; (wait = this.#tokenRetryAt - Date.now()) > 0;) {
-                await new Promise((resolve) => setTimeout(resolve, wait));
-                if (isActive && !isActive()) {
-                    await Promise.resolve();
-                    if (!isActive()) throw new TokenFetchCancelledError();
-                }
+                await this.#waitForRetryDelay(wait);
+                const retryCheck = assertActiveOrWait();
+                if (retryCheck) await retryCheck;
             }
             headers = await this.#getAuthHeaders({ url, method: "GET" });
-            if (isActive && !isActive()) {
-                // Let a same-turn unsubscribe's queued teardown microtask finish before cancelling.
-                await Promise.resolve();
-                if (!isActive()) throw new TokenFetchCancelledError();
-            }
+            const authCheck = assertActiveOrWait();
+            if (authCheck) await authCheck;
         } while (this.#tokenRetryAt > Date.now());
         const res = await this.#fetch(url, { headers });
         if (!res.ok) {
@@ -339,7 +357,12 @@ export class RealtimeClient implements PolyesterRealtime {
                         isActive,
                     );
                 } catch (error) {
-                    if (error instanceof TokenFetchCancelledError) return "";
+                    if (error instanceof TokenFetchCancelledError) {
+                        if (this.#privateClient === client) this.#disconnectClientIfIdle("private");
+                        // Returning undefined (not "") prevents Centrifuge._startReconnecting from
+                        // opening an anonymous transport if the client were ever still connecting.
+                        return undefined as unknown as string;
+                    }
                     if (this.#privateClient === client) {
                         this.#emitConnectionTokenError(error);
                     }
@@ -695,21 +718,22 @@ export class RealtimeClient implements PolyesterRealtime {
         shared.sub = null;
         shared.client = null;
         shared.attachmentEpoch++;
-        if (!sub) return;
-
-        try {
-            if (sub.state !== "unsubscribed") {
-                sub.unsubscribe();
+        if (sub) {
+            try {
+                if (sub.state !== "unsubscribed") {
+                    sub.unsubscribe();
+                }
+            } catch {
+                // noop
             }
-        } catch {
-            // noop
-        }
-        try {
-            client?.removeSubscription?.(sub);
-        } catch {
-            // noop
+            try {
+                client?.removeSubscription?.(sub);
+            } catch {
+                // noop
+            }
         }
         this.#disconnectClientIfIdle(kind);
+        if (kind === "private") this.#wakeRetryWaiters();
     }
 
     #hasActiveChannelsForKind(kind: RealtimeClientKind): boolean {
@@ -750,6 +774,7 @@ export class RealtimeClient implements PolyesterRealtime {
     #disconnectPrivateOrders(): void {
         this.#privateOrdersEpoch++;
         this.#privateOrders?.disconnect();
+        this.#wakeRetryWaiters();
     }
 
     #disconnect(): void {
@@ -772,6 +797,7 @@ export class RealtimeClient implements PolyesterRealtime {
         this.#sharedSubs.clear();
         this.#publicClient = null;
         this.#privateClient = null;
+        this.#wakeRetryWaiters();
         if (publicClient) this.#setConnection("public", DISCONNECTED);
         if (privateClient) this.#setConnection("private", DISCONNECTED);
 
@@ -805,6 +831,7 @@ export class RealtimeClient implements PolyesterRealtime {
             this.#teardownSubscription(shared);
             this.#dropConsumers(shared);
         }
+        this.#wakeRetryWaiters();
 
         try {
             privateClient?.disconnect();
@@ -1019,12 +1046,13 @@ export class RealtimeClient implements PolyesterRealtime {
     /**
      * Streams one account's orders over the private WebSocket. Missing authentication
      * is reported to `onError`, or thrown synchronously when no error observer is provided.
-     * Throws ValidationError when `accountId` is not a base58 public ID.
+     * Throws ValidationError when `accountId` is not a base58 public ID (bare or `acc_`-prefixed).
      */
     connectPrivateOrders(input: ConnectPrivateOrdersParams): () => void {
-        const params = { ...input, accountId: input.accountId.trim() };
+        const bareAccountId = stripRestAccountIdPrefix(input.accountId);
+        const params = { ...input, accountId: bareAccountId };
         return this.#connectPrivateStream(
-            `private:spot:orders:${params.accountId}`,
+            `private:spot:orders:${formatRestAccountId(bareAccountId)}`,
             params,
             (stream) => stream.connect(params),
         );
@@ -1033,12 +1061,13 @@ export class RealtimeClient implements PolyesterRealtime {
     /**
      * Streams one account's swaps over the private WebSocket. Missing authentication
      * is reported to `onError`, or thrown synchronously when no error observer is provided.
-     * Throws ValidationError when `accountId` is not a base58 public ID.
+     * Throws ValidationError when `accountId` is not a base58 public ID (bare or `acc_`-prefixed).
      */
     connectPrivateSwaps(input: ConnectPrivateSwapsParams): () => void {
-        const params = { ...input, accountId: input.accountId.trim() };
+        const bareAccountId = stripRestAccountIdPrefix(input.accountId);
+        const params = { ...input, accountId: bareAccountId };
         return this.#connectPrivateStream(
-            `private:swap:swaps:${params.accountId}`,
+            `private:swap:swaps:${formatRestAccountId(bareAccountId)}`,
             params,
             (stream) => stream.connectSwaps(params),
         );
@@ -1053,7 +1082,7 @@ export class RealtimeClient implements PolyesterRealtime {
         },
         attach: (stream: PrivateOrderStream) => () => void,
     ): () => void {
-        // The base58 check trims, so the stream must use the trimmed ID too.
+        // The base58 check trims, so the stream must use the trimmed bare ID too.
         idToBigInt(params.accountId, "accountId");
         if (!this.#hasAuth()) {
             const error = new AuthenticationError(
@@ -1062,32 +1091,51 @@ export class RealtimeClient implements PolyesterRealtime {
             if (!params.onError) throw error;
             return this.#reportAuthErrorLater(channel, error, params.onError);
         }
+        const wrapStop = (stop: () => void) => () => {
+            stop();
+            queueMicrotask(() => this.#wakeRetryWaiters());
+        };
         // Once loaded, connect at once: an unsubscribe and resubscribe in one tick keeps the stream.
-        if (this.#privateOrders) return attach(this.#privateOrders);
+        if (this.#privateOrders) return wrapStop(attach(this.#privateOrders));
         const loading = (this.#privateOrdersLoading ??= import("./private-orders.js").then(
-            ({ PrivateOrderStream }) =>
-                (this.#privateOrders = new PrivateOrderStream({
+            ({ PrivateOrderStream }) => {
+                let stream: PrivateOrderStream | null = null;
+                stream = new PrivateOrderStream({
                     url: this.#config.privateWsUrl,
                     fetchConnectToken: () => {
                         const ordersEpoch = this.#privateOrdersEpoch;
+                        const socketEpoch = stream?.socketEpoch;
                         return this.#fetchToken(
                             this.#config.tokenEndpoint,
                             "connection",
                             () =>
+                                stream !== null &&
+                                this.#privateOrders === stream &&
                                 this.#privateOrdersEpoch === ordersEpoch &&
-                                (this.#privateOrders?.hasActiveConsumer() ?? false),
+                                stream.socketEpoch === socketEpoch &&
+                                stream.hasActiveConsumer(),
                         );
                     },
                     fetchSubscribeToken: (ch) => {
                         const ordersEpoch = this.#privateOrdersEpoch;
+                        const socketEpoch = stream?.socketEpoch;
+                        const channelEpoch = stream?.channelTokenEpoch(ch) ?? null;
                         return this.#fetchSubscriptionToken(
                             ch,
                             () =>
+                                stream !== null &&
+                                this.#privateOrders === stream &&
                                 this.#privateOrdersEpoch === ordersEpoch &&
-                                (this.#privateOrders?.hasActiveConsumer(ch) ?? false),
+                                stream.socketEpoch === socketEpoch &&
+                                channelEpoch !== null &&
+                                stream.channelTokenEpoch(ch) === channelEpoch &&
+                                stream.hasActiveConsumer(ch),
                         );
                     },
-                })),
+                });
+                this.#privateOrders = stream;
+                return stream;
+            },
         ));
         const epoch = this.#privateOrdersEpoch;
         let closed = false;
@@ -1112,6 +1160,7 @@ export class RealtimeClient implements PolyesterRealtime {
         return () => {
             closed = true;
             stop?.();
+            queueMicrotask(() => this.#wakeRetryWaiters());
         };
     }
 

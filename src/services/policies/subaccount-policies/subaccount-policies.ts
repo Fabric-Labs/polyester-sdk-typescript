@@ -3,6 +3,7 @@ import { formatId } from "../../../utils/base58-id.js";
 import { createClient, type Client } from "@connectrpc/connect";
 import * as v from "valibot";
 import { parse } from "../../../shared/validation.js";
+import { formatRestAccountId } from "../../../shared/rest-account-id.js";
 import { removeUndefined } from "../../../utils/remove-undefined.js";
 import {
     toConnectCallOptions,
@@ -148,7 +149,7 @@ export class SubaccountPoliciesService {
      */
     subscribePolicies(input: SubscribePoliciesInput) {
         const scope = input.delegated ? "delegated:" : "";
-        const channel = `private:auth:subaccount-policies:${scope}${input.accountId}:proto`;
+        const channel = `private:auth:subaccount-policies:${scope}${formatRestAccountId(input.accountId)}:proto`;
 
         return this.#realtime.connectProtoChannel({
             channel,

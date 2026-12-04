@@ -1,4 +1,4 @@
-import { create } from "@bufbuild/protobuf";
+import { create, toJson } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
 import * as Proto from "../../gen/pnl/v1/pnl_pb.js";
 import { subaccountResolverStub, unaryTransport } from "../../testing/service-harness.js";
@@ -342,9 +342,51 @@ describe("ProfitAndLossService", () => {
         ).rejects.toThrow("range.endTime must be after range.startTime");
         await expect(
             service.getTradingStatistics({
+                range: { startTime: -86_400_000 },
+            }),
+        ).rejects.toThrow("range.startTime must be >= 0");
+        await expect(
+            service.getTradingStatistics({
+                range: { startTime: 253_402_300_800_000 },
+            }),
+        ).rejects.toThrow("range.startTime exceeds the protobuf Timestamp range");
+        await expect(
+            service.getTradingStatistics({
+                range: { startTime: 0, endTime: 253_402_300_800_000 },
+            }),
+        ).rejects.toThrow("range.endTime exceeds the protobuf Timestamp range");
+        await expect(
+            service.getTradingStatistics({
+                range: { startTime: 8.64e22 },
+            }),
+        ).rejects.toThrow();
+        await expect(
+            service.getTradingStatistics({
                 window: "days_7",
                 range: { startTime: 1_763_596_800_000 },
             } as unknown as Parameters<ProfitAndLossService["getTradingStatistics"]>[0]),
         ).rejects.toThrow();
+
+        // Bounds at 1970-01-01T00:00:00Z and 9999-12-31T00:00:00Z pass validation and serialize to protobuf JSON.
+        const maxDay = Date.UTC(9999, 11, 31);
+        const { transport, service: validService } = serviceWith(
+            create(Proto.GetTradingStatisticsResponseSchema, {
+                windowStart: ts(0),
+                asOf: ts(1_763_769_600),
+            }),
+        );
+        await validService.getTradingStatistics({
+            range: { startTime: 0, endTime: maxDay },
+        });
+        const wireReq = create(
+            Proto.GetTradingStatisticsRequestSchema,
+            transport.lastCall()?.message as never,
+        );
+        expect(toJson(Proto.GetTradingStatisticsRequestSchema, wireReq)).toMatchObject({
+            range: {
+                startTime: "1970-01-01T00:00:00Z",
+                endTime: "9999-12-31T00:00:00Z",
+            },
+        });
     });
 });

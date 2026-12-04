@@ -106,6 +106,7 @@ try {
     SWAP_TWAP_MIN_SLICE_INTERVAL_MS,
     ValidationError,
     computeInternalTransferBatchRequestHash,
+    formatBotUpdate,
     isStrategyBotNewer,
     isSwapNewer,
     parseChangelogArtworkDocument,
@@ -155,6 +156,7 @@ import {
     quickswapPb,
     resolvePb,
     rewardsPb,
+    strategiesPb,
     subaccountsPb,
     swapPb,
     swapPurposePb,
@@ -574,6 +576,9 @@ async function verifyServiceInference(): Promise<void> {
             { bot: { botId: "1" }, version: "1" },
         ),
     );
+    expectType<
+        (update: strategiesPb.BotUpdate) => import("@polyester/sdk").StrategyBotUpdate
+    >(formatBotUpdate);
     expectType<import("@polyester/sdk").StrategyBotPauseReason>("unconfirmed_trigger");
     expectType<import("@polyester/sdk").StrategyBotPauseReason>("replaced_order_untracked");
     expectType<import("@polyester/sdk").StrategyBotPauseReason>("order_update_unreadable");

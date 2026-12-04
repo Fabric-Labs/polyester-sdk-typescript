@@ -378,7 +378,7 @@ describe("AddressBookService", () => {
             onEvent: vi.fn(),
         });
         expect(realtime.params?.channel).toBe(
-            "private:auth:address-books:subaccounts:root-public:proto",
+            "private:auth:address-books:subaccounts:acc_root-public:proto",
         );
     });
 
@@ -401,7 +401,7 @@ describe("AddressBookService", () => {
             onError,
         });
 
-        expect(realtime.params?.channel).toBe("private:auth:address-books:root-public:proto");
+        expect(realtime.params?.channel).toBe("private:auth:address-books:acc_root-public:proto");
         expect(realtime.params?.schema).toBe(Proto.AddressBookViewInvalidatedSchema);
         realtime.params?.onConnected?.();
         realtime.params?.onDisconnected?.();

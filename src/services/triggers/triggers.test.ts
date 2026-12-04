@@ -941,7 +941,7 @@ describe("TriggersService", () => {
             onError,
         });
 
-        expect(realtime.params?.channel).toBe("private:spot:triggers:account-1:proto");
+        expect(realtime.params?.channel).toBe("private:spot:triggers:acc_account-1:proto");
         expect(realtime.params?.schema).toBe(Proto.TriggerSchema);
         realtime.params?.onConnected?.();
         realtime.params?.onDisconnected?.();
@@ -998,7 +998,7 @@ describe("TriggersService", () => {
             onError,
         });
 
-        expect(realtime.params?.channel).toBe("private:spot:triggers:events:account-1:proto");
+        expect(realtime.params?.channel).toBe("private:spot:triggers:events:acc_account-1:proto");
         expect(realtime.params?.schema).toBe(Proto.TriggerEventBatchSchema);
         realtime.params?.onPublication(
             create(Proto.TriggerEventBatchSchema, { events: [triggerEvent()] }),

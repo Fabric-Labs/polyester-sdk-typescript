@@ -1,6 +1,7 @@
 import * as Proto from "../../gen/ledger/read/v1/ledger_read_pb.js";
 import { createClient, type Client } from "@connectrpc/connect";
 import { deliverBatch } from "../../shared/subscription-errors.js";
+import { formatRestAccountId } from "../../shared/rest-account-id.js";
 import * as v from "valibot";
 import { parse } from "../../shared/validation.js";
 import type { PolyesterRealtime } from "../../realtime/index.js";
@@ -60,7 +61,7 @@ export class TransfersService {
      * isDebit)` identifies a leg, and a repeated identity replaces the earlier copy.
      */
     subscribe(input: SubscribeTransfersInput): () => void {
-        const channel = `private:ledger:transfers:${input.accountId}:proto`;
+        const channel = `private:ledger:transfers:${formatRestAccountId(input.accountId)}:proto`;
         return this.#realtime.connectProtoChannel({
             channel,
             schema: Proto.TransferRowBatchSchema,

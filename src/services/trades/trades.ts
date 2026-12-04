@@ -7,6 +7,7 @@ import { removeUndefined } from "../../utils/remove-undefined.js";
 import { type SubaccountResolver, resolveAccountScopedInput } from "../subaccount-resolver.js";
 import type { PolyesterRealtime } from "../../realtime/types.js";
 import { deliverBatch } from "../../shared/subscription-errors.js";
+import { formatRestAccountId } from "../../shared/rest-account-id.js";
 import { connectReadyGatedProtoChannel } from "../../realtime/ready-gated-subscription.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
 import { readyCallOptions, type PolyesterRequestOptions } from "../../shared/request-options.js";
@@ -77,7 +78,7 @@ export class TradesService {
      * fill, and a repeated identity replaces the earlier copy.
      */
     subscribe(input: SubscribeTradesInput): () => void {
-        const channel = `private:spot:trades:${input.accountId}:proto`;
+        const channel = `private:spot:trades:${formatRestAccountId(input.accountId)}:proto`;
         const scales = this.#scales;
         let open = true;
         const queue = createCatalogRefreshQueue(scales, channel, input.onError, () => open);

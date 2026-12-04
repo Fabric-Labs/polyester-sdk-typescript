@@ -311,7 +311,7 @@ describe("TransfersService", () => {
             onError,
         });
 
-        expect(realtime.params?.channel).toBe("private:ledger:transfers:account-1:proto");
+        expect(realtime.params?.channel).toBe("private:ledger:transfers:acc_account-1:proto");
         expect(realtime.params?.schema).toBe(Proto.TransferRowBatchSchema);
         realtime.params?.onConnected?.();
         realtime.params?.onDisconnected?.();
@@ -376,7 +376,7 @@ describe("TransfersService", () => {
         expect(onEvent).toHaveBeenCalledTimes(1);
         expect(onError).toHaveBeenCalledTimes(1);
         expect(onError).toHaveBeenCalledWith({
-            channel: "private:ledger:transfers:account-1:proto",
+            channel: "private:ledger:transfers:acc_account-1:proto",
             type: "publication_handler",
             error: expect.any(Error),
         });

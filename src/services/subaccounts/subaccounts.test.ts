@@ -671,7 +671,9 @@ describe("SubaccountsService", () => {
         );
 
         service.subscribe({ accountId: "acct-1", delegated: true, onEvent: vi.fn() });
-        expect(realtime.params?.channel).toBe("private:auth:subaccounts:delegated:acct-1:proto");
+        expect(realtime.params?.channel).toBe(
+            "private:auth:subaccounts:delegated:acc_acct-1:proto",
+        );
     });
 
     it("subscribes to subaccount and API key channels and parses publications", () => {
@@ -685,7 +687,7 @@ describe("SubaccountsService", () => {
         const onApiKey = vi.fn();
 
         service.subscribe({ accountId: "acct-1", onEvent: onSubaccount });
-        expect(realtime.params?.channel).toBe("private:auth:subaccounts:acct-1:proto");
+        expect(realtime.params?.channel).toBe("private:auth:subaccounts:acc_acct-1:proto");
         expect(realtime.params?.schema).toBe(Proto.SubaccountSchema);
         realtime.params?.onPublication(subaccount() as never);
         expect(onSubaccount).toHaveBeenCalledWith(
@@ -701,8 +703,8 @@ describe("SubaccountsService", () => {
             expect.objectContaining({ id: formatId(42n), role: "unspecified", removed: true }),
         );
 
-        service.subscribeApiKeys({ accountId: "acct-1", onEvent: onApiKey });
-        expect(realtime.params?.channel).toBe("private:auth:api-keys:acct-1:proto");
+        service.subscribeApiKeys({ accountId: "acc_acct-1", onEvent: onApiKey });
+        expect(realtime.params?.channel).toBe("private:auth:api-keys:acc_acct-1:proto");
         expect(realtime.params?.schema).toBe(ProtoApiKeys.ApiKeySchema);
         realtime.params?.onPublication(apiKey() as never);
         expect(onApiKey).toHaveBeenCalledWith(
