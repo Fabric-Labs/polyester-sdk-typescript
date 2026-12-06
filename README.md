@@ -203,6 +203,15 @@ try {
 }
 ```
 
+`error.retryable` is true for `TransientError` and its subclasses, such as
+`ServiceUnavailableError`. The SDK never retries on its own.
+
+Right after an accepted `orders.create()`, `orders.getDetails()` can throw
+`ServiceUnavailableError` because the new order is not readable yet. Retry it
+after a short delay with the same `orderId` or `clientOrderId`. It does not
+mean the order is missing, so do not place the order again: only a `null`
+result means not found.
+
 ## Versioning
 
 Pre-1.0, so the usual semver shift applies: patch bumps are compatible, minor

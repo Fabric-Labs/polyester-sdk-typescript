@@ -13,7 +13,13 @@ import {
 } from "../../catalogs/index.js";
 import { createCatalogSdkScales } from "../../shared/decimal-surface.js";
 import { AUTH_STEP_UP_HEADER_NAME } from "../../shared/request-options.js";
-import { ConfigurationError, TimeoutError, ValidationError } from "../../shared/errors.js";
+import { createErrorMappingTransport } from "../../shared/connect-error-mapping.js";
+import {
+    ConfigurationError,
+    ServiceUnavailableError,
+    TimeoutError,
+    ValidationError,
+} from "../../shared/errors.js";
 import { createTestCatalog } from "../../testing/catalog.js";
 import {
     realtimeClientStub,
@@ -1451,6 +1457,23 @@ describe("OrdersService", () => {
         await expect(service.getDetails({ orderId: formatPublicId("order", 11n) })).rejects.toThrow(
             "database unavailable",
         );
+    });
+
+    it("throws a retryable ServiceUnavailableError, not null, for an order not readable yet", async () => {
+        const rejecting = rejectingUnaryTransport(
+            new ConnectError("order not readable yet", Code.Unavailable),
+        );
+        const service = new OrdersService(
+            { authApi: createErrorMappingTransport(rejecting) },
+            realtimeClientStub().realtime,
+            undefined,
+            testScales(),
+        );
+
+        await expect(service.getDetails({ clientOrderId: "client-1" })).rejects.toBeInstanceOf(
+            ServiceUnavailableError,
+        );
+        expect(rejecting.unary).toHaveBeenCalledTimes(1);
     });
 
     it("parses populated order details responses to decimal strings", async () => {

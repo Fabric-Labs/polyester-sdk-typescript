@@ -12,7 +12,12 @@ import {
     SessionElevationRequiredError,
     ValidationError,
 } from "../../shared/errors.js";
-import { rejectingUnaryTransport, unaryTransportByMethod } from "../../testing/service-harness.js";
+import {
+    realtimeClientStub,
+    rejectingUnaryTransport,
+    unaryTransportByMethod,
+    unaryTransportSequence,
+} from "../../testing/service-harness.js";
 import { formatPublicId } from "../../utils/public-id.js";
 import { isSessionElevationRequiredError } from "../../utils/connect-mfa-errors.js";
 import { isStrategyBotNewer } from "./bot-version.js";
@@ -2072,5 +2077,56 @@ describe("StrategiesService", () => {
                 requiredFunding: { asset: "USDT", amount: "201.5" },
             },
         });
+    });
+
+    it("subscribeBot delivers the snapshot first, then only newer views per bot, and reloads on reconnect", async () => {
+        const getBot = (version: bigint) =>
+            create(Proto.GetBotResponseSchema, { bot: { botId: 12n, subaccountId: 5n }, version });
+        const transport = unaryTransportSequence([getBot(9n), getBot(10n), getBot(13n)]);
+        const realtime = realtimeClientStub();
+        const service = new StrategiesService(
+            { authApi: transport.transport, publicApi: transport.transport },
+            realtime.realtime,
+        );
+        const events: string[] = [];
+        service.subscribeBot({
+            botId: formatPublicId("bot", 12n),
+            subaccountId: formatPublicId("account", 5n),
+            onEvent: (e) => events.push(`${e.kind} ${e.bot.botId} ${e.version}`),
+        });
+        const params = realtime.params!;
+        const publish = (botId: bigint, version: bigint) =>
+            params.onPublication(
+                create(Proto.BotUpdateSchema, { bot: { botId, subaccountId: 5n }, version }),
+            );
+        const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+        const bot = formatPublicId("bot", 12n);
+        const other = formatPublicId("bot", 13n);
+
+        expect(params.channel).toBe(
+            `private:strategies:bot:${formatPublicId("account", 5n)}:proto`,
+        );
+        params.onConnected?.();
+        publish(12n, 8n); // buffered, older than the snapshot
+        publish(12n, 11n); // buffered, newer
+        await flush();
+        publish(12n, 11n); // repeat
+        publish(12n, 10n); // older
+        publish(13n, 1n); // a later bot on the subaccount
+        expect(events).toEqual([`snapshot ${bot} 9`, `update ${bot} 11`, `update ${other} 1`]);
+
+        // Reconnect: a snapshot older than the delivered update is skipped, a newer one delivered.
+        params.onDisconnected?.();
+        params.onConnected?.();
+        await flush();
+        params.onDisconnected?.();
+        params.onConnected?.();
+        await flush();
+        expect(events.slice(3)).toEqual([`snapshot ${bot} 13`]);
+        expect(transport.calls.map((c) => c.method.localName)).toEqual([
+            "getBot",
+            "getBot",
+            "getBot",
+        ]);
     });
 });
