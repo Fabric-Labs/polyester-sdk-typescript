@@ -16,6 +16,7 @@ import { AUTH_STEP_UP_HEADER_NAME } from "../../shared/request-options.js";
 import { createErrorMappingTransport } from "../../shared/connect-error-mapping.js";
 import {
     ConfigurationError,
+    InternalServerError,
     ServiceUnavailableError,
     TimeoutError,
     ValidationError,
@@ -911,6 +912,46 @@ describe("OrdersService", () => {
         });
     });
 
+    it.each([22n, 23n, 0n])(
+        "rejects getBatchReplaceStatus replies naming batch %s instead of requested batch 21",
+        async (returnedBatchRequestId) => {
+            const transport = unaryTransportByMethod({
+                getBatchReplaceStatus: {
+                    batchRequestId: returnedBatchRequestId,
+                    admissionStatus: ProtoWrite.BatchReplaceAdmissionStatus.ADMITTED,
+                    items: [
+                        {
+                            itemIndex: 0,
+                            phase: ProtoRead.BatchReplacePhase.WORKING,
+                            oldOrderId: 11n,
+                            replacementOrderId: 12n,
+                            actionTaken: ProtoWrite.ModifyActionTaken.REPLACED,
+                            orderStatus: ProtoRead.OrderStatus.WORKING,
+                            code: "",
+                            updatedTsNs: 3_000_000_456n,
+                        },
+                    ],
+                    acceptedCount: 1,
+                    rejectedCount: 0,
+                    acceptedTsNs: 2_000_000_123n,
+                    updatedTsNs: 3_000_000_456n,
+                },
+            });
+            const service = new OrdersService(
+                { authApi: transport.transport },
+                realtimeClientStub().realtime,
+                undefined,
+                testScales(),
+            );
+
+            await expect(
+                service.getBatchReplaceStatus({
+                    batchRequestId: formatPublicId("batchRequest", 21n),
+                }),
+            ).rejects.toBeInstanceOf(InternalServerError);
+        },
+    );
+
     it("reads modify order results across in-flight, applied, and rejected phases", async () => {
         const transport = unaryTransport((call) => {
             const req = call.message as ProtoRead.GetModifyOrderResultRequest;
@@ -1002,6 +1043,35 @@ describe("OrdersService", () => {
             },
         });
     });
+
+    it.each(["local-modify-b", "local-modify-c", ""])(
+        "rejects getModifyOrderResult replies naming requestId %j instead of requested local-modify-a",
+        async (returnedRequestId) => {
+            const transport = unaryTransportByMethod({
+                getModifyOrderResult: {
+                    requestId: returnedRequestId,
+                    phase: ProtoRead.ModifyOrderResultPhase.ANSWERED,
+                    result: {
+                        actionTaken: ProtoWrite.ModifyActionTaken.REPLACED,
+                        oldOrderId: 11n,
+                        finalOrderId: 12n,
+                        code: "",
+                        tsNs: 3_000_000_456n,
+                    },
+                },
+            });
+            const service = new OrdersService(
+                { authApi: transport.transport },
+                realtimeClientStub().realtime,
+                undefined,
+                testScales(),
+            );
+
+            await expect(
+                service.getModifyOrderResult({ requestId: "local-modify-a" }),
+            ).rejects.toBeInstanceOf(InternalServerError);
+        },
+    );
 
     it("passes lineageId filter on listOpen and listHistory", async () => {
         const transport = unaryTransportByMethod({

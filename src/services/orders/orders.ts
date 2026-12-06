@@ -14,7 +14,11 @@ import {
 import type { PolyesterRealtime } from "../../realtime/types.js";
 import { connectReadyGated } from "../../realtime/ready-gated-subscription.js";
 import type { PrivateOrdersEvent } from "../../realtime/private-orders.js";
-import { formatPublicIdOrEmpty, requireCanonicalPublicId } from "../../utils/public-id.js";
+import {
+    formatPublicId,
+    formatPublicIdOrEmpty,
+    requireCanonicalPublicId,
+} from "../../utils/public-id.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
 import {
     createCatalogRefreshQueue,
@@ -25,7 +29,7 @@ import {
 import { deliverBatch } from "../../shared/subscription-errors.js";
 import { toPolyesterError } from "../../shared/connect-error-mapping.js";
 import { loadErrorDetailDecoders } from "../../shared/error-detail.js";
-import { PolyesterError } from "../../shared/errors.js";
+import { InternalServerError, PolyesterError } from "../../shared/errors.js";
 import { createMutationRequestId } from "../../shared/request-id.js";
 import type { AuthApiTransports } from "../../shared/transports.js";
 import { formatConnectError, isResourceNotFoundError } from "../../utils/errors.js";
@@ -121,6 +125,14 @@ export interface SubscribeOrdersInput extends BaseSubscribeInput<Order> {
      * again after each resubscribe or reconnect.
      */
     onReady?: () => void;
+}
+
+function formatReturnedBatchRequestId(id: bigint): string {
+    try {
+        return id > 0n ? formatPublicId("batchRequest", id) : String(id);
+    } catch {
+        return String(id);
+    }
 }
 
 function assertBatchResultCount(operation: string, requested: number, returned: number): void {
@@ -359,6 +371,11 @@ export class OrdersService {
             removeUndefined(request),
             toConnectCallOptions(options),
         );
+        if (response.requestId !== request.requestId) {
+            throw new InternalServerError(
+                `getModifyOrderResult returned requestId "${response.requestId}" for requested "${request.requestId}".`,
+            );
+        }
         return parse(GetModifyOrderResultSchema, response);
     }
 
@@ -419,6 +436,11 @@ export class OrdersService {
             removeUndefined(request),
             toConnectCallOptions(options),
         );
+        if (response.batchRequestId !== request.batchRequestId) {
+            throw new InternalServerError(
+                `getBatchReplaceStatus returned batchRequestId ${formatReturnedBatchRequestId(response.batchRequestId)} for requested ${formatPublicId("batchRequest", request.batchRequestId)}.`,
+            );
+        }
         return parse(GetBatchReplaceStatusResultSchema, response);
     }
 
