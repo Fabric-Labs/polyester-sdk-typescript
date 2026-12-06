@@ -100,3 +100,4 @@ export type {
     StrategySettingSpend,
     StrategyTag,
 } from "./strategies.codecs.js";
+export type { StrategyBotEvent, SubscribeStrategyBotInput } from "./strategies.js";

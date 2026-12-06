@@ -5,6 +5,13 @@ import {
     type PolyesterRequestOptions,
 } from "../../shared/request-options.js";
 import type { AuthAndPublicApiTransports } from "../../shared/transports.js";
+import type { PolyesterRealtime } from "../../realtime/types.js";
+import { snapshotThenStream } from "../../realtime/snapshot-then-stream.js";
+import { ConfigurationError } from "../../shared/errors.js";
+import { compareUnsignedIntegerStrings } from "../../shared/reconciliation.js";
+import { createSdkSubscriptionErrorContext } from "../../shared/subscription-errors.js";
+import type { BaseSubscribeInput } from "../../shared/types.js";
+import { requireCanonicalPublicId } from "../../utils/public-id.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
 import { parse } from "../../shared/validation.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
@@ -47,6 +54,7 @@ import {
     formatBot,
     formatBotDetails,
     formatBotFundsReturn,
+    formatBotUpdate,
     formatBotLogEntry,
     formatBotVersion,
     formatCommunityStrategy,
@@ -122,6 +130,7 @@ import {
     type StrategyBotFundsReturn,
     type StrategyBotFundsReturnInput,
     type StrategyBotInput,
+    type StrategyBotUpdate,
     type StrategyDeployProposal,
     type StrategyDeployProposalInput,
     type StrategyDeployStatus,
@@ -135,6 +144,24 @@ import {
     type StrategyVersion,
     type StrategyVersionInput,
 } from "./strategies.schemas.js";
+
+/** One view of a bot from `strategies.subscribeBot`. */
+export type StrategyBotEvent =
+    /** The bot as `getBot` reads it, sent on every (re)subscribe. */
+    | ({ kind: "snapshot" } & StrategyBotDetails)
+    /**
+     * A newer view from the channel. It has no money card or settings, and its decisions have
+     * no log lines. When `bot.botId` differs from the subscribed `botId`, a later bot took the
+     * subaccount over; versions are per bot, so its versions start again.
+     */
+    | ({ kind: "update" } & StrategyBotUpdate);
+
+export interface SubscribeStrategyBotInput extends BaseSubscribeInput<StrategyBotEvent> {
+    /** The bot to show, read with `getBot`. */
+    botId: string;
+    /** The bot's own subaccount (`bot.subaccountId`), whose channel carries its updates. */
+    subaccountId: string;
+}
 
 /**
  * Writes, tests, proposes and deploys trading bots of the caller's main account: save drafts of a
@@ -155,9 +182,12 @@ export class StrategiesService {
     /** For the public reads, which take no credentials and may be cached as GETs. */
     #publicClient: Client<typeof Proto.StrategiesService>;
 
-    constructor(transports: AuthAndPublicApiTransports) {
+    #realtime: PolyesterRealtime | undefined;
+
+    constructor(transports: AuthAndPublicApiTransports, realtime?: PolyesterRealtime) {
         this.#client = createClient(Proto.StrategiesService, transports.authApi);
         this.#publicClient = createClient(Proto.StrategiesService, transports.publicApi);
+        this.#realtime = realtime;
     }
 
     /**
@@ -557,6 +587,93 @@ export class StrategiesService {
         const request = parse(BotIdInputSchema, input);
         const res = await this.#client.getBot(request, toConnectCallOptions(options));
         return formatBotDetails(res);
+    }
+
+    /**
+     * Keeps one bot's view live from its subaccount's channel,
+     * `private:strategies:bot:{subaccountId}:proto`. Emits a `snapshot` from `getBot` on every
+     * (re)subscribe, since missed updates may not have been recovered, then each `update` at a
+     * higher version than the last view delivered for its bot; repeats and older versions are
+     * dropped, and so is a snapshot older than an update already delivered.
+     *
+     * Versions grow per bot, not per subaccount. When a later bot takes the subaccount over, its
+     * updates arrive on the same channel with `bot.botId` different from the `botId` you
+     * subscribed with, and its versions start again, possibly below the first bot's: its first
+     * update is always delivered. Treat such an update as a takeover and refresh the bot list.
+     * Updates carry no log lines: re-read `listBotLogs` after each one. A failed
+     * `getBot` goes to `onError` and is retried while retryable; updates keep arriving meanwhile.
+     * Throws ValidationError when `botId` or `subaccountId` is not a canonical public ID. Needs
+     * `read-strategies`.
+     */
+    subscribeBot(input: SubscribeStrategyBotInput): () => void {
+        const realtime = this.#realtime;
+        if (!realtime) {
+            throw new ConfigurationError(
+                "strategies.subscribeBot requires a client-owned realtime connection.",
+            );
+        }
+        const { id: botId } = requireCanonicalPublicId("bot", input.botId, "botId");
+        const { id: subaccountId } = requireCanonicalPublicId(
+            "account",
+            input.subaccountId,
+            "subaccountId",
+        );
+        const channel = `private:strategies:bot:${subaccountId}:proto`;
+        // Highest version delivered per bot: the channel also carries later bots of the subaccount.
+        const delivered = new Map<string, string>();
+        const emit = (event: StrategyBotEvent) => {
+            delivered.set(event.bot.botId, event.version);
+            try {
+                input.onEvent(event);
+            } catch (error) {
+                input.onError?.(
+                    createSdkSubscriptionErrorContext(channel, "publication_handler", error),
+                );
+            }
+        };
+        const deliverUpdates = (updates: readonly StrategyBotUpdate[]) => {
+            for (const update of updates) {
+                const held = delivered.get(update.bot.botId);
+                if (
+                    held !== undefined &&
+                    compareUnsignedIntegerStrings(update.version, held) <= 0
+                ) {
+                    continue;
+                }
+                emit({ kind: "update", ...update });
+            }
+        };
+        const stream = snapshotThenStream({
+            realtime,
+            channel,
+            schema: Proto.BotUpdateSchema,
+            snapshotRetry: {
+                maxAttempts: Number.POSITIVE_INFINITY,
+                delayMs: 1_000,
+                maxDelayMs: 8_000,
+            },
+            // Each update is a whole view, so they need no snapshot to apply.
+            snapshotFailureMode: "live",
+            fetchSnapshot: () => this.getBot({ botId }),
+            readPublication: (update) => [formatBotUpdate(update)],
+            // Lossless: an update supersedes every earlier one of its bot.
+            bufferPublicationKey: (update) => update.bot.botId,
+            applySnapshot: (details, buffered) => {
+                const held = delivered.get(details.bot.botId);
+                if (
+                    held === undefined ||
+                    compareUnsignedIntegerStrings(details.version, held) >= 0
+                ) {
+                    emit({ kind: "snapshot", ...details });
+                }
+                deliverUpdates(buffered);
+            },
+            applyLivePublications: deliverUpdates,
+            onOpen: input.onOpen,
+            onClose: input.onClose,
+            onError: input.onError,
+        });
+        return () => stream.unsubscribe();
     }
 
     /**
