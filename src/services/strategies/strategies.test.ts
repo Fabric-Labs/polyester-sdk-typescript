@@ -2079,10 +2079,10 @@ describe("StrategiesService", () => {
         });
     });
 
-    it("subscribeBot delivers the snapshot first, then only newer views per bot, and reloads on reconnect", async () => {
+    it("subscribeBot delivers the snapshot first, then only newer views per bot, passes a takeover bot's lower versions, and reloads on reconnect", async () => {
         const getBot = (version: bigint) =>
             create(Proto.GetBotResponseSchema, { bot: { botId: 12n, subaccountId: 5n }, version });
-        const transport = unaryTransportSequence([getBot(9n), getBot(10n), getBot(13n)]);
+        const transport = unaryTransportSequence([getBot(9n), getBot(10n), getBot(41n)]);
         const realtime = realtimeClientStub();
         const service = new StrategiesService(
             { authApi: transport.transport, publicApi: transport.transport },
@@ -2108,12 +2108,15 @@ describe("StrategiesService", () => {
         );
         params.onConnected?.();
         publish(12n, 8n); // buffered, older than the snapshot
-        publish(12n, 11n); // buffered, newer
+        publish(12n, 40n); // buffered, newer
         await flush();
-        publish(12n, 11n); // repeat
+        publish(12n, 40n); // repeat
         publish(12n, 10n); // older
-        publish(13n, 1n); // a later bot on the subaccount
-        expect(events).toEqual([`snapshot ${bot} 9`, `update ${bot} 11`, `update ${other} 1`]);
+        // A later bot took the subaccount over: its versions restart, so its first update passes
+        // even though it is lower than the version bot 12 reached.
+        publish(13n, 3n);
+        publish(13n, 2n); // older for bot 13
+        expect(events).toEqual([`snapshot ${bot} 9`, `update ${bot} 40`, `update ${other} 3`]);
 
         // Reconnect: a snapshot older than the delivered update is skipped, a newer one delivered.
         params.onDisconnected?.();
@@ -2122,7 +2125,7 @@ describe("StrategiesService", () => {
         params.onDisconnected?.();
         params.onConnected?.();
         await flush();
-        expect(events.slice(3)).toEqual([`snapshot ${bot} 13`]);
+        expect(events.slice(3)).toEqual([`snapshot ${bot} 41`]);
         expect(transport.calls.map((c) => c.method.localName)).toEqual([
             "getBot",
             "getBot",

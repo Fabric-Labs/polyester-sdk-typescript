@@ -151,7 +151,8 @@ export type StrategyBotEvent =
     | ({ kind: "snapshot" } & StrategyBotDetails)
     /**
      * A newer view from the channel. It has no money card or settings, and its decisions have
-     * no log lines. Its `bot.botId` can name a later bot that took the subaccount over.
+     * no log lines. When `bot.botId` differs from the subscribed `botId`, a later bot took the
+     * subaccount over; versions are per bot, so its versions start again.
      */
     | ({ kind: "update" } & StrategyBotUpdate);
 
@@ -593,9 +594,13 @@ export class StrategiesService {
      * `private:strategies:bot:{subaccountId}:proto`. Emits a `snapshot` from `getBot` on every
      * (re)subscribe, since missed updates may not have been recovered, then each `update` at a
      * higher version than the last view delivered for its bot; repeats and older versions are
-     * dropped, and so is a snapshot older than an update already delivered. An update whose
-     * `bot.botId` is not `botId` is about a later bot that took the subaccount over: refresh the
-     * bot list. Updates carry no log lines: re-read `listBotLogs` after each one. A failed
+     * dropped, and so is a snapshot older than an update already delivered.
+     *
+     * Versions grow per bot, not per subaccount. When a later bot takes the subaccount over, its
+     * updates arrive on the same channel with `bot.botId` different from the `botId` you
+     * subscribed with, and its versions start again, possibly below the first bot's: its first
+     * update is always delivered. Treat such an update as a takeover and refresh the bot list.
+     * Updates carry no log lines: re-read `listBotLogs` after each one. A failed
      * `getBot` goes to `onError` and is retried while retryable; updates keep arriving meanwhile.
      * Throws ValidationError when `botId` or `subaccountId` is not a canonical public ID. Needs
      * `read-strategies`.
