@@ -258,7 +258,7 @@ const ModifyOrderRecordedOutcomeSchema = v.pipe(
 export type ModifyOrderRecordedOutcome = v.InferOutput<typeof ModifyOrderRecordedOutcomeSchema>;
 
 export const GetModifyOrderResultSchema = v.object({
-    requestId: v.string(),
+    requestId: v.pipe(v.string(), v.minLength(1)),
     phase: enumLabelSchema(ModifyOrderResultPhaseCodec.protoToOutput),
     result: v.optional(ModifyOrderRecordedOutcomeSchema),
 });
