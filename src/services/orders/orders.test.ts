@@ -1546,6 +1546,49 @@ describe("OrdersService", () => {
         expect(rejecting.unary).toHaveBeenCalledTimes(1);
     });
 
+    it.each([
+        [
+            "typed UNAVAILABLE saying order not found",
+            new ConnectError("order not found", Code.Unavailable, undefined, [
+                {
+                    desc: ProtoWrite.ErrorDetailSchema,
+                    value: create(ProtoWrite.ErrorDetailSchema, {
+                        code: ProtoWrite.ErrorCode.UNAVAILABLE,
+                    }),
+                },
+            ]),
+            ServiceUnavailableError,
+        ],
+        [
+            "plain UNAVAILABLE saying order not found",
+            new ConnectError("order not found", Code.Unavailable),
+            ServiceUnavailableError,
+        ],
+        [
+            "DEADLINE_EXCEEDED saying order not found",
+            new ConnectError("order not found", Code.DeadlineExceeded),
+            TimeoutError,
+        ],
+        [
+            "INTERNAL saying order not found",
+            new ConnectError("order not found", Code.Internal),
+            InternalServerError,
+        ],
+    ])("does not collapse %s into null", async (_label, error, ExpectedError) => {
+        const rejecting = rejectingUnaryTransport(error);
+        const service = new OrdersService(
+            { authApi: createErrorMappingTransport(rejecting) },
+            realtimeClientStub().realtime,
+            undefined,
+            testScales(),
+        );
+
+        await expect(service.getDetails({ clientOrderId: "client-1" })).rejects.toBeInstanceOf(
+            ExpectedError,
+        );
+        expect(rejecting.unary).toHaveBeenCalledTimes(1);
+    });
+
     it("parses populated order details responses to decimal strings", async () => {
         const transport = unaryTransportByMethod({
             getOrder: {

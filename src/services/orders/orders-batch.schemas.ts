@@ -36,9 +36,11 @@ import type { createRequiredRiskPolicyInputSchema } from "./orders-risk.schemas.
 import { createModifyOrderPatchInputSchema } from "./orders-modify.schemas.js";
 import {
     ClientOrderIdInputSchema,
-    optionalNewClientOrderIdInputSchema,
+    isAllowedReplacementClientOrderId,
+    optionalClientOrderIdWireInputSchema,
     positiveOrderIdInputSchema,
     OrderRequestIdInputSchema,
+    RESERVED_NEW_CLIENT_ORDER_ID_MESSAGE,
 } from "./orders-identifiers.schemas.js";
 import { OrderErrorDetailSchema } from "./order-errors.schemas.js";
 
@@ -274,13 +276,19 @@ const BatchReplaceTargetInputSchema = v.union([
 ]);
 
 function createBatchReplaceOrderItemInputSchema(scales: SdkScales) {
-    return v.intersect([
-        BatchReplaceTargetInputSchema,
-        createModifyOrderPatchInputSchema(scales),
-        v.object({
-            newClientOrderId: optionalNewClientOrderIdInputSchema("newClientOrderId"),
-        }),
-    ]);
+    return v.pipe(
+        v.intersect([
+            BatchReplaceTargetInputSchema,
+            createModifyOrderPatchInputSchema(scales),
+            v.object({
+                newClientOrderId: optionalClientOrderIdWireInputSchema("newClientOrderId"),
+            }),
+        ]),
+        v.check(
+            (item) => isAllowedReplacementClientOrderId(item),
+            RESERVED_NEW_CLIENT_ORDER_ID_MESSAGE,
+        ),
+    );
 }
 
 export function createBatchReplaceOrdersInputSchema(scales: SdkScales) {

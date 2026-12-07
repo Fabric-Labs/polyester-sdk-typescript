@@ -2545,7 +2545,7 @@ describe("OrderTransferSchema", () => {
         expect(transfer.type).toBe("trading_withdraw_request_fee");
     });
 
-    it("refuses the reserved trg: prefix on new client order IDs while allowing it for lookup, cancel, and targets", () => {
+    it("refuses the reserved trg: prefix on new client order IDs while allowing it for lookup, cancel, targets, and retention", () => {
         const scales = testScales();
         const createSchema = createNewOrderInputSchema(scales);
         const modifySchema = createModifyOrderInputSchema(scales);
@@ -2561,12 +2561,22 @@ describe("OrderTransferSchema", () => {
             }),
         ).toThrow(/trg:/);
 
+        // Assigning a new `trg:` ID to an order with a different clientOrderId is rejected locally.
         expect(() =>
             parse(modifySchema, {
                 symbolId: 1,
-                orderId: formatPublicId("order", 10n),
+                clientOrderId: "user-order-1",
                 newPrice: "101",
                 newClientOrderId: "trg:replacement",
+            }),
+        ).toThrow(/trg:/);
+
+        expect(() =>
+            parse(modifySchema, {
+                symbolId: 1,
+                clientOrderId: "trg:opaque-name-1",
+                newPrice: "101",
+                newClientOrderId: "trg:opaque-name-2",
             }),
         ).toThrow(/trg:/);
 
@@ -2575,7 +2585,7 @@ describe("OrderTransferSchema", () => {
                 symbolId: 1,
                 items: [
                     {
-                        orderId: formatPublicId("order", 10n),
+                        clientOrderId: "user-order-1",
                         newPrice: "101",
                         newClientOrderId: "trg:replacement",
                     },
@@ -2583,8 +2593,42 @@ describe("OrderTransferSchema", () => {
             }),
         ).toThrow(/trg:/);
 
-        // Trigger-placed orders carry opaque `trg:` names that must work for lookup, cancel, and targeting.
+        // Trigger-placed orders carry opaque `trg:` names that must work for lookup, cancel, targeting,
+        // and explicit retention during modify / batchReplace (including when targeted by physical orderId).
         const triggerClientOrderId = "trg:opaque-name-1";
+        expect(
+            parse(modifySchema, {
+                symbolId: 1,
+                clientOrderId: triggerClientOrderId,
+                newPrice: "101",
+                newClientOrderId: triggerClientOrderId,
+            }).newClientOrderId,
+        ).toBe(triggerClientOrderId);
+        expect(
+            parse(modifySchema, {
+                symbolId: 1,
+                orderId: formatPublicId("order", 10n),
+                newPrice: "101",
+                newClientOrderId: triggerClientOrderId,
+            }).newClientOrderId,
+        ).toBe(triggerClientOrderId);
+        expect(
+            parse(batchReplaceSchema, {
+                symbolId: 1,
+                items: [
+                    {
+                        clientOrderId: triggerClientOrderId,
+                        newPrice: "101",
+                        newClientOrderId: triggerClientOrderId,
+                    },
+                    {
+                        orderId: formatPublicId("order", 10n),
+                        newPrice: "102",
+                        newClientOrderId: triggerClientOrderId,
+                    },
+                ],
+            }).items.map((item) => item.newClientOrderId),
+        ).toEqual([triggerClientOrderId, triggerClientOrderId]);
         expect(
             parse(GetOrderDetailsInputSchema, { clientOrderId: triggerClientOrderId }).key,
         ).toEqual({ case: "clientOrderId", value: triggerClientOrderId });

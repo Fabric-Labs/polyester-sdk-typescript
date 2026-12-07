@@ -659,17 +659,57 @@ export function isTimeoutAbortError(err: unknown): boolean {
     return err instanceof DOMException && err.name === "TimeoutError";
 }
 
+const FETCH_NETWORK_ERROR_MESSAGE_RE =
+    /^(failed to fetch|networkerror when attempting to fetch resource\.?|load failed|network error)$/i;
+
+const BUN_SOCKET_CLOSED_MESSAGE_RE = /^the socket connection was closed unexpectedly\b/i;
+
+const FETCH_NETWORK_ERROR_CODES = new Set([
+    "UND_ERR_SOCKET",
+    "UND_ERR_BODY_TIMEOUT",
+    "UND_ERR_CONNECT_TIMEOUT",
+    "UND_ERR_HEADERS_TIMEOUT",
+    "UND_ERR_CLOSED",
+    "UND_ERR_DESTROYED",
+    "ERR_SOCKET_CLOSED",
+    "ERR_HTTP2_STREAM_ERROR",
+    "ERR_HTTP2_SESSION_ERROR",
+    "ConnectionClosed",
+    "ConnectionRefused",
+    "FailedToOpenSocket",
+    "ECONNRESET",
+    "ECONNREFUSED",
+    "ECONNABORTED",
+    "EPIPE",
+    "ETIMEDOUT",
+    "ENOTFOUND",
+    "EHOSTUNREACH",
+    "ENETUNREACH",
+    "EAI_AGAIN",
+]);
+
+function hasFetchNetworkErrorCode(err: unknown): boolean {
+    let current: unknown = err;
+    for (let depth = 0; depth < 3 && current && typeof current === "object"; depth++) {
+        const code = "code" in current ? current.code : undefined;
+        if (typeof code === "string" && FETCH_NETWORK_ERROR_CODES.has(code)) return true;
+        current = "cause" in current ? current.cause : undefined;
+    }
+    return false;
+}
+
 /**
- * Checks whether an error is the `TypeError` a browser `fetch` raises when the
- * connection drops, either on the request or while reading the response body.
+ * Checks whether an error is a connection failure a runtime `fetch` (browser,
+ * Node undici, or Bun) raises when the connection drops, either on the request
+ * or while reading the response body.
  */
 export function isFetchNetworkError(err: unknown): boolean {
-    return (
-        err instanceof TypeError &&
-        /^(failed to fetch|networkerror when attempting to fetch resource\.?|load failed|network error)$/i.test(
-            err.message,
-        )
-    );
+    if (!(err instanceof Error)) return false;
+    if (err instanceof TypeError && FETCH_NETWORK_ERROR_MESSAGE_RE.test(err.message)) return true;
+    // Bun surfaces mid-body socket drops as Error/TypeError with a socket code or message;
+    // Node (undici) wraps them in `TypeError("terminated" | "fetch failed", { cause })`.
+    if (hasFetchNetworkErrorCode(err)) return true;
+    return BUN_SOCKET_CLOSED_MESSAGE_RE.test(err.message);
 }
 
 /** Maps a plain HTTP status code onto the SDK error tree. */

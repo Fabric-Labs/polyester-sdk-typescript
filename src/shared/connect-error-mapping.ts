@@ -100,8 +100,12 @@ function safeRetryAfterMs(rateLimit: RateLimitDetail | undefined): number | unde
 const HTTP_WEEKDAY = "(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)";
 const HTTP_WEEKDAY_LONG = "(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)";
 const HTTP_MONTH = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)";
-const HTTP_DATE_RE = new RegExp(
-    `^(?:${HTTP_WEEKDAY}, \\d{2} ${HTTP_MONTH} \\d{4} \\d{2}:\\d{2}:\\d{2} GMT|${HTTP_WEEKDAY_LONG}, \\d{2}-${HTTP_MONTH}-\\d{2} \\d{2}:\\d{2}:\\d{2} GMT|${HTTP_WEEKDAY} ${HTTP_MONTH} {1,2}\\d{1,2} \\d{2}:\\d{2}:\\d{2} \\d{4})$`,
+const HTTP_DATE_GMT_RE = new RegExp(
+    `^(?:${HTTP_WEEKDAY}, \\d{2} ${HTTP_MONTH} \\d{4} \\d{2}:\\d{2}:\\d{2} GMT|${HTTP_WEEKDAY_LONG}, \\d{2}-${HTTP_MONTH}-\\d{2} \\d{2}:\\d{2}:\\d{2} GMT)$`,
+    "u",
+);
+const HTTP_DATE_ASCTIME_RE = new RegExp(
+    `^${HTTP_WEEKDAY} (${HTTP_MONTH}) {1,2}(\\d{1,2}) (\\d{2}:\\d{2}:\\d{2}) (\\d{4})$`,
     "u",
 );
 
@@ -151,8 +155,16 @@ export function parseRetryAfterHeader(value: string | null): number | undefined 
         const maxSafeSeconds = BigInt(Math.floor(Number.MAX_SAFE_INTEGER / 1000));
         return seconds <= maxSafeSeconds ? Number(seconds) * 1000 : undefined;
     }
-    if (!HTTP_DATE_RE.test(value)) return undefined;
-    const date = Date.parse(value);
+    let normalized: string;
+    if (HTTP_DATE_GMT_RE.test(value)) {
+        normalized = value;
+    } else {
+        // RFC 9110 §5.6.7: asctime-date carries no timezone suffix and is always UTC.
+        const asctime = HTTP_DATE_ASCTIME_RE.exec(value);
+        if (!asctime) return undefined;
+        normalized = `${asctime[2]} ${asctime[1]} ${asctime[4]} ${asctime[3]} GMT`;
+    }
+    const date = Date.parse(normalized);
     if (!Number.isNaN(date)) return Math.max(0, date - Date.now());
     return undefined;
 }
@@ -668,8 +680,8 @@ const UNKNOWN_OUTCOME_ON_TIMEOUT = new Set([
     "auth.v1.PolicyService.CreateApiPolicy",
     "auth.v1.PolicyService.CreateSubaccountPolicy",
     "auth.v1.MFAService.RegenerateRecoveryCodes",
-    // The `*_OUTCOME_UNKNOWN` detail tells these apart, but the public edge replaces a 504 body with
-    // its own page, so a bare 504 on these writes must read as unknown too.
+    // The `*_OUTCOME_UNKNOWN` detail tells these apart, but the public edge replaces a 502 or 504
+    // body with its own page, so a bare 502 or 504 on these writes must read as unknown too.
     "orders.v1.OrdersService.CreateOrder",
     "orders.v1.OrdersService.BatchCreateOrders",
     "orders.v1.OrdersService.ModifyOrder",
@@ -694,9 +706,12 @@ function withUnknownWriteOutcome(
     err: unknown,
 ): unknown {
     const isTimeout = err instanceof TimeoutError;
-    const isGatewayTimeout = err instanceof ServiceUnavailableError && err.status === 504;
+    const isAmbiguousGatewayError =
+        err instanceof ServiceUnavailableError &&
+        !err.detail &&
+        (err.status === 502 || err.status === 504);
     const isNetworkFailure = err instanceof NetworkError;
-    if (!isTimeout && !isGatewayTimeout && !isNetworkFailure) return err;
+    if (!isTimeout && !isAmbiguousGatewayError && !isNetworkFailure) return err;
     if (!UNKNOWN_OUTCOME_ON_TIMEOUT.has(`${method.parent.typeName}.${method.name}`)) {
         return err;
     }
