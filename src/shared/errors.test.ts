@@ -456,6 +456,82 @@ describe("connectErrorToPolyesterError", () => {
         expect(mapped.retryable).toBe(true);
     });
 
+    it("maps ABORTED with a recognised or unrecognised backend ErrorDetail to a definite non-retryable PreconditionFailedError, except retryable claims CONFLICT", () => {
+        // Recognised typed error detail on ABORTED is definite and non-retryable.
+        const orderConflict = new ConnectError("version mismatch", Code.Aborted, undefined, [
+            {
+                desc: OrderErrorDetailSchema,
+                value: create(OrderErrorDetailSchema, {
+                    code: OrderErrorCode.CONFLICT_DUPLICATE_CLIENT_ORDER_ID,
+                }),
+            },
+        ]);
+        const mappedOrder = connectErrorToPolyesterError(orderConflict);
+        expect(mappedOrder).toBeInstanceOf(PreconditionFailedError);
+        expect(mappedOrder).not.toBeInstanceOf(TransientError);
+        expect(mappedOrder.retryable).toBe(false);
+        expect(isRetryableError(orderConflict)).toBe(false);
+        expect(isRetryableError(mappedOrder)).toBe(false);
+        expect(mappedOrder.detail).toMatchObject({
+            service: "orders",
+            code: "CONFLICT_DUPLICATE_CLIENT_ORDER_ID",
+        });
+
+        // Unrecognised enum code in a known backend ErrorDetail (e.g. BOT_PAUSE_ID_MISMATCH
+        // or TRIGGER_WRITE_VERSION_MISMATCH before proto sync) is also definite and non-retryable.
+        const unknownEnumAborted = new ConnectError("pause id mismatch", Code.Aborted, undefined, [
+            {
+                desc: OrderErrorDetailSchema,
+                value: create(OrderErrorDetailSchema, { code: 9999 as OrderErrorCode }),
+            },
+        ]);
+        const mappedUnknownEnum = connectErrorToPolyesterError(unknownEnumAborted);
+        expect(mappedUnknownEnum).toBeInstanceOf(PreconditionFailedError);
+        expect(mappedUnknownEnum).not.toBeInstanceOf(TransientError);
+        expect(mappedUnknownEnum.retryable).toBe(false);
+        expect(isRetryableError(unknownEnumAborted)).toBe(false);
+
+        // Unrecognised service ErrorDetail on ABORTED is also definite and non-retryable.
+        const unknownServiceAborted = Object.assign(new ConnectError("aborted", Code.Aborted), {
+            details: [{ type: "future.v1.ErrorDetail", value: new Uint8Array() }],
+        });
+        const mappedUnknownService = connectErrorToPolyesterError(unknownServiceAborted);
+        expect(mappedUnknownService).toBeInstanceOf(PreconditionFailedError);
+        expect(mappedUnknownService.retryable).toBe(false);
+        expect(isRetryableError(unknownServiceAborted)).toBe(false);
+
+        // Unrecognised enum code on 4xx codes other than 401/403 stays definite and non-retryable.
+        for (const code of [
+            Code.InvalidArgument,
+            Code.FailedPrecondition,
+            Code.AlreadyExists,
+            Code.NotFound,
+        ]) {
+            const err4xx = new ConnectError("refused", code, undefined, [
+                {
+                    desc: OrderErrorDetailSchema,
+                    value: create(OrderErrorDetailSchema, { code: 9999 as OrderErrorCode }),
+                },
+            ]);
+            const mapped4xx = connectErrorToPolyesterError(err4xx);
+            expect(mapped4xx.retryable).toBe(false);
+            expect(isRetryableError(err4xx)).toBe(false);
+        }
+
+        // Claims CONFLICT is the one contract-marked retryable ABORTED code ("Retry the request.").
+        const claimsConflict = new ConnectError("concurrent claim", Code.Aborted, undefined, [
+            {
+                desc: ClaimsErrorDetailSchema,
+                value: create(ClaimsErrorDetailSchema, { code: ClaimsErrorCode.CONFLICT }),
+            },
+        ]);
+        const mappedClaims = connectErrorToPolyesterError(claimsConflict);
+        expect(mappedClaims).toBeInstanceOf(TransientError);
+        expect(mappedClaims.retryable).toBe(true);
+        expect(isRetryableError(claimsConflict)).toBe(true);
+        expect(mappedClaims.detail).toEqual({ service: "claims", code: "CONFLICT" });
+    });
+
     it.each([
         [AuthErrorCode.AUTH_POLICY_IN_USE, PolicyInUseError, "Policy is still in use."],
         [AuthErrorCode.AUTH_POLICY_LOCKED, PolicyLockedError, "Policy is locked."],

@@ -1,5 +1,6 @@
 import { Code, ConnectError, type Interceptor, type Transport } from "@connectrpc/connect";
 import {
+    hasConnectErrorDetail,
     loadErrorDetailDecoders,
     parseConnectErrorDetail,
     type PolyesterErrorDetail,
@@ -89,6 +90,12 @@ function hasTransientServiceError(detail: PolyesterErrorDetail | undefined): boo
         return detail.code === "AUTH_TEMPORARILY_UNAVAILABLE";
     }
     return false;
+}
+
+function isRetryableAbortedDetail(detail: PolyesterErrorDetail | undefined): boolean {
+    // Claims CONFLICT ("The request encountered concurrent claim activity. Retry the request.")
+    // is the only contract-documented retryable ABORTED error detail.
+    return detail?.service === "claims" && detail.code === "CONFLICT";
 }
 
 function safeRetryAfterMs(rateLimit: RateLimitDetail | undefined): number | undefined {
@@ -544,6 +551,18 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
         case Code.Unimplemented:
             return new NotImplementedError(withFallback("Operation not implemented."), options);
         case Code.Aborted:
+            if (isRetryableAbortedDetail(detail)) {
+                return new TransientError(
+                    withFallback("Operation aborted by the backend."),
+                    options,
+                );
+            }
+            if (detail || hasConnectErrorDetail(ce)) {
+                return new PreconditionFailedError(
+                    withFallback("Operation was refused because of a conflict."),
+                    options,
+                );
+            }
             return new TransientError(withFallback("Operation aborted by the backend."), options);
         default:
             // Connect reads 200 bodies outside the SDK fetch wrapper, so a connection

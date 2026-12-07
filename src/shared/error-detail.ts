@@ -282,6 +282,18 @@ export function decodeDetail<Desc extends DescMessage>(
 }
 
 /**
+ * Whether `error` carries a structured backend error detail (a known detail
+ * type or any `*.ErrorDetail`), even when its enum code is newer than this SDK
+ * build so {@link parseConnectErrorDetail} returns `undefined`.
+ */
+export function hasConnectErrorDetail(error: ConnectError): boolean {
+    return error.details.some((raw) => {
+        const typeName = detailTypeName(raw);
+        return typeName in DECODER_LOADERS || typeName.endsWith("ErrorDetail");
+    });
+}
+
+/**
  * Decodes the first valid backend rejection detail, preserving wire-detail order.
  * Details decode once {@link loadErrorDetailDecoders} has loaded their decoders.
  */
