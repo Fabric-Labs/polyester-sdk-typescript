@@ -61,6 +61,7 @@ import {
 import {
     connectErrorToPolyesterError,
     detectMfaErrorKind,
+    parseRetryAfterHeader,
     toPolyesterError,
 } from "./connect-error-mapping.js";
 import {
@@ -625,6 +626,22 @@ describe("connectErrorToPolyesterError", () => {
         const mapped = connectErrorToPolyesterError(ce);
         expect(mapped).toBeInstanceOf(RateLimitError);
         expect((mapped as RateLimitError).retryAfterMs).toBe(2000);
+    });
+
+    it("parses IMF-fixdate, RFC 850, and asctime Retry-After dates in UTC", () => {
+        const targetMs = Date.UTC(2026, 11, 6, 17, 42, 20);
+        const nowMs = targetMs - 45_000;
+        const originalNow = Date.now;
+        Date.now = () => nowMs;
+        try {
+            expect(parseRetryAfterHeader("Sun, 06 Dec 2026 17:42:20 GMT")).toBe(45_000);
+            expect(parseRetryAfterHeader("Sunday, 06-Dec-26 17:42:20 GMT")).toBe(45_000);
+            expect(parseRetryAfterHeader("Sun Dec  6 17:42:20 2026")).toBe(45_000);
+            expect(parseRetryAfterHeader("Sun Dec 6 17:42:20 2026")).toBe(45_000);
+            expect(parseRetryAfterHeader("Sun Dec  6 17:40:00 2026")).toBe(0);
+        } finally {
+            Date.now = originalNow;
+        }
     });
 
     it.each(["1e308", "0x10", "1.5", "Mon, 1.5"])(

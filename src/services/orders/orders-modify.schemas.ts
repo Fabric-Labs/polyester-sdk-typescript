@@ -20,9 +20,11 @@ import {
 import { createRequiredRiskPolicyInputSchema } from "./orders-risk.schemas.js";
 import {
     ClientOrderIdInputSchema,
-    optionalNewClientOrderIdInputSchema,
+    isAllowedReplacementClientOrderId,
+    optionalClientOrderIdWireInputSchema,
     OrderIdInputSchema,
     OrderRequestIdInputSchema,
+    RESERVED_NEW_CLIENT_ORDER_ID_MESSAGE,
 } from "./orders-identifiers.schemas.js";
 
 const ModifyBehaviorInputSchema = v.picklist(MODIFY_BEHAVIOR_VALUES);
@@ -32,7 +34,7 @@ const DecimalInputStringSchema = v.pipe(v.string(), v.trim(), v.minLength(1));
 const ModifyOrderItemBaseInputSchema = v.object({
     symbolId: v.pipe(v.number(), v.integer(), v.gtValue(0), v.maxValue(PROTOBUF_UINT32_MAX)),
     behavior: v.optional(ModifyBehaviorInputSchema),
-    newClientOrderId: optionalNewClientOrderIdInputSchema("newClientOrderId"),
+    newClientOrderId: optionalClientOrderIdWireInputSchema("newClientOrderId"),
 });
 
 const ModifyOrderRequestInputSchema = v.object({
@@ -143,11 +145,17 @@ export function createModifyOrderPatchInputSchema(scales: SdkScales) {
 }
 
 function createModifyOrderItemObjectInputSchema(scales: SdkScales) {
-    return v.intersect([
-        ModifyOrderItemBaseInputSchema,
-        ModifyOrderKeyInputSchema,
-        createModifyOrderPatchInputSchema(scales),
-    ]);
+    return v.pipe(
+        v.intersect([
+            ModifyOrderItemBaseInputSchema,
+            ModifyOrderKeyInputSchema,
+            createModifyOrderPatchInputSchema(scales),
+        ]),
+        v.check(
+            (input) => isAllowedReplacementClientOrderId(input),
+            RESERVED_NEW_CLIENT_ORDER_ID_MESSAGE,
+        ),
+    );
 }
 
 type ParsedModifyOrderItemInput = v.InferOutput<

@@ -1,6 +1,6 @@
 import * as ProtoRead from "../../gen/orders/v1/orders_read_pb.js";
 import * as ProtoWrite from "../../gen/orders/v1/orders_pb.js";
-import { createClient, type Client } from "@connectrpc/connect";
+import { Code, ConnectError, createClient, type Client } from "@connectrpc/connect";
 import type * as v from "valibot";
 import { parse } from "../../shared/validation.js";
 import { type SubaccountResolver, resolveAccountScopedInput } from "../subaccount-resolver.js";
@@ -87,6 +87,18 @@ import {
 
 const MISCLASSIFIED_ORDER_NOT_FOUND_MESSAGE = "order not found";
 
+function isLegacyUnknownOrderNotFound(error: unknown, mapped: unknown): boolean {
+    if (!(mapped instanceof InternalServerError) || mapped.detail) return false;
+    const cause =
+        error instanceof ConnectError
+            ? error
+            : mapped.cause instanceof ConnectError
+              ? mapped.cause
+              : undefined;
+    if (cause && cause.code !== Code.Unknown) return false;
+    return formatConnectError(error, "").toLowerCase() === MISCLASSIFIED_ORDER_NOT_FOUND_MESSAGE;
+}
+
 function isOrderNotFoundError(error: unknown): boolean {
     const mapped = toPolyesterError(error);
     return (
@@ -94,7 +106,7 @@ function isOrderNotFoundError(error: unknown): boolean {
         (mapped instanceof PolyesterError &&
             mapped.detail?.service === "orders" &&
             mapped.detail.code === "NOT_FOUND") ||
-        formatConnectError(error, "").toLowerCase() === MISCLASSIFIED_ORDER_NOT_FOUND_MESSAGE
+        isLegacyUnknownOrderNotFound(error, mapped)
     );
 }
 

@@ -579,9 +579,25 @@ describe("createTransports", () => {
         );
     });
 
+    it("maps Unknown ConnectErrors caused by Node/Bun socket fetch TypeErrors to NetworkError", () => {
+        const undiciSocket = new TypeError("terminated", {
+            cause: Object.assign(new Error("other side closed"), { code: "UND_ERR_SOCKET" }),
+        });
+        const bunReset = Object.assign(
+            new TypeError("ECONNRESET: The socket connection was closed unexpectedly."),
+            { code: "ECONNRESET" },
+        );
+        for (const cause of [undiciSocket, bunReset]) {
+            const mapped = toPolyesterError(ConnectError.from(cause));
+            expect(mapped).toBeInstanceOf(NetworkError);
+            expect((mapped as NetworkError).retryable).toBe(true);
+        }
+    });
+
     it("keeps other Unknown ConnectErrors as InternalServerError", () => {
         for (const cause of [
             new TypeError("Cannot read properties of undefined (reading 'x')"),
+            new TypeError("terminated"),
             new Error("Failed to fetch"),
         ]) {
             expect(toPolyesterError(ConnectError.from(cause))).toBeInstanceOf(InternalServerError);
@@ -1196,13 +1212,24 @@ describe("server timeouts on non-idempotent writes", () => {
         contentType: "application/json",
     };
     const edgePage = { body: "error code: 504", contentType: "text/plain" };
+    const edge502Html = {
+        body: "<html><body>502 Bad Gateway</body></html>",
+        contentType: "text/html",
+    };
+    const edge502Text = { body: "error code: 502", contentType: "text/plain" };
 
-    function mock504({ body, contentType }: { body: string; contentType: string }) {
+    function mockStatus(
+        status: number,
+        { body, contentType }: { body: string; contentType: string },
+    ) {
         vi.spyOn(globalThis, "fetch").mockImplementation(
-            async () =>
-                new Response(body, { status: 504, headers: { "content-type": contentType } }),
+            async () => new Response(body, { status, headers: { "content-type": contentType } }),
         );
         return createTransports({ apiUrl: "https://api.test" }).publicApi;
+    }
+
+    function mock504(response: { body: string; contentType: string }) {
+        return mockStatus(504, response);
     }
 
     function answer504(response: { body: string; contentType: string }) {
@@ -1258,6 +1285,51 @@ describe("server timeouts on non-idempotent writes", () => {
             expect(preview).not.toBeInstanceOf(OutcomeUnknownError);
         },
     );
+
+    it.each([
+        ["an HTML edge 502 page", edge502Html],
+        ["a plain-text edge 502 page", edge502Text],
+    ] as const)(
+        "reports %s on order writes as OutcomeUnknownError while keeping PreviewOrder retryable",
+        async (_kind, response) => {
+            const transport = mockStatus(502, response);
+            const orders = createClient(OrdersService, transport);
+
+            for (const call of [
+                orders.createOrder({}),
+                orders.modifyOrder({}),
+                orders.cancelOrder({}),
+                orders.batchCreateOrders({}),
+                orders.batchReplaceOrders({}),
+            ]) {
+                const error = await call.catch((e: unknown) => e);
+                expect(error).toBeInstanceOf(OutcomeUnknownError);
+                expect((error as OutcomeUnknownError).retryable).toBe(false);
+                expect((error as OutcomeUnknownError).status).toBe(502);
+            }
+
+            const preview = await orders.previewOrder({}).catch((e: unknown) => e);
+            expect(preview).toBeInstanceOf(ServiceUnavailableError);
+            expect((preview as ServiceUnavailableError).retryable).toBe(true);
+            expect((preview as ServiceUnavailableError).status).toBe(502);
+        },
+    );
+
+    it("keeps a genuine Connect UNAVAILABLE 503 on CreateOrder retryable", async () => {
+        const transport = mockStatus(503, {
+            body: JSON.stringify({
+                code: "unavailable",
+                message: "order admission temporarily unavailable",
+            }),
+            contentType: "application/json",
+        });
+        const orders = createClient(OrdersService, transport);
+
+        const error = await orders.createOrder({}).catch((e: unknown) => e);
+        expect(error).toBeInstanceOf(ServiceUnavailableError);
+        expect((error as ServiceUnavailableError).retryable).toBe(true);
+        expect((error as ServiceUnavailableError).status).toBe(503);
+    });
 
     it("keeps deadline_exceeded on a read retryable", async () => {
         const error = await answer504(connectDeadline)
@@ -1402,6 +1474,42 @@ describe("server timeouts on non-idempotent writes", () => {
             expect((error as OutcomeUnknownError).retryable).toBe(false);
             expect((error as OutcomeUnknownError).status).toBeUndefined();
             expect((error as OutcomeUnknownError).cause).toBeInstanceOf(NetworkError);
+        } finally {
+            server.close();
+        }
+    });
+
+    it("reports an interrupted HTTP 200 body on CreateOrder as OutcomeUnknownError and on PreviewOrder as NetworkError", async () => {
+        const server = createServer((req, res) => {
+            req.on("data", () => {});
+            req.on("end", () => {
+                const full = JSON.stringify({ orderId: "1234567890", status: "ORDER_STATUS_OPEN" });
+                res.writeHead(200, {
+                    "content-type": "application/json",
+                    "content-length": String(Buffer.byteLength(full)),
+                });
+                res.write(full.slice(0, Math.floor(full.length / 2)));
+                setTimeout(() => res.socket?.destroy(), 10);
+            });
+        });
+        await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+        const { port } = server.address() as { port: number };
+        try {
+            const transport = createTransports({
+                apiUrl: `http://127.0.0.1:${port}`,
+                wireFormat: "json",
+                auth: { kind: "jwt", getToken: () => "tok" },
+            }).authApi;
+            const orders = createClient(OrdersService, transport);
+
+            const writeError = await orders.createOrder({}).catch((e: unknown) => e);
+            expect(writeError).toBeInstanceOf(OutcomeUnknownError);
+            expect((writeError as OutcomeUnknownError).retryable).toBe(false);
+            expect((writeError as OutcomeUnknownError).cause).toBeInstanceOf(NetworkError);
+
+            const previewError = await orders.previewOrder({}).catch((e: unknown) => e);
+            expect(previewError).toBeInstanceOf(NetworkError);
+            expect((previewError as NetworkError).retryable).toBe(true);
         } finally {
             server.close();
         }

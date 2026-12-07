@@ -19,6 +19,18 @@ export const ClientOrderIdInputSchema = v.pipe(ClientOrderIdWireInputSchema, v.m
 
 export const OptionalClientOrderIdInputSchema = v.optional(ClientOrderIdWireInputSchema);
 
+export function optionalClientOrderIdWireInputSchema(
+    fieldName: "clientOrderId" | "newClientOrderId" = "clientOrderId",
+) {
+    return v.optional(
+        v.pipe(
+            v.string(),
+            v.maxLength(36),
+            v.regex(OrderIdempotencyKeyPattern, `${fieldName} has an invalid format`),
+        ),
+    );
+}
+
 export function optionalNewClientOrderIdInputSchema(
     fieldName: "clientOrderId" | "newClientOrderId" = "clientOrderId",
 ) {
@@ -34,6 +46,23 @@ export function optionalNewClientOrderIdInputSchema(
         ),
     );
 }
+
+/**
+ * Replacement targets placed by triggers may retain their own `trg:` client order ID.
+ * Only reject `trg:` locally when targeting by `clientOrderId` and assigning a different one;
+ * when targeting by physical `orderId`, the server validates whether the order already owns it.
+ */
+export function isAllowedReplacementClientOrderId(input: {
+    key: { case: "orderId"; value: bigint } | { case: "clientOrderId"; value: string };
+    newClientOrderId?: string;
+}): boolean {
+    const next = input.newClientOrderId;
+    if (!next || !next.startsWith(RESERVED_TRIGGER_CLIENT_ORDER_ID_PREFIX)) return true;
+    if (input.key.case === "orderId") return true;
+    return input.key.value === next;
+}
+
+export const RESERVED_NEW_CLIENT_ORDER_ID_MESSAGE = `newClientOrderId cannot start with the reserved "${RESERVED_TRIGGER_CLIENT_ORDER_ID_PREFIX}" prefix`;
 
 export function positiveOrderIdInputSchema(fieldName = "orderId") {
     return positivePublicIdInputSchema("order", fieldName);
