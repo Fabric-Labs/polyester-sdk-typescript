@@ -44,12 +44,29 @@ export const QuoteDustConversionInputSchema = v.pipe(
         ...AccountScopeInputEntries,
         /** One of `listBalances`' `targets`. */
         targetAssetId: PositiveUint32InputSchema,
+        /**
+         * Optional asset ids of the balances to convert: at most 20 distinct positive ids.
+         * Omit or pass empty for every eligible balance, highest-valued 20 first. Balances listed
+         * `source_limit` can be selected; any ineligible selection throws `DUST_NOT_ELIGIBLE` with
+         * `detail.dustNotEligible` naming each ineligible id and why.
+         */
+        sourceAssetIds: v.optional(
+            v.pipe(
+                v.array(PositiveUint32InputSchema),
+                v.maxLength(20, "At most 20 sourceAssetIds are allowed."),
+                v.check(
+                    (ids) => new Set(ids).size === ids.length,
+                    "sourceAssetIds must be distinct.",
+                ),
+            ),
+        ),
     }),
     v.transform(
-        ({ account, targetAssetId }) =>
+        ({ account, targetAssetId, sourceAssetIds }) =>
             ({
                 subaccountId: accountScopeToSubaccountId(account),
                 targetAssetId,
+                sourceAssetIds,
             }) satisfies MessageInitShape<typeof Proto.QuoteDustConversionRequestSchema>,
     ),
 );

@@ -1,9 +1,11 @@
 import { create, type MessageInitShape } from "@bufbuild/protobuf";
+import { ListValueSchema } from "@bufbuild/protobuf/wkt";
 import { Code, ConnectError, createRouterTransport } from "@connectrpc/connect";
 import { describe, expect, it, vi } from "vitest";
 import * as Alerts from "../../gen/alerts/v1/price_alerts_pb.js";
 import * as Proto from "../../gen/ai/v1/assistant_pb.js";
 import {
+    ModifyBehavior,
     PegReference,
     Side,
     TimeInForce,
@@ -723,7 +725,7 @@ describe("AssistantService.watchRun", () => {
                     case: "peggedLimit",
                     value: {
                         reference: PegReference.BEST_BID,
-                        offsetTicks: -2n,
+                        offsetIncrements: -2n,
                         tickSize: "0.01",
                         currentPrice: "75939.37",
                         boundPrice: "76000",
@@ -772,7 +774,7 @@ describe("AssistantService.watchRun", () => {
                 order: {
                     type: "pegged_limit",
                     reference: "best_bid",
-                    offsetTicks: -2,
+                    offsetIncrements: -2,
                     tickSize: "0.01",
                     currentPrice: "75939.37",
                     boundPrice: "76000",
@@ -1010,5 +1012,397 @@ describe("AssistantService.watchRun", () => {
             }
         }).rejects.toBeInstanceOf(ServiceUnavailableError);
         expect(received.map((e) => e.seq)).toEqual([1]);
+    });
+
+    it("sends uiTools with clientSessionId and assistantMayOpen, submits UI tool results, and decodes message choices", async () => {
+        const { transport, service } = serviceWith({ runId: 7n, conversationId: 8n });
+        await service.sendMessage({
+            text: "open orders",
+            idempotencyKey: "key-ui-1",
+            destinations: [
+                {
+                    id: "page-orders",
+                    title: "Orders",
+                    assistantMayOpen: true,
+                },
+            ],
+            uiTools: ["open_destination", "snapshot", "query", "act"],
+            clientSessionId: "session-tab-0001",
+        });
+
+        expect(transport.lastCall()?.message).toEqual({
+            text: "open orders",
+            idempotencyKey: "key-ui-1",
+            destinations: [
+                {
+                    id: "page-orders",
+                    title: "Orders",
+                    description: "",
+                    assistantMayOpen: true,
+                },
+            ],
+            uiTools: [
+                Proto.UiTool.UI_OPEN_DESTINATION,
+                Proto.UiTool.UI_SNAPSHOT,
+                Proto.UiTool.UI_QUERY,
+                Proto.UiTool.UI_ACT,
+            ],
+            clientSessionId: "session-tab-0001",
+        });
+
+        await expect(
+            service.sendMessage({
+                text: "missing session",
+                idempotencyKey: "key-ui-2",
+                uiTools: ["snapshot"],
+            }),
+        ).rejects.toBeInstanceOf(ValidationError);
+
+        await expect(
+            service.sendMessage({
+                text: "bad session",
+                idempotencyKey: "key-ui-3",
+                uiTools: ["snapshot"],
+                clientSessionId: "bad session!",
+            }),
+        ).rejects.toBeInstanceOf(ValidationError);
+
+        const submit = serviceWith({});
+        await submit.service.submitUiToolResult({
+            runId: formatPublicId("assistantRun", 7n),
+            toolCallId: "tc-1",
+            clientSessionId: "session-tab-0001",
+            outcome: "done",
+            result: { opened: true, rows: 3 },
+            page: { destinationId: "page-orders", route: "/orders", title: "Orders" },
+        });
+        expect(submit.transport.lastCall()?.method.localName).toBe("submitUiToolResult");
+        expect(submit.transport.lastCall()?.message).toEqual({
+            runId: 7n,
+            toolCallId: "tc-1",
+            clientSessionId: "session-tab-0001",
+            outcome: Proto.UiToolStatus.TOOL_DONE,
+            result: { opened: true, rows: 3 },
+            page: { destinationId: "page-orders", route: "/orders", title: "Orders" },
+        });
+
+        const messages = serviceWith(
+            create(Proto.ListMessagesResponseSchema, {
+                messages: [
+                    {
+                        messageId: 1n,
+                        runId: 7n,
+                        role: Proto.MessageRole.ASSISTANT,
+                        text: "Pick a side",
+                        choices: {
+                            toolCallId: "tc-choices",
+                            options: [{ label: "Buy" }, { label: "Sell" }],
+                            allowOther: true,
+                            multiSelect: false,
+                        },
+                    },
+                ],
+                nextPageToken: "",
+            }),
+        );
+        await expect(
+            messages.service.listMessages({ conversationId: formatPublicId("conversation", 8n) }),
+        ).resolves.toMatchObject({
+            messages: [
+                {
+                    choices: {
+                        toolCallId: "tc-choices",
+                        options: [{ label: "Buy" }, { label: "Sell" }],
+                        allowOther: true,
+                        multiSelect: false,
+                    },
+                },
+            ],
+        });
+    });
+
+    it("reads POV, iceberg, market slippage, attached exits, cancel-orders triggers, order-change attached, swap TWAP, UI tool events, and choices_offered", async () => {
+        const approval = (
+            seq: bigint,
+            preview: MessageInitShape<typeof Proto.ApprovalRequestedSchema>["preview"],
+        ) => ({
+            seq,
+            event: {
+                case: "approvalRequested" as const,
+                value: {
+                    approvalId: seq,
+                    accountId: 42n,
+                    preview,
+                },
+            },
+        });
+
+        const { service } = streamingService([
+            approval(1n, {
+                case: "orderPreview",
+                value: {
+                    side: Side.BUY,
+                    quantity: "10",
+                    kind: {
+                        case: "pov",
+                        value: {
+                            limitPrice: "155",
+                            participationRateBps: 500,
+                            durationMs: 3_600_000n,
+                        },
+                    },
+                },
+            }),
+            approval(2n, {
+                case: "orderPreview",
+                value: {
+                    side: Side.BUY,
+                    quantity: "5",
+                    kind: {
+                        case: "limit",
+                        value: {
+                            price: "150",
+                            timeInForce: TimeInForce.GTC,
+                            displayQuantity: "1",
+                            attached: {
+                                takeProfit: {
+                                    triggerPrice: "180",
+                                    triggerPriceSource: TriggerPriceSource.MARK_PRICE,
+                                },
+                                trailingStop: {
+                                    trailingDistance: { case: "distanceBps", value: 500 },
+                                    triggerPriceSource: TriggerPriceSource.INDEX_PRICE,
+                                    maxSlippageBps: 50,
+                                    maxSlippage: "0.5",
+                                },
+                            },
+                        },
+                    },
+                },
+            }),
+            approval(3n, {
+                case: "orderPreview",
+                value: {
+                    side: Side.BUY,
+                    quoteAmount: "100",
+                    kind: {
+                        case: "market",
+                        value: { maxSlippage: "1.25" },
+                    },
+                },
+            }),
+            approval(4n, {
+                case: "cancelOrders",
+                value: {
+                    orders: [{ orderId: 10n, symbol: "SOL-USDT", clientOrderId: "c-1" }],
+                    triggers: [
+                        {
+                            triggerId: 20n,
+                            symbolId: 1,
+                            symbol: "SOL-USDT",
+                            side: Side.SELL,
+                            quantity: "1",
+                            triggerPrice: "140",
+                        },
+                    ],
+                },
+            }),
+            approval(5n, {
+                case: "orderChange",
+                value: {
+                    symbolId: 1,
+                    symbol: "SOL-USDT",
+                    orders: [
+                        {
+                            orderId: 10n,
+                            side: Side.BUY,
+                            attached: {
+                                stopLoss: {
+                                    triggerPrice: "140",
+                                    triggerPriceSource: TriggerPriceSource.LAST_PRICE,
+                                },
+                            },
+                            newAttached: {
+                                stopLoss: {
+                                    triggerPrice: "142",
+                                    triggerPriceSource: TriggerPriceSource.MARK_PRICE,
+                                },
+                            },
+                            changesAttached: true,
+                        },
+                    ],
+                    behavior: ModifyBehavior.AMEND_ONLY,
+                },
+            }),
+            approval(6n, {
+                case: "swap",
+                value: {
+                    sourceAsset: "USDT",
+                    destinationAsset: "SOL",
+                    amount: "500",
+                    twap: {
+                        durationMs: 300_000n,
+                        sliceIntervalMs: 60_000n,
+                        sliceCount: 5,
+                        jitterEnabled: true,
+                    },
+                },
+            }),
+            {
+                seq: 7n,
+                event: {
+                    case: "uiToolRequested",
+                    value: {
+                        toolCallId: "tc-act",
+                        clientSessionId: "sess-1",
+                        expiresAt: ts(120),
+                        request: {
+                            case: "act",
+                            value: {
+                                steps: [
+                                    {
+                                        ref: "amount-input",
+                                        action: "fill",
+                                        args: create(ListValueSchema, {
+                                            values: [
+                                                { kind: { case: "stringValue", value: "100" } },
+                                                { kind: { case: "boolValue", value: true } },
+                                            ],
+                                        }),
+                                    },
+                                ],
+                            },
+                        },
+                    },
+                },
+            },
+            {
+                seq: 8n,
+                event: {
+                    case: "uiToolResolved",
+                    value: {
+                        toolCallId: "tc-act",
+                        status: Proto.UiToolStatus.TOOL_DONE,
+                    },
+                },
+            },
+            {
+                seq: 9n,
+                event: {
+                    case: "choicesOffered",
+                    value: {
+                        toolCallId: "tc-ch-1",
+                        options: [{ label: "Yes" }, { label: "No" }],
+                        allowOther: false,
+                        multiSelect: true,
+                    },
+                },
+            },
+        ]);
+
+        const events = await collect(
+            service.watchRun({ runId: formatPublicId("assistantRun", 1n) }),
+        );
+
+        expect(events[0]).toMatchObject({
+            preview: {
+                order: {
+                    type: "pov",
+                    limitPrice: "155",
+                    participationRateBps: 500,
+                    durationMs: 3_600_000,
+                },
+            },
+        });
+        expect(events[1]).toMatchObject({
+            preview: {
+                order: {
+                    type: "limit",
+                    displayQuantity: "1",
+                    attached: {
+                        takeProfit: { triggerPrice: "180", triggerPriceSource: "mark" },
+                        trailingStop: {
+                            trailingDistance: { kind: "bps", bps: 500 },
+                            triggerPriceSource: "index",
+                            maxSlippageBps: 50,
+                            maxSlippage: "0.5",
+                        },
+                    },
+                },
+            },
+        });
+        expect(events[2]).toMatchObject({
+            preview: {
+                order: { type: "market", maxSlippage: "1.25" },
+            },
+        });
+        expect(events[3]).toMatchObject({
+            preview: {
+                type: "cancel_orders",
+                orders: [{ orderId: formatPublicId("order", 10n), clientOrderId: "c-1" }],
+                triggers: [
+                    {
+                        triggerId: formatPublicId("trigger", 20n),
+                        side: "sell",
+                        triggerPrice: "140",
+                    },
+                ],
+            },
+        });
+        expect(events[4]).toMatchObject({
+            preview: {
+                type: "order_change",
+                orders: [
+                    {
+                        orderId: formatPublicId("order", 10n),
+                        attached: { stopLoss: { triggerPrice: "140", triggerPriceSource: "last" } },
+                        newAttached: {
+                            stopLoss: { triggerPrice: "142", triggerPriceSource: "mark" },
+                        },
+                        changesAttached: true,
+                    },
+                ],
+                behavior: "amend_only",
+            },
+        });
+        expect(events[5]).toMatchObject({
+            preview: {
+                type: "swap",
+                twap: {
+                    durationMs: 300_000,
+                    sliceIntervalMs: 60_000,
+                    sliceCount: 5,
+                    jitterEnabled: true,
+                },
+            },
+        });
+        expect(events[6]).toEqual({
+            seq: 7,
+            createdAt: undefined,
+            type: "ui_tool_requested",
+            toolCallId: "tc-act",
+            clientSessionId: "sess-1",
+            expiresAt: 120_000,
+            request: {
+                type: "act",
+                steps: [{ ref: "amount-input", action: "fill", args: ["100", true] }],
+            },
+        });
+        expect(events[7]).toEqual({
+            seq: 8,
+            createdAt: undefined,
+            type: "ui_tool_resolved",
+            toolCallId: "tc-act",
+            status: "done",
+        });
+        expect(events[8]).toEqual({
+            seq: 9,
+            createdAt: undefined,
+            type: "choices_offered",
+            toolCallId: "tc-ch-1",
+            options: [{ label: "Yes" }, { label: "No" }],
+            allowOther: false,
+            multiSelect: true,
+        });
     });
 });

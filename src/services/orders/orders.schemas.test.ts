@@ -2696,4 +2696,27 @@ describe("OrderTransferSchema", () => {
             ).toBe(name);
         }
     });
+
+    it("decodes OrderOriginScope.SWAP with a public swapId", () => {
+        const orderSchema = createOrderSchema(testScales());
+        const order = v.parse(
+            orderSchema,
+            create(ProtoRead.OrderSchema, {
+                orderId: 56n,
+                symbolId: 1,
+                side: ProtoWrite.Side.SELL,
+                status: ProtoRead.OrderStatus.FILLED,
+                orderType: ProtoWrite.OrderType.MARKET,
+                timeInForce: ProtoWrite.TimeInForce.IOC,
+                origin: {
+                    scope: ProtoRead.OrderOriginScope.SWAP,
+                    swapId: 88n,
+                },
+            }),
+        );
+        expect(order.origin).toMatchObject({
+            scope: "swap",
+            swapId: formatPublicId("swap", 88n),
+        });
+    });
 });

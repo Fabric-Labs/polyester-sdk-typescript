@@ -65,8 +65,8 @@ describe("ListLifecycleFlowsInputSchema", () => {
         const input = v.parse(ListLifecycleFlowsInputSchema, {
             limit: 25,
             sort: "oldest",
-            flowKind: "deposit",
-            flowState: "completed",
+            flowKinds: ["deposit"],
+            flowStates: ["completed"],
             scope: "open",
             accountSelector: {
                 kind: "smartAccountAddress",
@@ -82,8 +82,8 @@ describe("ListLifecycleFlowsInputSchema", () => {
         expect(input).toEqual({
             limit: 25,
             sort: ProtoRead.Sort.OLDEST,
-            flowKind: Proto.FlowKind.KIND_DEPOSIT,
-            flowState: Proto.FlowState.STATE_COMPLETED,
+            flowKinds: [Proto.FlowKind.KIND_DEPOSIT],
+            flowStates: [Proto.FlowState.STATE_COMPLETED],
             txRef: undefined,
             scope: ProtoRead.ListScope.LIST_OPEN_ONLY,
             accountSelector: {
@@ -528,5 +528,68 @@ describe("LifecycleFlowStepSchema", () => {
             requestFee: { status: "kept" },
             refundAddress: "0x0000000000000000000000000000000000000003",
         });
+    });
+
+    it("encodes multi-kind and multi-state flow filters and decodes zipperRequestId", () => {
+        const listInput = v.parse(ListLifecycleFlowsInputSchema, {
+            flowKinds: ["deposit", "withdraw"],
+            flowStates: ["pending_source", "completed"],
+        });
+        expect(listInput.flowKinds).toEqual([
+            Proto.FlowKind.KIND_DEPOSIT,
+            Proto.FlowKind.KIND_WITHDRAW,
+        ]);
+        expect(listInput.flowStates).toEqual([
+            Proto.FlowState.STATE_PENDING_SOURCE,
+            Proto.FlowState.STATE_COMPLETED,
+        ]);
+
+        const accountInput = v.parse(ListLifecycleAccountFlowsInputSchema, {
+            flowKinds: ["transfer"],
+            flowStates: ["failed", "refunded"],
+        });
+        expect(accountInput.flowKinds).toEqual([Proto.FlowKind.KIND_TRANSFER]);
+        expect(accountInput.flowStates).toEqual([
+            Proto.FlowState.STATE_FAILED,
+            Proto.FlowState.STATE_REFUNDED,
+        ]);
+
+        const summarySchema = createLifecycleFlowSummarySchema();
+        expect(v.parse(summarySchema, baseFlowSummary).zipperRequestId).toBeUndefined();
+        expect(
+            v.parse(summarySchema, { ...baseFlowSummary, zipperRequestId: "0" }).zipperRequestId,
+        ).toBe("0");
+        expect(
+            v.parse(summarySchema, { ...baseFlowSummary, zipperRequestId: "42" }).zipperRequestId,
+        ).toBe("42");
+
+        const txMatchSchema = createLifecycleFlowTxMatchSchema();
+        const baseMatch = {
+            flowId: "flow-1",
+            smartAccountAddress: baseFlowSummary.smartAccountAddress,
+            flowKind: Proto.FlowKind.KIND_DEPOSIT,
+            currentStep: ProtoRead.FlowStep.SOURCE,
+            assetIds: baseFlowSummary.assetIds,
+            polyesterChainId: 8453,
+            amountE18: baseFlowSummary.amountE18,
+            sourceTxHash: canonicalTxHash,
+            latestTxRef: canonicalTxHash,
+            txOccurrenceIndex: 0n,
+            sourceDomain: baseFlowSummary.sourceDomain,
+            destinationDomain: baseFlowSummary.destinationDomain,
+            sourceAddress: baseFlowSummary.sourceAddress,
+            destinationAddress: baseFlowSummary.destinationAddress,
+            lifecycleReason: 0,
+            isOpen: true,
+            isTerminal: false,
+            lastActivityAtUnixMs: 1_700_000_000_000n,
+        };
+        expect(v.parse(txMatchSchema, baseMatch).zipperRequestId).toBeUndefined();
+        expect(v.parse(txMatchSchema, { ...baseMatch, zipperRequestId: "0" }).zipperRequestId).toBe(
+            "0",
+        );
+        expect(
+            v.parse(txMatchSchema, { ...baseMatch, zipperRequestId: "99" }).zipperRequestId,
+        ).toBe("99");
     });
 });

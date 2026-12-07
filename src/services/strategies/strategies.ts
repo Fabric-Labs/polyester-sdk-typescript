@@ -18,7 +18,9 @@ import { removeUndefined } from "../../utils/remove-undefined.js";
 import { tsObjToMs } from "../../utils/time.js";
 import { BotStatusCodec } from "./strategies.codecs.js";
 import {
+    AddBotFundsInputSchema,
     BacktestIdInputSchema,
+    BotFundingChangeIdInputSchema,
     BotIdInputSchema,
     CreateStrategyInputSchema,
     DeployBotInputSchema,
@@ -26,8 +28,11 @@ import {
     ExplainStrategyInputSchema,
     BotFundsReturnIdInputSchema,
     ForkStrategyInputSchema,
+    GetStrategyFilmInputSchema,
     GetStrategyReferenceInputSchema,
+    GetStrategyTemplateFilmInputSchema,
     ListBacktestTradesInputSchema,
+    ListBotFundingChangesInputSchema,
     ListCommunityStrategiesInputSchema,
     ListingIdInputSchema,
     ListBacktestsInputSchema,
@@ -49,10 +54,12 @@ import {
     StopBotInputSchema,
     StrategyIdInputSchema,
     StrategyVersionInputSchema,
+    formatAddBotFundsResult,
     formatBacktest,
     formatBacktestTrade,
     formatBot,
     formatBotDetails,
+    formatBotFundingChange,
     formatBotFundsReturn,
     formatBotUpdate,
     formatBotLogEntry,
@@ -80,6 +87,8 @@ import {
     formatStrategyRevision,
     formatStrategyTemplate,
     formatStrategyVersion,
+    type AddBotFundsInput,
+    type AddBotFundsResult,
     type CommunityStrategy,
     type CreateStrategyInput,
     type CreateStrategyResult,
@@ -88,9 +97,12 @@ import {
     type ExplainStrategyResult,
     type ForkStrategyInput,
     type ForkStrategyResult,
+    type GetStrategyFilmInput,
     type GetStrategyReferenceInput,
+    type GetStrategyTemplateFilmInput,
     type ListBacktestTradesInput,
     type ListBacktestsInput,
+    type ListBotFundingChangesInput,
     type ListBotLogsInput,
     type ListBotVersionsInput,
     type ListBotsInput,
@@ -100,6 +112,7 @@ import {
     type ListStrategiesResult,
     type ListStrategyBacktestTradesResult,
     type ListStrategyBacktestsResult,
+    type ListStrategyBotFundingChangesResult,
     type ListStrategyBotLogsResult,
     type ListStrategyBotVersionsResult,
     type ListStrategyBotsResult,
@@ -127,6 +140,8 @@ import {
     type StrategyBacktestInput,
     type StrategyBot,
     type StrategyBotDetails,
+    type StrategyBotFundingChange,
+    type StrategyBotFundingChangeInput,
     type StrategyBotFundsReturn,
     type StrategyBotFundsReturnInput,
     type StrategyBotInput,
@@ -144,6 +159,7 @@ import {
     type StrategyVersion,
     type StrategyVersionInput,
 } from "./strategies.schemas.js";
+import { formatStrategyFilm, type StrategyFilm } from "./strategy-film.schemas.js";
 
 /** One view of a bot from `strategies.subscribeBot`. */
 export type StrategyBotEvent =
@@ -782,6 +798,71 @@ export class StrategiesService {
     }
 
     /**
+     * Moves funds from the caller's main account into a running or paused bot, optionally raising
+     * its `spend: "total"` budget (`totalBudget`). Pass `validateOnly: true` to check inputs and
+     * read `requiredFunding` without recording or moving funds (throws `FUNDING_BELOW_SPEND` with
+     * `detail.requiredFunding` when the quote funding does not cover the raise). Owner's own
+     * recently MFA-elevated session only; API keys and connected-app sessions are refused.
+     */
+    async addBotFunds(
+        input: AddBotFundsInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<AddBotFundsResult> {
+        const request = parse(AddBotFundsInputSchema, input);
+        const res = await this.#client.addBotFunds(
+            removeUndefined(request),
+            toConnectCallOptions(options),
+        );
+        return formatAddBotFundsResult(res);
+    }
+
+    /**
+     * Reads one of the caller's bot funding changes by `changeId` (`fch_…`). Needs
+     * `read-strategies`.
+     */
+    async getBotFundingChange(
+        input: StrategyBotFundingChangeInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<StrategyBotFundingChange> {
+        const request = parse(BotFundingChangeIdInputSchema, input);
+        const res = await this.#client.getBotFundingChange(request, toConnectCallOptions(options));
+        if (!res.change) throw new Error("GetBotFundingChange response is missing its change");
+        return formatBotFundingChange(res.change);
+    }
+
+    /**
+     * Reads a bot's latest funding change (the one requested last) by `botId`. Throws
+     * `ResourceNotFoundError` when the bot has no funding changes. Needs `read-strategies`.
+     */
+    async getLatestBotFundingChange(
+        input: StrategyBotInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<StrategyBotFundingChange> {
+        const request = parse(BotIdInputSchema, input);
+        const res = await this.#client.getBotFundingChange(request, toConnectCallOptions(options));
+        if (!res.change) throw new Error("GetBotFundingChange response is missing its change");
+        return formatBotFundingChange(res.change);
+    }
+
+    /**
+     * Lists a bot's funding changes, newest requested first. Needs `read-strategies`.
+     */
+    async listBotFundingChanges(
+        input: ListBotFundingChangesInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<ListStrategyBotFundingChangesResult> {
+        const request = parse(ListBotFundingChangesInputSchema, input);
+        const res = await this.#client.listBotFundingChanges(
+            removeUndefined(request),
+            toConnectCallOptions(options),
+        );
+        return {
+            changes: res.changes.map(formatBotFundingChange),
+            nextPageToken: res.nextPageToken,
+        };
+    }
+
+    /**
      * Reads a bot's recent activity, oldest first: the last 20 decisions of its current deployment,
      * each with the lines its call wrote, and its last 20 errors. Older entries are not kept, and
      * each lags the bot by up to about a minute. Follow new entries with the last page's
@@ -920,5 +1001,54 @@ export class StrategiesService {
             toConnectCallOptions(options),
         );
         return { reportedAt: tsObjToMs(res.reportedAt) ?? null };
+    }
+
+    /**
+     * Reads the explanation film of one of the caller's strategy versions with the given
+     * `settings` (or default settings when omitted), or why there is none. Sent over authenticated
+     * POST only. Needs `read-strategies`.
+     */
+    async getFilm(
+        input: GetStrategyFilmInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<StrategyFilm> {
+        const request = parse(GetStrategyFilmInputSchema, input);
+        const res = await this.#client.getStrategyFilm(request, toConnectCallOptions(options));
+        if (!res.film) throw new Error("GetStrategyFilm response is missing its film");
+        return formatStrategyFilm(res.film);
+    }
+
+    /**
+     * Reads the explanation film of a bot template, or why there is none. Public: needs no
+     * credentials.
+     */
+    async getTemplateFilm(
+        input: GetStrategyTemplateFilmInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<StrategyFilm> {
+        const request = parse(GetStrategyTemplateFilmInputSchema, input);
+        const res = await this.#publicClient.getStrategyTemplateFilm(
+            request,
+            toConnectCallOptions(options),
+        );
+        if (!res.film) throw new Error("GetStrategyTemplateFilm response is missing its film");
+        return formatStrategyFilm(res.film);
+    }
+
+    /**
+     * Reads the explanation film of a public community listing's published version, or why there
+     * is none. Public: needs no credentials.
+     */
+    async getCommunityFilm(
+        input: StrategyListingInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<StrategyFilm> {
+        const request = parse(ListingIdInputSchema, input);
+        const res = await this.#publicClient.getCommunityStrategyFilm(
+            request,
+            toConnectCallOptions(options),
+        );
+        if (!res.film) throw new Error("GetCommunityStrategyFilm response is missing its film");
+        return formatStrategyFilm(res.film);
     }
 }

@@ -3,12 +3,18 @@ import { bytesToHex } from "@noble/hashes/utils.js";
 import type * as Proto from "../../gen/ai/v1/assistant_pb.js";
 import { AccountSelection } from "../../gen/ai/v1/assistant_pb.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
-import { optionalSubaccountIdInputSchema, publicIdInputSchema } from "../../shared/schemas.js";
+import {
+    JsonObjectSchema,
+    optionalSubaccountIdInputSchema,
+    publicIdInputSchema,
+} from "../../shared/schemas.js";
 import { formatOptionalPublicId, formatPublicIdOrEmpty } from "../../utils/public-id.js";
 import { tsObjToMs } from "../../utils/time.js";
 import {
     ASSISTANT_ACCOUNT_SELECTION_VALUES,
     ASSISTANT_KEY_VIEW_VALUES,
+    ASSISTANT_UI_TOOL_SUBMIT_OUTCOME_VALUES,
+    ASSISTANT_UI_TOOL_VALUES,
     AccountSelectionCodec,
     AssistantKeyViewCodec,
     ASSISTANT_APPROVAL_DECISION_VALUES,
@@ -20,10 +26,18 @@ import {
     MemoryKindCodec,
     MessageRoleCodec,
     ModelKeyCheckCodec,
+    UiToolCodec,
+    UiToolStatusCodec,
 } from "./assistant.codecs.js";
 
 // sent unchanged: trimming would fold " k " and "k" into the same key.
 const IdempotencyKeySchema = v.pipe(v.string(), v.minLength(1));
+
+/** Random identifier of the browser tab sending the message: 16 to 64 letters, digits, `_` or `-`. */
+const ClientSessionIdSchema = v.pipe(
+    v.string(),
+    v.regex(/^[A-Za-z0-9_-]{16,64}$/, "clientSessionId must be 16 to 64 of A-Z, a-z, 0-9, _, -"),
+);
 
 function pageInputEntries(maxLimit: number) {
     return {
@@ -44,6 +58,11 @@ const DestinationInputSchema = v.strictObject({
     title: v.pipe(v.string(), v.minLength(1), v.maxLength(80)),
     /** What the user does there, at most 200 characters. */
     description: v.optional(v.pipe(v.string(), v.maxLength(200)), ""),
+    /**
+     * Whether the assistant may open this destination itself with `open_destination`. Leave false
+     * for destinations that move funds out, transfer them or change security settings.
+     */
+    assistantMayOpen: v.optional(v.boolean()),
 });
 
 /**
@@ -160,10 +179,33 @@ export const SendAssistantMessageInputSchema = v.pipe(
                 v.transform((items) => items.map((item) => DisplaySettingCodec.inputToProto[item])),
             ),
         ),
+        /**
+         * UI tools the browser tab runs on the user's open page, each at most once. Requires
+         * `clientSessionId`. Covered by `idempotencyKey`.
+         */
+        uiTools: v.optional(
+            v.pipe(
+                v.array(v.picklist(ASSISTANT_UI_TOOL_VALUES)),
+                v.check(
+                    (items) => new Set(items).size === items.length,
+                    "UI tools must be distinct.",
+                ),
+                v.transform((items) => items.map((item) => UiToolCodec.inputToProto[item])),
+            ),
+        ),
+        /**
+         * Random identifier of the browser tab sending the message (16 to 64 of `A-Za-z0-9_-`).
+         * Required when `uiTools` is non-empty. Covered by `idempotencyKey`.
+         */
+        clientSessionId: v.optional(ClientSessionIdSchema),
     }),
     v.check(
         (input) => input.accountSelection === undefined || input.subaccountId === undefined,
         'Omit subaccountId when accountSelection is "none".',
+    ),
+    v.check(
+        (input) => !input.uiTools?.length || input.clientSessionId !== undefined,
+        "clientSessionId is required when uiTools is non-empty.",
     ),
     v.check(
         (input) => Boolean(input.text || input.images?.length),
@@ -205,6 +247,31 @@ export const DecideAssistantApprovalInputSchema = v.pipe(
 );
 
 export type DecideAssistantApprovalInput = v.InferInput<typeof DecideAssistantApprovalInputSchema>;
+
+export const SubmitUiToolResultInputSchema = v.pipe(
+    v.strictObject({
+        /** The run of the call, from its `ui_tool_requested` event. */
+        runId: publicIdInputSchema("assistantRun", "runId"),
+        /** The call identifier, from its `ui_tool_requested` event. */
+        toolCallId: v.pipe(v.string(), v.minLength(1)),
+        /** The browser tab's identifier, matching `sendMessage`'s `clientSessionId`. */
+        clientSessionId: ClientSessionIdSchema,
+        /** How the call ended: `"done"`, `"failed"`, `"declined"`, or `"interrupted"`. */
+        outcome: v.picklist(ASSISTANT_UI_TOOL_SUBMIT_OUTCOME_VALUES),
+        /** With `"done"`: what the call returned as a plain JSON object (at most 24 KiB as JSON). */
+        result: v.optional(JsonObjectSchema),
+        /** With `"failed"`: brief explanation, e.g. `"control not found"`. */
+        errorMessage: v.optional(v.string()),
+        /** The page the tab showed when the call ran. */
+        page: v.optional(CurrentPageInputSchema),
+    }),
+    v.transform(({ outcome, ...input }) => ({
+        ...input,
+        outcome: UiToolStatusCodec.inputToProto[outcome],
+    })),
+);
+
+export type SubmitUiToolResultInput = v.InferInput<typeof SubmitUiToolResultInputSchema>;
 
 export const ListAssistantConversationsInputSchema = v.strictObject({
     ...pageInputEntries(100),
@@ -320,6 +387,21 @@ export function formatConversation(c: Proto.Conversation) {
 
 export type AssistantConversation = ReturnType<typeof formatConversation>;
 
+export function formatChoicesOffered(c: Proto.ChoicesOffered | undefined) {
+    if (!c) return undefined;
+    return {
+        toolCallId: c.toolCallId,
+        /** 2 to 4 options in display order, each label distinct. */
+        options: c.options.map((o) => ({ label: o.label })),
+        /** Whether to also offer answering in the user's own words. */
+        allowOther: c.allowOther,
+        /** Whether the user may pick several options (sent newline-separated in option order). */
+        multiSelect: c.multiSelect,
+    };
+}
+
+export type AssistantChoicesOffered = NonNullable<ReturnType<typeof formatChoicesOffered>>;
+
 export function formatMessage(m: Proto.Message) {
     return {
         messageId: formatPublicIdOrEmpty("message", m.messageId),
@@ -331,6 +413,8 @@ export function formatMessage(m: Proto.Message) {
         runId: formatPublicIdOrEmpty("assistantRun", m.runId),
         /** A user message's images, in the order sent; read each with `getMessageImage`. */
         images: m.images.map(formatMessageImage),
+        /** Choices an assistant message offers for the question that ends it; undefined when none. */
+        choices: formatChoicesOffered(m.choices),
     };
 }
 

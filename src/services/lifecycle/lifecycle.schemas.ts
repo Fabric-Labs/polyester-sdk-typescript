@@ -1,6 +1,10 @@
+import type { MessageInitShape } from "@bufbuild/protobuf";
 import * as v from "valibot";
-import * as Proto from "../../gen/chain/lifecycle/v1/types_pb.js";
-import { FlowParticipation } from "../../gen/chain/lifecycle/v1/lifecycle_read_pb.js";
+import {
+    FlowParticipation,
+    type ListAccountFlowsRequestSchema,
+    type ListFlowsRequestSchema,
+} from "../../gen/chain/lifecycle/v1/lifecycle_read_pb.js";
 import {
     LIFECYCLE_FLOW_KIND_VALUES,
     LIFECYCLE_FLOW_PARTICIPATION_VALUES,
@@ -179,16 +183,22 @@ const LifecycleFlowFilterEntries = {
         v.optional(v.picklist(LIFECYCLE_SORT_VALUES), "newest"),
         v.transform((value) => LifecycleSortCodec.inputToProto[value]),
     ),
-    flowKind: v.pipe(
-        v.optional(FlowKindSchema),
-        v.transform((v) =>
-            v ? LifecycleFlowKindCodec.inputToProto[v] : Proto.FlowKind.KIND_UNSPECIFIED,
+    /** Match any listed kind. Omit or pass empty to include every kind. */
+    flowKinds: v.optional(
+        v.pipe(
+            v.array(FlowKindSchema),
+            v.transform((values) =>
+                values.map((value) => LifecycleFlowKindCodec.inputToProto[value]),
+            ),
         ),
     ),
-    flowState: v.pipe(
-        v.optional(FlowStateSchema),
-        v.transform((v) =>
-            v ? LifecycleFlowStateCodec.inputToProto[v] : Proto.FlowState.STATE_UNSPECIFIED,
+    /** Match any listed state within scope. Omit or pass empty to include every state in scope. */
+    flowStates: v.optional(
+        v.pipe(
+            v.array(FlowStateSchema),
+            v.transform((values) =>
+                values.map((value) => LifecycleFlowStateCodec.inputToProto[value]),
+            ),
         ),
     ),
     txRef: v.optional(ChainTxIdentifierSchema),
@@ -234,23 +244,24 @@ export const ListLifecycleFlowsInputSchema = v.pipe(
             !value.participation || value.accountSelector !== undefined,
         "participation requires accountSelector.",
     ),
-    v.transform((value) => {
-        return {
-            limit: value.limit,
-            sort: value.sort,
-            flowKind: value.flowKind,
-            flowState: value.flowState,
-            txRef: value.txRef,
-            scope: value.scope,
-            accountSelector: value.accountSelector,
-            participation: value.participation,
-            polyesterChainIds: value.polyesterChainIds,
-            zippedAssetIds: value.zippedAssetIds,
-            unifiedAssetIds: value.unifiedAssetIds,
-            pageToken: value.pageToken,
-            orderBy: value.orderBy,
-        };
-    }),
+    v.transform(
+        (value) =>
+            ({
+                limit: value.limit,
+                sort: value.sort,
+                flowKinds: value.flowKinds,
+                flowStates: value.flowStates,
+                txRef: value.txRef,
+                scope: value.scope,
+                accountSelector: value.accountSelector,
+                participation: value.participation,
+                polyesterChainIds: value.polyesterChainIds,
+                zippedAssetIds: value.zippedAssetIds,
+                unifiedAssetIds: value.unifiedAssetIds,
+                pageToken: value.pageToken,
+                orderBy: value.orderBy,
+            }) satisfies MessageInitShape<typeof ListFlowsRequestSchema>,
+    ),
 );
 
 /**
@@ -263,10 +274,13 @@ export const ListLifecycleAccountFlowsInputSchema = v.pipe(
         ...LifecycleFlowFilterEntries,
         ...LifecycleFlowParticipationEntry,
     }),
-    v.transform(({ account, ...value }) => ({
-        subaccountId: accountScopeToSubaccountId(account),
-        ...value,
-    })),
+    v.transform(
+        ({ account, ...value }) =>
+            ({
+                subaccountId: accountScopeToSubaccountId(account),
+                ...value,
+            }) satisfies MessageInitShape<typeof ListAccountFlowsRequestSchema>,
+    ),
 );
 
 export const GetLifecycleAccountFlowInputSchema = v.pipe(
@@ -436,6 +450,12 @@ export const LifecycleFlowSummarySchema = v.pipe(
             LifecycleFlowParticipationEnumSchema,
             FlowParticipation.PARTICIPATION_UNSPECIFIED,
         ),
+        /**
+         * Zipper request ID as an unsigned base-10 integer with no leading zeros.
+         * Absent until the request is known, or for a flow without a Zipper request.
+         * `"0"` identifies request zero.
+         */
+        zipperRequestId: v.optional(v.string()),
     }),
     v.transform((value) => renameAmountE18(value)),
 );
@@ -491,6 +511,12 @@ export const LifecycleFlowTxMatchSchema = v.pipe(
         destinationAddress: v.string(),
         lifecycleReason: LifecycleReasonEnumSchema,
         zipperReason: v.optional(LifecycleZipperReasonSchema),
+        /**
+         * Zipper request ID as an unsigned base-10 integer with no leading zeros.
+         * Absent until the request is known, or for a flow without a Zipper request.
+         * `"0"` identifies request zero.
+         */
+        zipperRequestId: v.optional(v.string()),
         lastActivityAtUnixMs: LifecycleMsSchema,
     }),
     v.transform((value) => renameAmountE18(value)),

@@ -9,6 +9,8 @@ import { ConnectError } from "@connectrpc/connect";
 // Type-only: decoders (and the descriptors they need) load on demand, so the
 // transport layer doesn't pin every service's file descriptors into the bundle.
 import type { ErrorCode as AssistantErrorCode } from "../gen/ai/v1/assistant_pb.js";
+import type { AssistantUiToolStatus } from "../services/assistant/assistant.codecs.js";
+import type { DustAssetEligibility } from "../services/dust-conversion/dust-conversion.codecs.js";
 import type { ErrorCode as PriceAlertErrorCode } from "../gen/alerts/v1/price_alerts_pb.js";
 import type { AuthErrorCode } from "../gen/auth/v1/auth_pb.js";
 import type { ProfileErrorCode } from "../gen/auth/v1/profile_pb.js";
@@ -63,6 +65,15 @@ export type PolyesterErrorDetail =
     | {
           service: "internal_transfer";
           code: NamedCode<typeof InternalTransferErrorCode>;
+          /**
+           * With `DUST_NOT_ELIGIBLE` over ConnectRPC: the quoted or selected balances that do not
+           * convert as dust, or `payoutRoundsToZero: true` when their combined payout rounds down
+           * to zero in the target asset's quantity precision.
+           */
+          dustNotEligible?: {
+              sources: { assetId: number; eligibility: DustAssetEligibility | "unspecified" }[];
+              payoutRoundsToZero: boolean;
+          };
       }
     | {
           service: "ledger";
@@ -121,6 +132,10 @@ export type PolyesterErrorDetail =
            * Approve and Reject for, instead of a generic "busy" message.
            */
           pendingApprovalId?: string;
+          /**
+           * With `UI_TOOL_ALREADY_RESOLVED` only: the status the UI tool call already has.
+           */
+          uiToolStatus?: AssistantUiToolStatus | "unspecified";
       }
     | { service: "notifications"; code: NamedCode<typeof NotificationErrorCode> }
     | {

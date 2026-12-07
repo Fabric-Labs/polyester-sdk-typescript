@@ -12,7 +12,12 @@ import { parse } from "../../shared/validation.js";
 import { formatPublicIdOrEmpty } from "../../utils/public-id.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import { formatRunEvent, type AssistantRunEvent } from "./assistant-events.schemas.js";
-import { ApprovalStatusCodec, type AssistantApprovalStatus } from "./assistant.codecs.js";
+import {
+    ApprovalStatusCodec,
+    UiToolStatusCodec,
+    type AssistantApprovalStatus,
+    type AssistantUiToolStatus,
+} from "./assistant.codecs.js";
 import {
     AssistantRunIdInputSchema,
     CompleteAssistantKeysInputSchema,
@@ -36,6 +41,7 @@ import {
     SendAssistantMessageInputSchema,
     SetAssistantModelKeyInputSchema,
     SetTelegramApprovalLimitsInputSchema,
+    SubmitUiToolResultInputSchema,
     WatchAssistantRunInputSchema,
     type AssistantKey,
     type AssistantModelKey,
@@ -58,6 +64,7 @@ import {
     type SendAssistantMessageInput,
     type SetAssistantModelKeyInput,
     type SetTelegramApprovalLimitsInput,
+    type SubmitUiToolResultInput,
     type TelegramApprovalLimits,
     type WatchAssistantRunInput,
 } from "./assistant.schemas.js";
@@ -138,6 +145,26 @@ export class AssistantService {
         const request = parse(DecideAssistantApprovalInputSchema, input);
         const response = await this.#client.decideApproval(request, toConnectCallOptions(options));
         return enumLabel(ApprovalStatusCodec.protoToOutput, response.status);
+    }
+
+    /**
+     * Records the result of a UI tool call the run asked the browser tab to execute
+     * (`ui_tool_requested`), letting the run continue. Repeating the same result returns the
+     * recorded status. Throws `ValidationError` (`UI_TOOL_RESULT_TOO_LARGE`) if `result` exceeds
+     * 24 KiB as JSON, `ResourceNotFoundError` (`UI_TOOL_CALL_NOT_FOUND`), or
+     * `PreconditionFailedError` (`UI_TOOL_ALREADY_RESOLVED` with `detail.uiToolStatus`, or
+     * `UI_TOOL_SESSION_MISMATCH`).
+     */
+    async submitUiToolResult(
+        input: SubmitUiToolResultInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<AssistantUiToolStatus | "unspecified"> {
+        const request = parse(SubmitUiToolResultInputSchema, input);
+        const response = await this.#client.submitUiToolResult(
+            removeUndefined(request),
+            toConnectCallOptions(options),
+        );
+        return enumLabel(UiToolStatusCodec.protoToOutput, response.status);
     }
 
     /** Returns one image of the caller's messages, from `AssistantMessage.images`. */

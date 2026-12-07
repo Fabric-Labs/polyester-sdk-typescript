@@ -1,3 +1,5 @@
+import { toJson, type JsonValue } from "@bufbuild/protobuf";
+import { ListValueSchema } from "@bufbuild/protobuf/wkt";
 import type * as Proto from "../../gen/ai/v1/assistant_pb.js";
 import type { SdkScales } from "../../shared/decimal-surface.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
@@ -18,6 +20,7 @@ import {
     TimeInForceCodec,
     TriggerPriceSourceCodec,
 } from "../orders/order-enums.codecs.js";
+import { ModifyBehaviorCodec } from "../orders/orders.codecs.js";
 import { formatOrder } from "../orders/orders-output.schemas.js";
 import { PriceAlertSchema } from "../price-alerts/price-alerts.schemas.js";
 import { LedgerTransferSchema } from "../transfers/transfers.schemas.js";
@@ -35,8 +38,10 @@ import {
     SubagentFundingCodec,
     TriggerChangeActionCodec,
     TriggerDirectionCodec,
+    UiToolStatusCodec,
     UnfilledSlicePolicyCodec,
 } from "./assistant.codecs.js";
+import { formatChoicesOffered } from "./assistant.schemas.js";
 
 /*
  * Run events are formatted straight from the decoded protobuf messages, like `formatOrder`.
@@ -97,7 +102,11 @@ function formatTrailingDistance(
 function formatAttachedExits(a: Proto.AttachedExits | undefined) {
     if (!a) return undefined;
     const exit = (e: Proto.AttachedExit | undefined) =>
-        e && { triggerPrice: e.triggerPrice, limitPrice: e.limitPrice };
+        e && {
+            triggerPrice: e.triggerPrice,
+            limitPrice: e.limitPrice,
+            triggerPriceSource: watchedPrice(e.triggerPriceSource),
+        };
     return {
         takeProfit: exit(a.takeProfit),
         stopLoss: exit(a.stopLoss),
@@ -105,6 +114,9 @@ function formatAttachedExits(a: Proto.AttachedExits | undefined) {
             trailingDistance: formatTrailingDistance(a.trailingStop.trailingDistance),
             activationPrice: a.trailingStop.activationPrice,
             limitPrice: a.trailingStop.limitPrice,
+            triggerPriceSource: watchedPrice(a.trailingStop.triggerPriceSource),
+            maxSlippageBps: a.trailingStop.maxSlippageBps,
+            maxSlippage: a.trailingStop.maxSlippage,
         },
         oco: a.oco,
     };
@@ -129,6 +141,8 @@ function formatOrderKind(k: Proto.OrderPreview["kind"]) {
             return {
                 type: "market" as const,
                 maxSlippageBps: k.value.maxSlippageBps,
+                /** Maximum adverse price movement as an exact decimal distance in the quote asset. */
+                maxSlippage: k.value.maxSlippage,
                 attached: formatAttachedExits(k.value.attached),
             };
         case "limit":
@@ -138,6 +152,8 @@ function formatOrderKind(k: Proto.OrderPreview["kind"]) {
                 timeInForce: tif(k.value.timeInForce),
                 expireAt: tsObjToMs(k.value.expireAt),
                 postOnly: k.value.postOnly,
+                /** Iceberg display quantity in the base asset; omitted when showing the full order. */
+                displayQuantity: k.value.displayQuantity,
                 attached: formatAttachedExits(k.value.attached),
             };
         case "stopLoss":
@@ -201,11 +217,8 @@ function formatOrderKind(k: Proto.OrderPreview["kind"]) {
                 type: "pegged_limit" as const,
                 /** The book side the price is taken from, once, when the exchange accepts the order. */
                 reference: enumLabel(PegReferenceCodec.protoToOutput, k.value.reference),
-                /**
-                 * Signed count of the pair's ticks added to the reference's best price.
-                 * Upstream `ai.v1` still emits `offsetTicks`; pass as `offsetIncrements` when placing via `orders.place`.
-                 */
-                offsetTicks: Number(k.value.offsetTicks),
+                /** Signed count of price increments added to the reference's best price (0 = best price). */
+                offsetIncrements: Number(k.value.offsetIncrements),
                 tickSize: k.value.tickSize,
                 /** The price the peg gave when previewed; the order's price can differ. */
                 currentPrice: k.value.currentPrice,
@@ -214,6 +227,15 @@ function formatOrderKind(k: Proto.OrderPreview["kind"]) {
                 timeInForce: tif(k.value.timeInForce),
                 expireAt: tsObjToMs(k.value.expireAt),
                 postOnly: k.value.postOnly,
+            };
+        case "pov":
+            return {
+                type: "pov" as const,
+                limitPrice: k.value.limitPrice,
+                /** Target share of market volume in basis points (100–5000). */
+                participationRateBps: k.value.participationRateBps,
+                /** Trading duration in milliseconds (60000–86400000). */
+                durationMs: Number(k.value.durationMs),
             };
         default:
             return { type: "unspecified" as const };
@@ -307,12 +329,16 @@ function formatApprovalPreview(p: Proto.ApprovalRequested["preview"]) {
                     price: o.price,
                     quantity: o.quantity,
                     filledQuantity: o.filledQuantity,
+                    /** Client order ID used to identify the order, when not named by `orderId`. */
+                    clientOrderId: o.clientOrderId,
                 })),
                 cancelAll: p.value.cancelAll,
                 symbols: p.value.symbols,
                 side: side(p.value.side),
                 liveTriggersKept: p.value.liveTriggersKept,
                 liveTriggersKeptLowerBound: p.value.liveTriggersKeptLowerBound,
+                /** Live triggers cancelled alongside a cancel-all or ended by cancelling a listed order. */
+                triggers: p.value.triggers.map(formatCancelTriggerPreview),
             };
         case "orderChange":
             return {
@@ -330,7 +356,15 @@ function formatApprovalPreview(p: Proto.ApprovalRequested["preview"]) {
                     newQuantity: o.newQuantity,
                     filledQuantity: o.filledQuantity,
                     replaced: o.replaced,
+                    /** Exits attached before the change; set only when `changesAttached` is true. */
+                    attached: formatAttachedExits(o.attached),
+                    /** Exits attached after the change; set only when `changesAttached` is true. */
+                    newAttached: formatAttachedExits(o.newAttached),
+                    /** True when the change updates the order's attached exits atomically. */
+                    changesAttached: o.changesAttached,
                 })),
+                /** `"amend_only"` when queue priority must be preserved; `"unspecified"` otherwise. */
+                behavior: enumLabel(ModifyBehaviorCodec.protoToOutput, p.value.behavior),
             };
         case "triggerChange": {
             const t = p.value;
@@ -386,6 +420,15 @@ function formatApprovalPreview(p: Proto.ApprovalRequested["preview"]) {
                 quotedAt: tsObjToMs(s.quotedAt),
                 /** Approving after this executes nothing. */
                 expiresAt: tsObjToMs(s.expiresAt),
+                /** Schedule of a swap spread over time; undefined for an immediate swap. */
+                twap: s.twap
+                    ? {
+                          durationMs: Number(s.twap.durationMs),
+                          sliceIntervalMs: Number(s.twap.sliceIntervalMs),
+                          sliceCount: s.twap.sliceCount,
+                          jitterEnabled: s.twap.jitterEnabled,
+                      }
+                    : undefined,
             };
         }
         default:
@@ -488,6 +531,40 @@ function formatView(view: Proto.View, scales: SdkScales) {
 
 export type AssistantView = ReturnType<typeof formatView>;
 
+function formatUiToolRequest(r: Proto.UiToolRequested["request"]) {
+    switch (r.case) {
+        case "snapshot":
+            return { type: "snapshot" as const };
+        case "query":
+            return {
+                type: "query" as const,
+                text: r.value.text,
+                within: r.value.within,
+                kind: r.value.kind,
+                closed: r.value.closed,
+                from: r.value.from,
+            };
+        case "openDestination":
+            return {
+                type: "open_destination" as const,
+                destinationId: r.value.destinationId,
+            };
+        case "act":
+            return {
+                type: "act" as const,
+                steps: r.value.steps.map((step) => ({
+                    ref: step.ref,
+                    action: step.action,
+                    args: (step.args ? toJson(ListValueSchema, step.args) : []) as JsonValue[],
+                })),
+            };
+        default:
+            return { type: "unspecified" as const };
+    }
+}
+
+export type AssistantUiToolRequest = ReturnType<typeof formatUiToolRequest>;
+
 function formatEvent(e: Proto.RunEvent["event"], scales: SdkScales) {
     switch (e.case) {
         case "textDelta":
@@ -546,6 +623,26 @@ function formatEvent(e: Proto.RunEvent["event"], scales: SdkScales) {
                 toolCallId: e.value.toolCallId,
                 setting: enumLabel(DisplaySettingCodec.protoToOutput, e.value.setting),
                 value: e.value.value,
+            };
+        case "uiToolRequested":
+            return {
+                type: "ui_tool_requested" as const,
+                toolCallId: e.value.toolCallId,
+                /** Only the tab whose `clientSessionId` matches runs the call. */
+                clientSessionId: e.value.clientSessionId,
+                expiresAt: tsObjToMs(e.value.expiresAt),
+                request: formatUiToolRequest(e.value.request),
+            };
+        case "uiToolResolved":
+            return {
+                type: "ui_tool_resolved" as const,
+                toolCallId: e.value.toolCallId,
+                status: enumLabel(UiToolStatusCodec.protoToOutput, e.value.status),
+            };
+        case "choicesOffered":
+            return {
+                type: "choices_offered" as const,
+                ...formatChoicesOffered(e.value)!,
             };
         case "skillLoaded":
             return { type: "skill_loaded" as const, name: e.value.name };

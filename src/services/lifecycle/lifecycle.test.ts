@@ -62,8 +62,8 @@ describe("LifecycleService", () => {
                 {
                     limit: 25,
                     sort: "oldest",
-                    flowKind: "deposit",
-                    flowState: "completed",
+                    flowKinds: ["deposit"],
+                    flowStates: ["completed"],
                     scope: "open",
                     accountSelector: {
                         kind: "smartAccountAddress",
@@ -93,8 +93,8 @@ describe("LifecycleService", () => {
         expect(transport.calls[0]?.message).toMatchObject({
             limit: 25,
             sort: ProtoRead.Sort.OLDEST,
-            flowKind: ProtoTypes.FlowKind.KIND_DEPOSIT,
-            flowState: ProtoTypes.FlowState.STATE_COMPLETED,
+            flowKinds: [ProtoTypes.FlowKind.KIND_DEPOSIT],
+            flowStates: [ProtoTypes.FlowState.STATE_COMPLETED],
             scope: ProtoRead.ListScope.LIST_OPEN_ONLY,
             accountSelector: {
                 case: "smartAccountAddress",
@@ -124,7 +124,7 @@ describe("LifecycleService", () => {
         );
 
         await expect(
-            service.listAccountFlows({ participation: "recipient", flowKind: "transfer" }),
+            service.listAccountFlows({ participation: "recipient", flowKinds: ["transfer"] }),
         ).resolves.toMatchObject({ flows: [{ flowId: "flow-1" }], nextPageToken: "" });
         await expect(
             service.getAccountFlow({ account: "main", flowId: " flow-1 " }),
@@ -135,7 +135,7 @@ describe("LifecycleService", () => {
         expect(authApi.calls[0]?.message).toMatchObject({
             subaccountId: 9n,
             participation: ProtoRead.FlowParticipation.PARTICIPATION_RECIPIENT,
-            flowKind: ProtoTypes.FlowKind.KIND_TRANSFER,
+            flowKinds: [ProtoTypes.FlowKind.KIND_TRANSFER],
             limit: 100,
         });
         expect(authApi.calls[1]?.method.name).toBe("GetAccountFlow");

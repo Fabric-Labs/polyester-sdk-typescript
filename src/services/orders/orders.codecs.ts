@@ -42,6 +42,7 @@ export const ORDER_ORIGIN_SCOPE_VALUES = [
     "attached_risk",
     "standalone_trigger",
     "system",
+    "swap",
 ] as const;
 export type OrderOriginScope = (typeof ORDER_ORIGIN_SCOPE_VALUES)[number];
 
@@ -214,6 +215,7 @@ export const OrderOriginScopeCodec = {
         [ProtoRead.OrderOriginScope.ATTACHED_RISK]: "attached_risk",
         [ProtoRead.OrderOriginScope.STANDALONE_TRIGGER]: "standalone_trigger",
         [ProtoRead.OrderOriginScope.SYSTEM]: "system",
+        [ProtoRead.OrderOriginScope.SWAP]: "swap",
     } satisfies ProtoToOutput<ProtoRead.OrderOriginScope, OrderOriginScope>,
 } as const;
 
@@ -249,6 +251,12 @@ export const ModifyBehaviorCodec = {
         amend_only: ProtoWrite.ModifyBehavior.AMEND_ONLY,
         replace_only: ProtoWrite.ModifyBehavior.REPLACE_ONLY,
     } satisfies InputToProto<ModifyBehaviorValue, ProtoWrite.ModifyBehavior>,
+    protoToOutput: {
+        [ProtoWrite.ModifyBehavior.MODIFY_BEHAVIOR_UNSPECIFIED]: "unspecified",
+        [ProtoWrite.ModifyBehavior.AMEND_OR_REPLACE]: "amend_or_replace",
+        [ProtoWrite.ModifyBehavior.AMEND_ONLY]: "amend_only",
+        [ProtoWrite.ModifyBehavior.REPLACE_ONLY]: "replace_only",
+    } satisfies ProtoToOutput<ProtoWrite.ModifyBehavior, ModifyBehaviorValue>,
 } as const;
 
 export const ModifyActionCodec = {

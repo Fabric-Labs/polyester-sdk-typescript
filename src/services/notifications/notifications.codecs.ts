@@ -7,12 +7,20 @@ export const NOTIFICATION_TYPE_VALUES = [
     "broker_allowlist_change",
     "telegram_linked",
     "admin_key_action",
+    "auto_withdraw_payout_sent",
+    "auto_withdraw_payout_failed",
+    "auto_withdraw_rule_paused",
+    "auto_withdraw_payout_skipped_insufficient_balance",
 ] as const;
 /** What a notification reports; each type belongs to one category. */
 export type NotificationType = (typeof NOTIFICATION_TYPE_VALUES)[number];
 
-export const NOTIFICATION_CATEGORY_VALUES = ["alerts", "security"] as const;
-/** `alerts` holds alerts the caller set; `security` holds account security events. */
+export const NOTIFICATION_CATEGORY_VALUES = ["alerts", "security", "auto_withdraw"] as const;
+/**
+ * `alerts` holds alerts the caller set; `security` holds account security events;
+ * `auto_withdraw` holds auto-withdraw payouts and rule pauses of the account, its sub-accounts,
+ * and QuickSwap broker vaults whose payouts the caller manages.
+ */
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORY_VALUES)[number];
 
 export const NOTIFICATION_READ_STATE_VALUES = ["unread", "read"] as const;
@@ -30,6 +38,10 @@ export const TELEGRAM_APPROVAL_ACTION_VALUES = [
     "swap",
     "convert_dust",
     "cancel_swap",
+    "stop_bot",
+    "resume_bot",
+    "return_bot_funds",
+    "claim_daily_reward",
 ] as const;
 /** What an approval from the linked Telegram account approved. */
 export type TelegramApprovalAction = (typeof TELEGRAM_APPROVAL_ACTION_VALUES)[number];
@@ -57,6 +69,14 @@ export const BROKER_ALLOWLIST_ACTION_VALUES = ["add_destination", "remove_destin
 /** Whether a broker vault payout address change adds or removes the address. */
 export type BrokerAllowlistAction = (typeof BROKER_ALLOWLIST_ACTION_VALUES)[number];
 
+export const AUTO_WITHDRAW_FUNDS_LOCATION_VALUES = [
+    "funds_on_account",
+    "funds_refunded_to_smart_account_wallet",
+    "funds_settled_outside_polyester_chain",
+] as const;
+/** Where the funds of a failed auto-withdraw payout are. */
+export type AutoWithdrawFundsLocation = (typeof AUTO_WITHDRAW_FUNDS_LOCATION_VALUES)[number];
+
 export const NotificationTypeCodec = {
     protoToOutput: {
         [Proto.NotificationType.TYPE_UNSPECIFIED]: "unspecified",
@@ -65,6 +85,11 @@ export const NotificationTypeCodec = {
         [Proto.NotificationType.BROKER_ALLOWLIST_CHANGE]: "broker_allowlist_change",
         [Proto.NotificationType.TELEGRAM_LINKED]: "telegram_linked",
         [Proto.NotificationType.ADMIN_KEY_ACTION]: "admin_key_action",
+        [Proto.NotificationType.AUTO_WITHDRAW_PAYOUT_SENT]: "auto_withdraw_payout_sent",
+        [Proto.NotificationType.AUTO_WITHDRAW_PAYOUT_FAILED]: "auto_withdraw_payout_failed",
+        [Proto.NotificationType.AUTO_WITHDRAW_RULE_PAUSED]: "auto_withdraw_rule_paused",
+        [Proto.NotificationType.AUTO_WITHDRAW_PAYOUT_SKIPPED_INSUFFICIENT_BALANCE]:
+            "auto_withdraw_payout_skipped_insufficient_balance",
     } satisfies ProtoToOutput<Proto.NotificationType, NotificationType>,
 } as const;
 
@@ -72,11 +97,13 @@ export const NotificationCategoryCodec = {
     inputToProto: {
         alerts: Proto.NotificationCategory.ALERTS,
         security: Proto.NotificationCategory.SECURITY,
+        auto_withdraw: Proto.NotificationCategory.AUTO_WITHDRAW,
     } satisfies InputToProto<NotificationCategory, Proto.NotificationCategory>,
     protoToOutput: {
         [Proto.NotificationCategory.CATEGORY_UNSPECIFIED]: "unspecified",
         [Proto.NotificationCategory.ALERTS]: "alerts",
         [Proto.NotificationCategory.SECURITY]: "security",
+        [Proto.NotificationCategory.AUTO_WITHDRAW]: "auto_withdraw",
     } satisfies ProtoToOutput<Proto.NotificationCategory, NotificationCategory>,
 } as const;
 
@@ -101,6 +128,10 @@ export const TelegramApprovalActionCodec = {
         [Proto.TelegramApprovalAction.SWAP]: "swap",
         [Proto.TelegramApprovalAction.CONVERT_DUST]: "convert_dust",
         [Proto.TelegramApprovalAction.CANCEL_SWAP]: "cancel_swap",
+        [Proto.TelegramApprovalAction.STOP_BOT]: "stop_bot",
+        [Proto.TelegramApprovalAction.RESUME_BOT]: "resume_bot",
+        [Proto.TelegramApprovalAction.RETURN_BOT_FUNDS]: "return_bot_funds",
+        [Proto.TelegramApprovalAction.CLAIM_DAILY_REWARD]: "claim_daily_reward",
     } satisfies ProtoToOutput<Proto.TelegramApprovalAction, TelegramApprovalAction>,
 } as const;
 
@@ -131,4 +162,15 @@ export const BrokerAllowlistActionCodec = {
         [Proto.BrokerAllowlistAction.ADD_DESTINATION]: "add_destination",
         [Proto.BrokerAllowlistAction.REMOVE_DESTINATION]: "remove_destination",
     } satisfies ProtoToOutput<Proto.BrokerAllowlistAction, BrokerAllowlistAction>,
+} as const;
+
+export const AutoWithdrawFundsLocationCodec = {
+    protoToOutput: {
+        [Proto.AutoWithdrawFundsLocation.FUNDS_LOCATION_UNSPECIFIED]: "unspecified",
+        [Proto.AutoWithdrawFundsLocation.FUNDS_ON_ACCOUNT]: "funds_on_account",
+        [Proto.AutoWithdrawFundsLocation.FUNDS_REFUNDED_TO_SMART_ACCOUNT_WALLET]:
+            "funds_refunded_to_smart_account_wallet",
+        [Proto.AutoWithdrawFundsLocation.FUNDS_SETTLED_OUTSIDE_POLYESTER_CHAIN]:
+            "funds_settled_outside_polyester_chain",
+    } satisfies ProtoToOutput<Proto.AutoWithdrawFundsLocation, AutoWithdrawFundsLocation>,
 } as const;
