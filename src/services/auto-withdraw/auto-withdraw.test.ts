@@ -656,7 +656,10 @@ describe("AutoWithdrawService version conflicts", () => {
             ],
             [
                 withdrawError(Code.Aborted, ErrorCode.FUNDS_LOCK_CONFLICT),
-                (err) => expect.soft(err).toBeInstanceOf(TransientError),
+                (err) => {
+                    expect.soft(err).toBeInstanceOf(PreconditionFailedError);
+                    expect.soft((err as PreconditionFailedError).retryable).toBe(false);
+                },
             ],
             [
                 // A detail the SDK cannot decode is not a bare Aborted either.
