@@ -579,7 +579,7 @@ describe("createTransports", () => {
         );
     });
 
-    it("maps Unknown ConnectErrors caused by Node/Bun socket fetch TypeErrors to NetworkError", () => {
+    it("maps Unknown ConnectErrors caused by Node/Bun socket fetch errors to NetworkError", () => {
         const undiciSocket = new TypeError("terminated", {
             cause: Object.assign(new Error("other side closed"), { code: "UND_ERR_SOCKET" }),
         });
@@ -587,7 +587,14 @@ describe("createTransports", () => {
             new TypeError("ECONNRESET: The socket connection was closed unexpectedly."),
             { code: "ECONNRESET" },
         );
-        for (const cause of [undiciSocket, bunReset]) {
+        const bunClosed = Object.assign(
+            new Error("The socket connection was closed unexpectedly."),
+            { code: "ConnectionClosed" },
+        );
+        const bunClosedNoCode = new Error(
+            "The socket connection was closed unexpectedly. For more information, pass `verbose: true`",
+        );
+        for (const cause of [undiciSocket, bunReset, bunClosed, bunClosedNoCode]) {
             const mapped = toPolyesterError(ConnectError.from(cause));
             expect(mapped).toBeInstanceOf(NetworkError);
             expect((mapped as NetworkError).retryable).toBe(true);

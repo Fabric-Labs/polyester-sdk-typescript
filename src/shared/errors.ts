@@ -662,6 +662,8 @@ export function isTimeoutAbortError(err: unknown): boolean {
 const FETCH_NETWORK_ERROR_MESSAGE_RE =
     /^(failed to fetch|networkerror when attempting to fetch resource\.?|load failed|network error)$/i;
 
+const BUN_SOCKET_CLOSED_MESSAGE_RE = /^the socket connection was closed unexpectedly\b/i;
+
 const FETCH_NETWORK_ERROR_CODES = new Set([
     "UND_ERR_SOCKET",
     "UND_ERR_BODY_TIMEOUT",
@@ -672,6 +674,9 @@ const FETCH_NETWORK_ERROR_CODES = new Set([
     "ERR_SOCKET_CLOSED",
     "ERR_HTTP2_STREAM_ERROR",
     "ERR_HTTP2_SESSION_ERROR",
+    "ConnectionClosed",
+    "ConnectionRefused",
+    "FailedToOpenSocket",
     "ECONNRESET",
     "ECONNREFUSED",
     "ECONNABORTED",
@@ -694,17 +699,17 @@ function hasFetchNetworkErrorCode(err: unknown): boolean {
 }
 
 /**
- * Checks whether an error is the `TypeError` a runtime `fetch` (browser, Node
- * undici, or Bun) raises when the connection drops, either on the request or
- * while reading the response body.
+ * Checks whether an error is a connection failure a runtime `fetch` (browser,
+ * Node undici, or Bun) raises when the connection drops, either on the request
+ * or while reading the response body.
  */
 export function isFetchNetworkError(err: unknown): boolean {
-    if (!(err instanceof TypeError)) return false;
-    if (FETCH_NETWORK_ERROR_MESSAGE_RE.test(err.message)) return true;
-    // Bun surfaces socket resets directly as a TypeError with a POSIX errno `code`;
+    if (!(err instanceof Error)) return false;
+    if (err instanceof TypeError && FETCH_NETWORK_ERROR_MESSAGE_RE.test(err.message)) return true;
+    // Bun surfaces mid-body socket drops as Error/TypeError with a socket code or message;
     // Node (undici) wraps them in `TypeError("terminated" | "fetch failed", { cause })`.
     if (hasFetchNetworkErrorCode(err)) return true;
-    return false;
+    return BUN_SOCKET_CLOSED_MESSAGE_RE.test(err.message);
 }
 
 /** Maps a plain HTTP status code onto the SDK error tree. */
