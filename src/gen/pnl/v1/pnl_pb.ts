@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file pnl/v1/pnl.proto.
  */
 export const file_pnl_v1_pnl: GenFile = /*@__PURE__*/
-  fileDesc("ChBwbmwvdjEvcG5sLnByb3RvEgZwbmwudjEirAEKE01hcmtldFByb2ZpdEFuZExvc3MSEQoJc3ltYm9sX2lkGAEgASgNEi0KB3Byb2R1Y3QYAiABKA4yHC5wbmwudjEuUHJvZml0QW5kTG9zc1Byb2R1Y3QSGAoQcmVhbGl6ZWRfcG5sX3VzZBgDIAEoCRIQCghmZWVzX3VzZBgEIAEoCRISCgp2b2x1bWVfdXNkGAUgASgJEhMKC3RyYWRlX2NvdW50GAYgASgEIosCChRIb2xkaW5nUHJvZml0QW5kTG9zcxIQCghhc3NldF9pZBgBIAEoDRIZChFwb3NpdGlvbl9xdWFudGl0eRgCIAEoCRIaChJ1bnRyYWNrZWRfcXVhbnRpdHkYAyABKAkSEAoIY29zdF91c2QYBCABKAkSHAoPZW50cnlfcHJpY2VfdXNkGAUgASgJSACIAQESGwoObWFya19wcmljZV91c2QYBiABKAlIAYgBARIfChJ1bnJlYWxpemVkX3BubF91c2QYByABKAlIAogBAUISChBfZW50cnlfcHJpY2VfdXNkQhEKD19tYXJrX3ByaWNlX3VzZEIVChNfdW5yZWFsaXplZF9wbmxfdXNkIoUBChRQcm9kdWN0UHJvZml0QW5kTG9zcxItCgdwcm9kdWN0GAEgASgOMhwucG5sLnYxLlByb2ZpdEFuZExvc3NQcm9kdWN0EhgKEHJlYWxpemVkX3BubF91c2QYAiABKAkSEAoIZmVlc191c2QYAyABKAkSEgoKdm9sdW1lX3VzZBgEIAEoCSK8AQoXR2V0UHJvZml0QW5kTG9zc1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESLQoGd2luZG93GAIgASgOMhsucG5sLnYxLlByb2ZpdEFuZExvc3NXaW5kb3dCABIvCgdwcm9kdWN0GAMgASgOMhwucG5sLnYxLlByb2ZpdEFuZExvc3NQcm9kdWN0QgASEQoJc3ltYm9sX2lkGAQgASgNQhAKDl9zdWJhY2NvdW50X2lkIsIEChhHZXRQcm9maXRBbmRMb3NzUmVzcG9uc2USMAoMd2luZG93X3N0YXJ0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIpCgVhc19vZhgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLQoJbWFya190aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgdwbmxfdXNkGAQgASgJSACIAQESGAoQcmVhbGl6ZWRfcG5sX3VzZBgFIAEoCRImChl1bnJlYWxpemVkX3BubF9jaGFuZ2VfdXNkGAYgASgJSAGIAQESHwoSdW5yZWFsaXplZF9wbmxfdXNkGAcgASgJSAKIAQESEAoIZmVlc191c2QYCCABKAkSEgoKdm9sdW1lX3VzZBgJIAEoCRIuCghwcm9kdWN0cxgKIAMoCzIcLnBubC52MS5Qcm9kdWN0UHJvZml0QW5kTG9zcxIsCgdtYXJrZXRzGAsgAygLMhsucG5sLnYxLk1hcmtldFByb2ZpdEFuZExvc3MSLgoIaG9sZGluZ3MYDCADKAsyHC5wbmwudjEuSG9sZGluZ1Byb2ZpdEFuZExvc3MSLAoHbm90aWNlcxgNIAMoDjIbLnBubC52MS5Qcm9maXRBbmRMb3NzTm90aWNlQgoKCF9wbmxfdXNkQhwKGl91bnJlYWxpemVkX3BubF9jaGFuZ2VfdXNkQhUKE191bnJlYWxpemVkX3BubF91c2QiqwcKEkRhaWx5UHJvZml0QW5kTG9zcxInCgNkYXkYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhQKB3BubF91c2QYAiABKAlIAIgBARIYChByZWFsaXplZF9wbmxfdXNkGAMgASgJEigKG3VucmVhbGl6ZWRfcG5sX2F0X2Nsb3NlX3VzZBgEIAEoCUgBiAEBEhAKCGZlZXNfdXNkGAUgASgJEhIKCnZvbHVtZV91c2QYBiABKAkSEwoLdHJhZGVfY291bnQYByABKAQSLAoHbm90aWNlcxgIIAMoDjIbLnBubC52MS5Qcm9maXRBbmRMb3NzTm90aWNlEh0KEHN0YXJ0X2VxdWl0eV91c2QYCSABKAlIAogBARIbCg5lbmRfZXF1aXR5X3VzZBgKIAEoCUgDiAEBEhkKDG5ldF9mbG93X3VzZBgLIAEoCUgEiAEBEh8KEmNsb3NlZF90cmFkZV9jb3VudBgMIAEoBEgFiAEBEiAKE3dpbm5pbmdfdHJhZGVfY291bnQYDSABKARIBogBARIpChx1bnRyYWNrZWRfY2xvc2VkX3RyYWRlX2NvdW50GA4gASgESAeIAQESLAofcHJlX2NvdmVyYWdlX2Nsb3NlZF90cmFkZV9jb3VudBgPIAEoBEgIiAEBEigKG3VudmFsdWVkX2Nsb3NlZF90cmFkZV9jb3VudBgQIAEoBEgJiAEBEhkKDHdpbl9yYXRlX3BjdBgRIAEoCUgKiAEBEh0KEG1heF9kcmF3ZG93bl9wY3QYEiABKAlIC4gBARITCgZzaGFycGUYEyABKAlIDIgBARITCgtzaGFycGVfZGF5cxgUIAEoDUIKCghfcG5sX3VzZEIeChxfdW5yZWFsaXplZF9wbmxfYXRfY2xvc2VfdXNkQhMKEV9zdGFydF9lcXVpdHlfdXNkQhEKD19lbmRfZXF1aXR5X3VzZEIPCg1fbmV0X2Zsb3dfdXNkQhUKE19jbG9zZWRfdHJhZGVfY291bnRCFgoUX3dpbm5pbmdfdHJhZGVfY291bnRCHwodX3VudHJhY2tlZF9jbG9zZWRfdHJhZGVfY291bnRCIgogX3ByZV9jb3ZlcmFnZV9jbG9zZWRfdHJhZGVfY291bnRCHgocX3VudmFsdWVkX2Nsb3NlZF90cmFkZV9jb3VudEIPCg1fd2luX3JhdGVfcGN0QhMKEV9tYXhfZHJhd2Rvd25fcGN0QgkKB19zaGFycGUi2AEKHUxpc3REYWlseVByb2ZpdEFuZExvc3NSZXF1ZXN0EhwKDXN1YmFjY291bnRfaWQYASABKAZCAEgAiAEBEjAKCnN0YXJ0X3RpbWUYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgASLgoIZW5kX3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgASDwoFbGltaXQYBCABKA1CABIUCgpwYWdlX3Rva2VuGAUgASgJQgBCEAoOX3N1YmFjY291bnRfaWQiyQEKHkxpc3REYWlseVByb2ZpdEFuZExvc3NSZXNwb25zZRIoCgRkYXlzGAEgAygLMhoucG5sLnYxLkRhaWx5UHJvZml0QW5kTG9zcxIZCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlCABIpCgVhc19vZhgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNwoTY2xvc2VkX3RyYWRlc19hc19vZhgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAieAoWVHJhZGluZ1N0YXRpc3RpY3NSYW5nZRIwCgpzdGFydF90aW1lGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIAEiwKCGVuZF90aW1lGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCL/AQobR2V0VHJhZGluZ1N0YXRpc3RpY3NSZXF1ZXN0EhwKDXN1YmFjY291bnRfaWQYASABKAZCAEgBiAEBEi8KBndpbmRvdxgCIAEoDjIbLnBubC52MS5Qcm9maXRBbmRMb3NzV2luZG93QgBIABIvCgVyYW5nZRgFIAEoCzIeLnBubC52MS5UcmFkaW5nU3RhdGlzdGljc1JhbmdlSAASLwoHcHJvZHVjdBgDIAEoDjIcLnBubC52MS5Qcm9maXRBbmRMb3NzUHJvZHVjdEIAEhEKCXN5bWJvbF9pZBgEIAEoDUIKCgZwZXJpb2QSAEIQCg5fc3ViYWNjb3VudF9pZCKqCAocR2V0VHJhZGluZ1N0YXRpc3RpY3NSZXNwb25zZRIwCgx3aW5kb3dfc3RhcnQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEikKBWFzX29mGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBITCgt0cmFkZV9jb3VudBgDIAEoBBISCgp2b2x1bWVfdXNkGAQgASgJEhAKCGZlZXNfdXNkGAUgASgJEhgKEHJlYWxpemVkX3BubF91c2QYBiABKAkSLAoHbm90aWNlcxgHIAMoDjIbLnBubC52MS5Qcm9maXRBbmRMb3NzTm90aWNlEhcKCnJldHVybl9wY3QYCCABKAlIAIgBARIdChBtYXhfZHJhd2Rvd25fcGN0GAkgASgJSAGIAQESEwoGc2hhcnBlGAogASgJSAKIAQESEwoLcmV0dXJuX2RheXMYCyABKA0SHwoSY2xvc2VkX3RyYWRlX2NvdW50GAwgASgESAOIAQESIAoTd2lubmluZ190cmFkZV9jb3VudBgNIAEoBEgEiAEBEikKHHVudHJhY2tlZF9jbG9zZWRfdHJhZGVfY291bnQYDiABKARIBYgBARIsCh9wcmVfY292ZXJhZ2VfY2xvc2VkX3RyYWRlX2NvdW50GA8gASgESAaIAQESKAobdW52YWx1ZWRfY2xvc2VkX3RyYWRlX2NvdW50GBAgASgESAeIAQESGQoMd2luX3JhdGVfcGN0GBEgASgJSAiIAQESJgoZYmVzdF9jbG9zZWRfdHJhZGVfcG5sX3VzZBgSIAEoCUgJiAEBEicKGndvcnN0X2Nsb3NlZF90cmFkZV9wbmxfdXNkGBMgASgJSAqIAQESNwoTY2xvc2VkX3RyYWRlc19hc19vZhgUIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNwoTY292ZXJhZ2Vfc3RhcnRfdGltZRgVIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLc2hhcnBlX2RheXMYFiABKA1CDQoLX3JldHVybl9wY3RCEwoRX21heF9kcmF3ZG93bl9wY3RCCQoHX3NoYXJwZUIVChNfY2xvc2VkX3RyYWRlX2NvdW50QhYKFF93aW5uaW5nX3RyYWRlX2NvdW50Qh8KHV91bnRyYWNrZWRfY2xvc2VkX3RyYWRlX2NvdW50QiIKIF9wcmVfY292ZXJhZ2VfY2xvc2VkX3RyYWRlX2NvdW50Qh4KHF91bnZhbHVlZF9jbG9zZWRfdHJhZGVfY291bnRCDwoNX3dpbl9yYXRlX3BjdEIcChpfYmVzdF9jbG9zZWRfdHJhZGVfcG5sX3VzZEIdChtfd29yc3RfY2xvc2VkX3RyYWRlX3BubF91c2QqywEKE1Byb2ZpdEFuZExvc3NXaW5kb3cSJgoiUFJPRklUX0FORF9MT1NTX1dJTkRPV19VTlNQRUNJRklFRBAAEiAKHFBST0ZJVF9BTkRfTE9TU19XSU5ET1dfVE9EQVkQARIhCh1QUk9GSVRfQU5EX0xPU1NfV0lORE9XX0RBWVNfNxACEiIKHlBST0ZJVF9BTkRfTE9TU19XSU5ET1dfREFZU18zMBADEiMKH1BST0ZJVF9BTkRfTE9TU19XSU5ET1dfTElGRVRJTUUQBCphChRQcm9maXRBbmRMb3NzUHJvZHVjdBInCiNQUk9GSVRfQU5EX0xPU1NfUFJPRFVDVF9VTlNQRUNJRklFRBAAEiAKHFBST0ZJVF9BTkRfTE9TU19QUk9EVUNUX1NQT1QQASqDBAoTUHJvZml0QW5kTG9zc05vdGljZRImCiJQUk9GSVRfQU5EX0xPU1NfTk9USUNFX1VOU1BFQ0lGSUVEEAASLAooUFJPRklUX0FORF9MT1NTX05PVElDRV9QUklDRV9VTkFWQUlMQUJMRRABEisKJ1BST0ZJVF9BTkRfTE9TU19OT1RJQ0VfTUFSS19VTkFWQUlMQUJMRRACEjAKLFBST0ZJVF9BTkRfTE9TU19OT1RJQ0VfVU5DTEFTU0lGSUVEX1RSQU5TRkVSEAMSLQopUFJPRklUX0FORF9MT1NTX05PVElDRV9RVUFOVElUWV9TSE9SVEZBTEwQBBItCilQUk9GSVRfQU5EX0xPU1NfTk9USUNFX0VRVUlUWV9VTkFWQUlMQUJMRRAFEigKJFBST0ZJVF9BTkRfTE9TU19OT1RJQ0VfRkxPV19VTlZBTFVFRBAGEjMKL1BST0ZJVF9BTkRfTE9TU19OT1RJQ0VfU0hBUlBFX0lOU1VGRklDSUVOVF9EQVlTEAcSPAo4UFJPRklUX0FORF9MT1NTX05PVElDRV9DTE9TRURfVFJBREVfQ09WRVJBR0VfVU5BVkFJTEFCTEUQCBI8CjhQUk9GSVRfQU5EX0xPU1NfTk9USUNFX0NMT1NFRF9UUkFERVNfUEVORElOR19QVUJMSUNBVElPThAJMsoCChRQcm9maXRBbmRMb3NzU2VydmljZRJaChBHZXRQcm9maXRBbmRMb3NzEh8ucG5sLnYxLkdldFByb2ZpdEFuZExvc3NSZXF1ZXN0GiAucG5sLnYxLkdldFByb2ZpdEFuZExvc3NSZXNwb25zZSIDkAIBEmwKFkxpc3REYWlseVByb2ZpdEFuZExvc3MSJS5wbmwudjEuTGlzdERhaWx5UHJvZml0QW5kTG9zc1JlcXVlc3QaJi5wbmwudjEuTGlzdERhaWx5UHJvZml0QW5kTG9zc1Jlc3BvbnNlIgOQAgESZgoUR2V0VHJhZGluZ1N0YXRpc3RpY3MSIy5wbmwudjEuR2V0VHJhZGluZ1N0YXRpc3RpY3NSZXF1ZXN0GiQucG5sLnYxLkdldFRyYWRpbmdTdGF0aXN0aWNzUmVzcG9uc2UiA5ACARoAQjpaOGdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vcG5sL3YxO3BubHYxYgZwcm90bzM=", [file_google_protobuf_timestamp, file_polyester_api_options]);
+  fileDesc("ChBwbmwvdjEvcG5sLnByb3RvEgZwbmwudjEirAEKE01hcmtldFByb2ZpdEFuZExvc3MSEQoJc3ltYm9sX2lkGAEgASgNEi0KB3Byb2R1Y3QYAiABKA4yHC5wbmwudjEuUHJvZml0QW5kTG9zc1Byb2R1Y3QSGAoQcmVhbGl6ZWRfcG5sX3VzZBgDIAEoCRIQCghmZWVzX3VzZBgEIAEoCRISCgp2b2x1bWVfdXNkGAUgASgJEhMKC3RyYWRlX2NvdW50GAYgASgEIosCChRIb2xkaW5nUHJvZml0QW5kTG9zcxIQCghhc3NldF9pZBgBIAEoDRIZChFwb3NpdGlvbl9xdWFudGl0eRgCIAEoCRIaChJ1bnRyYWNrZWRfcXVhbnRpdHkYAyABKAkSEAoIY29zdF91c2QYBCABKAkSHAoPZW50cnlfcHJpY2VfdXNkGAUgASgJSACIAQESGwoObWFya19wcmljZV91c2QYBiABKAlIAYgBARIfChJ1bnJlYWxpemVkX3BubF91c2QYByABKAlIAogBAUISChBfZW50cnlfcHJpY2VfdXNkQhEKD19tYXJrX3ByaWNlX3VzZEIVChNfdW5yZWFsaXplZF9wbmxfdXNkIoUBChRQcm9kdWN0UHJvZml0QW5kTG9zcxItCgdwcm9kdWN0GAEgASgOMhwucG5sLnYxLlByb2ZpdEFuZExvc3NQcm9kdWN0EhgKEHJlYWxpemVkX3BubF91c2QYAiABKAkSEAoIZmVlc191c2QYAyABKAkSEgoKdm9sdW1lX3VzZBgEIAEoCSK8AQoXR2V0UHJvZml0QW5kTG9zc1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESLQoGd2luZG93GAIgASgOMhsucG5sLnYxLlByb2ZpdEFuZExvc3NXaW5kb3dCABIvCgdwcm9kdWN0GAMgASgOMhwucG5sLnYxLlByb2ZpdEFuZExvc3NQcm9kdWN0QgASEQoJc3ltYm9sX2lkGAQgASgNQhAKDl9zdWJhY2NvdW50X2lkIsIEChhHZXRQcm9maXRBbmRMb3NzUmVzcG9uc2USMAoMd2luZG93X3N0YXJ0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIpCgVhc19vZhgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLQoJbWFya190aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgdwbmxfdXNkGAQgASgJSACIAQESGAoQcmVhbGl6ZWRfcG5sX3VzZBgFIAEoCRImChl1bnJlYWxpemVkX3BubF9jaGFuZ2VfdXNkGAYgASgJSAGIAQESHwoSdW5yZWFsaXplZF9wbmxfdXNkGAcgASgJSAKIAQESEAoIZmVlc191c2QYCCABKAkSEgoKdm9sdW1lX3VzZBgJIAEoCRIuCghwcm9kdWN0cxgKIAMoCzIcLnBubC52MS5Qcm9kdWN0UHJvZml0QW5kTG9zcxIsCgdtYXJrZXRzGAsgAygLMhsucG5sLnYxLk1hcmtldFByb2ZpdEFuZExvc3MSLgoIaG9sZGluZ3MYDCADKAsyHC5wbmwudjEuSG9sZGluZ1Byb2ZpdEFuZExvc3MSLAoHbm90aWNlcxgNIAMoDjIbLnBubC52MS5Qcm9maXRBbmRMb3NzTm90aWNlQgoKCF9wbmxfdXNkQhwKGl91bnJlYWxpemVkX3BubF9jaGFuZ2VfdXNkQhUKE191bnJlYWxpemVkX3BubF91c2QiqwcKEkRhaWx5UHJvZml0QW5kTG9zcxInCgNkYXkYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhQKB3BubF91c2QYAiABKAlIAIgBARIYChByZWFsaXplZF9wbmxfdXNkGAMgASgJEigKG3VucmVhbGl6ZWRfcG5sX2F0X2Nsb3NlX3VzZBgEIAEoCUgBiAEBEhAKCGZlZXNfdXNkGAUgASgJEhIKCnZvbHVtZV91c2QYBiABKAkSEwoLdHJhZGVfY291bnQYByABKAQSLAoHbm90aWNlcxgIIAMoDjIbLnBubC52MS5Qcm9maXRBbmRMb3NzTm90aWNlEh0KEHN0YXJ0X2VxdWl0eV91c2QYCSABKAlIAogBARIbCg5lbmRfZXF1aXR5X3VzZBgKIAEoCUgDiAEBEhkKDG5ldF9mbG93X3VzZBgLIAEoCUgEiAEBEh8KEmNsb3NlZF90cmFkZV9jb3VudBgMIAEoBEgFiAEBEiAKE3dpbm5pbmdfdHJhZGVfY291bnQYDSABKARIBogBARIpChx1bnRyYWNrZWRfY2xvc2VkX3RyYWRlX2NvdW50GA4gASgESAeIAQESLAofcHJlX2NvdmVyYWdlX2Nsb3NlZF90cmFkZV9jb3VudBgPIAEoBEgIiAEBEigKG3VudmFsdWVkX2Nsb3NlZF90cmFkZV9jb3VudBgQIAEoBEgJiAEBEhkKDHdpbl9yYXRlX3BjdBgRIAEoCUgKiAEBEh0KEG1heF9kcmF3ZG93bl9wY3QYEiABKAlIC4gBARITCgZzaGFycGUYEyABKAlIDIgBARITCgtzaGFycGVfZGF5cxgUIAEoDUIKCghfcG5sX3VzZEIeChxfdW5yZWFsaXplZF9wbmxfYXRfY2xvc2VfdXNkQhMKEV9zdGFydF9lcXVpdHlfdXNkQhEKD19lbmRfZXF1aXR5X3VzZEIPCg1fbmV0X2Zsb3dfdXNkQhUKE19jbG9zZWRfdHJhZGVfY291bnRCFgoUX3dpbm5pbmdfdHJhZGVfY291bnRCHwodX3VudHJhY2tlZF9jbG9zZWRfdHJhZGVfY291bnRCIgogX3ByZV9jb3ZlcmFnZV9jbG9zZWRfdHJhZGVfY291bnRCHgocX3VudmFsdWVkX2Nsb3NlZF90cmFkZV9jb3VudEIPCg1fd2luX3JhdGVfcGN0QhMKEV9tYXhfZHJhd2Rvd25fcGN0QgkKB19zaGFycGUi2AEKHUxpc3REYWlseVByb2ZpdEFuZExvc3NSZXF1ZXN0EhwKDXN1YmFjY291bnRfaWQYASABKAZCAEgAiAEBEjAKCnN0YXJ0X3RpbWUYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgASLgoIZW5kX3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgASDwoFbGltaXQYBCABKA1CABIUCgpwYWdlX3Rva2VuGAUgASgJQgBCEAoOX3N1YmFjY291bnRfaWQiyQEKHkxpc3REYWlseVByb2ZpdEFuZExvc3NSZXNwb25zZRIoCgRkYXlzGAEgAygLMhoucG5sLnYxLkRhaWx5UHJvZml0QW5kTG9zcxIZCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlCABIpCgVhc19vZhgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNwoTY2xvc2VkX3RyYWRlc19hc19vZhgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAieAoWVHJhZGluZ1N0YXRpc3RpY3NSYW5nZRIwCgpzdGFydF90aW1lGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIAEiwKCGVuZF90aW1lGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCL/AQobR2V0VHJhZGluZ1N0YXRpc3RpY3NSZXF1ZXN0EhwKDXN1YmFjY291bnRfaWQYASABKAZCAEgBiAEBEi8KBndpbmRvdxgCIAEoDjIbLnBubC52MS5Qcm9maXRBbmRMb3NzV2luZG93QgBIABIvCgVyYW5nZRgFIAEoCzIeLnBubC52MS5UcmFkaW5nU3RhdGlzdGljc1JhbmdlSAASLwoHcHJvZHVjdBgDIAEoDjIcLnBubC52MS5Qcm9maXRBbmRMb3NzUHJvZHVjdEIAEhEKCXN5bWJvbF9pZBgEIAEoDUIKCgZwZXJpb2QSAEIQCg5fc3ViYWNjb3VudF9pZCKqCAocR2V0VHJhZGluZ1N0YXRpc3RpY3NSZXNwb25zZRIwCgx3aW5kb3dfc3RhcnQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEikKBWFzX29mGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBITCgt0cmFkZV9jb3VudBgDIAEoBBISCgp2b2x1bWVfdXNkGAQgASgJEhAKCGZlZXNfdXNkGAUgASgJEhgKEHJlYWxpemVkX3BubF91c2QYBiABKAkSLAoHbm90aWNlcxgHIAMoDjIbLnBubC52MS5Qcm9maXRBbmRMb3NzTm90aWNlEhcKCnJldHVybl9wY3QYCCABKAlIAIgBARIdChBtYXhfZHJhd2Rvd25fcGN0GAkgASgJSAGIAQESEwoGc2hhcnBlGAogASgJSAKIAQESEwoLcmV0dXJuX2RheXMYCyABKA0SHwoSY2xvc2VkX3RyYWRlX2NvdW50GAwgASgESAOIAQESIAoTd2lubmluZ190cmFkZV9jb3VudBgNIAEoBEgEiAEBEikKHHVudHJhY2tlZF9jbG9zZWRfdHJhZGVfY291bnQYDiABKARIBYgBARIsCh9wcmVfY292ZXJhZ2VfY2xvc2VkX3RyYWRlX2NvdW50GA8gASgESAaIAQESKAobdW52YWx1ZWRfY2xvc2VkX3RyYWRlX2NvdW50GBAgASgESAeIAQESGQoMd2luX3JhdGVfcGN0GBEgASgJSAiIAQESJgoZYmVzdF9jbG9zZWRfdHJhZGVfcG5sX3VzZBgSIAEoCUgJiAEBEicKGndvcnN0X2Nsb3NlZF90cmFkZV9wbmxfdXNkGBMgASgJSAqIAQESNwoTY2xvc2VkX3RyYWRlc19hc19vZhgUIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNwoTY292ZXJhZ2Vfc3RhcnRfdGltZRgVIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLc2hhcnBlX2RheXMYFiABKA1CDQoLX3JldHVybl9wY3RCEwoRX21heF9kcmF3ZG93bl9wY3RCCQoHX3NoYXJwZUIVChNfY2xvc2VkX3RyYWRlX2NvdW50QhYKFF93aW5uaW5nX3RyYWRlX2NvdW50Qh8KHV91bnRyYWNrZWRfY2xvc2VkX3RyYWRlX2NvdW50QiIKIF9wcmVfY292ZXJhZ2VfY2xvc2VkX3RyYWRlX2NvdW50Qh4KHF91bnZhbHVlZF9jbG9zZWRfdHJhZGVfY291bnRCDwoNX3dpbl9yYXRlX3BjdEIcChpfYmVzdF9jbG9zZWRfdHJhZGVfcG5sX3VzZEIdChtfd29yc3RfY2xvc2VkX3RyYWRlX3BubF91c2QqywEKE1Byb2ZpdEFuZExvc3NXaW5kb3cSJgoiUFJPRklUX0FORF9MT1NTX1dJTkRPV19VTlNQRUNJRklFRBAAEiAKHFBST0ZJVF9BTkRfTE9TU19XSU5ET1dfVE9EQVkQARIhCh1QUk9GSVRfQU5EX0xPU1NfV0lORE9XX0RBWVNfNxACEiIKHlBST0ZJVF9BTkRfTE9TU19XSU5ET1dfREFZU18zMBADEiMKH1BST0ZJVF9BTkRfTE9TU19XSU5ET1dfTElGRVRJTUUQBCphChRQcm9maXRBbmRMb3NzUHJvZHVjdBInCiNQUk9GSVRfQU5EX0xPU1NfUFJPRFVDVF9VTlNQRUNJRklFRBAAEiAKHFBST0ZJVF9BTkRfTE9TU19QUk9EVUNUX1NQT1QQASq0BAoTUHJvZml0QW5kTG9zc05vdGljZRImCiJQUk9GSVRfQU5EX0xPU1NfTk9USUNFX1VOU1BFQ0lGSUVEEAASLAooUFJPRklUX0FORF9MT1NTX05PVElDRV9QUklDRV9VTkFWQUlMQUJMRRABEisKJ1BST0ZJVF9BTkRfTE9TU19OT1RJQ0VfTUFSS19VTkFWQUlMQUJMRRACEjAKLFBST0ZJVF9BTkRfTE9TU19OT1RJQ0VfVU5DTEFTU0lGSUVEX1RSQU5TRkVSEAMSLQopUFJPRklUX0FORF9MT1NTX05PVElDRV9RVUFOVElUWV9TSE9SVEZBTEwQBBItCilQUk9GSVRfQU5EX0xPU1NfTk9USUNFX0VRVUlUWV9VTkFWQUlMQUJMRRAFEigKJFBST0ZJVF9BTkRfTE9TU19OT1RJQ0VfRkxPV19VTlZBTFVFRBAGEjMKL1BST0ZJVF9BTkRfTE9TU19OT1RJQ0VfU0hBUlBFX0lOU1VGRklDSUVOVF9EQVlTEAcSPAo4UFJPRklUX0FORF9MT1NTX05PVElDRV9DTE9TRURfVFJBREVfQ09WRVJBR0VfVU5BVkFJTEFCTEUQCBI8CjhQUk9GSVRfQU5EX0xPU1NfTk9USUNFX0NMT1NFRF9UUkFERVNfUEVORElOR19QVUJMSUNBVElPThAJEi8KK1BST0ZJVF9BTkRfTE9TU19OT1RJQ0VfU0hBUlBFX1pFUk9fVkFSSUFOQ0UQCjLKAgoUUHJvZml0QW5kTG9zc1NlcnZpY2USWgoQR2V0UHJvZml0QW5kTG9zcxIfLnBubC52MS5HZXRQcm9maXRBbmRMb3NzUmVxdWVzdBogLnBubC52MS5HZXRQcm9maXRBbmRMb3NzUmVzcG9uc2UiA5ACARJsChZMaXN0RGFpbHlQcm9maXRBbmRMb3NzEiUucG5sLnYxLkxpc3REYWlseVByb2ZpdEFuZExvc3NSZXF1ZXN0GiYucG5sLnYxLkxpc3REYWlseVByb2ZpdEFuZExvc3NSZXNwb25zZSIDkAIBEmYKFEdldFRyYWRpbmdTdGF0aXN0aWNzEiMucG5sLnYxLkdldFRyYWRpbmdTdGF0aXN0aWNzUmVxdWVzdBokLnBubC52MS5HZXRUcmFkaW5nU3RhdGlzdGljc1Jlc3BvbnNlIgOQAgEaAEI6WjhnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL3BubC92MTtwbmx2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_polyester_api_options]);
 
 /**
  * MarketProfitAndLoss is the realized side of one spot market in a period.
@@ -123,8 +123,9 @@ export type HoldingProfitAndLoss = Message<"pnl.v1.HoldingProfitAndLoss"> & {
   entryPriceUsd?: string | undefined;
 
   /**
-   * Current USD price per unit used for unrealized PnL. Omitted when not
-   * available.
+   * Current USD price per unit at mark_time, including for holdings with
+   * unknown cost. Multiply by position_quantity to value the whole holding.
+   * Omitted when the price is unavailable.
    *
    * @generated from field: optional string mark_price_usd = 6;
    */
@@ -133,7 +134,7 @@ export type HoldingProfitAndLoss = Message<"pnl.v1.HoldingProfitAndLoss"> & {
   /**
    * Unrealized PnL in USD: the quantity with a known cost valued at
    * mark_price_usd, minus cost_usd. Signed base-10 decimal string. Omitted
-   * when mark_price_usd is.
+   * when the mark is unavailable or no quantity has a known cost.
    *
    * @generated from field: optional string unrealized_pnl_usd = 7;
    */
@@ -161,15 +162,16 @@ export type ProductProfitAndLoss = Message<"pnl.v1.ProductProfitAndLoss"> & {
   product: ProfitAndLossProduct;
 
   /**
-   * Realized PnL in USD of the product's trades in the period, after fees.
-   * Signed base-10 decimal string.
+   * Realized PnL in USD of the product's trades and dust conversions in the
+   * period, after fees. Signed base-10 decimal string.
    *
    * @generated from field: string realized_pnl_usd = 2;
    */
   realizedPnlUsd: string;
 
   /**
-   * Fees paid net of rebates in USD. Signed base-10 decimal string.
+   * Fees paid net of rebates in USD, dust conversion fees included. Signed
+   * base-10 decimal string.
    *
    * @generated from field: string fees_usd = 3;
    */
@@ -277,8 +279,8 @@ export type GetProfitAndLossResponse = Message<"pnl.v1.GetProfitAndLossResponse"
   pnlUsd?: string | undefined;
 
   /**
-   * Realized PnL in USD of the period's trades, after fees. Signed base-10
-   * decimal string.
+   * Realized PnL in USD of the period's trades and dust conversions, after
+   * fees. Signed base-10 decimal string.
    *
    * @generated from field: string realized_pnl_usd = 5;
    */
@@ -302,8 +304,8 @@ export type GetProfitAndLossResponse = Message<"pnl.v1.GetProfitAndLossResponse"
   unrealizedPnlUsd?: string | undefined;
 
   /**
-   * Fees paid in the period net of rebates, in USD. Signed base-10 decimal
-   * string.
+   * Fees paid in the period net of rebates, in USD, dust conversion fees
+   * included. Signed base-10 decimal string.
    *
    * @generated from field: string fees_usd = 8;
    */
@@ -325,7 +327,8 @@ export type GetProfitAndLossResponse = Message<"pnl.v1.GetProfitAndLossResponse"
   products: ProductProfitAndLoss[];
 
   /**
-   * Realized PnL by market, ordered by symbol_id.
+   * Realized PnL by market, ordered by symbol_id. A dust conversion is in no
+   * market.
    *
    * @generated from field: repeated pnl.v1.MarketProfitAndLoss markets = 11;
    */
@@ -377,8 +380,8 @@ export type DailyProfitAndLoss = Message<"pnl.v1.DailyProfitAndLoss"> & {
   pnlUsd?: string | undefined;
 
   /**
-   * Realized PnL in USD of the day's trades, after fees. Signed base-10
-   * decimal string.
+   * Realized PnL in USD of the day's trades and dust conversions, after
+   * fees. Signed base-10 decimal string.
    *
    * @generated from field: string realized_pnl_usd = 3;
    */
@@ -394,8 +397,8 @@ export type DailyProfitAndLoss = Message<"pnl.v1.DailyProfitAndLoss"> & {
   unrealizedPnlAtCloseUsd?: string | undefined;
 
   /**
-   * Fees paid in the day net of rebates, in USD. Signed base-10 decimal
-   * string.
+   * Fees paid in the day net of rebates, in USD, dust conversion fees
+   * included. Signed base-10 decimal string.
    *
    * @generated from field: string fees_usd = 5;
    */
@@ -447,9 +450,9 @@ export type DailyProfitAndLoss = Message<"pnl.v1.DailyProfitAndLoss"> & {
    * Net external flows of the day in USD: deposits and transfers in, minus
    * withdrawals and transfers out, each valued at the USD price when it
    * settled. Transfers between the main account and its own subaccounts
-   * count for a single subaccount and cancel out for the main account.
-   * Signed base-10 decimal string. Omitted when a price it needs is not
-   * available.
+   * count for a single subaccount and cancel out for the main account. A
+   * dust conversion is not a flow. Signed base-10 decimal string. Omitted
+   * when a price it needs is not available.
    *
    * @generated from field: optional string net_flow_usd = 11;
    */
@@ -552,7 +555,9 @@ export type ListDailyProfitAndLossRequest = Message<"pnl.v1.ListDailyProfitAndLo
 
   /**
    * Day after the last one (UTC), exclusive: 00:00 UTC of a day, at most 366
-   * days after start_time.
+   * days after start_time. Days after the current UTC day are not listed: a
+   * range that runs past today ends with today, and a range that starts after
+   * today returns no days.
    *
    * @generated from field: google.protobuf.Timestamp end_time = 3;
    */
@@ -584,7 +589,8 @@ export const ListDailyProfitAndLossRequestSchema: GenMessage<ListDailyProfitAndL
 
 /**
  * ListDailyProfitAndLossResponse is a page of days, oldest first. Every day
- * of the range is listed, days without activity included.
+ * of the range through the current UTC day is listed, days without activity
+ * included. Days after the current UTC day are not listed.
  *
  * @generated from message pnl.v1.ListDailyProfitAndLossResponse
  */
@@ -759,7 +765,8 @@ export type GetTradingStatisticsResponse = Message<"pnl.v1.GetTradingStatisticsR
   volumeUsd: string;
 
   /**
-   * Fees paid net of rebates in USD. Signed base-10 decimal string.
+   * Fees paid net of rebates in USD. Signed base-10 decimal string. Without
+   * a market filter, dust conversion fees are included.
    *
    * @generated from field: string fees_usd = 5;
    */
@@ -767,7 +774,7 @@ export type GetTradingStatisticsResponse = Message<"pnl.v1.GetTradingStatisticsR
 
   /**
    * Realized PnL in USD of the period's trades, after fees. Signed base-10
-   * decimal string.
+   * decimal string. Without a market filter, dust conversions are included.
    *
    * @generated from field: string realized_pnl_usd = 6;
    */
@@ -811,7 +818,8 @@ export type GetTradingStatisticsResponse = Message<"pnl.v1.GetTradingStatisticsR
    * is the mean daily return divided by the sample standard deviation,
    * multiplied by the square root of 365 (zero risk-free rate). Signed
    * decimal string. Fewer than 14 usable returns give SHARPE_INSUFFICIENT_DAYS.
-   * Missing equity or flow, zero deviation, and TODAY also omit the ratio.
+   * A complete sample of at least 14 returns with zero deviation gives
+   * SHARPE_ZERO_VARIANCE. Missing equity or flow and TODAY also omit the ratio.
    *
    * @generated from field: optional string sharpe = 10;
    */
@@ -900,7 +908,8 @@ export type GetTradingStatisticsResponse = Message<"pnl.v1.GetTradingStatisticsR
 
   /**
    * Usable returns in the Sharpe sample (0 to 30). Funded days with zero
-   * return count. Days before first funding do not.
+   * return count. Days before first funding do not. For TODAY the sample is
+   * not computed and the count is zero.
    *
    * @generated from field: uint32 sharpe_days = 22;
    */
@@ -1072,6 +1081,13 @@ export enum ProfitAndLossNotice {
    * @generated from enum value: PROFIT_AND_LOSS_NOTICE_CLOSED_TRADES_PENDING_PUBLICATION = 9;
    */
   CLOSED_TRADES_PENDING_PUBLICATION = 9,
+
+  /**
+   * The Sharpe ratio is undefined because the account's daily returns did not vary.
+   *
+   * @generated from enum value: PROFIT_AND_LOSS_NOTICE_SHARPE_ZERO_VARIANCE = 10;
+   */
+  SHARPE_ZERO_VARIANCE = 10,
 }
 
 /**
@@ -1088,7 +1104,13 @@ export const ProfitAndLossNoticeSchema: GenEnum<ProfitAndLossNotice> = /*@__PURE
  * Every trade is valued with the USD price at its execution time. Deposits,
  * withdrawals and transfers are never PnL: deposited coins have no known
  * cost, and a transfer between the main account and its subaccounts carries
- * its cost along.
+ * its cost along. A dust conversion is a sale of the converted balances.
+ * Its proceeds are the asset received plus the conversion's fee, valued at
+ * the received asset's USD price when the conversion completed and shared
+ * among the converted balances in proportion to their quoted values. Each
+ * balance realizes its share minus its average cost, the fee is a realized
+ * expense like a trade's, and the asset received has a known cost, its USD
+ * value.
  *
  * Figures follow settled trades and transfers within seconds; as_of says when
  * they were last published. Every read needs the READ_PNL action, which every subaccount role and

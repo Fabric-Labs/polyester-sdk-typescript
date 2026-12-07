@@ -9,13 +9,15 @@ import { file_alerts_v1_price_alerts } from "../../alerts/v1/price_alerts_pb.js"
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import { file_polyester_api_options } from "../../polyester/api/options_pb.js";
+import type { U128 } from "../../polyester/type/v1/u128_pb.js";
+import { file_polyester_type_v1_u128 } from "../../polyester/type/v1/u128_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file notifications/v1/notifications.proto.
  */
 export const file_notifications_v1_notifications: GenFile = /*@__PURE__*/
-  fileDesc("CiRub3RpZmljYXRpb25zL3YxL25vdGlmaWNhdGlvbnMucHJvdG8SEG5vdGlmaWNhdGlvbnMudjEiOAoLRXJyb3JEZXRhaWwSKQoEY29kZRgBIAEoDjIbLm5vdGlmaWNhdGlvbnMudjEuRXJyb3JDb2RlIuMECgxOb3RpZmljYXRpb24SGQoPbm90aWZpY2F0aW9uX2lkGAEgASgGQgASMAoEdHlwZRgCIAEoDjIiLm5vdGlmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uVHlwZRI4CghjYXRlZ29yeRgDIAEoDjImLm5vdGlmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uQ2F0ZWdvcnkSDQoFdGl0bGUYBCABKAkSDAoEdGV4dBgFIAEoCRIuCgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIrCgdyZWFkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI5CgtwcmljZV9hbGVydBgKIAEoCzIiLm5vdGlmaWNhdGlvbnMudjEuUHJpY2VBbGVydE5vdGljZUgAEkUKEXRlbGVncmFtX2FwcHJvdmFsGAsgASgLMigubm90aWZpY2F0aW9ucy52MS5UZWxlZ3JhbUFwcHJvdmFsTm90aWNlSAASQwoQYnJva2VyX2FsbG93bGlzdBgMIAEoCzInLm5vdGlmaWNhdGlvbnMudjEuQnJva2VyQWxsb3dsaXN0Tm90aWNlSAASPQoNdGVsZWdyYW1fbGluaxgNIAEoCzIkLm5vdGlmaWNhdGlvbnMudjEuVGVsZWdyYW1MaW5rTm90aWNlSAASQgoQYWRtaW5fa2V5X2FjdGlvbhgOIAEoCzImLm5vdGlmaWNhdGlvbnMudjEuQWRtaW5LZXlBY3Rpb25Ob3RpY2VIAEIICgZkZXRhaWwigAIKEFByaWNlQWxlcnROb3RpY2USEgoIYWxlcnRfaWQYASABKAZCABIRCglzeW1ib2xfaWQYAiABKA0SLAoJZGlyZWN0aW9uGAMgASgOMhkuYWxlcnRzLnYxLkFsZXJ0RGlyZWN0aW9uEjEKDHByaWNlX3NvdXJjZRgEIAEoDjIbLmFsZXJ0cy52MS5BbGVydFByaWNlU291cmNlEhMKC3ByaWNlX3RpY2tzGAUgASgDEh0KFXRyaWdnZXJlZF9wcmljZV90aWNrcxgGIAEoAxIwCgx0cmlnZ2VyZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIi8KC05vdGljZUZpZWxkEg8KBWxhYmVsGAEgASgJQgASDwoFdmFsdWUYAiABKAlCACL8AQoWVGVsZWdyYW1BcHByb3ZhbE5vdGljZRIVCgthcHByb3ZhbF9pZBgBIAEoBkIAEjoKBmFjdGlvbhgCIAEoDjIoLm5vdGlmaWNhdGlvbnMudjEuVGVsZWdyYW1BcHByb3ZhbEFjdGlvbkIAEhQKCmFjY291bnRfaWQYAyABKAZCABIRCgdzdW1tYXJ5GAQgASgJQgASMwoKcGFyYW1ldGVycxgFIAMoCzIdLm5vdGlmaWNhdGlvbnMudjEuTm90aWNlRmllbGRCABIxCgthcHByb3ZlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCACK1AgoVQnJva2VyQWxsb3dsaXN0Tm90aWNlEg4KBmJyb2tlchgBIAEoCRIaChB2YXVsdF9hY2NvdW50X2lkGAIgASgGQgASEwoJY2hhbmdlX2lkGAMgASgGQgASNQoFZXZlbnQYBCABKA4yJi5ub3RpZmljYXRpb25zLnYxLkJyb2tlckFsbG93bGlzdEV2ZW50EjcKBmFjdGlvbhgFIAEoDjInLm5vdGlmaWNhdGlvbnMudjEuQnJva2VyQWxsb3dsaXN0QWN0aW9uEhwKFGRlc3RpbmF0aW9uX2NoYWluX2lkGAYgASgEEhsKE2Rlc3RpbmF0aW9uX2FkZHJlc3MYByABKAkSDQoFbGFiZWwYCCABKAkSIQoXcmVxdWVzdGVkX2J5X2FjY291bnRfaWQYCSABKAZCACLjAQoUQWRtaW5LZXlBY3Rpb25Ob3RpY2USFgoMYWRtaW5fa2V5X2lkGAEgASgJQgASMAoGYWN0aW9uGAIgASgOMiAubm90aWZpY2F0aW9ucy52MS5BZG1pbktleUFjdGlvbhIQCgZrZXlfaWQYAyABKAlCABIXCg1zdWJhY2NvdW50X2lkGAQgASgGQgASEwoJcG9saWN5X2lkGAUgASgGQgASEQoJc291cmNlX2lwGAYgASgJEi4KCmNoYW5nZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIpACChhMaXN0Tm90aWZpY2F0aW9uc1JlcXVlc3QSPAoKY2F0ZWdvcmllcxgBIAMoDjImLm5vdGlmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uQ2F0ZWdvcnlCABIxCgpyZWFkX3N0YXRlGAIgASgOMhsubm90aWZpY2F0aW9ucy52MS5SZWFkU3RhdGVCABIuCgpzdGFydF90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghlbmRfdGltZRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDwoFbGltaXQYBSABKA1CABIUCgpwYWdlX3Rva2VuGAYgASgJQgAiawoZTGlzdE5vdGlmaWNhdGlvbnNSZXNwb25zZRI1Cg1ub3RpZmljYXRpb25zGAEgAygLMh4ubm90aWZpY2F0aW9ucy52MS5Ob3RpZmljYXRpb24SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIjMKFkdldE5vdGlmaWNhdGlvblJlcXVlc3QSGQoPbm90aWZpY2F0aW9uX2lkGAEgASgGQgAiTwoXR2V0Tm90aWZpY2F0aW9uUmVzcG9uc2USNAoMbm90aWZpY2F0aW9uGAEgASgLMh4ubm90aWZpY2F0aW9ucy52MS5Ob3RpZmljYXRpb24iHgocR2V0Tm90aWZpY2F0aW9uQ291bnRzUmVxdWVzdCKWAQoJVHlwZUNvdW50EjAKBHR5cGUYASABKA4yIi5ub3RpZmljYXRpb25zLnYxLk5vdGlmaWNhdGlvblR5cGUSOAoIY2F0ZWdvcnkYAiABKA4yJi5ub3RpZmljYXRpb25zLnYxLk5vdGlmaWNhdGlvbkNhdGVnb3J5Eg0KBXRvdGFsGAMgASgEEg4KBnVucmVhZBgEIAEoBCJqCh1HZXROb3RpZmljYXRpb25Db3VudHNSZXNwb25zZRINCgV0b3RhbBgBIAEoBBIOCgZ1bnJlYWQYAiABKAQSKgoFdHlwZXMYAyADKAsyGy5ub3RpZmljYXRpb25zLnYxLlR5cGVDb3VudCI6ChxNYXJrTm90aWZpY2F0aW9uc1JlYWRSZXF1ZXN0EhoKEG5vdGlmaWNhdGlvbl9pZHMYASADKAZCACIwCh1NYXJrTm90aWZpY2F0aW9uc1JlYWRSZXNwb25zZRIPCgdjaGFuZ2VkGAEgASgNIjwKHk1hcmtOb3RpZmljYXRpb25zVW5yZWFkUmVxdWVzdBIaChBub3RpZmljYXRpb25faWRzGAEgAygGQgAiMgofTWFya05vdGlmaWNhdGlvbnNVbnJlYWRSZXNwb25zZRIPCgdjaGFuZ2VkGAEgASgNIoIBCh9NYXJrQWxsTm90aWZpY2F0aW9uc1JlYWRSZXF1ZXN0EjwKCmNhdGVnb3JpZXMYASADKA4yJi5ub3RpZmljYXRpb25zLnYxLk5vdGlmaWNhdGlvbkNhdGVnb3J5QgASIQoXdGhyb3VnaF9ub3RpZmljYXRpb25faWQYAiABKAZCACIzCiBNYXJrQWxsTm90aWZpY2F0aW9uc1JlYWRSZXNwb25zZRIPCgdjaGFuZ2VkGAEgASgEIkMKElRlbGVncmFtTGlua05vdGljZRItCglsaW5rZWRfYXQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wKlcKCUVycm9yQ29kZRIVChFFUlJPUl9VTlNQRUNJRklFRBAAEhoKFk5PVElGSUNBVElPTl9OT1RfRk9VTkQQARIXChNTRVJWSUNFX1VOQVZBSUxBQkxFEAIqmAEKEE5vdGlmaWNhdGlvblR5cGUSFAoQVFlQRV9VTlNQRUNJRklFRBAAEg8KC1BSSUNFX0FMRVJUEAESFQoRVEVMRUdSQU1fQVBQUk9WQUwQAhIbChdCUk9LRVJfQUxMT1dMSVNUX0NIQU5HRRADEhMKD1RFTEVHUkFNX0xJTktFRBAEEhQKEEFETUlOX0tFWV9BQ1RJT04QBSpKChROb3RpZmljYXRpb25DYXRlZ29yeRIYChRDQVRFR09SWV9VTlNQRUNJRklFRBAAEgoKBkFMRVJUUxABEgwKCFNFQ1VSSVRZEAIqPQoJUmVhZFN0YXRlEhoKFlJFQURfU1RBVEVfVU5TUEVDSUZJRUQQABIKCgZVTlJFQUQQARIICgRSRUFEEAIq9wEKFlRlbGVncmFtQXBwcm92YWxBY3Rpb24SFgoSQUNUSU9OX1VOU1BFQ0lGSUVEEAASDwoLUExBQ0VfT1JERVIQARIQCgxQTEFDRV9PUkRFUlMQAhIRCg1NT0RJRllfT1JERVJTEAMSEAoMQ0FOQ0VMX09SREVSEAQSFQoRQ0FOQ0VMX0FMTF9PUkRFUlMQBRISCg5NT0RJRllfVFJJR0dFUhAGEhEKDVBBVVNFX1RSSUdHRVIQBxISCg5SRVNVTUVfVFJJR0dFUhAIEggKBFNXQVAQCRIQCgxDT05WRVJUX0RVU1QQChIPCgtDQU5DRUxfU1dBUBALKoABChRCcm9rZXJBbGxvd2xpc3RFdmVudBImCiJCUk9LRVJfQUxMT1dMSVNUX0VWRU5UX1VOU1BFQ0lGSUVEEAASFAoQQ0hBTkdFX1JFUVVFU1RFRBABEhIKDkNIQU5HRV9BUFBMSUVEEAISFgoSQ0hBTkdFX05PVF9BUFBMSUVEEAMqbQoVQnJva2VyQWxsb3dsaXN0QWN0aW9uEicKI0JST0tFUl9BTExPV0xJU1RfQUNUSU9OX1VOU1BFQ0lGSUVEEAASEwoPQUREX0RFU1RJTkFUSU9OEAESFgoSUkVNT1ZFX0RFU1RJTkFUSU9OEAIqvwEKDkFkbWluS2V5QWN0aW9uEiAKHEFETUlOX0tFWV9BQ1RJT05fVU5TUEVDSUZJRUQQABISCg5DUkVBVEVfQVBJX0tFWRABEhIKDlVQREFURV9BUElfS0VZEAISEgoOREVMRVRFX0FQSV9LRVkQAxIWChJTRVRfQVBJX0tFWV9QT0xJQ1kQBBIZChVTRVRfU1VCQUNDT1VOVF9QT0xJQ1kQBRIcChhVUERBVEVfU1VCQUNDT1VOVF9QT0xJQ1kQBjKEBgoTTm90aWZpY2F0aW9uU2VydmljZRJxChFMaXN0Tm90aWZpY2F0aW9ucxIqLm5vdGlmaWNhdGlvbnMudjEuTGlzdE5vdGlmaWNhdGlvbnNSZXF1ZXN0Gisubm90aWZpY2F0aW9ucy52MS5MaXN0Tm90aWZpY2F0aW9uc1Jlc3BvbnNlIgOQAgESawoPR2V0Tm90aWZpY2F0aW9uEigubm90aWZpY2F0aW9ucy52MS5HZXROb3RpZmljYXRpb25SZXF1ZXN0Gikubm90aWZpY2F0aW9ucy52MS5HZXROb3RpZmljYXRpb25SZXNwb25zZSIDkAIBEn0KFUdldE5vdGlmaWNhdGlvbkNvdW50cxIuLm5vdGlmaWNhdGlvbnMudjEuR2V0Tm90aWZpY2F0aW9uQ291bnRzUmVxdWVzdBovLm5vdGlmaWNhdGlvbnMudjEuR2V0Tm90aWZpY2F0aW9uQ291bnRzUmVzcG9uc2UiA5ACARJ9ChVNYXJrTm90aWZpY2F0aW9uc1JlYWQSLi5ub3RpZmljYXRpb25zLnYxLk1hcmtOb3RpZmljYXRpb25zUmVhZFJlcXVlc3QaLy5ub3RpZmljYXRpb25zLnYxLk1hcmtOb3RpZmljYXRpb25zUmVhZFJlc3BvbnNlIgOQAgISgwEKF01hcmtOb3RpZmljYXRpb25zVW5yZWFkEjAubm90aWZpY2F0aW9ucy52MS5NYXJrTm90aWZpY2F0aW9uc1VucmVhZFJlcXVlc3QaMS5ub3RpZmljYXRpb25zLnYxLk1hcmtOb3RpZmljYXRpb25zVW5yZWFkUmVzcG9uc2UiA5ACAhKGAQoYTWFya0FsbE5vdGlmaWNhdGlvbnNSZWFkEjEubm90aWZpY2F0aW9ucy52MS5NYXJrQWxsTm90aWZpY2F0aW9uc1JlYWRSZXF1ZXN0GjIubm90aWZpY2F0aW9ucy52MS5NYXJrQWxsTm90aWZpY2F0aW9uc1JlYWRSZXNwb25zZSIDkAICGgBCTlpMZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9ub3RpZmljYXRpb25zL3YxO25vdGlmaWNhdGlvbnN2MWIGcHJvdG8z", [file_alerts_v1_price_alerts, file_google_protobuf_timestamp, file_polyester_api_options]);
+  fileDesc("CiRub3RpZmljYXRpb25zL3YxL25vdGlmaWNhdGlvbnMucHJvdG8SEG5vdGlmaWNhdGlvbnMudjEiOAoLRXJyb3JEZXRhaWwSKQoEY29kZRgBIAEoDjIbLm5vdGlmaWNhdGlvbnMudjEuRXJyb3JDb2RlIqIFCgxOb3RpZmljYXRpb24SGQoPbm90aWZpY2F0aW9uX2lkGAEgASgGQgASMAoEdHlwZRgCIAEoDjIiLm5vdGlmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uVHlwZRI4CghjYXRlZ29yeRgDIAEoDjImLm5vdGlmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uQ2F0ZWdvcnkSDQoFdGl0bGUYBCABKAkSDAoEdGV4dBgFIAEoCRIuCgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIrCgdyZWFkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI5CgtwcmljZV9hbGVydBgKIAEoCzIiLm5vdGlmaWNhdGlvbnMudjEuUHJpY2VBbGVydE5vdGljZUgAEkUKEXRlbGVncmFtX2FwcHJvdmFsGAsgASgLMigubm90aWZpY2F0aW9ucy52MS5UZWxlZ3JhbUFwcHJvdmFsTm90aWNlSAASQwoQYnJva2VyX2FsbG93bGlzdBgMIAEoCzInLm5vdGlmaWNhdGlvbnMudjEuQnJva2VyQWxsb3dsaXN0Tm90aWNlSAASPQoNdGVsZWdyYW1fbGluaxgNIAEoCzIkLm5vdGlmaWNhdGlvbnMudjEuVGVsZWdyYW1MaW5rTm90aWNlSAASQgoQYWRtaW5fa2V5X2FjdGlvbhgOIAEoCzImLm5vdGlmaWNhdGlvbnMudjEuQWRtaW5LZXlBY3Rpb25Ob3RpY2VIABI9Cg1hdXRvX3dpdGhkcmF3GA8gASgLMiQubm90aWZpY2F0aW9ucy52MS5BdXRvV2l0aGRyYXdOb3RpY2VIAEIICgZkZXRhaWwigAIKEFByaWNlQWxlcnROb3RpY2USEgoIYWxlcnRfaWQYASABKAZCABIRCglzeW1ib2xfaWQYAiABKA0SLAoJZGlyZWN0aW9uGAMgASgOMhkuYWxlcnRzLnYxLkFsZXJ0RGlyZWN0aW9uEjEKDHByaWNlX3NvdXJjZRgEIAEoDjIbLmFsZXJ0cy52MS5BbGVydFByaWNlU291cmNlEhMKC3ByaWNlX3RpY2tzGAUgASgDEh0KFXRyaWdnZXJlZF9wcmljZV90aWNrcxgGIAEoAxIwCgx0cmlnZ2VyZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIi8KC05vdGljZUZpZWxkEg8KBWxhYmVsGAEgASgJQgASDwoFdmFsdWUYAiABKAlCACL8AQoWVGVsZWdyYW1BcHByb3ZhbE5vdGljZRIVCgthcHByb3ZhbF9pZBgBIAEoBkIAEjoKBmFjdGlvbhgCIAEoDjIoLm5vdGlmaWNhdGlvbnMudjEuVGVsZWdyYW1BcHByb3ZhbEFjdGlvbkIAEhQKCmFjY291bnRfaWQYAyABKAZCABIRCgdzdW1tYXJ5GAQgASgJQgASMwoKcGFyYW1ldGVycxgFIAMoCzIdLm5vdGlmaWNhdGlvbnMudjEuTm90aWNlRmllbGRCABIxCgthcHByb3ZlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCACK1AgoVQnJva2VyQWxsb3dsaXN0Tm90aWNlEg4KBmJyb2tlchgBIAEoCRIaChB2YXVsdF9hY2NvdW50X2lkGAIgASgGQgASEwoJY2hhbmdlX2lkGAMgASgGQgASNQoFZXZlbnQYBCABKA4yJi5ub3RpZmljYXRpb25zLnYxLkJyb2tlckFsbG93bGlzdEV2ZW50EjcKBmFjdGlvbhgFIAEoDjInLm5vdGlmaWNhdGlvbnMudjEuQnJva2VyQWxsb3dsaXN0QWN0aW9uEhwKFGRlc3RpbmF0aW9uX2NoYWluX2lkGAYgASgEEhsKE2Rlc3RpbmF0aW9uX2FkZHJlc3MYByABKAkSDQoFbGFiZWwYCCABKAkSIQoXcmVxdWVzdGVkX2J5X2FjY291bnRfaWQYCSABKAZCACLjAQoUQWRtaW5LZXlBY3Rpb25Ob3RpY2USFgoMYWRtaW5fa2V5X2lkGAEgASgJQgASMAoGYWN0aW9uGAIgASgOMiAubm90aWZpY2F0aW9ucy52MS5BZG1pbktleUFjdGlvbhIQCgZrZXlfaWQYAyABKAlCABIXCg1zdWJhY2NvdW50X2lkGAQgASgGQgASEwoJcG9saWN5X2lkGAUgASgGQgASEQoJc291cmNlX2lwGAYgASgJEi4KCmNoYW5nZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIpACChhMaXN0Tm90aWZpY2F0aW9uc1JlcXVlc3QSPAoKY2F0ZWdvcmllcxgBIAMoDjImLm5vdGlmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uQ2F0ZWdvcnlCABIxCgpyZWFkX3N0YXRlGAIgASgOMhsubm90aWZpY2F0aW9ucy52MS5SZWFkU3RhdGVCABIuCgpzdGFydF90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghlbmRfdGltZRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDwoFbGltaXQYBSABKA1CABIUCgpwYWdlX3Rva2VuGAYgASgJQgAiawoZTGlzdE5vdGlmaWNhdGlvbnNSZXNwb25zZRI1Cg1ub3RpZmljYXRpb25zGAEgAygLMh4ubm90aWZpY2F0aW9ucy52MS5Ob3RpZmljYXRpb24SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIjMKFkdldE5vdGlmaWNhdGlvblJlcXVlc3QSGQoPbm90aWZpY2F0aW9uX2lkGAEgASgGQgAiTwoXR2V0Tm90aWZpY2F0aW9uUmVzcG9uc2USNAoMbm90aWZpY2F0aW9uGAEgASgLMh4ubm90aWZpY2F0aW9ucy52MS5Ob3RpZmljYXRpb24iHgocR2V0Tm90aWZpY2F0aW9uQ291bnRzUmVxdWVzdCKWAQoJVHlwZUNvdW50EjAKBHR5cGUYASABKA4yIi5ub3RpZmljYXRpb25zLnYxLk5vdGlmaWNhdGlvblR5cGUSOAoIY2F0ZWdvcnkYAiABKA4yJi5ub3RpZmljYXRpb25zLnYxLk5vdGlmaWNhdGlvbkNhdGVnb3J5Eg0KBXRvdGFsGAMgASgEEg4KBnVucmVhZBgEIAEoBCJqCh1HZXROb3RpZmljYXRpb25Db3VudHNSZXNwb25zZRINCgV0b3RhbBgBIAEoBBIOCgZ1bnJlYWQYAiABKAQSKgoFdHlwZXMYAyADKAsyGy5ub3RpZmljYXRpb25zLnYxLlR5cGVDb3VudCI6ChxNYXJrTm90aWZpY2F0aW9uc1JlYWRSZXF1ZXN0EhoKEG5vdGlmaWNhdGlvbl9pZHMYASADKAZCACIwCh1NYXJrTm90aWZpY2F0aW9uc1JlYWRSZXNwb25zZRIPCgdjaGFuZ2VkGAEgASgNIjwKHk1hcmtOb3RpZmljYXRpb25zVW5yZWFkUmVxdWVzdBIaChBub3RpZmljYXRpb25faWRzGAEgAygGQgAiMgofTWFya05vdGlmaWNhdGlvbnNVbnJlYWRSZXNwb25zZRIPCgdjaGFuZ2VkGAEgASgNIoIBCh9NYXJrQWxsTm90aWZpY2F0aW9uc1JlYWRSZXF1ZXN0EjwKCmNhdGVnb3JpZXMYASADKA4yJi5ub3RpZmljYXRpb25zLnYxLk5vdGlmaWNhdGlvbkNhdGVnb3J5QgASIQoXdGhyb3VnaF9ub3RpZmljYXRpb25faWQYAiABKAZCACIzCiBNYXJrQWxsTm90aWZpY2F0aW9uc1JlYWRSZXNwb25zZRIPCgdjaGFuZ2VkGAEgASgEIp8DChJBdXRvV2l0aGRyYXdOb3RpY2USFAoKYWNjb3VudF9pZBgBIAEoBkIAEhcKDXN1YmFjY291bnRfaWQYAiABKAZCABIOCgZicm9rZXIYAyABKAkSEQoHcnVsZV9pZBgEIAEoBkIAEhQKDHJ1bGVfdmVyc2lvbhgFIAEoDRIQCgZydW5faWQYBiABKAZCABIQCghhc3NldF9pZBgHIAEoDRIrCgphbW91bnRfZTE4GAggASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIcChRkZXN0aW5hdGlvbl9jaGFpbl9pZBgJIAEoBBIbChNkZXN0aW5hdGlvbl9hZGRyZXNzGAogASgJEg8KB3R4X2hhc2gYCyABKAkSQwoOZnVuZHNfbG9jYXRpb24YDCABKA4yKy5ub3RpZmljYXRpb25zLnYxLkF1dG9XaXRoZHJhd0Z1bmRzTG9jYXRpb24SDgoGcmVhc29uGA0gASgJEi8KC29jY3VycmVkX2F0GA4gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJDChJUZWxlZ3JhbUxpbmtOb3RpY2USLQoJbGlua2VkX2F0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCpXCglFcnJvckNvZGUSFQoRRVJST1JfVU5TUEVDSUZJRUQQABIaChZOT1RJRklDQVRJT05fTk9UX0ZPVU5EEAESFwoTU0VSVklDRV9VTkFWQUlMQUJMRRACKq4CChBOb3RpZmljYXRpb25UeXBlEhQKEFRZUEVfVU5TUEVDSUZJRUQQABIPCgtQUklDRV9BTEVSVBABEhUKEVRFTEVHUkFNX0FQUFJPVkFMEAISGwoXQlJPS0VSX0FMTE9XTElTVF9DSEFOR0UQAxITCg9URUxFR1JBTV9MSU5LRUQQBBIUChBBRE1JTl9LRVlfQUNUSU9OEAUSHQoZQVVUT19XSVRIRFJBV19QQVlPVVRfU0VOVBAGEh8KG0FVVE9fV0lUSERSQVdfUEFZT1VUX0ZBSUxFRBAHEh0KGUFVVE9fV0lUSERSQVdfUlVMRV9QQVVTRUQQCBI1CjFBVVRPX1dJVEhEUkFXX1BBWU9VVF9TS0lQUEVEX0lOU1VGRklDSUVOVF9CQUxBTkNFEAkqXQoUTm90aWZpY2F0aW9uQ2F0ZWdvcnkSGAoUQ0FURUdPUllfVU5TUEVDSUZJRUQQABIKCgZBTEVSVFMQARIMCghTRUNVUklUWRACEhEKDUFVVE9fV0lUSERSQVcQAyo9CglSZWFkU3RhdGUSGgoWUkVBRF9TVEFURV9VTlNQRUNJRklFRBAAEgoKBlVOUkVBRBABEggKBFJFQUQQAirDAgoWVGVsZWdyYW1BcHByb3ZhbEFjdGlvbhIWChJBQ1RJT05fVU5TUEVDSUZJRUQQABIPCgtQTEFDRV9PUkRFUhABEhAKDFBMQUNFX09SREVSUxACEhEKDU1PRElGWV9PUkRFUlMQAxIQCgxDQU5DRUxfT1JERVIQBBIVChFDQU5DRUxfQUxMX09SREVSUxAFEhIKDk1PRElGWV9UUklHR0VSEAYSEQoNUEFVU0VfVFJJR0dFUhAHEhIKDlJFU1VNRV9UUklHR0VSEAgSCAoEU1dBUBAJEhAKDENPTlZFUlRfRFVTVBAKEg8KC0NBTkNFTF9TV0FQEAsSDAoIU1RPUF9CT1QQDBIOCgpSRVNVTUVfQk9UEA0SFAoQUkVUVVJOX0JPVF9GVU5EUxAOEhYKEkNMQUlNX0RBSUxZX1JFV0FSRBAPKoABChRCcm9rZXJBbGxvd2xpc3RFdmVudBImCiJCUk9LRVJfQUxMT1dMSVNUX0VWRU5UX1VOU1BFQ0lGSUVEEAASFAoQQ0hBTkdFX1JFUVVFU1RFRBABEhIKDkNIQU5HRV9BUFBMSUVEEAISFgoSQ0hBTkdFX05PVF9BUFBMSUVEEAMqbQoVQnJva2VyQWxsb3dsaXN0QWN0aW9uEicKI0JST0tFUl9BTExPV0xJU1RfQUNUSU9OX1VOU1BFQ0lGSUVEEAASEwoPQUREX0RFU1RJTkFUSU9OEAESFgoSUkVNT1ZFX0RFU1RJTkFUSU9OEAIqvwEKDkFkbWluS2V5QWN0aW9uEiAKHEFETUlOX0tFWV9BQ1RJT05fVU5TUEVDSUZJRUQQABISCg5DUkVBVEVfQVBJX0tFWRABEhIKDlVQREFURV9BUElfS0VZEAISEgoOREVMRVRFX0FQSV9LRVkQAxIWChJTRVRfQVBJX0tFWV9QT0xJQ1kQBBIZChVTRVRfU1VCQUNDT1VOVF9QT0xJQ1kQBRIcChhVUERBVEVfU1VCQUNDT1VOVF9QT0xJQ1kQBiqoAQoZQXV0b1dpdGhkcmF3RnVuZHNMb2NhdGlvbhIeChpGVU5EU19MT0NBVElPTl9VTlNQRUNJRklFRBAAEhQKEEZVTkRTX09OX0FDQ09VTlQQARIqCiZGVU5EU19SRUZVTkRFRF9UT19TTUFSVF9BQ0NPVU5UX1dBTExFVBACEikKJUZVTkRTX1NFVFRMRURfT1VUU0lERV9QT0xZRVNURVJfQ0hBSU4QAzKEBgoTTm90aWZpY2F0aW9uU2VydmljZRJxChFMaXN0Tm90aWZpY2F0aW9ucxIqLm5vdGlmaWNhdGlvbnMudjEuTGlzdE5vdGlmaWNhdGlvbnNSZXF1ZXN0Gisubm90aWZpY2F0aW9ucy52MS5MaXN0Tm90aWZpY2F0aW9uc1Jlc3BvbnNlIgOQAgESawoPR2V0Tm90aWZpY2F0aW9uEigubm90aWZpY2F0aW9ucy52MS5HZXROb3RpZmljYXRpb25SZXF1ZXN0Gikubm90aWZpY2F0aW9ucy52MS5HZXROb3RpZmljYXRpb25SZXNwb25zZSIDkAIBEn0KFUdldE5vdGlmaWNhdGlvbkNvdW50cxIuLm5vdGlmaWNhdGlvbnMudjEuR2V0Tm90aWZpY2F0aW9uQ291bnRzUmVxdWVzdBovLm5vdGlmaWNhdGlvbnMudjEuR2V0Tm90aWZpY2F0aW9uQ291bnRzUmVzcG9uc2UiA5ACARJ9ChVNYXJrTm90aWZpY2F0aW9uc1JlYWQSLi5ub3RpZmljYXRpb25zLnYxLk1hcmtOb3RpZmljYXRpb25zUmVhZFJlcXVlc3QaLy5ub3RpZmljYXRpb25zLnYxLk1hcmtOb3RpZmljYXRpb25zUmVhZFJlc3BvbnNlIgOQAgISgwEKF01hcmtOb3RpZmljYXRpb25zVW5yZWFkEjAubm90aWZpY2F0aW9ucy52MS5NYXJrTm90aWZpY2F0aW9uc1VucmVhZFJlcXVlc3QaMS5ub3RpZmljYXRpb25zLnYxLk1hcmtOb3RpZmljYXRpb25zVW5yZWFkUmVzcG9uc2UiA5ACAhKGAQoYTWFya0FsbE5vdGlmaWNhdGlvbnNSZWFkEjEubm90aWZpY2F0aW9ucy52MS5NYXJrQWxsTm90aWZpY2F0aW9uc1JlYWRSZXF1ZXN0GjIubm90aWZpY2F0aW9ucy52MS5NYXJrQWxsTm90aWZpY2F0aW9uc1JlYWRSZXNwb25zZSIDkAICGgBCTlpMZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9ub3RpZmljYXRpb25zL3YxO25vdGlmaWNhdGlvbnN2MWIGcHJvdG8z", [file_alerts_v1_price_alerts, file_google_protobuf_timestamp, file_polyester_api_options, file_polyester_type_v1_u128]);
 
 /**
  * ErrorDetail is attached to Notification API errors as an error detail of
@@ -143,6 +145,14 @@ export type Notification = Message<"notifications.v1.Notification"> & {
      */
     value: AdminKeyActionNotice;
     case: "adminKeyAction";
+  } | {
+    /**
+     * The auto-withdraw payout or rule pause.
+     *
+     * @generated from field: notifications.v1.AutoWithdrawNotice auto_withdraw = 15;
+     */
+    value: AutoWithdrawNotice;
+    case: "autoWithdraw";
   } | { case: undefined; value?: undefined };
 };
 
@@ -818,6 +828,151 @@ export const MarkAllNotificationsReadResponseSchema: GenMessage<MarkAllNotificat
   messageDesc(file_notifications_v1_notifications, 19);
 
 /**
+ * AutoWithdrawNotice is one auto-withdraw payout outcome or rule pause, as
+ * the auto-withdraw records show it. The notification's type says which.
+ * Read the rule with chain.withdraw.v1.AutoWithdrawService.GetAutoWithdrawRule
+ * for the account it belongs to (subaccount_id, or the main account) and its
+ * runs with ListAutoWithdrawRuns; for a QuickSwap broker vault, read the run
+ * with swap.quickswap.v1.QuickSwapBrokerService.GetPayout (broker and run_id)
+ * and the rule with ListVaultPayoutRules.
+ *
+ * @generated from message notifications.v1.AutoWithdrawNotice
+ */
+export type AutoWithdrawNotice = Message<"notifications.v1.AutoWithdrawNotice"> & {
+  /**
+   * Public ID of the main account the rule belongs to, or that owns the
+   * sub-account it belongs to. For a QuickSwap broker vault, the broker's
+   * main account.
+   *
+   * @generated from field: fixed64 account_id = 1;
+   */
+  accountId: bigint;
+
+  /**
+   * Public ID of the sub-account the rule belongs to, such as a QuickSwap
+   * broker vault; 0 when the rule belongs to the main account.
+   *
+   * @generated from field: fixed64 subaccount_id = 2;
+   */
+  subaccountId: bigint;
+
+  /**
+   * Broker name when the rule belongs to a QuickSwap broker vault; empty
+   * otherwise.
+   *
+   * @generated from field: string broker = 3;
+   */
+  broker: string;
+
+  /**
+   * Public ID of the rule.
+   *
+   * @generated from field: fixed64 rule_id = 4;
+   */
+  ruleId: bigint;
+
+  /**
+   * The rule version: the version the run executed, or the version that
+   * paused.
+   *
+   * @generated from field: uint32 rule_version = 5;
+   */
+  ruleVersion: number;
+
+  /**
+   * Public ID of the run; 0 for a pause no payout caused.
+   *
+   * @generated from field: fixed64 run_id = 6;
+   */
+  runId: bigint;
+
+  /**
+   * Ledger asset of the payout; for a pause, the asset whose payout paused
+   * the rule, zero when no payout did.
+   *
+   * @generated from field: uint32 asset_id = 7;
+   */
+  assetId: number;
+
+  /**
+   * The payout's amount, in 18-decimal asset units. For
+   * AUTO_WITHDRAW_PAYOUT_SENT, the gross amount withdrawn from the account,
+   * network fee included, as chain.withdraw.v1.AutoWithdrawStep.amount_e18:
+   * the destination receives it less the network fee. For
+   * AUTO_WITHDRAW_PAYOUT_FAILED, the gross amount of the attempted payout,
+   * network fee included; funds_location says where those funds are. For
+   * AUTO_WITHDRAW_PAYOUT_SKIPPED_INSUFFICIENT_BALANCE, the fixed amount the
+   * destination was to receive; the network fee comes on top of it. Unset for
+   * AUTO_WITHDRAW_RULE_PAUSED.
+   *
+   * @generated from field: polyester.type.v1.U128 amount_e18 = 8;
+   */
+  amountE18?: U128 | undefined;
+
+  /**
+   * External destination chain identifier of the payout; 0 for a pause no
+   * payout caused.
+   *
+   * @generated from field: uint64 destination_chain_id = 9;
+   */
+  destinationChainId: bigint;
+
+  /**
+   * Canonical destination address of the payout; empty for a pause no payout
+   * caused.
+   *
+   * @generated from field: string destination_address = 10;
+   */
+  destinationAddress: string;
+
+  /**
+   * Destination-network transaction hash: the delivery for
+   * AUTO_WITHDRAW_PAYOUT_SENT, and for AUTO_WITHDRAW_PAYOUT_FAILED the
+   * destination transaction of a withdrawal whose execution failed after it
+   * was sent; empty otherwise.
+   *
+   * @generated from field: string tx_hash = 11;
+   */
+  txHash: string;
+
+  /**
+   * Where the funds are; set only for AUTO_WITHDRAW_PAYOUT_FAILED.
+   *
+   * @generated from field: notifications.v1.AutoWithdrawFundsLocation funds_location = 12;
+   */
+  fundsLocation: AutoWithdrawFundsLocation;
+
+  /**
+   * Machine-readable reason: for AUTO_WITHDRAW_PAYOUT_FAILED, the failed
+   * step's reason (chain.withdraw.v1.AutoWithdrawStep.reason), such as
+   * withdrawal_refused, withdrawal_released or withdrawal_failed; for
+   * AUTO_WITHDRAW_RULE_PAUSED, the pause's reason
+   * (chain.withdraw.v1.AutoWithdrawPause.reason): destination_not_whitelisted,
+   * destination_invalid, authority_revoked, or reauthorization_required when
+   * the rule's signed authorization expired and a person who may manage the
+   * rule must sign it again with a fresh step-up; empty otherwise.
+   *
+   * @generated from field: string reason = 13;
+   */
+  reason: string;
+
+  /**
+   * When it happened: when the payout completed, failed or was skipped, or
+   * when the rule paused.
+   *
+   * @generated from field: google.protobuf.Timestamp occurred_at = 14;
+   */
+  occurredAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message notifications.v1.AutoWithdrawNotice.
+ * Use `create(AutoWithdrawNoticeSchema)` to create a new message.
+ */
+export const AutoWithdrawNoticeSchema: GenMessage<AutoWithdrawNotice> = /*@__PURE__*/
+  messageDesc(file_notifications_v1_notifications, 20);
+
+/**
  * TelegramLinkNotice is a Telegram account linked to the caller's account, as
  * the link was confirmed.
  *
@@ -837,7 +992,7 @@ export type TelegramLinkNotice = Message<"notifications.v1.TelegramLinkNotice"> 
  * Use `create(TelegramLinkNoticeSchema)` to create a new message.
  */
 export const TelegramLinkNoticeSchema: GenMessage<TelegramLinkNotice> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 20);
+  messageDesc(file_notifications_v1_notifications, 21);
 
 /**
  * ErrorCode identifies a Notification API error.
@@ -934,6 +1089,41 @@ export enum NotificationType {
    * @generated from enum value: ADMIN_KEY_ACTION = 5;
    */
   ADMIN_KEY_ACTION = 5,
+
+  /**
+   * An auto-withdraw payout completed on chain. Category AUTO_WITHDRAW;
+   * detail auto_withdraw.
+   *
+   * @generated from enum value: AUTO_WITHDRAW_PAYOUT_SENT = 6;
+   */
+  AUTO_WITHDRAW_PAYOUT_SENT = 6,
+
+  /**
+   * An auto-withdraw payout failed. Category AUTO_WITHDRAW; detail
+   * auto_withdraw, whose funds_location says where its funds are.
+   *
+   * @generated from enum value: AUTO_WITHDRAW_PAYOUT_FAILED = 7;
+   */
+  AUTO_WITHDRAW_PAYOUT_FAILED = 7,
+
+  /**
+   * An auto-withdraw rule paused itself and pays nothing until it is
+   * resumed. Category AUTO_WITHDRAW; detail auto_withdraw, whose reason says
+   * why. A person who may manage the account's auto-withdraw rules resumes
+   * it with a fresh step-up, after fixing what paused it.
+   *
+   * @generated from enum value: AUTO_WITHDRAW_RULE_PAUSED = 8;
+   */
+  AUTO_WITHDRAW_RULE_PAUSED = 8,
+
+  /**
+   * A fixed-amount auto-withdraw payout was skipped: the account's balance
+   * could not cover the amount, and nothing was paid. Category
+   * AUTO_WITHDRAW; detail auto_withdraw.
+   *
+   * @generated from enum value: AUTO_WITHDRAW_PAYOUT_SKIPPED_INSUFFICIENT_BALANCE = 9;
+   */
+  AUTO_WITHDRAW_PAYOUT_SKIPPED_INSUFFICIENT_BALANCE = 9,
 }
 
 /**
@@ -969,6 +1159,14 @@ export enum NotificationCategory {
    * @generated from enum value: SECURITY = 2;
    */
   SECURITY = 2,
+
+  /**
+   * Auto-withdraw payouts and rules of the account, its sub-accounts and the
+   * QuickSwap broker vaults the caller manages payouts of.
+   *
+   * @generated from enum value: AUTO_WITHDRAW = 3;
+   */
+  AUTO_WITHDRAW = 3,
 }
 
 /**
@@ -1101,6 +1299,36 @@ export enum TelegramApprovalAction {
    * @generated from enum value: CANCEL_SWAP = 11;
    */
   CANCEL_SWAP = 11,
+
+  /**
+   * Stop a trading bot, keeping or cancelling its open orders as approved.
+   *
+   * @generated from enum value: STOP_BOT = 12;
+   */
+  STOP_BOT = 12,
+
+  /**
+   * Resume a paused trading bot, which trades again with its configuration
+   * and allocated funds.
+   *
+   * @generated from enum value: RESUME_BOT = 13;
+   */
+  RESUME_BOT = 13,
+
+  /**
+   * Return a stopped trading bot's available balances to the main account.
+   *
+   * @generated from enum value: RETURN_BOT_FUNDS = 14;
+   */
+  RETURN_BOT_FUNDS = 14,
+
+  /**
+   * Claim today's daily reward, paid to the main account or a sub-account it
+   * owns.
+   *
+   * @generated from enum value: CLAIM_DAILY_REWARD = 15;
+   */
+  CLAIM_DAILY_REWARD = 15,
 }
 
 /**
@@ -1246,6 +1474,54 @@ export enum AdminKeyAction {
  */
 export const AdminKeyActionSchema: GenEnum<AdminKeyAction> = /*@__PURE__*/
   enumDesc(file_notifications_v1_notifications, 7);
+
+/**
+ * AutoWithdrawFundsLocation is where the funds of a failed auto-withdraw
+ * payout are, as chain.withdraw.v1.AutoWithdrawStepState STEP_FAILED
+ * describes it.
+ *
+ * @generated from enum notifications.v1.AutoWithdrawFundsLocation
+ */
+export enum AutoWithdrawFundsLocation {
+  /**
+   * Not set: the notice is not of a failed payout.
+   *
+   * @generated from enum value: FUNDS_LOCATION_UNSPECIFIED = 0;
+   */
+  FUNDS_LOCATION_UNSPECIFIED = 0,
+
+  /**
+   * The payout failed before it left the account: the funds stay on the
+   * account.
+   *
+   * @generated from enum value: FUNDS_ON_ACCOUNT = 1;
+   */
+  FUNDS_ON_ACCOUNT = 1,
+
+  /**
+   * Zipper rejected the withdrawal: amount_e18 less its network fee is
+   * refunded, as zTokens, to the account's smart account wallet, not to the
+   * account's balance, and the network fee is not refunded.
+   *
+   * @generated from enum value: FUNDS_REFUNDED_TO_SMART_ACCOUNT_WALLET = 2;
+   */
+  FUNDS_REFUNDED_TO_SMART_ACCOUNT_WALLET = 2,
+
+  /**
+   * The withdrawal's execution failed after its destination transaction was
+   * sent: Zipper reviews it and settles it outside Polyester Chain; nothing
+   * is returned to the account.
+   *
+   * @generated from enum value: FUNDS_SETTLED_OUTSIDE_POLYESTER_CHAIN = 3;
+   */
+  FUNDS_SETTLED_OUTSIDE_POLYESTER_CHAIN = 3,
+}
+
+/**
+ * Describes the enum notifications.v1.AutoWithdrawFundsLocation.
+ */
+export const AutoWithdrawFundsLocationSchema: GenEnum<AutoWithdrawFundsLocation> = /*@__PURE__*/
+  enumDesc(file_notifications_v1_notifications, 8);
 
 /**
  * NotificationService serves the caller's notification center: the

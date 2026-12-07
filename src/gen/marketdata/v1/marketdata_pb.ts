@@ -1230,7 +1230,10 @@ export type PairConfig = Message<"marketdata.v1.PairConfig"> & {
 
   /**
    * Default MARKET order slippage cap for BUY orders, in basis points
-   * (1 bp = 0.01%). A request-level slippage setting can override this value.
+   * (1 bp = 0.01%), from 1 to 10000. Always set: it is the cap the exchange
+   * applies to a BUY market order, or a BUY market child of a trigger, that
+   * sets no slippage of its own. A request-level slippage setting can
+   * override this value.
    *
    * @generated from field: int32 default_market_slippage_bps_buy = 16;
    */
@@ -1238,7 +1241,10 @@ export type PairConfig = Message<"marketdata.v1.PairConfig"> & {
 
   /**
    * Default MARKET order slippage cap for SELL orders, in basis points
-   * (1 bp = 0.01%). A request-level slippage setting can override this value.
+   * (1 bp = 0.01%), from 1 to 10000. Always set: it is the cap the exchange
+   * applies to a SELL market order, or a SELL market child of a trigger, that
+   * sets no slippage of its own. A request-level slippage setting can
+   * override this value.
    *
    * @generated from field: int32 default_market_slippage_bps_sell = 17;
    */
@@ -1246,8 +1252,8 @@ export type PairConfig = Message<"marketdata.v1.PairConfig"> & {
 
   /**
    * Maximum allowed drift between client reference price and server reference
-   * price for MARKET orders, in basis points (1 bp = 0.01%), when client
-   * reference pricing is used.
+   * price for MARKET orders, in basis points (1 bp = 0.01%), from 1 to 10000,
+   * when client reference pricing is used. Always set.
    *
    * @generated from field: int32 max_client_ref_drift_bps = 18;
    */

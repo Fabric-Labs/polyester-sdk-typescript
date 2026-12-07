@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file swap/quickswap/v1/quickswap_explorer.proto.
  */
 export const file_swap_quickswap_v1_quickswap_explorer: GenFile = /*@__PURE__*/
-  fileDesc("Cipzd2FwL3F1aWNrc3dhcC92MS9xdWlja3N3YXBfZXhwbG9yZXIucHJvdG8SEXN3YXAucXVpY2tzd2FwLnYxIiUKEEV4cGxvcmVyUm91dGVMZWcSEQoJc3ltYm9sX2lkGAEgASgNIjMKD0V4cGxvcmVyRGVwb3NpdBIPCgd0eF9oYXNoGAEgASgJEg8KB2FkZHJlc3MYAiABKAkiNgoSRXhwbG9yZXJXaXRoZHJhd2FsEg8KB3R4X2hhc2gYASABKAkSDwoHYWRkcmVzcxgCIAEoCSKuBAoRRXhwbG9yZXJRdWlja1N3YXASEQoHc3dhcF9pZBgBIAEoBkIAEjAKDGNvbXBsZXRlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHgoWc291cmNlX3ppcHBlZF9hc3NldF9pZBgDIAEoDRIjChtkZXN0aW5hdGlvbl96aXBwZWRfYXNzZXRfaWQYBCABKA0SNQoNc291cmNlX2Ftb3VudBgFIAEoCzIeLnN3YXAucXVpY2tzd2FwLnYxLlRva2VuQW1vdW50EjoKEmRlc3RpbmF0aW9uX2Ftb3VudBgGIAEoCzIeLnN3YXAucXVpY2tzd2FwLnYxLlRva2VuQW1vdW50EjEKBGxlZ3MYByADKAsyIy5zd2FwLnF1aWNrc3dhcC52MS5FeHBsb3JlclJvdXRlTGVnEjQKCGRlcG9zaXRzGAggAygLMiIuc3dhcC5xdWlja3N3YXAudjEuRXhwbG9yZXJEZXBvc2l0EjoKC3dpdGhkcmF3YWxzGAkgAygLMiUuc3dhcC5xdWlja3N3YXAudjEuRXhwbG9yZXJXaXRoZHJhd2FsEjgKEHNvdXJjZV92YWx1ZV91c2QYCiABKAsyHi5zd2FwLnF1aWNrc3dhcC52MS5Ub2tlbkFtb3VudBI9ChVkZXN0aW5hdGlvbl92YWx1ZV91c2QYCyABKAsyHi5zd2FwLnF1aWNrc3dhcC52MS5Ub2tlbkFtb3VudCKPAgoeTGlzdENvbXBsZXRlZFF1aWNrU3dhcHNSZXF1ZXN0EiEKF3NvdXJjZV96aXBwZWRfYXNzZXRfaWRzGAEgAygNQgASJgocZGVzdGluYXRpb25femlwcGVkX2Fzc2V0X2lkcxgCIAMoDUIAEg8KBWxpbWl0GAMgASgNQgASFAoKcGFnZV90b2tlbhgEIAEoCUIAEhoKEHNvdXJjZV9hc3NldF9pZHMYBSADKA1CABIfChVkZXN0aW5hdGlvbl9hc3NldF9pZHMYBiADKA1CABIeChRtaW5fc291cmNlX3ZhbHVlX3VzZBgHIAEoCUIAEh4KFG1heF9zb3VyY2VfdmFsdWVfdXNkGAggASgJQgAidQofTGlzdENvbXBsZXRlZFF1aWNrU3dhcHNSZXNwb25zZRI5CgtxdWlja19zd2FwcxgBIAMoCzIkLnN3YXAucXVpY2tzd2FwLnYxLkV4cGxvcmVyUXVpY2tTd2FwEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIxChxHZXRDb21wbGV0ZWRRdWlja1N3YXBSZXF1ZXN0EhEKB3N3YXBfaWQYASABKAZCACJZCh1HZXRDb21wbGV0ZWRRdWlja1N3YXBSZXNwb25zZRI4CgpxdWlja19zd2FwGAEgASgLMiQuc3dhcC5xdWlja3N3YXAudjEuRXhwbG9yZXJRdWlja1N3YXAiiAIKFFF1aWNrU3dhcFN0YXRzVG90YWxzEhIKCnN3YXBfY291bnQYASABKA0SFgoOdW52YWx1ZWRfY291bnQYAiABKA0SGQoRc291cmNlX3ZvbHVtZV91c2QYAyABKAkSHgoWZGVzdGluYXRpb25fdm9sdW1lX3VzZBgEIAEoCRIQCghmZWVzX3VzZBgFIAEoCRIVCg1zb3VyY2Vfdm9sdW1lGAYgAygJEhoKEmRlc3RpbmF0aW9uX3ZvbHVtZRgHIAMoCRIMCgRmZWVzGAggAygJEhkKEWZlZXNfdXNkX2J5X2Fzc2V0GAkgAygJEhsKE2ZlZXNfdW52YWx1ZWRfY291bnQYCiADKA0irQEKFVF1aWNrU3dhcFN0YXRzQnVja2V0cxISCgpzd2FwX2NvdW50GAEgAygNEhYKDnVudmFsdWVkX2NvdW50GAIgAygNEhkKEXNvdXJjZV92b2x1bWVfdXNkGAMgAygJEh4KFmRlc3RpbmF0aW9uX3ZvbHVtZV91c2QYBCADKAkSEAoIZmVlc191c2QYBSADKAkSGwoTZmVlc191bnZhbHVlZF9jb3VudBgGIAMoDSL3AQoUUXVpY2tTd2FwU3RhdHNSb3V0ZXMSHwoXc291cmNlX3ppcHBlZF9hc3NldF9pZHMYASADKA0SJAocZGVzdGluYXRpb25femlwcGVkX2Fzc2V0X2lkcxgCIAMoDRISCgpzd2FwX2NvdW50GAMgAygNEhYKDnVudmFsdWVkX2NvdW50GAQgAygNEhUKDXNvdXJjZV92b2x1bWUYBSADKAkSGgoSZGVzdGluYXRpb25fdm9sdW1lGAYgAygJEhkKEXNvdXJjZV92b2x1bWVfdXNkGAcgAygJEh4KFmRlc3RpbmF0aW9uX3ZvbHVtZV91c2QYCCADKAkiVQoYR2V0UXVpY2tTd2FwU3RhdHNSZXF1ZXN0EjkKBndpbmRvdxgBIAEoDjInLnN3YXAucXVpY2tzd2FwLnYxLlF1aWNrU3dhcFN0YXRzV2luZG93QgAi3gQKGUdldFF1aWNrU3dhcFN0YXRzUmVzcG9uc2USNwoGd2luZG93GAEgASgOMicuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNXaW5kb3cSLgoKc3RhcnRfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZW5kX3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEkAKC2J1Y2tldF9zaXplGAQgASgOMisuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNCdWNrZXRTaXplEhgKEHppcHBlZF9hc3NldF9pZHMYBSADKA0SHQoVemlwcGVkX2Fzc2V0X2RlY2ltYWxzGAYgAygNEhUKDWZlZV9hc3NldF9pZHMYByADKA0SNwoGdG90YWxzGAggASgLMicuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNUb3RhbHMSQAoPcHJldmlvdXNfdG90YWxzGAkgASgLMicuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNUb3RhbHMSOQoHYnVja2V0cxgKIAEoCzIoLnN3YXAucXVpY2tzd2FwLnYxLlF1aWNrU3dhcFN0YXRzQnVja2V0cxI3CgZyb3V0ZXMYCyABKAsyJy5zd2FwLnF1aWNrc3dhcC52MS5RdWlja1N3YXBTdGF0c1JvdXRlcxIpCgVhc19vZhgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAqjwEKFFF1aWNrU3dhcFN0YXRzV2luZG93EhwKGFNUQVRTX1dJTkRPV19VTlNQRUNJRklFRBAAEhEKDUxBU1RfMjRfSE9VUlMQARIPCgtMQVNUXzdfREFZUxACEhAKDExBU1RfMzBfREFZUxADEhAKDExBU1RfOTBfREFZUxAEEhEKDUxBU1RfMjZfV0VFS1MQBSpaChhRdWlja1N3YXBTdGF0c0J1Y2tldFNpemUSGwoXQlVDS0VUX1NJWkVfVU5TUEVDSUZJRUQQABIKCgZIT1VSTFkQARIJCgVEQUlMWRACEgoKBldFRUtMWRADMpEDChhRdWlja1N3YXBFeHBsb3JlclNlcnZpY2USggEKF0xpc3RDb21wbGV0ZWRRdWlja1N3YXBzEjEuc3dhcC5xdWlja3N3YXAudjEuTGlzdENvbXBsZXRlZFF1aWNrU3dhcHNSZXF1ZXN0GjIuc3dhcC5xdWlja3N3YXAudjEuTGlzdENvbXBsZXRlZFF1aWNrU3dhcHNSZXNwb25zZSIAEnwKFUdldENvbXBsZXRlZFF1aWNrU3dhcBIvLnN3YXAucXVpY2tzd2FwLnYxLkdldENvbXBsZXRlZFF1aWNrU3dhcFJlcXVlc3QaMC5zd2FwLnF1aWNrc3dhcC52MS5HZXRDb21wbGV0ZWRRdWlja1N3YXBSZXNwb25zZSIAEnAKEUdldFF1aWNrU3dhcFN0YXRzEisuc3dhcC5xdWlja3N3YXAudjEuR2V0UXVpY2tTd2FwU3RhdHNSZXF1ZXN0Giwuc3dhcC5xdWlja3N3YXAudjEuR2V0UXVpY2tTd2FwU3RhdHNSZXNwb25zZSIAGgBCS1pJZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9zd2FwL3F1aWNrc3dhcC92MTtxdWlja3N3YXB2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_polyester_api_options, file_swap_quickswap_v1_quickswap]);
+  fileDesc("Cipzd2FwL3F1aWNrc3dhcC92MS9xdWlja3N3YXBfZXhwbG9yZXIucHJvdG8SEXN3YXAucXVpY2tzd2FwLnYxIiUKEEV4cGxvcmVyUm91dGVMZWcSEQoJc3ltYm9sX2lkGAEgASgNIjMKD0V4cGxvcmVyRGVwb3NpdBIPCgd0eF9oYXNoGAEgASgJEg8KB2FkZHJlc3MYAiABKAkiNgoSRXhwbG9yZXJXaXRoZHJhd2FsEg8KB3R4X2hhc2gYASABKAkSDwoHYWRkcmVzcxgCIAEoCSLuBQoRRXhwbG9yZXJRdWlja1N3YXASEQoHc3dhcF9pZBgBIAEoBkIAEjAKDGNvbXBsZXRlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHgoWc291cmNlX3ppcHBlZF9hc3NldF9pZBgDIAEoDRIjChtkZXN0aW5hdGlvbl96aXBwZWRfYXNzZXRfaWQYBCABKA0SNQoNc291cmNlX2Ftb3VudBgFIAEoCzIeLnN3YXAucXVpY2tzd2FwLnYxLlRva2VuQW1vdW50EjoKEmRlc3RpbmF0aW9uX2Ftb3VudBgGIAEoCzIeLnN3YXAucXVpY2tzd2FwLnYxLlRva2VuQW1vdW50EjEKBGxlZ3MYByADKAsyIy5zd2FwLnF1aWNrc3dhcC52MS5FeHBsb3JlclJvdXRlTGVnEjQKCGRlcG9zaXRzGAggAygLMiIuc3dhcC5xdWlja3N3YXAudjEuRXhwbG9yZXJEZXBvc2l0EjoKC3dpdGhkcmF3YWxzGAkgAygLMiUuc3dhcC5xdWlja3N3YXAudjEuRXhwbG9yZXJXaXRoZHJhd2FsEjgKEHNvdXJjZV92YWx1ZV91c2QYCiABKAsyHi5zd2FwLnF1aWNrc3dhcC52MS5Ub2tlbkFtb3VudBI9ChVkZXN0aW5hdGlvbl92YWx1ZV91c2QYCyABKAsyHi5zd2FwLnF1aWNrc3dhcC52MS5Ub2tlbkFtb3VudBI7ChNkZXBvc2l0X25ldHdvcmtfZmVlGAwgASgLMh4uc3dhcC5xdWlja3N3YXAudjEuVG9rZW5BbW91bnQSPgoWd2l0aGRyYXdhbF9uZXR3b3JrX2ZlZRgNIAEoCzIeLnN3YXAucXVpY2tzd2FwLnYxLlRva2VuQW1vdW50EkEKGWRlc3RpbmF0aW9uX3ZhbHVlZF9hbW91bnQYDiABKAsyHi5zd2FwLnF1aWNrc3dhcC52MS5Ub2tlbkFtb3VudCKPAgoeTGlzdENvbXBsZXRlZFF1aWNrU3dhcHNSZXF1ZXN0EiEKF3NvdXJjZV96aXBwZWRfYXNzZXRfaWRzGAEgAygNQgASJgocZGVzdGluYXRpb25femlwcGVkX2Fzc2V0X2lkcxgCIAMoDUIAEg8KBWxpbWl0GAMgASgNQgASFAoKcGFnZV90b2tlbhgEIAEoCUIAEhoKEHNvdXJjZV9hc3NldF9pZHMYBSADKA1CABIfChVkZXN0aW5hdGlvbl9hc3NldF9pZHMYBiADKA1CABIeChRtaW5fc291cmNlX3ZhbHVlX3VzZBgHIAEoCUIAEh4KFG1heF9zb3VyY2VfdmFsdWVfdXNkGAggASgJQgAidQofTGlzdENvbXBsZXRlZFF1aWNrU3dhcHNSZXNwb25zZRI5CgtxdWlja19zd2FwcxgBIAMoCzIkLnN3YXAucXVpY2tzd2FwLnYxLkV4cGxvcmVyUXVpY2tTd2FwEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIxChxHZXRDb21wbGV0ZWRRdWlja1N3YXBSZXF1ZXN0EhEKB3N3YXBfaWQYASABKAZCACJZCh1HZXRDb21wbGV0ZWRRdWlja1N3YXBSZXNwb25zZRI4CgpxdWlja19zd2FwGAEgASgLMiQuc3dhcC5xdWlja3N3YXAudjEuRXhwbG9yZXJRdWlja1N3YXAiiAIKFFF1aWNrU3dhcFN0YXRzVG90YWxzEhIKCnN3YXBfY291bnQYASABKA0SFgoOdW52YWx1ZWRfY291bnQYAiABKA0SGQoRc291cmNlX3ZvbHVtZV91c2QYAyABKAkSHgoWZGVzdGluYXRpb25fdm9sdW1lX3VzZBgEIAEoCRIQCghmZWVzX3VzZBgFIAEoCRIVCg1zb3VyY2Vfdm9sdW1lGAYgAygJEhoKEmRlc3RpbmF0aW9uX3ZvbHVtZRgHIAMoCRIMCgRmZWVzGAggAygJEhkKEWZlZXNfdXNkX2J5X2Fzc2V0GAkgAygJEhsKE2ZlZXNfdW52YWx1ZWRfY291bnQYCiADKA0irQEKFVF1aWNrU3dhcFN0YXRzQnVja2V0cxISCgpzd2FwX2NvdW50GAEgAygNEhYKDnVudmFsdWVkX2NvdW50GAIgAygNEhkKEXNvdXJjZV92b2x1bWVfdXNkGAMgAygJEh4KFmRlc3RpbmF0aW9uX3ZvbHVtZV91c2QYBCADKAkSEAoIZmVlc191c2QYBSADKAkSGwoTZmVlc191bnZhbHVlZF9jb3VudBgGIAMoDSL3AQoUUXVpY2tTd2FwU3RhdHNSb3V0ZXMSHwoXc291cmNlX3ppcHBlZF9hc3NldF9pZHMYASADKA0SJAocZGVzdGluYXRpb25femlwcGVkX2Fzc2V0X2lkcxgCIAMoDRISCgpzd2FwX2NvdW50GAMgAygNEhYKDnVudmFsdWVkX2NvdW50GAQgAygNEhUKDXNvdXJjZV92b2x1bWUYBSADKAkSGgoSZGVzdGluYXRpb25fdm9sdW1lGAYgAygJEhkKEXNvdXJjZV92b2x1bWVfdXNkGAcgAygJEh4KFmRlc3RpbmF0aW9uX3ZvbHVtZV91c2QYCCADKAkiVQoYR2V0UXVpY2tTd2FwU3RhdHNSZXF1ZXN0EjkKBndpbmRvdxgBIAEoDjInLnN3YXAucXVpY2tzd2FwLnYxLlF1aWNrU3dhcFN0YXRzV2luZG93QgAi3gQKGUdldFF1aWNrU3dhcFN0YXRzUmVzcG9uc2USNwoGd2luZG93GAEgASgOMicuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNXaW5kb3cSLgoKc3RhcnRfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZW5kX3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEkAKC2J1Y2tldF9zaXplGAQgASgOMisuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNCdWNrZXRTaXplEhgKEHppcHBlZF9hc3NldF9pZHMYBSADKA0SHQoVemlwcGVkX2Fzc2V0X2RlY2ltYWxzGAYgAygNEhUKDWZlZV9hc3NldF9pZHMYByADKA0SNwoGdG90YWxzGAggASgLMicuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNUb3RhbHMSQAoPcHJldmlvdXNfdG90YWxzGAkgASgLMicuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNUb3RhbHMSOQoHYnVja2V0cxgKIAEoCzIoLnN3YXAucXVpY2tzd2FwLnYxLlF1aWNrU3dhcFN0YXRzQnVja2V0cxI3CgZyb3V0ZXMYCyABKAsyJy5zd2FwLnF1aWNrc3dhcC52MS5RdWlja1N3YXBTdGF0c1JvdXRlcxIpCgVhc19vZhgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAqjwEKFFF1aWNrU3dhcFN0YXRzV2luZG93EhwKGFNUQVRTX1dJTkRPV19VTlNQRUNJRklFRBAAEhEKDUxBU1RfMjRfSE9VUlMQARIPCgtMQVNUXzdfREFZUxACEhAKDExBU1RfMzBfREFZUxADEhAKDExBU1RfOTBfREFZUxAEEhEKDUxBU1RfMjZfV0VFS1MQBSpaChhRdWlja1N3YXBTdGF0c0J1Y2tldFNpemUSGwoXQlVDS0VUX1NJWkVfVU5TUEVDSUZJRUQQABIKCgZIT1VSTFkQARIJCgVEQUlMWRACEgoKBldFRUtMWRADMpEDChhRdWlja1N3YXBFeHBsb3JlclNlcnZpY2USggEKF0xpc3RDb21wbGV0ZWRRdWlja1N3YXBzEjEuc3dhcC5xdWlja3N3YXAudjEuTGlzdENvbXBsZXRlZFF1aWNrU3dhcHNSZXF1ZXN0GjIuc3dhcC5xdWlja3N3YXAudjEuTGlzdENvbXBsZXRlZFF1aWNrU3dhcHNSZXNwb25zZSIAEnwKFUdldENvbXBsZXRlZFF1aWNrU3dhcBIvLnN3YXAucXVpY2tzd2FwLnYxLkdldENvbXBsZXRlZFF1aWNrU3dhcFJlcXVlc3QaMC5zd2FwLnF1aWNrc3dhcC52MS5HZXRDb21wbGV0ZWRRdWlja1N3YXBSZXNwb25zZSIAEnAKEUdldFF1aWNrU3dhcFN0YXRzEisuc3dhcC5xdWlja3N3YXAudjEuR2V0UXVpY2tTd2FwU3RhdHNSZXF1ZXN0Giwuc3dhcC5xdWlja3N3YXAudjEuR2V0UXVpY2tTd2FwU3RhdHNSZXNwb25zZSIAGgBCS1pJZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9zd2FwL3F1aWNrc3dhcC92MTtxdWlja3N3YXB2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_polyester_api_options, file_swap_quickswap_v1_quickswap]);
 
 /**
  * ExplorerRouteLeg is one market a completed QuickSwap traded on, in route
@@ -108,10 +108,17 @@ export const ExplorerWithdrawalSchema: GenMessage<ExplorerWithdrawal> = /*@__PUR
 /**
  * ExplorerQuickSwap is the public view of one completed QuickSwap. Besides
  * its assets, amounts and markets, it carries the transactions and
- * addresses of its deposit and destination payout. It never carries a
- * destination tag or memo, a return or refund address or transaction, the
- * broker, a fee, an idempotency key or the quote. Fields may be added;
- * clients ignore the ones they do not know.
+ * addresses of its deposit and destination payout, and the network fees
+ * withheld from them. It never carries a destination tag or memo, a return
+ * or refund address or transaction, the broker, a service, broker,
+ * affiliate or referral fee, an idempotency key or the quote. Fields may be
+ * added; clients ignore the ones they do not know.
+ *
+ * Each amount and USD value states its basis. The deposit's USD value is
+ * after the deposit network fee: source_amount less deposit_network_fee.
+ * The delivery's USD value is before the withdrawal network fee, of the
+ * amount destination_valued_amount states: pair destination_value_usd with
+ * it, not with destination_amount.
  *
  * @generated from message swap.quickswap.v1.ExplorerQuickSwap
  */
@@ -148,7 +155,7 @@ export type ExplorerQuickSwap = Message<"swap.quickswap.v1.ExplorerQuickSwap"> &
 
   /**
    * Amount deposited, in source token units, before the deposit network
-   * fee.
+   * fee: what reached the deposit address.
    *
    * @generated from field: swap.quickswap.v1.TokenAmount source_amount = 5;
    */
@@ -156,7 +163,7 @@ export type ExplorerQuickSwap = Message<"swap.quickswap.v1.ExplorerQuickSwap"> &
 
   /**
    * Amount delivered to the destination, in destination token units, after
-   * the withdrawal network fee.
+   * the withdrawal network fee: what the destination address received.
    *
    * @generated from field: swap.quickswap.v1.TokenAmount destination_amount = 6;
    */
@@ -188,25 +195,68 @@ export type ExplorerQuickSwap = Message<"swap.quickswap.v1.ExplorerQuickSwap"> &
   withdrawals: ExplorerWithdrawal[];
 
   /**
-   * USD value of the deposit taken into execution, fixed when it was taken
-   * in, as QuickSwap.deposited_value_usd: in base units of 18 decimals,
-   * rounded down, never repriced. Unset when it has none: not valued by a
-   * current price in time, or from before USD values existed; never zero
-   * for unknown.
+   * USD value of the deposit taken into execution, after the deposit
+   * network fee (source_amount less deposit_network_fee, in source token
+   * units rounded down), fixed when it was taken in, as
+   * QuickSwap.deposited_value_usd: in base units of 18 decimals, rounded
+   * down, never repriced. Unset when it has none: not
+   * valued by a current price in time, or from before USD values existed;
+   * never zero for unknown.
    *
    * @generated from field: swap.quickswap.v1.TokenAmount source_value_usd = 10;
    */
   sourceValueUsd?: TokenAmount | undefined;
 
   /**
-   * USD value of what the destination was paid, fixed when its payout was
-   * requested, as QuickSwap.delivered_value_usd. Like source_value_usd, it
-   * is unset when it has none, and can be set a few minutes after
-   * completed_at.
+   * USD value of the destination payout before the withdrawal network fee,
+   * as QuickSwap.delivered_value_usd: the value of the payout amount at the
+   * time the value was recorded, which destination_valued_amount states.
+   * Like source_value_usd, it is unset when it has none, never repriced,
+   * and can be set a few minutes after completed_at.
    *
    * @generated from field: swap.quickswap.v1.TokenAmount destination_value_usd = 11;
    */
   destinationValueUsd?: TokenAmount | undefined;
+
+  /**
+   * Network fee withheld from the deposit on the source network when it
+   * was taken in, in source token units, as Deposit.network_fee of the
+   * deposit listed in deposits: source_amount less this fee is the amount
+   * source_value_usd values, rounded down to the token's smallest unit.
+   * Zero when none was charged; unset when it was not recorded.
+   *
+   * @generated from field: swap.quickswap.v1.TokenAmount deposit_network_fee = 12;
+   */
+  depositNetworkFee?: TokenAmount | undefined;
+
+  /**
+   * Network fee withheld from the destination payout on the destination
+   * network, in destination token units: the total of Withdrawal.network_fee
+   * over the payouts destination_amount totals, so destination_amount plus
+   * this fee is what those payouts withdrew. Zero when none was charged;
+   * unset when a payout's fee was not recorded.
+   *
+   * @generated from field: swap.quickswap.v1.TokenAmount withdrawal_network_fee = 13;
+   */
+  withdrawalNetworkFee?: TokenAmount | undefined;
+
+  /**
+   * Amount destination_value_usd values, in destination token units,
+   * rounded down: the destination payout amount before the withdrawal
+   * network fee at the time the USD value was recorded. Usually
+   * destination_amount plus withdrawal_network_fee, up to that rounding. It
+   * differs only when the payout did not pay and was sent again for another
+   * amount after the value was recorded, as destination_value_usd is never
+   * repriced; a payout sent again before then is valued at its new amount.
+   * Unset when destination_value_usd is, and when the amount it valued was
+   * not recorded, as for QuickSwaps valued before this field existed. The
+   * amount destination_value_usd values is then unknown: do not pair that
+   * value with destination_amount plus withdrawal_network_fee or any other
+   * amount, and do not derive a fee from it.
+   *
+   * @generated from field: swap.quickswap.v1.TokenAmount destination_valued_amount = 14;
+   */
+  destinationValuedAmount?: TokenAmount | undefined;
 };
 
 /**
@@ -430,14 +480,17 @@ export type QuickSwapStatsTotals = Message<"swap.quickswap.v1.QuickSwapStatsTota
   unvaluedCount: number;
 
   /**
-   * USD value of the deposited amounts that have one.
+   * USD value of the deposited amounts that have one, after the deposit
+   * network fee, as ExplorerQuickSwap.source_value_usd.
    *
    * @generated from field: string source_volume_usd = 3;
    */
   sourceVolumeUsd: string;
 
   /**
-   * USD value of the delivered amounts that have one.
+   * USD value of the delivered amounts that have one, before the withdrawal
+   * network fee, each at the payout amount when its value was recorded, as
+   * ExplorerQuickSwap.destination_value_usd.
    *
    * @generated from field: string destination_volume_usd = 4;
    */
@@ -878,10 +931,11 @@ export const QuickSwapStatsBucketSizeSchema: GenEnum<QuickSwapStatsBucketSize> =
  * Only completed QuickSwaps are shown, listed or read by swap_id: one in
  * progress, refunded, returned or expired never is. Each shows its assets
  * and networks, the amounts deposited and delivered with their USD values
- * fixed when they happened, the markets traded, and the transactions and
- * addresses of its deposit and destination payout, as public on their
- * networks. It shows no memo or destination tag, no return or refund
- * address and nothing about the broker (see ExplorerQuickSwap).
+ * fixed when they happened, the network fees withheld from the deposit and
+ * the payout, the markets traded, and the transactions and addresses of its
+ * deposit and destination payout, as public on their networks. It shows no
+ * memo or destination tag, no return or refund address and nothing about
+ * the broker or its fees (see ExplorerQuickSwap).
  *
  * GetQuickSwapStats aggregates the same completed QuickSwaps over a window:
  * totals with exact amounts per asset, a time series of counts and USD
