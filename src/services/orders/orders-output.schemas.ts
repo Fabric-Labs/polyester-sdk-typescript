@@ -44,6 +44,8 @@ const ReadOrderOriginSchema = v.object({
     triggerId: optionalPublicIdSchema("trigger"),
     parentOrderId: optionalPublicIdSchema("order"),
     childSeq: v.number(),
+    /** Owning Swap ID (`swp_…`), passable straight to `swap.get`. Present exactly when `scope` is `"swap"`. */
+    swapId: optionalPublicIdSchema("swap"),
 });
 
 const OrderFieldsSchema = v.object({

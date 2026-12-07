@@ -325,3 +325,71 @@ export const ReportReasonCodec = {
         other: Proto.ReportReason.OTHER,
     } satisfies InputToProto<StrategyReportReason, Proto.ReportReason>,
 } as const;
+
+export const STRATEGY_SCENARIO_TALLY_STATE_VALUES = ["not_run", "running", "done"] as const;
+/** Whether a version's behaviour examples have a result. */
+export type StrategyScenarioTallyState = (typeof STRATEGY_SCENARIO_TALLY_STATE_VALUES)[number];
+
+export const ScenarioTallyStateCodec = {
+    protoToOutput: {
+        [Proto.ScenarioTally_State.STATE_UNSPECIFIED]: "unspecified",
+        [Proto.ScenarioTally_State.NOT_RUN]: "not_run",
+        [Proto.ScenarioTally_State.RUNNING]: "running",
+        [Proto.ScenarioTally_State.DONE]: "done",
+    } satisfies ProtoToOutput<Proto.ScenarioTally_State, StrategyScenarioTallyState>,
+} as const;
+
+export const STRATEGY_BOT_FUNDING_CHANGE_STATUS_VALUES = [
+    "processing",
+    "completed",
+    "refused",
+] as const;
+export type StrategyBotFundingChangeStatus =
+    (typeof STRATEGY_BOT_FUNDING_CHANGE_STATUS_VALUES)[number];
+
+export const BotFundingChangeStatusCodec = {
+    protoToOutput: {
+        [Proto.BotFundingChange_Status.STATUS_UNSPECIFIED]: "unspecified",
+        [Proto.BotFundingChange_Status.FUNDING_CHANGE_PROCESSING]: "processing",
+        [Proto.BotFundingChange_Status.FUNDING_CHANGE_COMPLETED]: "completed",
+        [Proto.BotFundingChange_Status.FUNDING_CHANGE_REFUSED]: "refused",
+    } satisfies ProtoToOutput<Proto.BotFundingChange_Status, StrategyBotFundingChangeStatus>,
+} as const;
+
+export const STRATEGY_BOT_FUNDING_CHANGE_REFUSAL_VALUES = [
+    "source_insufficient_funds",
+    "transfer_not_sent",
+    "transfer_not_ready",
+    "environment_reset",
+    "transfer_refused",
+] as const;
+export type StrategyBotFundingChangeRefusal =
+    (typeof STRATEGY_BOT_FUNDING_CHANGE_REFUSAL_VALUES)[number];
+
+export const BotFundingChangeRefusalCodec = {
+    protoToOutput: {
+        [Proto.BotFundingChange_Refusal.REFUSAL_UNSPECIFIED]: "unspecified",
+        [Proto.BotFundingChange_Refusal.SOURCE_INSUFFICIENT_FUNDS]: "source_insufficient_funds",
+        [Proto.BotFundingChange_Refusal.TRANSFER_NOT_SENT]: "transfer_not_sent",
+        [Proto.BotFundingChange_Refusal.TRANSFER_NOT_READY]: "transfer_not_ready",
+        [Proto.BotFundingChange_Refusal.ENVIRONMENT_RESET]: "environment_reset",
+        [Proto.BotFundingChange_Refusal.TRANSFER_REFUSED]: "transfer_refused",
+    } satisfies ProtoToOutput<Proto.BotFundingChange_Refusal, StrategyBotFundingChangeRefusal>,
+} as const;
+
+export const STRATEGY_BOT_FUNDING_CHANGE_DELIVERY_VALUES = [
+    "pending",
+    "delivered",
+    "not_delivered",
+] as const;
+export type StrategyBotFundingChangeDelivery =
+    (typeof STRATEGY_BOT_FUNDING_CHANGE_DELIVERY_VALUES)[number];
+
+export const BotFundingChangeDeliveryCodec = {
+    protoToOutput: {
+        [Proto.BotFundingChange_Delivery.DELIVERY_UNSPECIFIED]: "unspecified",
+        [Proto.BotFundingChange_Delivery.DELIVERY_PENDING]: "pending",
+        [Proto.BotFundingChange_Delivery.DELIVERED]: "delivered",
+        [Proto.BotFundingChange_Delivery.NOT_DELIVERED]: "not_delivered",
+    } satisfies ProtoToOutput<Proto.BotFundingChange_Delivery, StrategyBotFundingChangeDelivery>,
+} as const;

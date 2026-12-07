@@ -25,6 +25,9 @@ import { tsObjToMs } from "../../utils/time.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import {
     BacktestStatusCodec,
+    BotFundingChangeDeliveryCodec,
+    BotFundingChangeRefusalCodec,
+    BotFundingChangeStatusCodec,
     BotFundsReturnStatusCodec,
     BotLogKindCodec,
     BotStatusCodec,
@@ -41,6 +44,7 @@ import {
     STRATEGY_REPORT_REASON_VALUES,
     STRATEGY_TAG_VALUES,
     ScenarioOutcomeCodec,
+    ScenarioTallyStateCodec,
     SettingFieldSpendCodec,
     StopModeCodec,
     StrategyOrderSideCodec,
@@ -76,6 +80,7 @@ const ProposalIdSchema = publicIdInputSchema("proposal", "proposalId");
 const ListingIdSchema = publicIdInputSchema("listing", "listingId");
 const BotIdSchema = publicIdInputSchema("bot", "botId");
 const FundsReturnIdSchema = publicIdInputSchema("fundsReturn", "returnId");
+const FundingChangeIdSchema = publicIdInputSchema("fundingChange", "changeId");
 /** A uint64 revision as a decimal string, e.g. `"0"`. */
 const revisionInputSchema = (fieldName: string) =>
     v.pipe(
@@ -461,6 +466,68 @@ export type ReturnBotFundsInput = v.InferInput<typeof ReturnBotFundsInputSchema>
 export const BotFundsReturnIdInputSchema = v.strictObject({ returnId: FundsReturnIdSchema });
 export type StrategyBotFundsReturnInput = v.InferInput<typeof BotFundsReturnIdInputSchema>;
 
+export const AddBotFundsInputSchema = v.pipe(
+    v.strictObject({
+        botId: BotIdSchema,
+        /** 1 to 16 assets traded by the bot's markets, each once, positive amounts. */
+        funding: v.pipe(
+            v.array(MoneyInputSchema),
+            v.minLength(1, "At least one funding asset is required."),
+            v.maxLength(16, "At most 16 funding assets are allowed."),
+            v.check(
+                (items) =>
+                    new Set(items.map((item) => item.asset.toUpperCase())).size === items.length,
+                "funding assets must be distinct.",
+            ),
+        ),
+        /**
+         * Client-chosen key making retries idempotent. Required unless `validateOnly` is true
+         * (unused when `validateOnly` is true).
+         */
+        idempotencyKey: v.optional(IdempotencyKeySchema),
+        /**
+         * Optional new value for the bot's total-budget setting (`spend: "total"`), in its quote
+         * asset; must be above the current budget and covered by the added quote funding.
+         */
+        totalBudget: v.optional(MoneyInputSchema),
+        /**
+         * Run every check without recording or moving anything: returns `requiredFunding` and
+         * `change: null` when valid, or throws `FUNDING_BELOW_SPEND` with `detail.requiredFunding`.
+         */
+        validateOnly: v.optional(v.boolean(), false),
+    }),
+    v.check(
+        (input) => input.validateOnly || input.idempotencyKey !== undefined,
+        "idempotencyKey is required unless validateOnly is true.",
+    ),
+    v.transform(({ idempotencyKey, ...input }) => ({
+        ...input,
+        idempotencyKey: idempotencyKey ?? "",
+    })),
+);
+export type AddBotFundsInput = v.InferInput<typeof AddBotFundsInputSchema>;
+
+export const BotFundingChangeIdInputSchema = v.strictObject({ changeId: FundingChangeIdSchema });
+export type StrategyBotFundingChangeInput = v.InferInput<typeof BotFundingChangeIdInputSchema>;
+
+export const ListBotFundingChangesInputSchema = v.strictObject({
+    botId: BotIdSchema,
+    /** Page size: default 50, at most 200. */
+    limit: LimitInputSchema,
+    /** Previous `nextPageToken`; reuse only with the same `botId`. */
+    pageToken: PageTokenInputSchema,
+});
+export type ListBotFundingChangesInput = v.InferInput<typeof ListBotFundingChangesInputSchema>;
+
+export const GetStrategyFilmInputSchema = ExplainStrategyInputSchema;
+export type GetStrategyFilmInput = ExplainStrategyInput;
+
+export const GetStrategyTemplateFilmInputSchema = v.strictObject({
+    /** Stable template ID from `listTemplates`. */
+    templateId: RequiredStringSchema,
+});
+export type GetStrategyTemplateFilmInput = v.InferInput<typeof GetStrategyTemplateFilmInputSchema>;
+
 export const ListBotLogsInputSchema = v.strictObject({
     botId: BotIdSchema,
     /**
@@ -549,6 +616,8 @@ export function formatStrategyTemplate(t: Proto.StrategyTemplate) {
         runtimeVersion: t.runtimeVersion,
         /** The money card a version saved from the template unchanged shows. */
         moneyCard: moneyCard(t.moneyCard),
+        /** Version ID of the template's current code and manifest. */
+        versionId: t.versionId,
     };
 }
 export type StrategyTemplate = ReturnType<typeof formatStrategyTemplate>;
@@ -699,6 +768,18 @@ function origin(o: Proto.StrategyOrigin | undefined) {
     }
 }
 
+function formatScenarioTally(t: Proto.ScenarioTally | undefined) {
+    if (!t) return null;
+    return {
+        state: enumLabel(ScenarioTallyStateCodec.protoToOutput, t.state),
+        total: t.total,
+        passed: t.passed,
+        failed: t.failed,
+    };
+}
+/** Summary of a version's behaviour example run. */
+export type StrategyScenarioTally = NonNullable<ReturnType<typeof formatScenarioTally>>;
+
 export function formatStrategy(s: Proto.Strategy) {
     return {
         strategyId: formatPublicIdOrEmpty("strategy", s.strategyId),
@@ -735,6 +816,8 @@ export function formatStrategy(s: Proto.Strategy) {
          * the caller may not read bots.
          */
         listing: s.listing ? formatStrategyListing(s.listing) : null,
+        /** Behaviour-example run tally of the current revision; null until available. */
+        scenarios: formatScenarioTally(s.scenarios),
     };
 }
 export type Strategy = ReturnType<typeof formatStrategy>;
@@ -803,6 +886,8 @@ export function formatStrategyRevision(r: Proto.StrategyRevision) {
         valid: r.valid,
         savedAt: ms(r.savedAt),
         savedBy: enumLabel(RevisionSavedByCodec.protoToOutput, r.savedBy),
+        /** Behaviour-example run tally of this revision; null until available. */
+        scenarios: formatScenarioTally(r.scenarios),
     };
 }
 export type StrategyRevision = ReturnType<typeof formatStrategyRevision>;
@@ -1165,7 +1250,7 @@ export function formatBot(b: Proto.Bot) {
         quoteAsset: b.quoteAsset,
         /** The markets it trades, e.g. `BTC-USDT`. */
         markets: b.markets,
-        /** Where its initial funding came from; null until recorded. */
+        /** Where its initial funding came from and funds added since; null until recorded. */
         funding: b.funding
             ? {
                   /** Null when the main account funded it. */
@@ -1173,6 +1258,8 @@ export function formatBot(b: Proto.Bot) {
                   /** The funding subaccount's current label. */
                   subaccountLabel: b.funding.subaccountLabel,
                   initialFunding: moneyList(b.funding.initialFunding),
+                  /** Sum of completed `addBotFunds` changes per asset; empty when none completed. */
+                  added: moneyList(b.funding.added),
               }
             : null,
         /** Share of the time since first deployed that it was running (paused counts), `"0"` to `"1"`. */
@@ -1313,6 +1400,43 @@ export function formatBotFundsReturn(r: Proto.BotFundsReturn) {
 /** A return of a stopped bot's available balances to its owner's main account. */
 export type StrategyBotFundsReturn = ReturnType<typeof formatBotFundsReturn>;
 
+export function formatBotFundingChange(c: Proto.BotFundingChange) {
+    return {
+        changeId: formatPublicIdOrEmpty("fundingChange", c.changeId),
+        botId: formatPublicIdOrEmpty("bot", c.botId),
+        /** Where the change's funds stand: `processing`, `completed`, or `refused`. */
+        status: enumLabel(BotFundingChangeStatusCodec.protoToOutput, c.status),
+        /** Amounts the change adds, one entry per asset, as requested. */
+        funding: moneyList(c.funding),
+        /** Why a `refused` change left no funds; `"unspecified"` otherwise. */
+        refusal: enumLabel(BotFundingChangeRefusalCodec.protoToOutput, c.refusal),
+        requestedAt: ms(c.requestedAt),
+        /** When the change completed or was refused; null while `processing`. */
+        completedAt: ms(c.completedAt),
+        /**
+         * Whether the bot received a balance update covering a `completed` change's credit:
+         * `pending`, `delivered`, `not_delivered`, or `unspecified` when not completed.
+         */
+        delivery: enumLabel(BotFundingChangeDeliveryCodec.protoToOutput, c.delivery),
+        /** The bot's total budget when the change was recorded; null when no budget raise was requested. */
+        totalBudgetBefore: money(c.totalBudgetBefore),
+        /** The total budget the request asked for; read the running budget from `getBot`'s `settings`. */
+        totalBudgetRequested: money(c.totalBudgetRequested),
+    };
+}
+/** One addition of funds to a running or paused bot from its owner's main account. */
+export type StrategyBotFundingChange = ReturnType<typeof formatBotFundingChange>;
+
+export function formatAddBotFundsResult(r: Proto.AddBotFundsResponse) {
+    return {
+        /** The recorded or replayed funding change; null when `validateOnly` is true. */
+        change: r.change ? formatBotFundingChange(r.change) : null,
+        /** Least quote funding needed for `totalBudget`, fees included; null when no budget raise was requested. */
+        requiredFunding: money(r.requiredFunding),
+    };
+}
+export type AddBotFundsResult = ReturnType<typeof formatAddBotFundsResult>;
+
 export function formatForkStrategyResult(r: Proto.ForkStrategyResponse) {
     return {
         /** The new strategy: the published version is its revision 1, and its `origin` names the listing. */
@@ -1450,6 +1574,11 @@ export type ListStrategyBotsResult = {
 /** Newest run first, one entry per run; an empty `nextPageToken` means no more. */
 export type ListStrategyBotVersionsResult = {
     versions: StrategyBotVersion[];
+    nextPageToken: string;
+};
+/** Newest requested first; an empty `nextPageToken` means no more. */
+export type ListStrategyBotFundingChangesResult = {
+    changes: StrategyBotFundingChange[];
     nextPageToken: string;
 };
 /** Most recently saved or renamed first; an empty `nextPageToken` means no more. */

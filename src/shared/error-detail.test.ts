@@ -36,7 +36,15 @@ import {
     ErrorCode as InternalTransferErrorCode,
     ErrorDetailSchema as InternalTransferErrorDetailSchema,
 } from "../gen/transfer/v1/internal_transfer_pb.js";
-import { ErrorDetailSchema as AssistantErrorDetailSchema } from "../gen/ai/v1/assistant_pb.js";
+import {
+    DustAssetEligibility,
+    DustNotEligibleDetailSchema,
+} from "../gen/transfer/v1/dust_conversion_pb.js";
+import {
+    ErrorCode as AssistantErrorCode,
+    ErrorDetailSchema as AssistantErrorDetailSchema,
+    UiToolStatus,
+} from "../gen/ai/v1/assistant_pb.js";
 import { ErrorDetailSchema as PriceAlertErrorDetailSchema } from "../gen/alerts/v1/price_alerts_pb.js";
 import { ErrorDetailSchema as NotificationErrorDetailSchema } from "../gen/notifications/v1/notifications_pb.js";
 import { ErrorDetailSchema as SwapErrorDetailSchema } from "../gen/swap/v1/swap_pb.js";
@@ -442,5 +450,49 @@ describe("parseConnectErrorDetail", () => {
                 ]),
             ),
         ).toBeUndefined();
+    });
+
+    it("decodes DustNotEligibleDetail alongside transfer ErrorDetail in either order and assistant uiToolStatus", () => {
+        const transferDetail = {
+            desc: InternalTransferErrorDetailSchema,
+            value: create(InternalTransferErrorDetailSchema, {
+                code: InternalTransferErrorCode.DUST_NOT_ELIGIBLE,
+            }),
+        };
+        const dustDetail = {
+            desc: DustNotEligibleDetailSchema,
+            value: create(DustNotEligibleDetailSchema, {
+                sources: [{ assetId: 7, eligibility: DustAssetEligibility.NO_BALANCE }],
+                payoutRoundsToZero: false,
+            }),
+        };
+        const expectedDust = {
+            service: "internal_transfer",
+            code: "DUST_NOT_ELIGIBLE",
+            dustNotEligible: {
+                sources: [{ assetId: 7, eligibility: "no_balance" }],
+                payoutRoundsToZero: false,
+            },
+        };
+        expect(parseConnectErrorDetail(error([transferDetail, dustDetail]))).toEqual(expectedDust);
+        expect(parseConnectErrorDetail(error([dustDetail, transferDetail]))).toEqual(expectedDust);
+
+        expect(
+            parseConnectErrorDetail(
+                error([
+                    {
+                        desc: AssistantErrorDetailSchema,
+                        value: create(AssistantErrorDetailSchema, {
+                            code: AssistantErrorCode.UI_TOOL_ALREADY_RESOLVED,
+                            uiToolStatus: UiToolStatus.TOOL_TIMED_OUT,
+                        }),
+                    },
+                ]),
+            ),
+        ).toEqual({
+            service: "assistant",
+            code: "UI_TOOL_ALREADY_RESOLVED",
+            uiToolStatus: "timed_out",
+        });
     });
 });

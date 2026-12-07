@@ -1,4 +1,5 @@
 export type {
+    AssistantChoicesOffered,
     AssistantConversation,
     AssistantConversationAccount,
     AssistantKey,
@@ -26,6 +27,7 @@ export type {
     SendAssistantMessageInput,
     SetAssistantModelKeyInput,
     SetTelegramApprovalLimitsInput,
+    SubmitUiToolResultInput,
     TelegramApprovalLimits,
     WatchAssistantRunInput,
 } from "./assistant.schemas.js";
@@ -33,6 +35,7 @@ export type {
     AssistantApprovalPreview,
     AssistantOrderPreview,
     AssistantRunEvent,
+    AssistantUiToolRequest,
     AssistantView,
 } from "./assistant-events.schemas.js";
 export type {
@@ -53,5 +56,8 @@ export type {
     AssistantReferencePriceSource,
     AssistantTriggerChangeAction,
     AssistantTriggerDirection,
+    AssistantUiTool,
+    AssistantUiToolStatus,
+    AssistantUiToolSubmitOutcome,
     AssistantUnfilledSlicePolicy,
 } from "./assistant.codecs.js";

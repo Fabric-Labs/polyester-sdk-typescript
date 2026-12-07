@@ -10,6 +10,7 @@ export type {
 } from "./notifications.schemas.js";
 export type {
     AdminKeyAction,
+    AutoWithdrawFundsLocation,
     BrokerAllowlistAction,
     BrokerAllowlistEvent,
     NotificationCategory,

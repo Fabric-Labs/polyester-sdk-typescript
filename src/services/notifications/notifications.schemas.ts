@@ -1,18 +1,20 @@
 import * as v from "valibot";
 import { PRICE_SCALE } from "../../catalogs/readers.js";
 import type * as Proto from "../../gen/notifications/v1/notifications_pb.js";
-import { scaledToDecimalOutput } from "../../shared/decimal-surface.js";
+import { E18_SCALE, scaledToDecimalOutput } from "../../shared/decimal-surface.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
 import { optionalPublicIdInputSchema, publicIdInputSchema } from "../../shared/schemas.js";
 import { formatNullablePublicId, formatPublicIdOrEmpty } from "../../utils/public-id.js";
 import { tsObjToMs } from "../../utils/time.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
+import { fromU128 } from "../../utils/u128.js";
 import {
     PriceAlertDirectionCodec,
     PriceAlertPriceSourceCodec,
 } from "../price-alerts/price-alerts.codecs.js";
 import {
     AdminKeyActionCodec,
+    AutoWithdrawFundsLocationCodec,
     BrokerAllowlistActionCodec,
     BrokerAllowlistEventCodec,
     NOTIFICATION_CATEGORY_VALUES,
@@ -191,6 +193,46 @@ function formatDetail(detail: Proto.Notification["detail"]) {
                 policyId: formatNullablePublicId("policy", notice.policyId),
                 sourceIp: notice.sourceIp,
                 changedAt: tsObjToMs(notice.changedAt) ?? null,
+            };
+        }
+        case "autoWithdraw": {
+            const notice = detail.value;
+            return {
+                /** Auto-withdraw payout outcome or rule pause. */
+                type: "auto_withdraw" as const,
+                /** Main account the rule belongs to, or that owns the sub-account; for a QuickSwap broker vault, the broker's main account. */
+                accountId: formatPublicIdOrEmpty("account", notice.accountId),
+                /** Sub-account the rule belongs to (e.g. a QuickSwap broker vault); null when the rule belongs to the main account. */
+                subaccountId: formatNullablePublicId("account", notice.subaccountId),
+                /** Broker name when the rule belongs to a QuickSwap broker vault; empty otherwise. */
+                broker: notice.broker,
+                /** Public ID of the rule (`awrl_…`). */
+                ruleId: formatPublicIdOrEmpty("autoWithdrawRule", notice.ruleId),
+                /** Rule version the run executed, or the version that paused. */
+                ruleVersion: notice.ruleVersion,
+                /** Public ID of the run (`awr_…`); null for a pause no payout caused. */
+                runId: formatNullablePublicId("autoWithdrawRun", notice.runId),
+                /** Ledger asset of the payout, or the asset whose payout paused the rule; 0 when no payout did. */
+                assetId: notice.assetId,
+                /** Payout amount as an 18-decimal string; null for `auto_withdraw_rule_paused`. */
+                amount:
+                    notice.amountE18 === undefined
+                        ? null
+                        : scaledToDecimalOutput(fromU128(notice.amountE18), E18_SCALE),
+                /** Destination chain ID, as a decimal string (`"0"` for a pause no payout caused). */
+                destinationChainId: notice.destinationChainId.toString(),
+                /** Canonical destination address; empty for a pause no payout caused. */
+                destinationAddress: notice.destinationAddress,
+                /** Destination-network transaction hash; empty when none. */
+                txHash: notice.txHash,
+                /** Where the funds are; `"unspecified"` on every type except `auto_withdraw_payout_failed`. */
+                fundsLocation: enumLabel(
+                    AutoWithdrawFundsLocationCodec.protoToOutput,
+                    notice.fundsLocation,
+                ),
+                /** Machine-readable failure or pause reason; empty otherwise. */
+                reason: notice.reason,
+                occurredAt: tsObjToMs(notice.occurredAt) ?? null,
             };
         }
         default:

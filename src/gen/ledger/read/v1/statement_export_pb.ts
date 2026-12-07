@@ -136,17 +136,17 @@ export const file_ledger_read_v1_statement_export: GenFile = /*@__PURE__*/
  *   `credits_value` minus `debits_value` plus `revaluation`.
  *
  * `reporting_currency` is the currency, `USD`, on every row. A price is the
- * asset's index price in that currency for the minute holding the instant:
- * the close of the latest index price minute ending at or before the
- * instant, at most 24 hours old, as an exact decimal. Its time, in
- * `price_time`, `opening_price_time` or `closing_price_time`, is the end of
- * that minute, RFC 3339 in UTC with microseconds; for a price made of two
- * index prices, such as an asset's USDT price times the USDT price in USD,
- * it is the older one's. A value is the amount times the price rounded once
- * to 18 fractional digits: down, or away from zero for a negative amount.
+ * latest available close of the asset's index price in that currency for a
+ * minute ending at or before the instant and at most 24 hours before the start
+ * of the UTC minute containing the instant, as an exact decimal. Its time, in
+ * `price_time`, `opening_price_time` or `closing_price_time`, is the end of the
+ * priced minute, RFC 3339 in UTC with microseconds; for a price made of two
+ * index prices, such as an asset's USDT price times the USDT price in USD, it
+ * is the older one's minute end. A value is the amount times the price rounded
+ * once to 18 fractional digits: down, or away from zero for a negative amount.
  * When the asset has no price at the instant, its price, value and time are
- * empty, never zero, and so are the sums and the revaluation that include
- * it; a zero amount still values at `0`.
+ * empty, never zero, and so are the sums and the revaluation that include it; a
+ * zero amount still values at `0`.
  *
  * A READY file downloads in one of two ways:
  * - StatementExportService.GetStatementExportDownloadUrl returns a URL valid

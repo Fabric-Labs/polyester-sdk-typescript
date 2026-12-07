@@ -132,9 +132,16 @@ describe("DustConversionService", () => {
             activeSubaccount,
         );
 
-        const quote = await service.quote({ account: "main", targetAssetId: 2 });
+        const quote = await service.quote({
+            account: "main",
+            targetAssetId: 2,
+            sourceAssetIds: [7, 9],
+        });
 
-        expect(transport.lastCall()?.message).toEqual({ targetAssetId: 2 });
+        expect(transport.lastCall()?.message).toEqual({
+            targetAssetId: 2,
+            sourceAssetIds: [7, 9],
+        });
         expect(quote).toEqual({
             quoteId: "quote-1",
             expiresAt: 1_700_000_030_000,
@@ -237,6 +244,22 @@ describe("DustConversionService", () => {
         [
             "a quote target above uint32",
             (s: DustConversionService) => s.quote({ targetAssetId: 2 ** 32 }),
+        ],
+        [
+            "sourceAssetIds containing 0",
+            (s: DustConversionService) => s.quote({ targetAssetId: 2, sourceAssetIds: [0] }),
+        ],
+        [
+            "duplicate sourceAssetIds",
+            (s: DustConversionService) => s.quote({ targetAssetId: 2, sourceAssetIds: [7, 7] }),
+        ],
+        [
+            "more than 20 sourceAssetIds",
+            (s: DustConversionService) =>
+                s.quote({
+                    targetAssetId: 2,
+                    sourceAssetIds: Array.from({ length: 21 }, (_, i) => i + 1),
+                }),
         ],
         [
             "a balances target above uint32",
@@ -347,5 +370,61 @@ describe("DustConversionService", () => {
         await expect(
             service.create({ quoteId: "quote-1", idempotencyKey: "dust-1" }),
         ).rejects.toThrow(message);
+    });
+
+    it("decodes no_balance eligibility and DustNotEligibleDetail on DUST_NOT_ELIGIBLE", async () => {
+        const { service } = serviceWith({
+            targetAssetId: 2,
+            targets: [2],
+            feeBps: 200,
+            balances: [
+                {
+                    assetId: 15,
+                    amountE18: u128(0n),
+                    eligibility: Proto.DustAssetEligibility.NO_BALANCE,
+                },
+            ],
+            grossUsdE18: u128(0n),
+            payoutE18: u128(0n),
+            targetAvailable: true,
+        });
+        await expect(service.listBalances()).resolves.toMatchObject({
+            balances: [{ assetId: 15, amount: "0", eligibility: "no_balance", usdValue: null }],
+        });
+
+        const error = new ConnectError("not eligible", Code.FailedPrecondition, undefined, [
+            {
+                desc: ErrorDetailSchema,
+                value: create(ErrorDetailSchema, { code: ErrorCode.DUST_NOT_ELIGIBLE }),
+            },
+            {
+                desc: Proto.DustNotEligibleDetailSchema,
+                value: create(Proto.DustNotEligibleDetailSchema, {
+                    sources: [
+                        { assetId: 15, eligibility: Proto.DustAssetEligibility.NO_BALANCE },
+                        { assetId: 9, eligibility: Proto.DustAssetEligibility.ABOVE_VALUE_LIMIT },
+                    ],
+                    payoutRoundsToZero: true,
+                }),
+            },
+        ]);
+        const failing = new DustConversionService({
+            authApi: createErrorMappingTransport(rejectingUnaryTransport(error)),
+        });
+        const rejected = failing.quote({ targetAssetId: 2, sourceAssetIds: [15, 9] });
+        await expect(rejected).rejects.toBeInstanceOf(PreconditionFailedError);
+        await expect(rejected).rejects.toMatchObject({
+            detail: {
+                service: "internal_transfer",
+                code: "DUST_NOT_ELIGIBLE",
+                dustNotEligible: {
+                    sources: [
+                        { assetId: 15, eligibility: "no_balance" },
+                        { assetId: 9, eligibility: "above_value_limit" },
+                    ],
+                    payoutRoundsToZero: true,
+                },
+            },
+        });
     });
 });

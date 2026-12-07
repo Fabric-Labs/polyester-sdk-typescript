@@ -389,4 +389,57 @@ describe("ProfitAndLossService", () => {
             },
         });
     });
+
+    it("decodes sharpe_zero_variance with null sharpe and independent holding markPriceUsd", async () => {
+        const stats = serviceWith(
+            create(Proto.GetTradingStatisticsResponseSchema, {
+                windowStart: ts(1_700_000_000),
+                asOf: ts(1_700_000_100),
+                tradeCount: 3n,
+                volumeUsd: "100",
+                feesUsd: "0",
+                realizedPnlUsd: "0",
+                notices: [Proto.ProfitAndLossNotice.SHARPE_ZERO_VARIANCE],
+                sharpeDays: 7,
+            }),
+        );
+        await expect(
+            stats.service.getTradingStatistics({ window: "days_7" }),
+        ).resolves.toMatchObject({
+            notices: ["sharpe_zero_variance"],
+            sharpe: null,
+            sharpeDays: 7,
+        });
+
+        const pnl = serviceWith(
+            create(Proto.GetProfitAndLossResponseSchema, {
+                windowStart: ts(1_700_000_000),
+                asOf: ts(1_700_000_100),
+                markTime: ts(1_700_000_060),
+                realizedPnlUsd: "0",
+                feesUsd: "0",
+                volumeUsd: "0",
+                holdings: [
+                    {
+                        assetId: 5,
+                        positionQuantity: "2",
+                        untrackedQuantity: "2",
+                        markPriceUsd: "55.25",
+                    },
+                ],
+                notices: [Proto.ProfitAndLossNotice.QUANTITY_SHORTFALL],
+            }),
+        );
+        await expect(pnl.service.get({ window: "days_7" })).resolves.toMatchObject({
+            holdings: [
+                {
+                    assetId: 5,
+                    markPriceUsd: "55.25",
+                    unrealizedPnlUsd: null,
+                    costUsd: "",
+                    entryPriceUsd: null,
+                },
+            ],
+        });
+    });
 });

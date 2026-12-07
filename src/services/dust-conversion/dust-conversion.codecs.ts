@@ -10,13 +10,16 @@ export const DUST_ASSET_ELIGIBILITY_VALUES = [
     "no_price",
     "unsupported_asset",
     "source_limit",
+    "no_balance",
 ] as const;
 /**
  * Whether a Trading balance converts as dust: `eligible` converts; `target_asset` is the
  * conversion's target; `tradable` has an open market that takes an order for it (sell or spend
  * it instead); `above_value_limit` is worth more than 10 USD; `no_price` has no current index
  * price; `unsupported_asset` never converts; `source_limit` waits for the next conversion, which
- * takes at most 20 balances, highest-valued first.
+ * takes at most 20 balances, highest-valued first (still selectable via `sourceAssetIds`);
+ * `no_balance` appears only in a `DUST_NOT_ELIGIBLE` refusal of a quote's `sourceAssetIds` when
+ * the account holds no available Trading balance of that asset.
  */
 export type DustAssetEligibility = (typeof DUST_ASSET_ELIGIBILITY_VALUES)[number];
 
@@ -40,6 +43,7 @@ export const DustAssetEligibilityCodec = {
         [Proto.DustAssetEligibility.NO_PRICE]: "no_price",
         [Proto.DustAssetEligibility.UNSUPPORTED_ASSET]: "unsupported_asset",
         [Proto.DustAssetEligibility.SOURCE_LIMIT]: "source_limit",
+        [Proto.DustAssetEligibility.NO_BALANCE]: "no_balance",
     } satisfies ProtoToOutput<Proto.DustAssetEligibility, DustAssetEligibility>,
 } as const;
 

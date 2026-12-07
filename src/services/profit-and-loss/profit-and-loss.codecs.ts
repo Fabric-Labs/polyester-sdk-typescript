@@ -22,6 +22,7 @@ export const PROFIT_AND_LOSS_NOTICE_VALUES = [
     "sharpe_insufficient_days",
     "closed_trade_coverage_unavailable",
     "closed_trades_pending_publication",
+    "sharpe_zero_variance",
 ] as const;
 /** What a reply's figures leave out. A figure that needs a missing price is null, never `"0"`. */
 export type ProfitAndLossNotice = (typeof PROFIT_AND_LOSS_NOTICE_VALUES)[number];
@@ -59,5 +60,6 @@ export const ProfitAndLossNoticeCodec = {
             "closed_trade_coverage_unavailable",
         [Proto.ProfitAndLossNotice.CLOSED_TRADES_PENDING_PUBLICATION]:
             "closed_trades_pending_publication",
+        [Proto.ProfitAndLossNotice.SHARPE_ZERO_VARIANCE]: "sharpe_zero_variance",
     } satisfies ProtoToOutput<Proto.ProfitAndLossNotice, ProfitAndLossNotice>,
 } as const;

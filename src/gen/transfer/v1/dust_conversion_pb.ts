@@ -17,7 +17,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file transfer/v1/dust_conversion.proto.
  */
 export const file_transfer_v1_dust_conversion: GenFile = /*@__PURE__*/
-  fileDesc("CiF0cmFuc2Zlci92MS9kdXN0X2NvbnZlcnNpb24ucHJvdG8SC3RyYW5zZmVyLnYxIrQBCgtEdXN0QmFsYW5jZRIQCghhc3NldF9pZBgBIAEoDRIrCgphbW91bnRfZTE4GAIgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI2CgtlbGlnaWJpbGl0eRgDIAEoDjIhLnRyYW5zZmVyLnYxLkR1c3RBc3NldEVsaWdpYmlsaXR5Ei4KDXVzZF92YWx1ZV9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4IncKDkR1c3RBc3NldFByaWNlEhAKCGFzc2V0X2lkGAEgASgNEhMKC3ByaWNlX3RpY2tzGAIgASgDEhMKC3ByaWNlX3NjYWxlGAMgASgNEikKBWFzX29mGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJLCgpEdXN0U291cmNlEhAKCGFzc2V0X2lkGAEgASgNEisKCmFtb3VudF9lMTgYAiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4It0DCg5EdXN0Q29udmVyc2lvbhIXCg1jb252ZXJzaW9uX2lkGAEgASgJQgASEgoIcXVvdGVfaWQYAiABKAlCABIvCgVzdGF0ZRgDIAEoDjIgLnRyYW5zZmVyLnYxLkR1c3RDb252ZXJzaW9uU3RhdGUSLAoMcmVmdXNhbF9jb2RlGAQgASgOMhYudHJhbnNmZXIudjEuRXJyb3JDb2RlEhcKD3RhcmdldF9hc3NldF9pZBgFIAEoDRIoCgdzb3VyY2VzGAYgAygLMhcudHJhbnNmZXIudjEuRHVzdFNvdXJjZRIrCgpwYXlvdXRfZTE4GAcgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIyChFxdW90ZWRfcGF5b3V0X2UxOBgIIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSKAoHZmVlX2UxOBgJIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSDwoHZmVlX2JwcxgKIAEoDRIuCgpjcmVhdGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxjb21wbGV0ZWRfYXQYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIksKF0xpc3REdXN0QmFsYW5jZXNSZXF1ZXN0EhcKDXN1YmFjY291bnRfaWQYASABKAZCABIXCg90YXJnZXRfYXNzZXRfaWQYAiABKA0i+AEKGExpc3REdXN0QmFsYW5jZXNSZXNwb25zZRIXCg90YXJnZXRfYXNzZXRfaWQYASABKA0SDwoHdGFyZ2V0cxgCIAMoDRIPCgdmZWVfYnBzGAMgASgNEioKCGJhbGFuY2VzGAQgAygLMhgudHJhbnNmZXIudjEuRHVzdEJhbGFuY2USLgoNZ3Jvc3NfdXNkX2UxOBgFIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSKwoKcGF5b3V0X2UxOBgGIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSGAoQdGFyZ2V0X2F2YWlsYWJsZRgHIAEoCCJQChpRdW90ZUR1c3RDb252ZXJzaW9uUmVxdWVzdBIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASGQoPdGFyZ2V0X2Fzc2V0X2lkGAIgASgNQgAiwQIKG1F1b3RlRHVzdENvbnZlcnNpb25SZXNwb25zZRISCghxdW90ZV9pZBgBIAEoCUIAEi4KCmV4cGlyZXNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhcKD3RhcmdldF9hc3NldF9pZBgDIAEoDRIPCgdmZWVfYnBzGAQgASgNEi4KDWdyb3NzX3VzZF9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EisKCnBheW91dF9lMTgYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EioKCGJhbGFuY2VzGAcgAygLMhgudHJhbnNmZXIudjEuRHVzdEJhbGFuY2USKwoGcHJpY2VzGAggAygLMhsudHJhbnNmZXIudjEuRHVzdEFzc2V0UHJpY2UiZQobQ3JlYXRlRHVzdENvbnZlcnNpb25SZXF1ZXN0EhcKDXN1YmFjY291bnRfaWQYASABKAZCABIZCg9pZGVtcG90ZW5jeV9rZXkYAiABKAlCABISCghxdW90ZV9pZBgDIAEoCUIAIk8KHENyZWF0ZUR1c3RDb252ZXJzaW9uUmVzcG9uc2USLwoKY29udmVyc2lvbhgBIAEoCzIbLnRyYW5zZmVyLnYxLkR1c3RDb252ZXJzaW9uIkwKGEdldER1c3RDb252ZXJzaW9uUmVxdWVzdBIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASFwoNY29udmVyc2lvbl9pZBgCIAEoCUIAIkwKGUdldER1c3RDb252ZXJzaW9uUmVzcG9uc2USLwoKY29udmVyc2lvbhgBIAEoCzIbLnRyYW5zZmVyLnYxLkR1c3RDb252ZXJzaW9uIlwKGkxpc3REdXN0Q29udmVyc2lvbnNSZXF1ZXN0EhcKDXN1YmFjY291bnRfaWQYASABKAZCABIPCgVsaW1pdBgCIAEoDUIAEhQKCnBhZ2VfdG9rZW4YAyABKAlCACJoChtMaXN0RHVzdENvbnZlcnNpb25zUmVzcG9uc2USMAoLY29udmVyc2lvbnMYASADKAsyGy50cmFuc2Zlci52MS5EdXN0Q29udmVyc2lvbhIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkq2wIKFER1c3RBc3NldEVsaWdpYmlsaXR5EiYKIkRVU1RfQVNTRVRfRUxJR0lCSUxJVFlfVU5TUEVDSUZJRUQQABIjCh9EVVNUX0FTU0VUX0VMSUdJQklMSVRZX0VMSUdJQkxFEAESJwojRFVTVF9BU1NFVF9FTElHSUJJTElUWV9UQVJHRVRfQVNTRVQQAhIjCh9EVVNUX0FTU0VUX0VMSUdJQklMSVRZX1RSQURBQkxFEAMSLAooRFVTVF9BU1NFVF9FTElHSUJJTElUWV9BQk9WRV9WQUxVRV9MSU1JVBAEEiMKH0RVU1RfQVNTRVRfRUxJR0lCSUxJVFlfTk9fUFJJQ0UQBRIsCihEVVNUX0FTU0VUX0VMSUdJQklMSVRZX1VOU1VQUE9SVEVEX0FTU0VUEAYSJwojRFVTVF9BU1NFVF9FTElHSUJJTElUWV9TT1VSQ0VfTElNSVQQByqqAQoTRHVzdENvbnZlcnNpb25TdGF0ZRIlCiFEVVNUX0NPTlZFUlNJT05fU1RBVEVfVU5TUEVDSUZJRUQQABIkCiBEVVNUX0NPTlZFUlNJT05fU1RBVEVfUFJPQ0VTU0lORxABEiMKH0RVU1RfQ09OVkVSU0lPTl9TVEFURV9DT01QTEVURUQQAhIhCh1EVVNUX0NPTlZFUlNJT05fU1RBVEVfUkVGVVNFRBADMqkEChVEdXN0Q29udmVyc2lvblNlcnZpY2USYQoQTGlzdER1c3RCYWxhbmNlcxIkLnRyYW5zZmVyLnYxLkxpc3REdXN0QmFsYW5jZXNSZXF1ZXN0GiUudHJhbnNmZXIudjEuTGlzdER1c3RCYWxhbmNlc1Jlc3BvbnNlIgASagoTUXVvdGVEdXN0Q29udmVyc2lvbhInLnRyYW5zZmVyLnYxLlF1b3RlRHVzdENvbnZlcnNpb25SZXF1ZXN0GigudHJhbnNmZXIudjEuUXVvdGVEdXN0Q29udmVyc2lvblJlc3BvbnNlIgASbQoUQ3JlYXRlRHVzdENvbnZlcnNpb24SKC50cmFuc2Zlci52MS5DcmVhdGVEdXN0Q29udmVyc2lvblJlcXVlc3QaKS50cmFuc2Zlci52MS5DcmVhdGVEdXN0Q29udmVyc2lvblJlc3BvbnNlIgASZAoRR2V0RHVzdENvbnZlcnNpb24SJS50cmFuc2Zlci52MS5HZXREdXN0Q29udmVyc2lvblJlcXVlc3QaJi50cmFuc2Zlci52MS5HZXREdXN0Q29udmVyc2lvblJlc3BvbnNlIgASagoTTGlzdER1c3RDb252ZXJzaW9ucxInLnRyYW5zZmVyLnYxLkxpc3REdXN0Q29udmVyc2lvbnNSZXF1ZXN0GigudHJhbnNmZXIudjEuTGlzdER1c3RDb252ZXJzaW9uc1Jlc3BvbnNlIgAaAEJEWkJnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL3RyYW5zZmVyL3YxO3RyYW5zZmVydjFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_polyester_api_options, file_polyester_type_v1_u128, file_transfer_v1_internal_transfer]);
+  fileDesc("CiF0cmFuc2Zlci92MS9kdXN0X2NvbnZlcnNpb24ucHJvdG8SC3RyYW5zZmVyLnYxIrQBCgtEdXN0QmFsYW5jZRIQCghhc3NldF9pZBgBIAEoDRIrCgphbW91bnRfZTE4GAIgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI2CgtlbGlnaWJpbGl0eRgDIAEoDjIhLnRyYW5zZmVyLnYxLkR1c3RBc3NldEVsaWdpYmlsaXR5Ei4KDXVzZF92YWx1ZV9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4IncKDkR1c3RBc3NldFByaWNlEhAKCGFzc2V0X2lkGAEgASgNEhMKC3ByaWNlX3RpY2tzGAIgASgDEhMKC3ByaWNlX3NjYWxlGAMgASgNEikKBWFzX29mGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJLCgpEdXN0U291cmNlEhAKCGFzc2V0X2lkGAEgASgNEisKCmFtb3VudF9lMTgYAiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4It0DCg5EdXN0Q29udmVyc2lvbhIXCg1jb252ZXJzaW9uX2lkGAEgASgJQgASEgoIcXVvdGVfaWQYAiABKAlCABIvCgVzdGF0ZRgDIAEoDjIgLnRyYW5zZmVyLnYxLkR1c3RDb252ZXJzaW9uU3RhdGUSLAoMcmVmdXNhbF9jb2RlGAQgASgOMhYudHJhbnNmZXIudjEuRXJyb3JDb2RlEhcKD3RhcmdldF9hc3NldF9pZBgFIAEoDRIoCgdzb3VyY2VzGAYgAygLMhcudHJhbnNmZXIudjEuRHVzdFNvdXJjZRIrCgpwYXlvdXRfZTE4GAcgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIyChFxdW90ZWRfcGF5b3V0X2UxOBgIIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSKAoHZmVlX2UxOBgJIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSDwoHZmVlX2JwcxgKIAEoDRIuCgpjcmVhdGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxjb21wbGV0ZWRfYXQYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIksKF0xpc3REdXN0QmFsYW5jZXNSZXF1ZXN0EhcKDXN1YmFjY291bnRfaWQYASABKAZCABIXCg90YXJnZXRfYXNzZXRfaWQYAiABKA0i+AEKGExpc3REdXN0QmFsYW5jZXNSZXNwb25zZRIXCg90YXJnZXRfYXNzZXRfaWQYASABKA0SDwoHdGFyZ2V0cxgCIAMoDRIPCgdmZWVfYnBzGAMgASgNEioKCGJhbGFuY2VzGAQgAygLMhgudHJhbnNmZXIudjEuRHVzdEJhbGFuY2USLgoNZ3Jvc3NfdXNkX2UxOBgFIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSKwoKcGF5b3V0X2UxOBgGIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSGAoQdGFyZ2V0X2F2YWlsYWJsZRgHIAEoCCJsChpRdW90ZUR1c3RDb252ZXJzaW9uUmVxdWVzdBIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASGQoPdGFyZ2V0X2Fzc2V0X2lkGAIgASgNQgASGgoQc291cmNlX2Fzc2V0X2lkcxgDIAMoDUIAIsECChtRdW90ZUR1c3RDb252ZXJzaW9uUmVzcG9uc2USEgoIcXVvdGVfaWQYASABKAlCABIuCgpleHBpcmVzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIXCg90YXJnZXRfYXNzZXRfaWQYAyABKA0SDwoHZmVlX2JwcxgEIAEoDRIuCg1ncm9zc191c2RfZTE4GAUgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIrCgpwYXlvdXRfZTE4GAYgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIqCghiYWxhbmNlcxgHIAMoCzIYLnRyYW5zZmVyLnYxLkR1c3RCYWxhbmNlEisKBnByaWNlcxgIIAMoCzIbLnRyYW5zZmVyLnYxLkR1c3RBc3NldFByaWNlImUKG0NyZWF0ZUR1c3RDb252ZXJzaW9uUmVxdWVzdBIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASGQoPaWRlbXBvdGVuY3lfa2V5GAIgASgJQgASEgoIcXVvdGVfaWQYAyABKAlCACJPChxDcmVhdGVEdXN0Q29udmVyc2lvblJlc3BvbnNlEi8KCmNvbnZlcnNpb24YASABKAsyGy50cmFuc2Zlci52MS5EdXN0Q29udmVyc2lvbiJqChVEdXN0Tm90RWxpZ2libGVEZXRhaWwSMgoHc291cmNlcxgBIAMoCzIhLnRyYW5zZmVyLnYxLkR1c3RJbmVsaWdpYmxlU291cmNlEh0KFXBheW91dF9yb3VuZHNfdG9femVybxgCIAEoCCJgChREdXN0SW5lbGlnaWJsZVNvdXJjZRIQCghhc3NldF9pZBgBIAEoDRI2CgtlbGlnaWJpbGl0eRgCIAEoDjIhLnRyYW5zZmVyLnYxLkR1c3RBc3NldEVsaWdpYmlsaXR5IkwKGEdldER1c3RDb252ZXJzaW9uUmVxdWVzdBIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASFwoNY29udmVyc2lvbl9pZBgCIAEoCUIAIkwKGUdldER1c3RDb252ZXJzaW9uUmVzcG9uc2USLwoKY29udmVyc2lvbhgBIAEoCzIbLnRyYW5zZmVyLnYxLkR1c3RDb252ZXJzaW9uIlwKGkxpc3REdXN0Q29udmVyc2lvbnNSZXF1ZXN0EhcKDXN1YmFjY291bnRfaWQYASABKAZCABIPCgVsaW1pdBgCIAEoDUIAEhQKCnBhZ2VfdG9rZW4YAyABKAlCACJoChtMaXN0RHVzdENvbnZlcnNpb25zUmVzcG9uc2USMAoLY29udmVyc2lvbnMYASADKAsyGy50cmFuc2Zlci52MS5EdXN0Q29udmVyc2lvbhIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkqggMKFER1c3RBc3NldEVsaWdpYmlsaXR5EiYKIkRVU1RfQVNTRVRfRUxJR0lCSUxJVFlfVU5TUEVDSUZJRUQQABIjCh9EVVNUX0FTU0VUX0VMSUdJQklMSVRZX0VMSUdJQkxFEAESJwojRFVTVF9BU1NFVF9FTElHSUJJTElUWV9UQVJHRVRfQVNTRVQQAhIjCh9EVVNUX0FTU0VUX0VMSUdJQklMSVRZX1RSQURBQkxFEAMSLAooRFVTVF9BU1NFVF9FTElHSUJJTElUWV9BQk9WRV9WQUxVRV9MSU1JVBAEEiMKH0RVU1RfQVNTRVRfRUxJR0lCSUxJVFlfTk9fUFJJQ0UQBRIsCihEVVNUX0FTU0VUX0VMSUdJQklMSVRZX1VOU1VQUE9SVEVEX0FTU0VUEAYSJwojRFVTVF9BU1NFVF9FTElHSUJJTElUWV9TT1VSQ0VfTElNSVQQBxIlCiFEVVNUX0FTU0VUX0VMSUdJQklMSVRZX05PX0JBTEFOQ0UQCCqqAQoTRHVzdENvbnZlcnNpb25TdGF0ZRIlCiFEVVNUX0NPTlZFUlNJT05fU1RBVEVfVU5TUEVDSUZJRUQQABIkCiBEVVNUX0NPTlZFUlNJT05fU1RBVEVfUFJPQ0VTU0lORxABEiMKH0RVU1RfQ09OVkVSU0lPTl9TVEFURV9DT01QTEVURUQQAhIhCh1EVVNUX0NPTlZFUlNJT05fU1RBVEVfUkVGVVNFRBADMqkEChVEdXN0Q29udmVyc2lvblNlcnZpY2USYQoQTGlzdER1c3RCYWxhbmNlcxIkLnRyYW5zZmVyLnYxLkxpc3REdXN0QmFsYW5jZXNSZXF1ZXN0GiUudHJhbnNmZXIudjEuTGlzdER1c3RCYWxhbmNlc1Jlc3BvbnNlIgASagoTUXVvdGVEdXN0Q29udmVyc2lvbhInLnRyYW5zZmVyLnYxLlF1b3RlRHVzdENvbnZlcnNpb25SZXF1ZXN0GigudHJhbnNmZXIudjEuUXVvdGVEdXN0Q29udmVyc2lvblJlc3BvbnNlIgASbQoUQ3JlYXRlRHVzdENvbnZlcnNpb24SKC50cmFuc2Zlci52MS5DcmVhdGVEdXN0Q29udmVyc2lvblJlcXVlc3QaKS50cmFuc2Zlci52MS5DcmVhdGVEdXN0Q29udmVyc2lvblJlc3BvbnNlIgASZAoRR2V0RHVzdENvbnZlcnNpb24SJS50cmFuc2Zlci52MS5HZXREdXN0Q29udmVyc2lvblJlcXVlc3QaJi50cmFuc2Zlci52MS5HZXREdXN0Q29udmVyc2lvblJlc3BvbnNlIgASagoTTGlzdER1c3RDb252ZXJzaW9ucxInLnRyYW5zZmVyLnYxLkxpc3REdXN0Q29udmVyc2lvbnNSZXF1ZXN0GigudHJhbnNmZXIudjEuTGlzdER1c3RDb252ZXJzaW9uc1Jlc3BvbnNlIgAaAEJEWkJnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL3RyYW5zZmVyL3YxO3RyYW5zZmVydjFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_polyester_api_options, file_polyester_type_v1_u128, file_transfer_v1_internal_transfer]);
 
 /**
  * DustBalance is one Trading balance judged for dust conversion.
@@ -48,8 +48,8 @@ export type DustBalance = Message<"transfer.v1.DustBalance"> & {
   eligibility: DustAssetEligibility;
 
   /**
-   * The balance's USD value in 18-decimal fixed point, rounded down. Unset when
-   * the asset has no current price.
+   * The balance's USD value in 18-decimal fixed point, rounded down. Set for
+   * every asset with a current USD index price, including the target.
    *
    * @generated from field: polyester.type.v1.U128 usd_value_e18 = 4;
    */
@@ -353,6 +353,19 @@ export type QuoteDustConversionRequest = Message<"transfer.v1.QuoteDustConversio
    * @generated from field: uint32 target_asset_id = 2;
    */
   targetAssetId: number;
+
+  /**
+   * Optional asset ids of the balances to convert: at most 20 distinct
+   * positive ids. Empty means every eligible balance, the highest-valued 20
+   * first. Each selected balance is judged by the same rules as without a
+   * selection, except the 20-balance limit, which applies to the selection
+   * itself: a balance listed DUST_ASSET_ELIGIBILITY_SOURCE_LIMIT can be
+   * selected. Each selected balance must be eligible; otherwise the quote is
+   * refused with DUST_NOT_ELIGIBLE, naming every selected id that is not.
+   *
+   * @generated from field: repeated uint32 source_asset_ids = 3;
+   */
+  sourceAssetIds: number[];
 };
 
 /**
@@ -415,7 +428,8 @@ export type QuoteDustConversionResponse = Message<"transfer.v1.QuoteDustConversi
 
   /**
    * Every nonzero available Trading balance, sources and others, in asset id
-   * order.
+   * order. With source_asset_ids, only the selected balances: every one a
+   * source.
    *
    * @generated from field: repeated transfer.v1.DustBalance balances = 7;
    */
@@ -495,6 +509,71 @@ export const CreateDustConversionResponseSchema: GenMessage<CreateDustConversion
   messageDesc(file_transfer_v1_dust_conversion, 9);
 
 /**
+ * DustNotEligibleDetail explains a DUST_NOT_ELIGIBLE refusal of
+ * CreateDustConversion or QuoteDustConversion. ConnectRPC errors carry it
+ * beside ErrorDetail. REST continues to return the DUST_NOT_ELIGIBLE code in
+ * its problem response, unchanged.
+ *
+ * @generated from message transfer.v1.DustNotEligibleDetail
+ */
+export type DustNotEligibleDetail = Message<"transfer.v1.DustNotEligibleDetail"> & {
+  /**
+   * The quoted balances that no longer convert as dust or, for
+   * QuoteDustConversion, the selected ones that do not, in ascending asset id
+   * order. Empty when payout_rounds_to_zero is true.
+   *
+   * @generated from field: repeated transfer.v1.DustIneligibleSource sources = 1;
+   */
+  sources: DustIneligibleSource[];
+
+  /**
+   * True when every quoted balance still converts as dust but their payout,
+   * less the fee, rounds down to zero in the target asset's quantity
+   * precision. Always false for QuoteDustConversion.
+   *
+   * @generated from field: bool payout_rounds_to_zero = 2;
+   */
+  payoutRoundsToZero: boolean;
+};
+
+/**
+ * Describes the message transfer.v1.DustNotEligibleDetail.
+ * Use `create(DustNotEligibleDetailSchema)` to create a new message.
+ */
+export const DustNotEligibleDetailSchema: GenMessage<DustNotEligibleDetail> = /*@__PURE__*/
+  messageDesc(file_transfer_v1_dust_conversion, 10);
+
+/**
+ * DustIneligibleSource is one quoted or selected balance that does not
+ * convert as dust.
+ *
+ * @generated from message transfer.v1.DustIneligibleSource
+ */
+export type DustIneligibleSource = Message<"transfer.v1.DustIneligibleSource"> & {
+  /**
+   * Canonical public unified asset id.
+   *
+   * @generated from field: uint32 asset_id = 1;
+   */
+  assetId: number;
+
+  /**
+   * Why the balance does not convert, judged at current index prices: never
+   * DUST_ASSET_ELIGIBILITY_ELIGIBLE or DUST_ASSET_ELIGIBILITY_SOURCE_LIMIT.
+   *
+   * @generated from field: transfer.v1.DustAssetEligibility eligibility = 2;
+   */
+  eligibility: DustAssetEligibility;
+};
+
+/**
+ * Describes the message transfer.v1.DustIneligibleSource.
+ * Use `create(DustIneligibleSourceSchema)` to create a new message.
+ */
+export const DustIneligibleSourceSchema: GenMessage<DustIneligibleSource> = /*@__PURE__*/
+  messageDesc(file_transfer_v1_dust_conversion, 11);
+
+/**
  * GetDustConversionRequest reads one of the account's conversions.
  *
  * @generated from message transfer.v1.GetDustConversionRequest
@@ -521,7 +600,7 @@ export type GetDustConversionRequest = Message<"transfer.v1.GetDustConversionReq
  * Use `create(GetDustConversionRequestSchema)` to create a new message.
  */
 export const GetDustConversionRequestSchema: GenMessage<GetDustConversionRequest> = /*@__PURE__*/
-  messageDesc(file_transfer_v1_dust_conversion, 10);
+  messageDesc(file_transfer_v1_dust_conversion, 12);
 
 /**
  * GetDustConversionResponse returns one conversion.
@@ -542,7 +621,7 @@ export type GetDustConversionResponse = Message<"transfer.v1.GetDustConversionRe
  * Use `create(GetDustConversionResponseSchema)` to create a new message.
  */
 export const GetDustConversionResponseSchema: GenMessage<GetDustConversionResponse> = /*@__PURE__*/
-  messageDesc(file_transfer_v1_dust_conversion, 11);
+  messageDesc(file_transfer_v1_dust_conversion, 13);
 
 /**
  * ListDustConversionsRequest lists the account's conversions, newest first.
@@ -580,7 +659,7 @@ export type ListDustConversionsRequest = Message<"transfer.v1.ListDustConversion
  * Use `create(ListDustConversionsRequestSchema)` to create a new message.
  */
 export const ListDustConversionsRequestSchema: GenMessage<ListDustConversionsRequest> = /*@__PURE__*/
-  messageDesc(file_transfer_v1_dust_conversion, 12);
+  messageDesc(file_transfer_v1_dust_conversion, 14);
 
 /**
  * ListDustConversionsResponse returns one page of conversions, newest first.
@@ -608,7 +687,7 @@ export type ListDustConversionsResponse = Message<"transfer.v1.ListDustConversio
  * Use `create(ListDustConversionsResponseSchema)` to create a new message.
  */
 export const ListDustConversionsResponseSchema: GenMessage<ListDustConversionsResponse> = /*@__PURE__*/
-  messageDesc(file_transfer_v1_dust_conversion, 13);
+  messageDesc(file_transfer_v1_dust_conversion, 15);
 
 /**
  * DustAssetEligibility says whether one Trading balance converts as dust, or
@@ -639,8 +718,9 @@ export enum DustAssetEligibility {
   TARGET_ASSET = 2,
 
   /**
-   * An open market accepts an order for the balance at the current index price:
-   * sell it, or for an asset only quoted, spend it, instead.
+   * The step-rounded balance meets an open market's minimum quantity and
+   * notional for a Market Sell at its default slippage. This estimate uses
+   * current index prices. The live order price may give a different minimum.
    *
    * @generated from enum value: DUST_ASSET_ELIGIBILITY_TRADABLE = 3;
    */
@@ -654,8 +734,7 @@ export enum DustAssetEligibility {
   ABOVE_VALUE_LIMIT = 4,
 
   /**
-   * The asset, or the quote asset of a market it trades on, has no current
-   * index price. A balance without a price is never valued at zero.
+   * The source asset has no current USD index price. Its USD value is unset.
    *
    * @generated from enum value: DUST_ASSET_ELIGIBILITY_NO_PRICE = 5;
    */
@@ -670,11 +749,20 @@ export enum DustAssetEligibility {
 
   /**
    * One conversion takes at most 20 balances, the highest-valued first; this
-   * one waits for the next conversion.
+   * one waits for the next conversion. It is not a property of the balance:
+   * a quote's source_asset_ids can select it.
    *
    * @generated from enum value: DUST_ASSET_ELIGIBILITY_SOURCE_LIMIT = 7;
    */
   SOURCE_LIMIT = 7,
+
+  /**
+   * The account has no available Trading balance of the asset. Only a refusal
+   * of a quote's source_asset_ids names it; balance lists never hold it.
+   *
+   * @generated from enum value: DUST_ASSET_ELIGIBILITY_NO_BALANCE = 8;
+   */
+  NO_BALANCE = 8,
 }
 
 /**
@@ -766,14 +854,17 @@ export const DustConversionService: GenService<{
     output: typeof ListDustBalancesResponseSchema;
   },
   /**
-   * Price the account's dust into a target. The quote is valid for 30 seconds
-   * and reserves nothing.
+   * Price the account's dust into a target: every eligible balance, or only
+   * those source_asset_ids selects. The quote is valid for 30 seconds and
+   * reserves nothing.
    *
    * Errors:
-   * - INVALID_ARGUMENT: INVALID_REQUEST (target_asset_id is not a target) or
+   * - INVALID_ARGUMENT: INVALID_REQUEST (target_asset_id is not a target, or
+   *   source_asset_ids holds 0, a repeated id or more than 20 ids) or
    *   INVALID_SUBACCOUNT_ID.
-   * - FAILED_PRECONDITION: DUST_TARGET_UNAVAILABLE (the target cannot be paid
-   *   now or has no current price) or SOURCE_ACCOUNT_INACTIVE.
+   * - FAILED_PRECONDITION: DUST_NOT_ELIGIBLE (a selected balance is not
+   *   eligible), DUST_TARGET_UNAVAILABLE (the target cannot be paid now or has
+   *   no current price) or SOURCE_ACCOUNT_INACTIVE.
    * - NOT_FOUND: SUBACCOUNT_NOT_FOUND.
    * - PERMISSION_DENIED: PERMISSION_DENIED or POLICY_DENIED.
    * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry later.
@@ -793,7 +884,8 @@ export const DustConversionService: GenService<{
    * Errors:
    * - FAILED_PRECONDITION: DUST_QUOTE_EXPIRED, DUST_PRICE_MOVED (the payout fell
    *   more than 1% below the quote), DUST_NOT_ELIGIBLE (a quoted balance is no
-   *   longer dust), DUST_TARGET_UNAVAILABLE, DUST_BALANCE_CHANGED (a source
+   *   longer dust, or the payout rounds to zero; over ConnectRPC a
+   *   DustNotEligibleDetail says which balances and why), DUST_TARGET_UNAVAILABLE, DUST_BALANCE_CHANGED (a source
    *   balance moved since the quote) or DUST_CONVERSION_FAILED.
    * - RESOURCE_EXHAUSTED: DUST_WINDOW_ACTIVE (the account converted within the
    *   last 6 hours or a conversion is still processing), DUST_DAILY_LIMIT or

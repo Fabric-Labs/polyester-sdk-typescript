@@ -425,6 +425,20 @@ const idChange = (kind: StandardPublicIdKind, c: Proto.ActivityIdChange | undefi
     };
 const listChange = (c: Proto.ActivityListChange | undefined) =>
     c && { added: c.added, removed: c.removed };
+const chainConfirmation = (c: Proto.ActivityChainConfirmation | undefined) =>
+    c && {
+        /** Hash of the transaction: `0x` and 64 lowercase hex digits. */
+        transactionHash: c.transactionHash,
+        /** Time of the block that holds the transaction, in epoch ms. */
+        blockTime: tsObjToMs(c.blockTime),
+    };
+const autoWithdrawDestination = (d: Proto.ActivityAutoWithdrawDestination) => ({
+    assetId: d.assetId,
+    /** Polyester chain id of the destination network, as a decimal string. */
+    destinationChainId: d.destinationChainId.toString(),
+    /** Canonical destination address on `destinationChainId`. */
+    destinationAddress: d.destinationAddress,
+});
 
 function formatActivityActor(actor: Proto.ActivityActor = create(Proto.ActivityActorSchema)) {
     return {
@@ -638,6 +652,58 @@ function formatActivityDetails(details: Proto.ActivityDetails | undefined) {
                     d.challengePurpose,
                 ),
                 recoveryCodesRotated: d.recoveryCodesRotated,
+            };
+        }
+        case "guardSigner": {
+            const d = kind.value;
+            return {
+                type: "guard_signer" as const,
+                /** Address of the signer the event is about, lowercase. */
+                signerAddress: d.signerAddress,
+                /** Address of the signer a rotation replaces, lowercase; empty outside rotation events. */
+                previousSignerAddress: d.previousSignerAddress,
+                /** Transaction that confirmed activation or rotation. */
+                chain: chainConfirmation(d.chain),
+            };
+        }
+        case "whitelist": {
+            const d = kind.value;
+            return {
+                type: "whitelist" as const,
+                /** Added or removed address as stored (canonical for external, lowercase for internal); empty on a requirement change. */
+                address: d.address,
+                /** Polyester chain id of the destination network as a decimal string; `"0"` outside external withdraw whitelist addresses. */
+                destinationChainId: d.destinationChainId.toString(),
+                /** Whether movements are restricted to the whitelist: before and after; set on a requirement change only. */
+                required: boolChange(d.required),
+                /** Transaction that confirmed the change. */
+                chain: chainConfirmation(d.chain),
+            };
+        }
+        case "autoWithdrawRule": {
+            const d = kind.value;
+            return {
+                type: "auto_withdraw_rule" as const,
+                /** Rule version before and after; undefined when the rule paused itself. */
+                version: change(d.version, Number),
+                /** Whether the rule is enabled before and after; undefined when the rule paused itself. */
+                enabled: boolChange(d.enabled),
+                destinationsAdded: d.destinationsAdded.map(autoWithdrawDestination),
+                destinationsRemoved: d.destinationsRemoved.map(autoWithdrawDestination),
+                scheduleChanged: d.scheduleChanged,
+                limitsChanged: d.limitsChanged,
+                /** Asset whose payout paused the rule; 0 when no payout did. */
+                pauseAssetId: d.pauseAssetId,
+                /** Why the rule paused itself; empty otherwise. */
+                pauseReason: d.pauseReason,
+            };
+        }
+        case "bridgeDeposits": {
+            const d = kind.value;
+            return {
+                type: "bridge_deposits" as const,
+                /** Transaction that confirmed pausing or resuming bridge deposit crediting. */
+                chain: chainConfirmation(d.chain),
             };
         }
         default:

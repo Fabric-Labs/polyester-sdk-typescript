@@ -385,4 +385,127 @@ describe("NotificationsService", () => {
             });
         },
     );
+
+    it("formats auto-withdraw notices, filters by auto_withdraw, and decodes new Telegram approval actions", async () => {
+        const { transport, service } = serviceWith({
+            notifications: [
+                rawNotification({
+                    type: Proto.NotificationType.AUTO_WITHDRAW_PAYOUT_SENT,
+                    category: Proto.NotificationCategory.AUTO_WITHDRAW,
+                    detail: {
+                        case: "autoWithdraw",
+                        value: {
+                            accountId: 42n,
+                            subaccountId: 7n,
+                            broker: "acme",
+                            ruleId: 12n,
+                            ruleVersion: 3,
+                            runId: 88n,
+                            assetId: 2,
+                            amountE18: { hi: 0n, lo: 1_500_000_000_000_000_000n },
+                            destinationChainId: 8453n,
+                            destinationAddress: "0xAbCd000000000000000000000000000000000001",
+                            txHash: "0xtxhash",
+                            fundsLocation:
+                                Proto.AutoWithdrawFundsLocation
+                                    .FUNDS_SETTLED_OUTSIDE_POLYESTER_CHAIN,
+                            reason: "",
+                            occurredAt: ts(1_700_000_200),
+                        },
+                    },
+                }),
+                rawNotification({
+                    notificationId: 502n,
+                    type: Proto.NotificationType.AUTO_WITHDRAW_RULE_PAUSED,
+                    category: Proto.NotificationCategory.AUTO_WITHDRAW,
+                    detail: {
+                        case: "autoWithdraw",
+                        value: {
+                            accountId: 42n,
+                            subaccountId: 0n,
+                            broker: "",
+                            ruleId: 12n,
+                            ruleVersion: 3,
+                            runId: 0n,
+                            assetId: 2,
+                            destinationChainId: 1n,
+                            destinationAddress: "0xAbCd000000000000000000000000000000000001",
+                            txHash: "",
+                            fundsLocation: Proto.AutoWithdrawFundsLocation.FUNDS_ON_ACCOUNT,
+                            reason: "destination_removed",
+                            occurredAt: ts(1_700_000_300),
+                        },
+                    },
+                }),
+            ],
+            nextPageToken: "",
+        });
+
+        const page = await service.list({ categories: ["auto_withdraw"] });
+        expect(transport.lastCall()?.message).toEqual({
+            categories: [Proto.NotificationCategory.AUTO_WITHDRAW],
+        });
+        expect(page.notifications[0]).toMatchObject({
+            type: "auto_withdraw_payout_sent",
+            category: "auto_withdraw",
+            detail: {
+                type: "auto_withdraw",
+                accountId: formatPublicId("account", 42n),
+                subaccountId: formatPublicId("account", 7n),
+                broker: "acme",
+                ruleId: formatPublicId("autoWithdrawRule", 12n),
+                ruleVersion: 3,
+                runId: formatPublicId("autoWithdrawRun", 88n),
+                assetId: 2,
+                amount: "1.5",
+                destinationChainId: "8453",
+                destinationAddress: "0xAbCd000000000000000000000000000000000001",
+                txHash: "0xtxhash",
+                fundsLocation: "funds_settled_outside_polyester_chain",
+                reason: "",
+                occurredAt: 1_700_000_200_000,
+            },
+        });
+        expect(page.notifications[1]).toMatchObject({
+            type: "auto_withdraw_rule_paused",
+            detail: {
+                type: "auto_withdraw",
+                subaccountId: null,
+                runId: null,
+                amount: null,
+                fundsLocation: "funds_on_account",
+                reason: "destination_removed",
+            },
+        });
+
+        for (const [wireAction, expected] of [
+            [Proto.TelegramApprovalAction.STOP_BOT, "stop_bot"],
+            [Proto.TelegramApprovalAction.RESUME_BOT, "resume_bot"],
+            [Proto.TelegramApprovalAction.RETURN_BOT_FUNDS, "return_bot_funds"],
+            [Proto.TelegramApprovalAction.CLAIM_DAILY_REWARD, "claim_daily_reward"],
+        ] as const) {
+            const single = serviceWith({
+                notification: rawNotification({
+                    type: Proto.NotificationType.TELEGRAM_APPROVAL,
+                    category: Proto.NotificationCategory.SECURITY,
+                    detail: {
+                        case: "telegramApproval",
+                        value: {
+                            approvalId: 11n,
+                            action: wireAction,
+                            accountId: 12n,
+                            summary: expected,
+                            parameters: [],
+                            approvedAt: ts(1_700_000_050),
+                        },
+                    },
+                }),
+            });
+            await expect(
+                single.service.get({ notificationId: formatPublicId("notification", 501n) }),
+            ).resolves.toMatchObject({
+                detail: { type: "telegram_approval", action: expected },
+            });
+        }
+    });
 });

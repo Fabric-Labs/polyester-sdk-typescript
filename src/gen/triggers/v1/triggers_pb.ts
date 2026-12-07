@@ -1333,8 +1333,8 @@ export type ListTriggersRequest = Message<"triggers.v1.ListTriggersRequest"> & {
   clientTriggerId?: string | undefined;
 
   /**
-   * Maximum number of triggers to return. Defaults to 100 when omitted;
-   * maximum is 1000.
+   * Max number of triggers to return (1-1000, default 100). 0 or omitted means
+   * the default.
    *
    * @generated from field: uint32 limit = 10;
    */
@@ -1408,8 +1408,8 @@ export type ListTriggerEventsRequest = Message<"triggers.v1.ListTriggerEventsReq
   subaccountId?: bigint | undefined;
 
   /**
-   * Maximum number of events to return. Defaults to 100 when omitted; maximum
-   * is 1000.
+   * Max number of events to return (1-1000, default 100). 0 or omitted means
+   * the default.
    *
    * @generated from field: uint32 limit = 3;
    */
@@ -4439,8 +4439,8 @@ export const TriggersService: GenService<{
    * STATUS_ARMED, and a trailing stop STATUS_ARMED, or STATUS_CREATED while
    * its activation price has not activated it. An attached leg resumes
    * STATUS_RUNNING once its parent order has a settled fill, else
-   * STATUS_CREATED; an OCO leg resumes STATUS_RUNNING. A TWAP or ladder cannot be paused or
-   * resumed.
+   * STATUS_CREATED; an OCO leg resumes STATUS_RUNNING. A running ladder,
+   * TWAP or POV supports only cancel and answers TRIGGER_NOT_MODIFIABLE.
    *
    * @generated from rpc triggers.v1.TriggersService.ResumeTrigger
    */

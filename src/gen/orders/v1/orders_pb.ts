@@ -941,8 +941,9 @@ export const ErrorDetailSchema: GenMessage<ErrorDetail> = /*@__PURE__*/
 /**
  * RiskMarketIoc configures an attached risk leg that submits a market child
  * with implicit immediate-or-cancel behavior. It takes no max-slippage cap:
- * the child always uses the pair's default market slippage for its side, or
- * 200 basis points if no positive default is configured. A cap cannot be
+ * the child always uses the pair's default market slippage for its side
+ * (default_market_slippage_bps_buy or default_market_slippage_bps_sell in
+ * GetSpotConfig). A cap cannot be
  * added later either: ModifyTrigger with max_slippage on a take-profit or
  * stop-loss leg that uses it is rejected with
  * ERROR_CODE_TRIGGER_NOT_MODIFIABLE and leaves the leg unchanged, while its
@@ -1141,8 +1142,9 @@ export type TrailingStopPolicy = Message<"orders.v1.TrailingStopPolicy"> & {
    * Optional slippage override for the trailing-stop child. When set, the
    * child uses an IOC limit bounded by this delta from the trigger price and,
    * for a buy, by limit_price_ticks. When omitted, a market child uses the
-   * pair's default market slippage for its side, or 200 basis points if no
-   * positive default is configured. A buy child remains bounded by
+   * pair's default market slippage for its side
+   * (default_market_slippage_bps_buy or default_market_slippage_bps_sell in
+   * GetSpotConfig). A buy child remains bounded by
    * limit_price_ticks. Set at most one of these fields.
    *
    * @generated from oneof orders.v1.TrailingStopPolicy.max_slippage
@@ -3021,6 +3023,22 @@ export const FeeAssetSchema: GenEnum<FeeAsset> = /*@__PURE__*/
  * subaccounts: two subaccounts of one root never trade with each other. The
  * incoming order's mode decides which orders expire or are reduced.
  *
+ * DECREMENT cancels both orders when their quantities are equal. A resting
+ * order that keeps a quantity keeps its place in the queue; an incoming order
+ * that keeps one goes on matching and may rest. A base-quantity order's reduced
+ * quantity is its original quantity less the prevented quantity. Self-trade
+ * prevention does not reduce orig_qty_scaled on a quote-sized IOC order (sized
+ * by max_quote_debit_scaled on a BUY or quote_proceeds_scaled on a SELL). If
+ * canceled with CANCEL_REASON_STP_DECREMENT, it keeps its original quantity
+ * when it had no fill, or reports orig_qty_scaled equal to cum_qty_scaled when
+ * it had fills. A fill-or-kill order that would match a resting order of the
+ * same root account before it is completely filled is rejected instead of
+ * reduced. DECREMENT also applies to attached protective exits and trigger
+ * children. Prevention is not a fill of the parent position; a fully prevented
+ * attached exit re-arms its unexecuted exposure and waits while the surviving
+ * self maker leads the opposite book, then can fire again once it stops
+ * leading.
+ *
  * @generated from enum orders.v1.SelfTradePreventionMode
  */
 export enum SelfTradePreventionMode {
@@ -3054,18 +3072,8 @@ export enum SelfTradePreventionMode {
 
   /**
    * Reduce both orders by the quantity that would have traded, with no
-   * trade. The order left with no quantity is canceled with
-   * CANCEL_REASON_STP_DECREMENT, both when their quantities are equal; a
-   * resting order that keeps a quantity keeps its place in the queue, and an
-   * incoming order that keeps one goes on matching and may rest. A reduced
-   * order's quantity is its original quantity less what self-trade
-   * prevention removed. A fill-or-kill order that would meet such an order
-   * before it is completely filled is rejected instead of reduced. Applies
-   * to attached protective exits and trigger children too. Prevention does
-   * not count as a fill of the parent position. A fully prevented attached
-   * exit re-arms its unexecuted exposure and waits while the surviving self
-   * maker heads the opposite book; it can fire again once that maker stops
-   * leading.
+   * trade. An order left with no quantity is canceled with
+   * CANCEL_REASON_STP_DECREMENT.
    *
    * @generated from enum value: DECREMENT = 4;
    */

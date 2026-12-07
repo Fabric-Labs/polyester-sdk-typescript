@@ -6,6 +6,7 @@ import {
     ClientMessageSchema,
     RequestError_Code,
     ServerMessageSchema,
+    UnavailableReason,
     type Unit,
 } from "../gen/privatews/v1/private_ws_pb.js";
 import { ConfigurationError, PolyesterError, RealtimeError } from "../shared/errors.js";
@@ -50,8 +51,11 @@ export type PrivateOrdersEvent =
     | { type: "stale"; stale: boolean; orderIds?: bigint[] }
     /**
      * The stream reflects every order change acknowledged before it subscribed, including
-     * every order read made before then. Wait for it before relying on the stream. Sent
-     * once per server subscription, so again after each resubscribe or reconnect.
+     * every order read made before then. Any `stale` (`Unavailable`) that applies when `ready`
+     * arrives comes before it on the same subscription, so a `ready` with no `stale: true`
+     * outstanding means every order the view holds shows its current state. Wait for it before
+     * relying on the stream. Sent once per server subscription, so again after each resubscribe
+     * or reconnect.
      */
     | { type: "ready" };
 
@@ -378,21 +382,21 @@ export class PrivateOrderStream {
             const params = (c as Consumer<ConnectPrivateOrdersParams>).params;
             const orders = s.orders && [...s.orders.values()];
             if (orders) this.#deliverTo(s, c, () => params.onEvent({ type: "snapshot", orders }));
-            if (s.ready) this.#deliverTo(s, c, () => params.onEvent({ type: "ready" }));
             const { stale } = s;
             if (stale) {
                 this.#deliverTo(s, c, () =>
                     params.onEvent({ type: "stale", stale: true, ...stale }),
                 );
             }
+            if (s.ready) this.#deliverTo(s, c, () => params.onEvent({ type: "ready" }));
         } else {
             const params = (c as Consumer<ConnectPrivateSwapsParams>).params;
             const swaps = s.swaps && [...s.swaps.values()];
             if (swaps) this.#deliverTo(s, c, () => params.onEvent({ type: "snapshot", swaps }));
-            if (s.ready) this.#deliverTo(s, c, () => params.onEvent({ type: "ready" }));
             if (s.stale) {
                 this.#deliverTo(s, c, () => params.onEvent({ type: "stale", stale: true }));
             }
+            if (s.ready) this.#deliverTo(s, c, () => params.onEvent({ type: "ready" }));
         }
         if (this.#outageError && s.state !== "connected") {
             this.#reportConsumer(s.channel, c, "transport", this.#outageError);
@@ -814,9 +818,12 @@ export class PrivateOrderStream {
                 return;
             case "unavailable": {
                 if (s.kind === "orders") {
-                    // A later Unavailable replaces the earlier one; order IDs narrow it to those orders.
-                    const { orderIds } = frame.value;
-                    const stale = orderIds.length > 0 ? { orderIds } : {};
+                    // A later Unavailable replaces the earlier one; only ORDER_UNAVAILABLE narrows to orderIds.
+                    const { reason, orderIds } = frame.value;
+                    const stale =
+                        reason === UnavailableReason.ORDER_UNAVAILABLE && orderIds.length > 0
+                            ? { orderIds }
+                            : {};
                     s.stale = stale;
                     this.#deliver(s, (p) => p.onEvent({ type: "stale", stale: true, ...stale }));
                     return;

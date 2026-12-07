@@ -28,6 +28,7 @@ import {
 } from "./dust-conversion/dust-conversion.schemas.js";
 import {
     BacktestIdInputSchema,
+    BotFundingChangeIdInputSchema,
     BotFundsReturnIdInputSchema,
     BotIdInputSchema,
     DeployProposalInputSchema,
@@ -197,6 +198,10 @@ describe("kind-prefixed public ID contracts across services", () => {
             [
                 "BotFundsReturnIdInputSchema wrong kind",
                 () => parse(BotFundsReturnIdInputSchema, { returnId: formatPublicId("bot", 2n) }),
+            ],
+            [
+                "BotFundingChangeIdInputSchema wrong kind",
+                () => parse(BotFundingChangeIdInputSchema, { changeId: formatPublicId("bot", 2n) }),
             ],
             [
                 "ListAssistantMessagesInputSchema wrong kind",

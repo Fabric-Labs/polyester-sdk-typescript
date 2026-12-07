@@ -260,7 +260,14 @@ describe("StrategiesService", () => {
             }),
         ).resolves.toEqual({
             revisions: [
-                { revision: "2", versionId: "v2", valid: false, savedAt: null, savedBy: "api_key" },
+                {
+                    revision: "2",
+                    versionId: "v2",
+                    valid: false,
+                    savedAt: null,
+                    savedBy: "api_key",
+                    scenarios: null,
+                },
             ],
             nextPageToken: "",
         });
@@ -596,6 +603,7 @@ describe("StrategiesService", () => {
                             subaccountId: 6n,
                             subaccountLabel: "Savings",
                             initialFunding: [{ asset: "USDT", amount: "200" }],
+                            added: [],
                         },
                         uptimeRatio: "0.9875",
                     }),
@@ -639,6 +647,7 @@ describe("StrategiesService", () => {
                         subaccountId: formatPublicId("account", 6n),
                         subaccountLabel: "Savings",
                         initialFunding: [{ asset: "USDT", amount: "200" }],
+                        added: [],
                     },
                     uptimeRatio: "0.9875",
                     runningSince: null,
@@ -2131,5 +2140,368 @@ describe("StrategiesService", () => {
             "getBot",
             "getBot",
         ]);
+    });
+
+    it("adds bot funds, validates idempotency rules, and reads bot funding changes", async () => {
+        const changeProto = create(Proto.BotFundingChangeSchema, {
+            changeId: 91n,
+            botId: 12n,
+            status: Proto.BotFundingChange_Status.FUNDING_CHANGE_COMPLETED,
+            refusal: Proto.BotFundingChange_Refusal.REFUSAL_UNSPECIFIED,
+            delivery: Proto.BotFundingChange_Delivery.DELIVERED,
+            funding: [{ asset: "USDT", amount: "250" }],
+            requestedAt: ts(1_700_000_000),
+            completedAt: ts(1_700_000_005),
+            totalBudgetBefore: { asset: "USDT", amount: "200" },
+            totalBudgetRequested: { asset: "USDT", amount: "450" },
+        });
+        const { transport, service } = serviceWith({
+            addBotFunds: create(Proto.AddBotFundsResponseSchema, {
+                change: changeProto,
+                requiredFunding: { asset: "USDT", amount: "252.5" },
+            }),
+            getBotFundingChange: create(Proto.GetBotFundingChangeResponseSchema, {
+                change: changeProto,
+            }),
+            listBotFundingChanges: create(Proto.ListBotFundingChangesResponseSchema, {
+                changes: [
+                    changeProto,
+                    create(Proto.BotFundingChangeSchema, {
+                        changeId: 92n,
+                        botId: 12n,
+                        status: Proto.BotFundingChange_Status.FUNDING_CHANGE_REFUSED,
+                        refusal: Proto.BotFundingChange_Refusal.SOURCE_INSUFFICIENT_FUNDS,
+                        delivery: Proto.BotFundingChange_Delivery.DELIVERY_UNSPECIFIED,
+                        funding: [{ asset: "USDT", amount: "500" }],
+                    }),
+                ],
+                nextPageToken: "next-ch",
+            }),
+        });
+
+        // validateOnly allows omitting idempotencyKey
+        const dryRun = await service.addBotFunds({
+            botId: formatPublicId("bot", 12n),
+            funding: [{ asset: "USDT", amount: "250" }],
+            totalBudget: { asset: "USDT", amount: "450" },
+            validateOnly: true,
+        });
+        expect(transport.lastCall()?.method.localName).toBe("addBotFunds");
+        expect(transport.lastCall()?.message).toEqual({
+            botId: 12n,
+            funding: [{ asset: "USDT", amount: "250" }],
+            totalBudget: { asset: "USDT", amount: "450" },
+            idempotencyKey: "",
+            validateOnly: true,
+        });
+        expect(dryRun).toEqual({
+            change: {
+                changeId: formatPublicId("fundingChange", 91n),
+                botId: formatPublicId("bot", 12n),
+                status: "completed",
+                funding: [{ asset: "USDT", amount: "250" }],
+                refusal: "unspecified",
+                requestedAt: 1_700_000_000_000,
+                completedAt: 1_700_000_005_000,
+                delivery: "delivered",
+                totalBudgetBefore: { asset: "USDT", amount: "200" },
+                totalBudgetRequested: { asset: "USDT", amount: "450" },
+            },
+            requiredFunding: { asset: "USDT", amount: "252.5" },
+        });
+
+        // Non-dry-run requires idempotencyKey and distinct non-empty assets
+        await expect(
+            service.addBotFunds({
+                botId: formatPublicId("bot", 12n),
+                funding: [{ asset: "USDT", amount: "100" }],
+            }),
+        ).rejects.toBeInstanceOf(ValidationError);
+        await expect(
+            service.addBotFunds({
+                botId: formatPublicId("bot", 12n),
+                funding: [
+                    { asset: "USDT", amount: "100" },
+                    { asset: "usdt", amount: "50" },
+                ],
+                idempotencyKey: "k-1",
+            }),
+        ).rejects.toBeInstanceOf(ValidationError);
+
+        await expect(
+            service.getBotFundingChange({
+                changeId: formatPublicId("fundingChange", 91n),
+            }),
+        ).resolves.toMatchObject({ changeId: formatPublicId("fundingChange", 91n) });
+        expect(transport.lastCall()?.message).toEqual({ changeId: 91n });
+
+        await expect(
+            service.getLatestBotFundingChange({
+                botId: formatPublicId("bot", 12n),
+            }),
+        ).resolves.toMatchObject({ botId: formatPublicId("bot", 12n) });
+        expect(transport.lastCall()?.message).toEqual({ botId: 12n });
+
+        const list = await service.listBotFundingChanges({
+            botId: formatPublicId("bot", 12n),
+            limit: 10,
+            pageToken: " p ",
+        });
+        expect(transport.lastCall()?.message).toEqual({
+            botId: 12n,
+            limit: 10,
+            pageToken: "p",
+        });
+        expect(list.nextPageToken).toBe("next-ch");
+        expect(list.changes[1]).toMatchObject({
+            changeId: formatPublicId("fundingChange", 92n),
+            status: "refused",
+            refusal: "source_insufficient_funds",
+            delivery: "unspecified",
+            totalBudgetBefore: null,
+            totalBudgetRequested: null,
+        });
+    });
+
+    it("formats strategy templates with versionId, scenario tallies, and strategy explanation films across auth and public transports", async () => {
+        const readyFilm = create(Proto.StrategyFilmSchema, {
+            status: Proto.StrategyFilm_Status.READY,
+            versionId: "v9",
+            filmId: "film-1",
+            format: 1,
+            defaultSettingsFilm: true,
+            effectiveSettings: [
+                {
+                    name: "budget",
+                    value: "1000",
+                    description: "Total quote budget",
+                    kind: "money",
+                    asset: "USDT",
+                },
+            ],
+            data: {
+                startTsSec: 1_700_000_000n,
+                endTsSec: 1_700_086_400n,
+                slots: 24,
+                markets: ["BTC-USDT"],
+                charts: [{ id: "main", lineIds: ["price"] }],
+                lines: [
+                    {
+                        id: "price",
+                        kind: Proto.FilmLine_Kind.PRICE,
+                        chartId: "main",
+                        market: "BTC-USDT",
+                        drawn: { mins: ["100"], maxs: ["105"], maxFirst: [true], fromSlot: 0 },
+                    },
+                ],
+                levels: [
+                    {
+                        id: "lvl-1",
+                        kind: Proto.FilmLevel_Kind.LIMIT,
+                        market: "BTC-USDT",
+                        side: Proto.OrderSide.BUY,
+                        chartId: "main",
+                        placedTsSec: 1_700_000_000n,
+                        end: Proto.FilmLevel_End.FILLED,
+                        endTsSec: 1_700_003_600n,
+                    },
+                ],
+                steps: [
+                    {
+                        id: "s-1",
+                        kind: Proto.FilmStep_Kind.PLACE,
+                        tsSec: 1_700_000_000n,
+                        lastTsSec: 1_700_000_000n,
+                        actions: [
+                            {
+                                side: Proto.OrderSide.BUY,
+                                market: "BTC-USDT",
+                                what: "limit",
+                                reason: "dip",
+                                levelId: "lvl-1",
+                            },
+                        ],
+                    },
+                ],
+                stopState: Proto.FilmData_StopState.NONE,
+                risks: [
+                    {
+                        risk: Proto.FilmData_Risk.NO_STOP,
+                        title: "No stop loss",
+                        sentence: "Positions stay open on drops.",
+                    },
+                ],
+                tape: {
+                    tickSize: "0.01",
+                    stepSize: "0.0001",
+                    baseTicks: 100_00n,
+                    feedLatencyMs: 5,
+                    orderLatencyMs: 10,
+                    settlementDelayMs: 20,
+                    intervalMs: 1000,
+                    startMs: 1_700_000_000_000n,
+                    endMs: 1_700_000_060_000n,
+                    tape: [0n, 100n, 105n, 101n, 106n, 1n, 2n, 10n, 0n],
+                    plotKeys: ["spread_bps"],
+                },
+            },
+            scenes: [
+                {
+                    caption: "Buys dips on BTC-USDT.",
+                    cue: "Intro",
+                    icon: Proto.FilmScene_Icon.DIP,
+                    title: "The idea",
+                    durationMs: 3000,
+                    voice: {
+                        url: "https://cdn.test/v.mp3",
+                        urlExpiresAt: ts(1_700_003_600),
+                        startMs: 0,
+                        durationMs: 2800,
+                        wordStartMs: [0, 300],
+                        wordEndMs: [280, 600],
+                    },
+                    kind: {
+                        case: "hook",
+                        value: {
+                            pictures: [
+                                { picture: { case: "coin", value: "BTC" }, label: "Bitcoin" },
+                                {
+                                    picture: { case: "icon", value: Proto.FilmScene_Icon.BUY },
+                                    label: "Buy",
+                                },
+                            ],
+                        },
+                    },
+                },
+                {
+                    caption: "Recap",
+                    cue: "Summary",
+                    icon: Proto.FilmScene_Icon.FLAG,
+                    title: "Summary",
+                    durationMs: 2000,
+                    kind: { case: "recap", value: {} },
+                },
+            ],
+        });
+
+        const authApi = unaryTransportByMethod({
+            getStrategy: create(Proto.GetStrategyResponseSchema, {
+                strategy: {
+                    strategyId: 5n,
+                    name: "Grid",
+                    scenarios: {
+                        state: Proto.ScenarioTally_State.DONE,
+                        total: 12,
+                        passed: 9,
+                        failed: 3,
+                    },
+                },
+            }),
+            getStrategyFilm: create(Proto.GetStrategyFilmResponseSchema, { film: readyFilm }),
+        });
+        const publicApi = unaryTransportByMethod({
+            listStrategyTemplates: create(Proto.ListStrategyTemplatesResponseSchema, {
+                templates: [{ templateId: "grid", name: "Grid", versionId: "v-tpl-1" }],
+            }),
+            getStrategyTemplateFilm: create(Proto.GetStrategyFilmResponseSchema, {
+                film: {
+                    status: Proto.StrategyFilm_Status.PREPARING,
+                    versionId: "v-tpl-1",
+                },
+            }),
+            getCommunityStrategyFilm: create(Proto.GetStrategyFilmResponseSchema, {
+                film: {
+                    status: Proto.StrategyFilm_Status.ABSENT,
+                    absentReason: Proto.StrategyFilm_AbsentReason.NO_ACTION_ON_ANY_PATH,
+                },
+            }),
+        });
+        const service = new StrategiesService({
+            authApi: authApi.transport,
+            publicApi: publicApi.transport,
+        });
+
+        const templates = await service.listTemplates();
+        expect(templates[0]).toMatchObject({ templateId: "grid", versionId: "v-tpl-1" });
+
+        const got = await service.get({ strategyId: formatPublicId("strategy", 5n) });
+        expect(got.strategy.scenarios).toEqual({
+            state: "done",
+            total: 12,
+            passed: 9,
+            failed: 3,
+        });
+
+        const film = await service.getFilm({
+            versionId: "v9",
+            settings: [{ name: "budget", value: "1000" }],
+        });
+        expect(authApi.calls.map((c) => c.method.localName)).toEqual([
+            "getStrategy",
+            "getStrategyFilm",
+        ]);
+        expect(authApi.lastCall()?.message).toEqual({
+            versionId: "v9",
+            settings: [{ name: "budget", value: "1000" }],
+        });
+        expect(film).toMatchObject({
+            status: "ready",
+            absentReason: "unspecified",
+            versionId: "v9",
+            filmId: "film-1",
+            format: 1,
+            defaultSettingsFilm: true,
+            data: {
+                markets: ["BTC-USDT"],
+                lines: [{ id: "price", kind: "price" }],
+                levels: [{ id: "lvl-1", kind: "limit", side: "buy", end: "filled" }],
+                steps: [{ id: "s-1", kind: "place" }],
+                stopState: "none",
+                risks: [{ risk: "no_stop", title: "No stop loss" }],
+                tape: {
+                    baseTicks: 100_00n,
+                    startMs: 1_700_000_000_000,
+                    tape: [0n, 100n, 105n, 101n, 106n, 1n, 2n, 10n, 0n],
+                    plotKeys: ["spread_bps"],
+                },
+            },
+            scenes: [
+                {
+                    icon: "dip",
+                    voice: { url: "https://cdn.test/v.mp3", urlExpiresAt: 1_700_003_600_000 },
+                    kind: {
+                        type: "hook",
+                        pictures: [
+                            { type: "coin", coin: "BTC", label: "Bitcoin" },
+                            { type: "icon", icon: "buy", label: "Buy" },
+                        ],
+                    },
+                },
+                {
+                    icon: "flag",
+                    voice: null,
+                    kind: { type: "recap" },
+                },
+            ],
+        });
+
+        const tplFilm = await service.getTemplateFilm({ templateId: " grid " });
+        expect(tplFilm).toMatchObject({ status: "preparing", versionId: "v-tpl-1", data: null });
+
+        const commFilm = await service.getCommunityFilm({
+            listingId: formatPublicId("listing", 3n),
+        });
+        expect(commFilm).toMatchObject({
+            status: "absent",
+            absentReason: "no_action_on_any_path",
+            data: null,
+        });
+        expect(publicApi.calls.map((c) => c.method.localName)).toEqual([
+            "listStrategyTemplates",
+            "getStrategyTemplateFilm",
+            "getCommunityStrategyFilm",
+        ]);
+        expect(publicApi.calls[1]?.message).toEqual({ templateId: "grid" });
+        expect(publicApi.calls[2]?.message).toEqual({ listingId: 3n });
     });
 });

@@ -190,8 +190,9 @@ export const HoldingProfitAndLossSchema = v.object({
     costUsd: v.string(),
     /** Null when no quantity has a known cost. */
     entryPriceUsd: OptionalDecimalSchema,
+    /** Current USD price per unit at `markTime`, including for holdings with unknown cost; null when unavailable. */
     markPriceUsd: OptionalDecimalSchema,
-    /** Null when `markPriceUsd` is. */
+    /** Null when the mark is unavailable or no quantity has a known cost. */
     unrealizedPnlUsd: OptionalDecimalSchema,
 });
 export type HoldingProfitAndLoss = v.InferOutput<typeof HoldingProfitAndLossSchema>;
@@ -264,7 +265,10 @@ export const ListDailyProfitAndLossResultSchema = v.object({
     /** Time through which inputs for closed sells were observed (UTC); null when closed counts are absent. */
     closedTradesAsOf: OptionalTimestampNullableSchema,
 });
-/** One page of days, oldest first, days without activity included; empty `nextPageToken` means no more. */
+/**
+ * One page of days, oldest first, days without activity included; empty `nextPageToken` means no
+ * more. Days after the current UTC day are not listed.
+ */
 export type ListDailyProfitAndLossResult = v.InferOutput<typeof ListDailyProfitAndLossResultSchema>;
 
 export const TradingStatisticsSchema = v.object({
@@ -279,7 +283,11 @@ export const TradingStatisticsSchema = v.object({
     returnPct: OptionalDecimalSchema,
     /** Largest fall in percent from a previous peak, at day closes. */
     maxDrawdownPct: OptionalDecimalSchema,
-    /** Annualized Sharpe ratio for the trailing 30 UTC days; null below 14 usable returns (`sharpe_insufficient_days`). */
+    /**
+     * Annualized Sharpe ratio for the trailing 30 UTC days; null below 14 usable returns
+     * (`sharpe_insufficient_days`), when returns did not vary (`sharpe_zero_variance`), on `today`,
+     * or when equity or flow is missing.
+     */
     sharpe: OptionalDecimalSchema,
     /** Daily returns used for the requested period's return and drawdown. */
     returnDays: v.number(),

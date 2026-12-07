@@ -774,6 +774,52 @@ describe("PrivateOrderStream", () => {
         ]);
     });
 
+    it("marks the whole view stale for non-ORDER_UNAVAILABLE reasons even if orderIds are present, keeps stale before ready for late consumers, and persists stale across resync snapshots", async () => {
+        const { stream, handlers } = setup();
+        const ws = await confirm("s1");
+        snapshot(ws, "s1", "c1", [order(1n), order(2n)]);
+        ws.receive("s1", 4n, {
+            case: "unavailable",
+            value: { reason: UnavailableReason.FAILOVER, orderIds: [2n] },
+        });
+        ws.receive("s1", 5n, { case: "ready", value: {} });
+
+        expect(handlers.onEvent.mock.calls.map(([event]) => event)).toEqual([
+            { type: "snapshot", orders: [order(1n), order(2n)] },
+            { type: "stale", stale: true },
+            { type: "ready" },
+        ]);
+
+        const late = subscriber(stream);
+        await flush();
+        expect(late.handlers.onEvent.mock.calls.map(([event]) => event)).toEqual([
+            { type: "snapshot", orders: [order(1n), order(2n)] },
+            { type: "stale", stale: true },
+            { type: "ready" },
+        ]);
+
+        // A resync snapshot does not clear staleness; only Available does.
+        ws.receive("s1", 6n, { case: "snapshotBegin", value: { epoch: 2n } });
+        ws.receive("s1", 7n, { case: "snapshotPage", value: { orders: [order(1n)] } });
+        ws.receive("s1", 8n, { case: "snapshotEnd", value: { cursor: "c2", count: 1 } });
+
+        const lateAfterResync = subscriber(stream);
+        await flush();
+        expect(lateAfterResync.handlers.onEvent.mock.calls.map(([event]) => event)).toEqual([
+            { type: "snapshot", orders: [order(1n)] },
+            { type: "stale", stale: true },
+            { type: "ready" },
+        ]);
+
+        ws.receive("s1", 9n, { case: "available", value: {} });
+        const lateAfterAvailable = subscriber(stream);
+        await flush();
+        expect(lateAfterAvailable.handlers.onEvent.mock.calls.map(([event]) => event)).toEqual([
+            { type: "snapshot", orders: [order(1n)] },
+            { type: "ready" },
+        ]);
+    });
+
     it("keeps a shared subscription until its last consumer leaves", async () => {
         const { stream, unsubscribe } = setup();
         const ws = await confirm("s1");

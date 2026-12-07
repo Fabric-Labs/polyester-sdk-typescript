@@ -1,5 +1,6 @@
 export { NotificationsService } from "./notifications.js";
 export {
+    AUTO_WITHDRAW_FUNDS_LOCATION_VALUES,
     BROKER_ALLOWLIST_ACTION_VALUES,
     BROKER_ALLOWLIST_EVENT_VALUES,
     NOTIFICATION_CATEGORY_VALUES,

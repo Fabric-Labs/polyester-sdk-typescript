@@ -82,6 +82,27 @@ export const ASSISTANT_KEY_VIEW_VALUES = ["full"] as const;
 /** `"full"` adds each key's account name (`label`). */
 export type AssistantKeyView = (typeof ASSISTANT_KEY_VIEW_VALUES)[number];
 
+export const ASSISTANT_UI_TOOL_VALUES = ["snapshot", "query", "open_destination", "act"] as const;
+/** Kind of UI tool a browser tab can run on the user's open page during a run. */
+export type AssistantUiTool = (typeof ASSISTANT_UI_TOOL_VALUES)[number];
+
+export const ASSISTANT_UI_TOOL_SUBMIT_OUTCOME_VALUES = [
+    "done",
+    "failed",
+    "declined",
+    "interrupted",
+] as const;
+/** Terminal outcome a browser tab submits to `submitUiToolResult`. */
+export type AssistantUiToolSubmitOutcome = (typeof ASSISTANT_UI_TOOL_SUBMIT_OUTCOME_VALUES)[number];
+
+export const ASSISTANT_UI_TOOL_STATUS_VALUES = [
+    ...ASSISTANT_UI_TOOL_SUBMIT_OUTCOME_VALUES,
+    "timed_out",
+    "cancelled",
+] as const;
+/** Where a UI tool call ended. */
+export type AssistantUiToolStatus = (typeof ASSISTANT_UI_TOOL_STATUS_VALUES)[number];
+
 export const AssistantKeyViewCodec = {
     inputToProto: {
         full: Proto.AssistantKeyView.FULL,
@@ -283,4 +304,38 @@ export const TriggerChangeActionCodec = {
         [Proto.TriggerChangeAction.PAUSE]: "pause",
         [Proto.TriggerChangeAction.RESUME]: "resume",
     } satisfies ProtoToOutput<Proto.TriggerChangeAction, AssistantTriggerChangeAction>,
+} as const;
+
+export const UiToolCodec = {
+    inputToProto: {
+        snapshot: Proto.UiTool.UI_SNAPSHOT,
+        query: Proto.UiTool.UI_QUERY,
+        open_destination: Proto.UiTool.UI_OPEN_DESTINATION,
+        act: Proto.UiTool.UI_ACT,
+    } satisfies InputToProto<AssistantUiTool, Proto.UiTool>,
+    protoToOutput: {
+        [Proto.UiTool.UI_TOOL_UNSPECIFIED]: "unspecified",
+        [Proto.UiTool.UI_SNAPSHOT]: "snapshot",
+        [Proto.UiTool.UI_QUERY]: "query",
+        [Proto.UiTool.UI_OPEN_DESTINATION]: "open_destination",
+        [Proto.UiTool.UI_ACT]: "act",
+    } satisfies ProtoToOutput<Proto.UiTool, AssistantUiTool>,
+} as const;
+
+export const UiToolStatusCodec = {
+    inputToProto: {
+        done: Proto.UiToolStatus.TOOL_DONE,
+        failed: Proto.UiToolStatus.TOOL_FAILED,
+        declined: Proto.UiToolStatus.TOOL_DECLINED,
+        interrupted: Proto.UiToolStatus.TOOL_INTERRUPTED,
+    } satisfies InputToProto<AssistantUiToolSubmitOutcome, Proto.UiToolStatus>,
+    protoToOutput: {
+        [Proto.UiToolStatus.UI_TOOL_STATUS_UNSPECIFIED]: "unspecified",
+        [Proto.UiToolStatus.TOOL_DONE]: "done",
+        [Proto.UiToolStatus.TOOL_FAILED]: "failed",
+        [Proto.UiToolStatus.TOOL_DECLINED]: "declined",
+        [Proto.UiToolStatus.TOOL_INTERRUPTED]: "interrupted",
+        [Proto.UiToolStatus.TOOL_TIMED_OUT]: "timed_out",
+        [Proto.UiToolStatus.TOOL_CANCELLED]: "cancelled",
+    } satisfies ProtoToOutput<Proto.UiToolStatus, AssistantUiToolStatus>,
 } as const;

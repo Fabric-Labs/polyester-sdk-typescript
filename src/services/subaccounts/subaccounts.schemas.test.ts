@@ -227,6 +227,107 @@ describe("SubaccountActivityEventSchema details", () => {
                 recoveryCodesRotated: true,
             },
         ],
+        [
+            {
+                case: "guardSigner",
+                value: {
+                    signerAddress: "0xabcd000000000000000000000000000000000001",
+                    previousSignerAddress: "0xabcd000000000000000000000000000000000000",
+                    chain: {
+                        transactionHash: `0x${"a".repeat(64)}`,
+                        blockTime: { seconds: 1_700_000_000n, nanos: 0 },
+                    },
+                },
+            },
+            {
+                type: "guard_signer",
+                signerAddress: "0xabcd000000000000000000000000000000000001",
+                previousSignerAddress: "0xabcd000000000000000000000000000000000000",
+                chain: {
+                    transactionHash: `0x${"a".repeat(64)}`,
+                    blockTime: 1_700_000_000_000,
+                },
+            },
+        ],
+        [
+            {
+                case: "whitelist",
+                value: {
+                    address: "So11111111111111111111111111111111111111112",
+                    destinationChainId: 101n,
+                    required: { from: false, to: true },
+                    chain: {
+                        transactionHash: `0x${"b".repeat(64)}`,
+                    },
+                },
+            },
+            {
+                type: "whitelist",
+                address: "So11111111111111111111111111111111111111112",
+                destinationChainId: "101",
+                required: { from: false, to: true },
+                chain: {
+                    transactionHash: `0x${"b".repeat(64)}`,
+                    blockTime: undefined,
+                },
+            },
+        ],
+        [
+            {
+                case: "autoWithdrawRule",
+                value: {
+                    version: { from: 1n, to: 2n },
+                    enabled: { from: false, to: true },
+                    destinationsAdded: [
+                        {
+                            assetId: 7,
+                            destinationChainId: 8453n,
+                            destinationAddress: "0xAbCd000000000000000000000000000000000002",
+                        },
+                    ],
+                    destinationsRemoved: [],
+                    scheduleChanged: true,
+                    limitsChanged: false,
+                    pauseAssetId: 0,
+                    pauseReason: "",
+                },
+            },
+            {
+                type: "auto_withdraw_rule",
+                version: { from: 1, to: 2 },
+                enabled: { from: false, to: true },
+                destinationsAdded: [
+                    {
+                        assetId: 7,
+                        destinationChainId: "8453",
+                        destinationAddress: "0xAbCd000000000000000000000000000000000002",
+                    },
+                ],
+                destinationsRemoved: [],
+                scheduleChanged: true,
+                limitsChanged: false,
+                pauseAssetId: 0,
+                pauseReason: "",
+            },
+        ],
+        [
+            {
+                case: "bridgeDeposits",
+                value: {
+                    chain: {
+                        transactionHash: `0x${"c".repeat(64)}`,
+                        blockTime: { seconds: 1_700_000_005n, nanos: 0 },
+                    },
+                },
+            },
+            {
+                type: "bridge_deposits",
+                chain: {
+                    transactionHash: `0x${"c".repeat(64)}`,
+                    blockTime: 1_700_000_005_000,
+                },
+            },
+        ],
         [{ case: undefined }, { type: "unspecified" }],
     ])("formats %o", (kind, expected) => {
         const event = v.parse(
@@ -234,5 +335,48 @@ describe("SubaccountActivityEventSchema details", () => {
             create(Proto.ActivityEventSchema, { details: { kind } }),
         );
         expect(event.details).toMatchObject(expected as object);
+    });
+
+    it("formats new entity kinds, actions, and system reasons", () => {
+        const event = v.parse(
+            SubaccountActivityEventSchema,
+            create(Proto.ActivityEventSchema, {
+                entityKind: Proto.ActivityEntityKind.ACTIVITY_ENTITY_AUTO_WITHDRAW_RULE,
+                eventAction: Proto.ActivityEventAction.ACTIVITY_ACTION_ADDED,
+                actor: {
+                    kind: Proto.ActivityActorKind.ACTIVITY_ACTOR_SYSTEM,
+                    systemReason:
+                        Proto.ActivitySystemReason.ACTIVITY_SYSTEM_AUTO_WITHDRAW_RULE_PAUSED,
+                },
+            }),
+        );
+        expect(event).toMatchObject({
+            entityKind: "auto_withdraw_rule",
+            eventAction: "added",
+            actor: {
+                kind: "system",
+                systemReason: "auto_withdraw_rule_paused",
+            },
+        });
+
+        const exported = v.parse(
+            SubaccountActivityEventSchema,
+            create(Proto.ActivityEventSchema, {
+                entityKind: Proto.ActivityEntityKind.ACTIVITY_ENTITY_GUARD_SIGNER,
+                eventAction: Proto.ActivityEventAction.ACTIVITY_ACTION_EXPORTED,
+                actor: {
+                    kind: Proto.ActivityActorKind.ACTIVITY_ACTOR_SYSTEM,
+                    systemReason: Proto.ActivitySystemReason.ACTIVITY_SYSTEM_CHAIN_CONFIRMED,
+                },
+            }),
+        );
+        expect(exported).toMatchObject({
+            entityKind: "guard_signer",
+            eventAction: "exported",
+            actor: {
+                kind: "system",
+                systemReason: "chain_confirmed",
+            },
+        });
     });
 });

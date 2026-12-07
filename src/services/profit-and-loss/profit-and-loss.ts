@@ -53,7 +53,10 @@ export class ProfitAndLossService {
         return parse(ProfitAndLossSchema, response);
     }
 
-    /** Lists PnL per UTC day, oldest first, with each day's start and end equity and net flow. */
+    /**
+     * Lists PnL per UTC day, oldest first, with each day's start and end equity and net flow.
+     * Days after the current UTC day are not listed.
+     */
     async listDaily(
         input: ListDailyProfitAndLossInput,
         options?: PolyesterRequestOptions,

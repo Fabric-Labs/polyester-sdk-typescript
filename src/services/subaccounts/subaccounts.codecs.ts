@@ -75,6 +75,11 @@ export const ACTIVITY_ENTITY_KIND_VALUES = [
     "invite",
     "security",
     "destination",
+    "guard_signer",
+    "withdraw_whitelist",
+    "internal_transfer_whitelist",
+    "auto_withdraw_rule",
+    "bridge_deposits",
 ] as const;
 export type ActivityEntityKindValue = (typeof ACTIVITY_ENTITY_KIND_VALUES)[number];
 
@@ -95,6 +100,8 @@ export const ACTIVITY_EVENT_ACTION_VALUES = [
     "hold_released",
     "requested",
     "applied",
+    "exported",
+    "added",
 ] as const;
 export type ActivityEventActionValue = (typeof ACTIVITY_EVENT_ACTION_VALUES)[number];
 
@@ -130,6 +137,8 @@ export const ACTIVITY_SYSTEM_REASON_VALUES = [
     "quickswap_broker_provisioned",
     "broker_allowlist_change_reconciling",
     "strategy_bot_stopped",
+    "chain_confirmed",
+    "auto_withdraw_rule_paused",
 ] as const;
 export type ActivitySystemReasonValue = (typeof ACTIVITY_SYSTEM_REASON_VALUES)[number];
 
@@ -264,6 +273,12 @@ export const ActivityEntityKindCodec = {
         invite: Proto.ActivityEntityKind.ACTIVITY_ENTITY_INVITE,
         security: Proto.ActivityEntityKind.ACTIVITY_ENTITY_SECURITY,
         destination: Proto.ActivityEntityKind.ACTIVITY_ENTITY_DESTINATION,
+        guard_signer: Proto.ActivityEntityKind.ACTIVITY_ENTITY_GUARD_SIGNER,
+        withdraw_whitelist: Proto.ActivityEntityKind.ACTIVITY_ENTITY_WITHDRAW_WHITELIST,
+        internal_transfer_whitelist:
+            Proto.ActivityEntityKind.ACTIVITY_ENTITY_INTERNAL_TRANSFER_WHITELIST,
+        auto_withdraw_rule: Proto.ActivityEntityKind.ACTIVITY_ENTITY_AUTO_WITHDRAW_RULE,
+        bridge_deposits: Proto.ActivityEntityKind.ACTIVITY_ENTITY_BRIDGE_DEPOSITS,
     } satisfies InputToProto<ActivityEntityKindValue, Proto.ActivityEntityKind>,
     protoToOutput: {
         [Proto.ActivityEntityKind.ACTIVITY_ENTITY_UNSPECIFIED]: "unspecified",
@@ -276,6 +291,12 @@ export const ActivityEntityKindCodec = {
         [Proto.ActivityEntityKind.ACTIVITY_ENTITY_INVITE]: "invite",
         [Proto.ActivityEntityKind.ACTIVITY_ENTITY_SECURITY]: "security",
         [Proto.ActivityEntityKind.ACTIVITY_ENTITY_DESTINATION]: "destination",
+        [Proto.ActivityEntityKind.ACTIVITY_ENTITY_GUARD_SIGNER]: "guard_signer",
+        [Proto.ActivityEntityKind.ACTIVITY_ENTITY_WITHDRAW_WHITELIST]: "withdraw_whitelist",
+        [Proto.ActivityEntityKind.ACTIVITY_ENTITY_INTERNAL_TRANSFER_WHITELIST]:
+            "internal_transfer_whitelist",
+        [Proto.ActivityEntityKind.ACTIVITY_ENTITY_AUTO_WITHDRAW_RULE]: "auto_withdraw_rule",
+        [Proto.ActivityEntityKind.ACTIVITY_ENTITY_BRIDGE_DEPOSITS]: "bridge_deposits",
     } satisfies ProtoToOutput<Proto.ActivityEntityKind, ActivityEntityKindValue>,
 } as const;
 
@@ -297,6 +318,8 @@ export const ActivityEventActionCodec = {
         hold_released: Proto.ActivityEventAction.ACTIVITY_ACTION_HOLD_RELEASED,
         requested: Proto.ActivityEventAction.ACTIVITY_ACTION_REQUESTED,
         applied: Proto.ActivityEventAction.ACTIVITY_ACTION_APPLIED,
+        exported: Proto.ActivityEventAction.ACTIVITY_ACTION_EXPORTED,
+        added: Proto.ActivityEventAction.ACTIVITY_ACTION_ADDED,
     } satisfies InputToProto<ActivityEventActionValue, Proto.ActivityEventAction>,
     protoToOutput: {
         [Proto.ActivityEventAction.ACTIVITY_ACTION_UNSPECIFIED]: "unspecified",
@@ -316,6 +339,8 @@ export const ActivityEventActionCodec = {
         [Proto.ActivityEventAction.ACTIVITY_ACTION_HOLD_RELEASED]: "hold_released",
         [Proto.ActivityEventAction.ACTIVITY_ACTION_REQUESTED]: "requested",
         [Proto.ActivityEventAction.ACTIVITY_ACTION_APPLIED]: "applied",
+        [Proto.ActivityEventAction.ACTIVITY_ACTION_EXPORTED]: "exported",
+        [Proto.ActivityEventAction.ACTIVITY_ACTION_ADDED]: "added",
     } satisfies ProtoToOutput<Proto.ActivityEventAction, ActivityEventActionValue>,
 } as const;
 
@@ -381,6 +406,9 @@ export const ActivitySystemReasonCodec = {
         [Proto.ActivitySystemReason.ACTIVITY_SYSTEM_BROKER_ALLOWLIST_CHANGE_RECONCILING]:
             "broker_allowlist_change_reconciling",
         [Proto.ActivitySystemReason.ACTIVITY_SYSTEM_STRATEGY_BOT_STOPPED]: "strategy_bot_stopped",
+        [Proto.ActivitySystemReason.ACTIVITY_SYSTEM_CHAIN_CONFIRMED]: "chain_confirmed",
+        [Proto.ActivitySystemReason.ACTIVITY_SYSTEM_AUTO_WITHDRAW_RULE_PAUSED]:
+            "auto_withdraw_rule_paused",
     } satisfies ProtoToOutput<Proto.ActivitySystemReason, ActivitySystemReasonValue>,
 } as const;
 
