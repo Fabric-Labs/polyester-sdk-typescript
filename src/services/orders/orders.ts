@@ -128,7 +128,8 @@ export interface SubscribeOrdersInput extends BaseSubscribeInput<Order> {
     /**
      * `true` while the account's live view is behind; `false` once it caught up.
      * `orderIds`, when set, names the only orders whose rows show an earlier state;
-     * the rest of the view is current. A later call replaces the earlier one.
+     * the rest of the view is current. A later call replaces the earlier one. Staleness
+     * carries over a reconnect until the stream shows the view current again.
      */
     onStale?: (stale: boolean, orderIds?: string[]) => void;
     /**
