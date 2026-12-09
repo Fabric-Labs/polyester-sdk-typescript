@@ -135,6 +135,8 @@ interface BaseStreamSubscription {
     state: "pending" | "connected" | "disconnected";
     /** The current server subscription sent Ready. */
     ready: boolean;
+    /** The current server subscription sent Unavailable, so its Ready cannot clear staleness. */
+    unavailableSeen: boolean;
     /** Subscribe attempts since the subscription last delivered data; drives retry backoff. */
     retries: number;
     retryTimer: ReturnType<typeof setTimeout> | null;
@@ -277,6 +279,7 @@ export class PrivateOrderStream {
             state: "pending",
             stale: null,
             ready: false,
+            unavailableSeen: false,
             retries: 0,
             retryTimer: null,
         };
@@ -315,6 +318,7 @@ export class PrivateOrderStream {
             state: "pending",
             stale: false,
             ready: false,
+            unavailableSeen: false,
             retries: 0,
             retryTimer: null,
         };
@@ -623,6 +627,16 @@ export class PrivateOrderStream {
         }
     }
 
+    #clearStale(s: StreamSubscription): void {
+        if (s.kind === "orders") {
+            s.stale = null;
+            this.#deliver(s, (p) => p.onEvent({ type: "stale", stale: false }));
+        } else {
+            s.stale = false;
+            this.#deliver(s, (p) => p.onEvent({ type: "stale", stale: false }));
+        }
+    }
+
     #unsubscribe(ws: WebSocket, sub: string): void {
         const id = this.#nextRequestId();
         this.#unsubscribing.add(id);
@@ -676,14 +690,9 @@ export class PrivateOrderStream {
                     s.state = "connected";
                     this.#deliver(s, (p) => p.onConnected?.());
                 }
-                // A new subscription reports Unavailable itself if its view is still behind.
-                if (s.kind === "orders" && s.stale) {
-                    s.stale = null;
-                    this.#deliver(s, (p) => p.onEvent({ type: "stale", stale: false }));
-                } else if (s.kind === "swaps" && s.stale) {
-                    s.stale = false;
-                    this.#deliver(s, (p) => p.onEvent({ type: "stale", stale: false }));
-                }
+                // Staleness carries over until this subscription proves the view current:
+                // Available, or a Ready with no Unavailable before it.
+                s.unavailableSeen = false;
                 return;
             }
             case "subscribeRefreshed":
@@ -813,10 +822,12 @@ export class PrivateOrderStream {
                 // A resumed subscription on a quiet account delivers no data, only this.
                 s.retries = 0;
                 s.ready = true;
+                if (!s.unavailableSeen && s.stale) this.#clearStale(s);
                 if (s.kind === "orders") this.#deliver(s, (p) => p.onEvent({ type: "ready" }));
                 else this.#deliver(s, (p) => p.onEvent({ type: "ready" }));
                 return;
             case "unavailable": {
+                s.unavailableSeen = true;
                 if (s.kind === "orders") {
                     // A later Unavailable replaces the earlier one; only ORDER_UNAVAILABLE narrows to orderIds.
                     const { reason, orderIds } = frame.value;
@@ -833,13 +844,7 @@ export class PrivateOrderStream {
                 return;
             }
             case "available":
-                if (s.kind === "orders") {
-                    s.stale = null;
-                    this.#deliver(s, (p) => p.onEvent({ type: "stale", stale: false }));
-                    return;
-                }
-                s.stale = false;
-                this.#deliver(s, (p) => p.onEvent({ type: "stale", stale: false }));
+                this.#clearStale(s);
                 return;
             case "subscribeExpiring":
                 void this.#refresh(ws, s);

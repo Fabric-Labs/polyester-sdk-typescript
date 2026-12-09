@@ -509,20 +509,87 @@ describe("PrivateOrderStream", () => {
         expect(ws.ops("subscribe")).toHaveLength(2);
     });
 
-    it("clears a stale view when a replacement subscription starts", async () => {
-        const { handlers } = setup();
-        const first = await confirm("s1");
-        first.receive("s1", 1n, { case: "unavailable", value: {} });
-        first.serverClose(1001);
-        await vi.advanceTimersByTimeAsync(10_000);
-        await confirm("s2");
-
-        expect(
+    describe("staleness across a resumed subscription", () => {
+        const staleEvents = (handlers: { onEvent: ReturnType<typeof vi.fn> }) =>
             handlers.onEvent.mock.calls
                 .map(([event]) => event)
-                .filter((event) => event.type === "stale")
-                .map((event) => event.stale),
-        ).toEqual([true, false]);
+                .filter((event) => event.type === "stale" || event.type === "ready");
+
+        /** Marks order 1 stale, then reconnects and confirms the resumed subscription as s2. */
+        async function resumeStale() {
+            const env = setup();
+            const first = await confirm("s1");
+            snapshot(first, "s1", "c1");
+            first.receive("s1", 4n, {
+                case: "unavailable",
+                value: { reason: UnavailableReason.ORDER_UNAVAILABLE, orderIds: [1n] },
+            });
+            first.receive("s1", 5n, { case: "ready", value: {} });
+            first.serverClose(1001);
+            await vi.advanceTimersByTimeAsync(10_000);
+            const ws = await confirm("s2");
+            return { ...env, ws };
+        }
+
+        it("keeps the stale marker through Subscribed and gives it to a late subscriber", async () => {
+            const { stream, handlers, ws } = await resumeStale();
+            const late = subscriber(stream);
+            await flush();
+
+            expect(staleEvents(handlers)).toEqual([
+                { type: "stale", stale: true, orderIds: [1n] },
+                { type: "ready" },
+            ]);
+            expect(late.handlers.onEvent.mock.calls.map(([event]) => event)).toEqual([
+                { type: "snapshot", orders: [order(1n)] },
+                { type: "stale", stale: true, orderIds: [1n] },
+            ]);
+
+            // QA's sequence: the replacement re-sends Unavailable, then Available.
+            ws.receive("s2", 1n, {
+                case: "unavailable",
+                value: { reason: UnavailableReason.ORDER_UNAVAILABLE, orderIds: [1n] },
+            });
+            ws.receive("s2", 2n, { case: "ready", value: {} });
+            ws.receive("s2", 3n, { case: "available", value: {} });
+            expect(
+                staleEvents(handlers)
+                    .filter((event) => event.type === "stale")
+                    .map((event) => event.stale),
+            ).toEqual([true, true, false]);
+        });
+
+        it("clears on a quiet resume's Ready, before delivering it", async () => {
+            const { handlers, ws } = await resumeStale();
+            ws.receive("s2", 1n, { case: "ready", value: {} });
+
+            expect(staleEvents(handlers)).toEqual([
+                { type: "stale", stale: true, orderIds: [1n] },
+                { type: "ready" },
+                { type: "stale", stale: false },
+                { type: "ready" },
+            ]);
+        });
+
+        it("lets a repeated Unavailable replace the set and holds it past Ready", async () => {
+            const { stream, handlers, ws } = await resumeStale();
+            ws.receive("s2", 1n, {
+                case: "unavailable",
+                value: { reason: UnavailableReason.ORDER_UNAVAILABLE, orderIds: [2n] },
+            });
+            ws.receive("s2", 2n, { case: "ready", value: {} });
+
+            expect(staleEvents(handlers).slice(2)).toEqual([
+                { type: "stale", stale: true, orderIds: [2n] },
+                { type: "ready" },
+            ]);
+            const late = subscriber(stream);
+            await flush();
+            expect(staleEvents(late.handlers)).toEqual([
+                { type: "stale", stale: true, orderIds: [2n] },
+                { type: "ready" },
+            ]);
+        });
     });
 
     it.each([4400, 4403])("stops instead of reconnecting after close code %i", async (code) => {
