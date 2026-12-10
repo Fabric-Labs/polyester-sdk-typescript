@@ -82,7 +82,8 @@ export type ExplorerWithdrawal = Message<"swap.quickswap.v1.ExplorerWithdrawal">
   /**
    * Destination-network transaction that paid the output, in the network's
    * canonical text form, as GetQuickSwap reports it in Withdrawal.tx_hash.
-   * Like there, it can be corrected for up to 24 hours after completed_at.
+   * Like there, it can be corrected for 24 hours after the completion was
+   * recorded, never less than 24 hours after completed_at.
    *
    * @generated from field: string tx_hash = 1;
    */
@@ -997,7 +998,9 @@ export const QuickSwapExplorerService: GenService<{
    * Errors:
    * - INVALID_ARGUMENT: no window, or an unknown one.
    * - INTERNAL: STATS_INCOMPLETE when a completed QuickSwap in the window
-   *   lacks its deposited or delivered amount; the error names its swap_id.
+   *   lacks its deposited or delivered amount, or reports an asset's amount
+   *   in decimals other than the window's other QuickSwaps in that asset; the
+   *   error names its swap_id.
    *
    * @generated from rpc swap.quickswap.v1.QuickSwapExplorerService.GetQuickSwapStats
    */

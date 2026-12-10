@@ -637,8 +637,8 @@ export type ReferredQuickSwap = Message<"swap.quickswap.v1.ReferredQuickSwap"> &
   createdAt?: Timestamp | undefined;
 
   /**
-   * When status became terminal, rounded down to the minute; unset while
-   * not terminal.
+   * When the QuickSwap ended (QuickSwap.terminal_at), rounded down to the
+   * minute; unset while not terminal.
    *
    * @generated from field: google.protobuf.Timestamp terminal_at = 5;
    */

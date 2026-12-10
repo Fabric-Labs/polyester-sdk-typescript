@@ -2079,6 +2079,7 @@ export const MarketDataService: GenService<{
    * inclusive time-range, and opaque keyset pagination filters. With
    * after_trade_id, it walks the symbol's trades by trade identifier,
    * oldest first and gap-free, to backfill trades missed on a live stream.
+   * A bad page_token fails with invalid_argument (PAGE_TOKEN_INVALID).
    *
    * @generated from rpc marketdata.v1.MarketDataService.GetTrades
    */

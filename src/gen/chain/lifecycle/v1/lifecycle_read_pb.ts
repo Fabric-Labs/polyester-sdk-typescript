@@ -17,7 +17,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file chain/lifecycle/v1/lifecycle_read.proto.
  */
 export const file_chain_lifecycle_v1_lifecycle_read: GenFile = /*@__PURE__*/
-  fileDesc("CidjaGFpbi9saWZlY3ljbGUvdjEvbGlmZWN5Y2xlX3JlYWQucHJvdG8SEmNoYWluLmxpZmVjeWNsZS52MSJDCg9HZXRGbG93UmVzcG9uc2USMAoEZmxvdxgBIAEoCzIiLmNoYWluLmxpZmVjeWNsZS52MS5GbG93RGV0YWlsVmlldyInChJHZXRGbG93QnlJZFJlcXVlc3QSEQoHZmxvd19pZBgBIAEoCUIAIokBChRMaXN0Rmxvd3NCeVR4UmVxdWVzdBIRCgd0eF9oYXNoGAEgASgJQgASNwoLbG9va3VwX2tpbmQYAiABKA4yIC5jaGFpbi5saWZlY3ljbGUudjEuVHhMb29rdXBLaW5kQgASDwoFbGltaXQYAyABKA1CABIUCgpwYWdlX3Rva2VuGAQgASgJQgAilQQKEExpc3RGbG93c1JlcXVlc3QSDwoFbGltaXQYASABKA1CABIoCgRzb3J0GAIgASgOMhguY2hhaW4ubGlmZWN5Y2xlLnYxLlNvcnRCABIyCgpmbG93X2tpbmRzGAMgAygOMhwuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dLaW5kQgASNAoLZmxvd19zdGF0ZXMYBCADKA4yHS5jaGFpbi5saWZlY3ljbGUudjEuRmxvd1N0YXRlQgASEAoGdHhfcmVmGAUgASgJQgASLgoFc2NvcGUYBiABKA4yHS5jaGFpbi5saWZlY3ljbGUudjEuTGlzdFNjb3BlQgASIQoVc21hcnRfYWNjb3VudF9hZGRyZXNzGAggASgJQgBIABIdChNwb2x5ZXN0ZXJfY2hhaW5faWRzGAkgAygNQgASGgoQemlwcGVkX2Fzc2V0X2lkcxgKIAMoDUIAEhsKEXVuaWZpZWRfYXNzZXRfaWRzGAsgAygNQgASFAoKcGFnZV90b2tlbhgMIAEoCUIAEjMKCG9yZGVyX2J5GA0gASgOMh8uY2hhaW4ubGlmZWN5Y2xlLnYxLkxpc3RPcmRlckJ5QgASPgoNcGFydGljaXBhdGlvbhgOIAEoDjIlLmNoYWluLmxpZmVjeWNsZS52MS5GbG93UGFydGljaXBhdGlvbkIAOgBCEgoQYWNjb3VudF9zZWxlY3RvciJiChFMaXN0Rmxvd3NSZXNwb25zZRIyCgVmbG93cxgBIAMoCzIjLmNoYWluLmxpZmVjeWNsZS52MS5GbG93U3VtbWFyeVZpZXcSGQoPbmV4dF9wYWdlX3Rva2VuGAIgASgJQgAikwQKF0xpc3RBY2NvdW50Rmxvd3NSZXF1ZXN0EhwKDXN1YmFjY291bnRfaWQYASABKAZCAEgAiAEBEg8KBWxpbWl0GAIgASgNQgASKAoEc29ydBgDIAEoDjIYLmNoYWluLmxpZmVjeWNsZS52MS5Tb3J0QgASMgoKZmxvd19raW5kcxgEIAMoDjIcLmNoYWluLmxpZmVjeWNsZS52MS5GbG93S2luZEIAEjQKC2Zsb3dfc3RhdGVzGAUgAygOMh0uY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dTdGF0ZUIAEhAKBnR4X3JlZhgGIAEoCUIAEi4KBXNjb3BlGAcgASgOMh0uY2hhaW4ubGlmZWN5Y2xlLnYxLkxpc3RTY29wZUIAEh0KE3BvbHllc3Rlcl9jaGFpbl9pZHMYCCADKA1CABIaChB6aXBwZWRfYXNzZXRfaWRzGAkgAygNQgASGwoRdW5pZmllZF9hc3NldF9pZHMYCiADKA1CABIUCgpwYWdlX3Rva2VuGAsgASgJQgASMwoIb3JkZXJfYnkYDCABKA4yHy5jaGFpbi5saWZlY3ljbGUudjEuTGlzdE9yZGVyQnlCABI+Cg1wYXJ0aWNpcGF0aW9uGA0gASgOMiUuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dQYXJ0aWNpcGF0aW9uQgBCEAoOX3N1YmFjY291bnRfaWQiaQoYTGlzdEFjY291bnRGbG93c1Jlc3BvbnNlEjIKBWZsb3dzGAEgAygLMiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dTdW1tYXJ5VmlldxIZCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlCACJaChVHZXRBY2NvdW50Rmxvd1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESEQoHZmxvd19pZBgCIAEoCUIAQhAKDl9zdWJhY2NvdW50X2lkIkoKFkdldEFjY291bnRGbG93UmVzcG9uc2USMAoEZmxvdxgBIAEoCzIiLmNoYWluLmxpZmVjeWNsZS52MS5GbG93RGV0YWlsVmlldyKQBgoPRmxvd1R4TWF0Y2hWaWV3EhEKB2Zsb3dfaWQYASABKAlCABIvCglmbG93X2tpbmQYAyABKA4yHC5jaGFpbi5saWZlY3ljbGUudjEuRmxvd0tpbmQSFgoOc291cmNlX3R4X2hhc2gYBCABKAkSFQoNbGF0ZXN0X3R4X3JlZhgFIAEoCRIbChN0eF9vY2N1cnJlbmNlX2luZGV4GAYgASgEEjUKDXNvdXJjZV9kb21haW4YByABKA4yHi5jaGFpbi5saWZlY3ljbGUudjEuRmxvd0RvbWFpbhI6ChJkZXN0aW5hdGlvbl9kb21haW4YCCABKA4yHi5jaGFpbi5saWZlY3ljbGUudjEuRmxvd0RvbWFpbhIyCgxjdXJyZW50X3N0ZXAYCSABKA4yHC5jaGFpbi5saWZlY3ljbGUudjEuRmxvd1N0ZXASDwoHaXNfb3BlbhgKIAEoCBITCgtpc190ZXJtaW5hbBgLIAEoCBIvCglhc3NldF9pZHMYDCABKAsyHC5jaGFpbi5saWZlY3ljbGUudjEuQXNzZXRJZHMSGgoScG9seWVzdGVyX2NoYWluX2lkGA0gASgNEisKCmFtb3VudF9lMTgYDiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EhYKDnNvdXJjZV9hZGRyZXNzGA8gASgJEhsKE2Rlc3RpbmF0aW9uX2FkZHJlc3MYECABKAkSPQoQbGlmZWN5Y2xlX3JlYXNvbhgRIAEoDjIjLmNoYWluLmxpZmVjeWNsZS52MS5MaWZlY3ljbGVSZWFzb24SIAoYbGFzdF9hY3Rpdml0eV9hdF91bml4X21zGBIgASgEEh0KFXNtYXJ0X2FjY291bnRfYWRkcmVzcxgUIAEoCRI7Cg16aXBwZXJfcmVhc29uGBUgASgLMiQuY2hhaW4uemlwcGVyLnYxLlppcHBlclJlYXNvbkRldGFpbHMSHgoRemlwcGVyX3JlcXVlc3RfaWQYFiABKAlIAIgBAUIUChJfemlwcGVyX3JlcXVlc3RfaWQieQoVTGlzdEZsb3dzQnlUeFJlc3BvbnNlEg8KB3R4X2hhc2gYASABKAkSNAoHbWF0Y2hlcxgCIAMoCzIjLmNoYWluLmxpZmVjeWNsZS52MS5GbG93VHhNYXRjaFZpZXcSGQoPbmV4dF9wYWdlX3Rva2VuGAMgASgJQgAihQoKD0Zsb3dTdW1tYXJ5VmlldxIfChVzbWFydF9hY2NvdW50X2FkZHJlc3MYIiABKAlCABIRCgdmbG93X2lkGCEgASgJQgASLwoJZmxvd19raW5kGAQgASgOMhwuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dLaW5kEjIKDGN1cnJlbnRfc3RlcBgGIAEoDjIcLmNoYWluLmxpZmVjeWNsZS52MS5GbG93U3RlcBIvCglhc3NldF9pZHMYByABKAsyHC5jaGFpbi5saWZlY3ljbGUudjEuQXNzZXRJZHMSGgoScG9seWVzdGVyX2NoYWluX2lkGAggASgNEisKCmFtb3VudF9lMTgYCSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjMKC3JlcXVlc3RfZmVlGBwgASgLMh4uY2hhaW4ubGlmZWN5Y2xlLnYxLlJlcXVlc3RGZWUSFgoOc291cmNlX3R4X2hhc2gYCyABKAkSGwoTdHhfb2NjdXJyZW5jZV9pbmRleBggIAEoBBIWCg5zb3VyY2VfYWRkcmVzcxgNIAEoCRIbChNkZXN0aW5hdGlvbl9hZGRyZXNzGA4gASgJEhUKDWxhdGVzdF90eF9yZWYYDyABKAkSNQoNc291cmNlX2RvbWFpbhgdIAEoDjIeLmNoYWluLmxpZmVjeWNsZS52MS5GbG93RG9tYWluEjoKEmRlc3RpbmF0aW9uX2RvbWFpbhgeIAEoDjIeLmNoYWluLmxpZmVjeWNsZS52MS5GbG93RG9tYWluEkQKF2xhdGVzdF9saWZlY3ljbGVfc291cmNlGBAgASgOMiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpZmVjeWNsZVNvdXJjZRI9ChBsaWZlY3ljbGVfcmVhc29uGBEgASgOMiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpZmVjeWNsZVJlYXNvbhI7Cg16aXBwZXJfcmVhc29uGCMgASgLMiQuY2hhaW4uemlwcGVyLnYxLlppcHBlclJlYXNvbkRldGFpbHMSGgoSc3RhcnRlZF9hdF91bml4X21zGBIgASgEEhoKEnVwZGF0ZWRfYXRfdW5peF9tcxgTIAEoBBIbChN0ZXJtaW5hbF9hdF91bml4X21zGBQgASgEEiAKGGxhc3RfYWN0aXZpdHlfYXRfdW5peF9tcxgVIAEoBBIPCgdpc19vcGVuGBYgASgIEhMKC2lzX3Rlcm1pbmFsGBcgASgIEh0KFWN1cnJlbnRfc3RlcF9zZXF1ZW5jZRgYIAEoDRJFChBjdXJyZW50X3Byb2dyZXNzGBkgASgLMisuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dTdW1tYXJ5UHJvZ3Jlc3NWaWV3EkMKEXByb2dyZXNzX3RpbWVsaW5lGBogAygLMiguY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dUaW1lbGluZUl0ZW1WaWV3EiQKHGVzdGltYXRlZF9jb21wbGV0aW9uX3VuaXhfbXMYGyABKAQSEgoKaXNfZGVsYXllZBgkIAEoCBI8Cg1wYXJ0aWNpcGF0aW9uGCUgASgOMiUuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dQYXJ0aWNpcGF0aW9uEh4KEXppcHBlcl9yZXF1ZXN0X2lkGCYgASgJSACIAQFCFAoSX3ppcHBlcl9yZXF1ZXN0X2lkIqsCChdGbG93U3VtbWFyeVByb2dyZXNzVmlldxInCh9jdXJyZW50X3N0ZXBfc3RhcnRlZF9hdF91bml4X21zGAEgASgEEikKIWN1cnJlbnRfc3RlcF9leHBlY3RlZF9kdXJhdGlvbl9tcxgCIAEoBBIdChVjdXJyZW50X2NvbmZpcm1hdGlvbnMYBSABKA0SHgoWcmVxdWlyZWRfY29uZmlybWF0aW9ucxgGIAEoDRIVCg1hcHByb3ZlX2NvdW50GAcgASgNEhQKDHJlamVjdF9jb3VudBgIIAEoDRIXCg92YWxpZGF0b3JfY291bnQYCSABKA0SGgoScmVxdWlyZWRfYXBwcm92YWxzGAogASgNEhsKE3JlcXVpcmVkX3JlamVjdGlvbnMYCyABKA0ixgYKDEZsb3dTdGVwVmlldxIQCghzZXF1ZW5jZRgBIAEoDRIqCgRzdGVwGAMgASgOMhwuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dTdGVwEi8KCWFzc2V0X2lkcxgHIAEoCzIcLmNoYWluLmxpZmVjeWNsZS52MS5Bc3NldElkcxIaChJwb2x5ZXN0ZXJfY2hhaW5faWQYCCABKA0SKwoKYW1vdW50X2UxOBgJIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSMwoLcmVxdWVzdF9mZWUYGCABKAsyHi5jaGFpbi5saWZlY3ljbGUudjEuUmVxdWVzdEZlZRIYChBtaWxlc3RvbmVfdHhfcmVmGAsgASgJEh0KFW1pbGVzdG9uZV90eF9jaGFpbl9pZBgaIAEoDRI9ChBsaWZlY3ljbGVfc291cmNlGAwgASgOMiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpZmVjeWNsZVNvdXJjZRI9ChBsaWZlY3ljbGVfcmVhc29uGA0gASgOMiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpZmVjeWNsZVJlYXNvbhI7Cg16aXBwZXJfcmVhc29uGBkgASgLMiQuY2hhaW4uemlwcGVyLnYxLlppcHBlclJlYXNvbkRldGFpbHMSHQoVY3VycmVudF9jb25maXJtYXRpb25zGA4gASgNEh4KFnJlcXVpcmVkX2NvbmZpcm1hdGlvbnMYDyABKA0SFQoNYXBwcm92ZV9jb3VudBgQIAEoDRIUCgxyZWplY3RfY291bnQYESABKA0SFwoPdmFsaWRhdG9yX2NvdW50GBIgASgNEhoKEnJlcXVpcmVkX2FwcHJvdmFscxgWIAEoDRIbChNyZXF1aXJlZF9yZWplY3Rpb25zGBcgASgNEhsKE29jY3VycmVkX2F0X3VuaXhfbXMYEyABKAQSJAocYmxvY2tfdGltZV9tb3ZpbmdfYXZlcmFnZV9tcxgUIAEoBBI8CgphY3Rpdml0aWVzGBUgAygLMiguY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dTdGVwQWN0aXZpdHlWaWV3EhYKDnJlZnVuZF9hZGRyZXNzGBsgASgJIuYEChRGbG93U3RlcEFjdGl2aXR5VmlldxIQCghzZXF1ZW5jZRgBIAEoDRIOCgZ0eF9yZWYYAiABKAkSEwoLdHhfY2hhaW5faWQYESABKA0SGwoTb2NjdXJyZWRfYXRfdW5peF9tcxgDIAEoBBI9ChBsaWZlY3ljbGVfc291cmNlGAQgASgOMiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpZmVjeWNsZVNvdXJjZRI9ChBsaWZlY3ljbGVfcmVhc29uGAUgASgOMiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpZmVjeWNsZVJlYXNvbhI7Cg16aXBwZXJfcmVhc29uGBAgASgLMiQuY2hhaW4uemlwcGVyLnYxLlppcHBlclJlYXNvbkRldGFpbHMSHQoVY3VycmVudF9jb25maXJtYXRpb25zGAYgASgNEh4KFnJlcXVpcmVkX2NvbmZpcm1hdGlvbnMYByABKA0SFQoNYXBwcm92ZV9jb3VudBgIIAEoDRIUCgxyZWplY3RfY291bnQYCSABKA0SFwoPdmFsaWRhdG9yX2NvdW50GAogASgNEjYKBGtpbmQYCyABKA4yKC5jaGFpbi5saWZlY3ljbGUudjEuRmxvd1N0ZXBBY3Rpdml0eUtpbmQSGgoScmVxdWlyZWRfYXBwcm92YWxzGAwgASgNEhsKE3JlcXVpcmVkX3JlamVjdGlvbnMYDSABKA0SKwoKYW1vdW50X2UxOBgOIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSHAoSbGVkZ2VyX3RyYW5zZmVyX2lkGA8gASgJQgAiqgEKFEZsb3dUaW1lbGluZUl0ZW1WaWV3EhAKCHNlcXVlbmNlGAEgASgNEioKBHN0ZXAYAiABKA4yHC5jaGFpbi5saWZlY3ljbGUudjEuRmxvd1N0ZXASNgoGc3RhdHVzGAMgASgOMiYuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dUaW1lbGluZVN0YXR1cxIcChRleHBlY3RlZF9kdXJhdGlvbl9tcxgEIAEoBCKZAQoORmxvd0RldGFpbFZpZXcSNAoHc3VtbWFyeRgBIAEoCzIjLmNoYWluLmxpZmVjeWNsZS52MS5GbG93U3VtbWFyeVZpZXcSOAoOb2JzZXJ2ZWRfc3RlcHMYAiADKAsyIC5jaGFpbi5saWZlY3ljbGUudjEuRmxvd1N0ZXBWaWV3EhcKD2Zyb21fbGl2ZV9zdGF0ZRgDIAEoCCo9CgxUeExvb2t1cEtpbmQSEgoOVFhfVU5TUEVDSUZJRUQQABINCglUWF9TT1VSQ0UQARIKCgZUWF9BTlkQAipbCglMaXN0U2NvcGUSFAoQTElTVF9VTlNQRUNJRklFRBAAEgwKCExJU1RfQUxMEAESEgoOTElTVF9PUEVOX09OTFkQAhIWChJMSVNUX1RFUk1JTkFMX09OTFkQAyo+CgRTb3J0EhQKEFNPUlRfVU5TUEVDSUZJRUQQABIPCgtTT1JUX05FV0VTVBABEg8KC1NPUlRfT0xERVNUEAIqXAoLTGlzdE9yZGVyQnkSGAoUT1JERVJfQllfVU5TUEVDSUZJRUQQABIaChZPUkRFUl9CWV9MQVNUX0FDVElWSVRZEAESFwoTT1JERVJfQllfU1RBUlRFRF9BVBACKmgKEUZsb3dQYXJ0aWNpcGF0aW9uEh0KGVBBUlRJQ0lQQVRJT05fVU5TUEVDSUZJRUQQABIXChNQQVJUSUNJUEFUSU9OX09XTkVSEAESGwoXUEFSVElDSVBBVElPTl9SRUNJUElFTlQQAiq4AgoIRmxvd1N0ZXASGQoVRkxPV19TVEVQX1VOU1BFQ0lGSUVEEAASFAoQRkxPV19TVEVQX1NPVVJDRRABEhYKEkZMT1dfU1RFUF9UUkFOU0ZFUhACEhUKEUZMT1dfU1RFUF9SRVFVRVNUEAMSGAoURkxPV19TVEVQX1ZBTElEQVRJT04QBBIXChNGTE9XX1NURVBfRVhFQ1VUSU9OEAUSIAocRkxPV19TVEVQX0JSSURHRV9GVUxGSUxMTUVOVBAGEhUKEUZMT1dfU1RFUF9EUk9QUEVEEAcSFAoQRkxPV19TVEVQX0ZBSUxFRBAIEhYKEkZMT1dfU1RFUF9SRUZVTkRFRBAJEhgKFEZMT1dfU1RFUF9GVUxGSUxMSU5HEAoSGAoURkxPV19TVEVQX1NFVFRMRU1FTlQQCypxChRGbG93U3RlcEFjdGl2aXR5S2luZBIYChRBQ1RJVklUWV9VTlNQRUNJRklFRBAAEhMKD0FDVElWSVRZX01JTlRFRBABEhQKEEFDVElWSVRZX0ZVTkRJTkcQAhIUChBBQ1RJVklUWV9UUkFESU5HEAMqjgEKEkZsb3dUaW1lbGluZVN0YXR1cxIfChtUSU1FTElORV9TVEFUVVNfVU5TUEVDSUZJRUQQABIdChlUSU1FTElORV9TVEFUVVNfQ09NUExFVEVEEAESGwoXVElNRUxJTkVfU1RBVFVTX0NVUlJFTlQQAhIbChdUSU1FTElORV9TVEFUVVNfUExBTk5FRBADMpYEChRMaWZlY3ljbGVSZWFkU2VydmljZRJcCgtHZXRGbG93QnlJZBImLmNoYWluLmxpZmVjeWNsZS52MS5HZXRGbG93QnlJZFJlcXVlc3QaIy5jaGFpbi5saWZlY3ljbGUudjEuR2V0Rmxvd1Jlc3BvbnNlIgASWgoJTGlzdEZsb3dzEiQuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpc3RGbG93c1JlcXVlc3QaJS5jaGFpbi5saWZlY3ljbGUudjEuTGlzdEZsb3dzUmVzcG9uc2UiABJmCg1MaXN0Rmxvd3NCeVR4EiguY2hhaW4ubGlmZWN5Y2xlLnYxLkxpc3RGbG93c0J5VHhSZXF1ZXN0GikuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpc3RGbG93c0J5VHhSZXNwb25zZSIAEm8KEExpc3RBY2NvdW50Rmxvd3MSKy5jaGFpbi5saWZlY3ljbGUudjEuTGlzdEFjY291bnRGbG93c1JlcXVlc3QaLC5jaGFpbi5saWZlY3ljbGUudjEuTGlzdEFjY291bnRGbG93c1Jlc3BvbnNlIgASaQoOR2V0QWNjb3VudEZsb3cSKS5jaGFpbi5saWZlY3ljbGUudjEuR2V0QWNjb3VudEZsb3dSZXF1ZXN0GiouY2hhaW4ubGlmZWN5Y2xlLnYxLkdldEFjY291bnRGbG93UmVzcG9uc2UiABoAQlFaT2dpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vY2hhaW4vbGlmZWN5Y2xlL3YxO2NoYWlubGlmZWN5Y2xldjFiBnByb3RvMw==", [file_chain_lifecycle_v1_types, file_chain_zipper_v1_reason, file_polyester_api_options, file_polyester_type_v1_u128]);
+  fileDesc("CidjaGFpbi9saWZlY3ljbGUvdjEvbGlmZWN5Y2xlX3JlYWQucHJvdG8SEmNoYWluLmxpZmVjeWNsZS52MSJDCg9HZXRGbG93UmVzcG9uc2USMAoEZmxvdxgBIAEoCzIiLmNoYWluLmxpZmVjeWNsZS52MS5GbG93RGV0YWlsVmlldyInChJHZXRGbG93QnlJZFJlcXVlc3QSEQoHZmxvd19pZBgBIAEoCUIAIokBChRMaXN0Rmxvd3NCeVR4UmVxdWVzdBIRCgd0eF9oYXNoGAEgASgJQgASNwoLbG9va3VwX2tpbmQYAiABKA4yIC5jaGFpbi5saWZlY3ljbGUudjEuVHhMb29rdXBLaW5kQgASDwoFbGltaXQYAyABKA1CABIUCgpwYWdlX3Rva2VuGAQgASgJQgAi2QQKEExpc3RGbG93c1JlcXVlc3QSDwoFbGltaXQYASABKA1CABIoCgRzb3J0GAIgASgOMhguY2hhaW4ubGlmZWN5Y2xlLnYxLlNvcnRCABIyCgpmbG93X2tpbmRzGAMgAygOMhwuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dLaW5kQgASNAoLZmxvd19zdGF0ZXMYBCADKA4yHS5jaGFpbi5saWZlY3ljbGUudjEuRmxvd1N0YXRlQgASEAoGdHhfcmVmGAUgASgJQgASLgoFc2NvcGUYBiABKA4yHS5jaGFpbi5saWZlY3ljbGUudjEuTGlzdFNjb3BlQgASIQoVc21hcnRfYWNjb3VudF9hZGRyZXNzGAggASgJQgBIABIdChNwb2x5ZXN0ZXJfY2hhaW5faWRzGAkgAygNQgASGgoQemlwcGVkX2Fzc2V0X2lkcxgKIAMoDUIAEhsKEXVuaWZpZWRfYXNzZXRfaWRzGAsgAygNQgASFAoKcGFnZV90b2tlbhgMIAEoCUIAEjMKCG9yZGVyX2J5GA0gASgOMh8uY2hhaW4ubGlmZWN5Y2xlLnYxLkxpc3RPcmRlckJ5QgASPgoNcGFydGljaXBhdGlvbhgOIAEoDjIlLmNoYWluLmxpZmVjeWNsZS52MS5GbG93UGFydGljaXBhdGlvbkIAEhUKCHN0YXJ0X21zGA8gASgESAGIAQESEwoGZW5kX21zGBAgASgESAKIAQE6AEISChBhY2NvdW50X3NlbGVjdG9yQgsKCV9zdGFydF9tc0IJCgdfZW5kX21zImIKEUxpc3RGbG93c1Jlc3BvbnNlEjIKBWZsb3dzGAEgAygLMiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dTdW1tYXJ5VmlldxIZCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlCACLZBAoXTGlzdEFjY291bnRGbG93c1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESDwoFbGltaXQYAiABKA1CABIoCgRzb3J0GAMgASgOMhguY2hhaW4ubGlmZWN5Y2xlLnYxLlNvcnRCABIyCgpmbG93X2tpbmRzGAQgAygOMhwuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dLaW5kQgASNAoLZmxvd19zdGF0ZXMYBSADKA4yHS5jaGFpbi5saWZlY3ljbGUudjEuRmxvd1N0YXRlQgASEAoGdHhfcmVmGAYgASgJQgASLgoFc2NvcGUYByABKA4yHS5jaGFpbi5saWZlY3ljbGUudjEuTGlzdFNjb3BlQgASHQoTcG9seWVzdGVyX2NoYWluX2lkcxgIIAMoDUIAEhoKEHppcHBlZF9hc3NldF9pZHMYCSADKA1CABIbChF1bmlmaWVkX2Fzc2V0X2lkcxgKIAMoDUIAEhQKCnBhZ2VfdG9rZW4YCyABKAlCABIzCghvcmRlcl9ieRgMIAEoDjIfLmNoYWluLmxpZmVjeWNsZS52MS5MaXN0T3JkZXJCeUIAEj4KDXBhcnRpY2lwYXRpb24YDSABKA4yJS5jaGFpbi5saWZlY3ljbGUudjEuRmxvd1BhcnRpY2lwYXRpb25CABIVCghzdGFydF9tcxgOIAEoBEgBiAEBEhMKBmVuZF9tcxgPIAEoBEgCiAEBOgBCEAoOX3N1YmFjY291bnRfaWRCCwoJX3N0YXJ0X21zQgkKB19lbmRfbXMiaQoYTGlzdEFjY291bnRGbG93c1Jlc3BvbnNlEjIKBWZsb3dzGAEgAygLMiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dTdW1tYXJ5VmlldxIZCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlCACI6CgtFcnJvckRldGFpbBIrCgRjb2RlGAEgASgOMh0uY2hhaW4ubGlmZWN5Y2xlLnYxLkVycm9yQ29kZSJaChVHZXRBY2NvdW50Rmxvd1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESEQoHZmxvd19pZBgCIAEoCUIAQhAKDl9zdWJhY2NvdW50X2lkIkoKFkdldEFjY291bnRGbG93UmVzcG9uc2USMAoEZmxvdxgBIAEoCzIiLmNoYWluLmxpZmVjeWNsZS52MS5GbG93RGV0YWlsVmlldyKQBgoPRmxvd1R4TWF0Y2hWaWV3EhEKB2Zsb3dfaWQYASABKAlCABIvCglmbG93X2tpbmQYAyABKA4yHC5jaGFpbi5saWZlY3ljbGUudjEuRmxvd0tpbmQSFgoOc291cmNlX3R4X2hhc2gYBCABKAkSFQoNbGF0ZXN0X3R4X3JlZhgFIAEoCRIbChN0eF9vY2N1cnJlbmNlX2luZGV4GAYgASgEEjUKDXNvdXJjZV9kb21haW4YByABKA4yHi5jaGFpbi5saWZlY3ljbGUudjEuRmxvd0RvbWFpbhI6ChJkZXN0aW5hdGlvbl9kb21haW4YCCABKA4yHi5jaGFpbi5saWZlY3ljbGUudjEuRmxvd0RvbWFpbhIyCgxjdXJyZW50X3N0ZXAYCSABKA4yHC5jaGFpbi5saWZlY3ljbGUudjEuRmxvd1N0ZXASDwoHaXNfb3BlbhgKIAEoCBITCgtpc190ZXJtaW5hbBgLIAEoCBIvCglhc3NldF9pZHMYDCABKAsyHC5jaGFpbi5saWZlY3ljbGUudjEuQXNzZXRJZHMSGgoScG9seWVzdGVyX2NoYWluX2lkGA0gASgNEisKCmFtb3VudF9lMTgYDiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EhYKDnNvdXJjZV9hZGRyZXNzGA8gASgJEhsKE2Rlc3RpbmF0aW9uX2FkZHJlc3MYECABKAkSPQoQbGlmZWN5Y2xlX3JlYXNvbhgRIAEoDjIjLmNoYWluLmxpZmVjeWNsZS52MS5MaWZlY3ljbGVSZWFzb24SIAoYbGFzdF9hY3Rpdml0eV9hdF91bml4X21zGBIgASgEEh0KFXNtYXJ0X2FjY291bnRfYWRkcmVzcxgUIAEoCRI7Cg16aXBwZXJfcmVhc29uGBUgASgLMiQuY2hhaW4uemlwcGVyLnYxLlppcHBlclJlYXNvbkRldGFpbHMSHgoRemlwcGVyX3JlcXVlc3RfaWQYFiABKAlIAIgBAUIUChJfemlwcGVyX3JlcXVlc3RfaWQieQoVTGlzdEZsb3dzQnlUeFJlc3BvbnNlEg8KB3R4X2hhc2gYASABKAkSNAoHbWF0Y2hlcxgCIAMoCzIjLmNoYWluLmxpZmVjeWNsZS52MS5GbG93VHhNYXRjaFZpZXcSGQoPbmV4dF9wYWdlX3Rva2VuGAMgASgJQgAihQoKD0Zsb3dTdW1tYXJ5VmlldxIfChVzbWFydF9hY2NvdW50X2FkZHJlc3MYIiABKAlCABIRCgdmbG93X2lkGCEgASgJQgASLwoJZmxvd19raW5kGAQgASgOMhwuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dLaW5kEjIKDGN1cnJlbnRfc3RlcBgGIAEoDjIcLmNoYWluLmxpZmVjeWNsZS52MS5GbG93U3RlcBIvCglhc3NldF9pZHMYByABKAsyHC5jaGFpbi5saWZlY3ljbGUudjEuQXNzZXRJZHMSGgoScG9seWVzdGVyX2NoYWluX2lkGAggASgNEisKCmFtb3VudF9lMTgYCSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjMKC3JlcXVlc3RfZmVlGBwgASgLMh4uY2hhaW4ubGlmZWN5Y2xlLnYxLlJlcXVlc3RGZWUSFgoOc291cmNlX3R4X2hhc2gYCyABKAkSGwoTdHhfb2NjdXJyZW5jZV9pbmRleBggIAEoBBIWCg5zb3VyY2VfYWRkcmVzcxgNIAEoCRIbChNkZXN0aW5hdGlvbl9hZGRyZXNzGA4gASgJEhUKDWxhdGVzdF90eF9yZWYYDyABKAkSNQoNc291cmNlX2RvbWFpbhgdIAEoDjIeLmNoYWluLmxpZmVjeWNsZS52MS5GbG93RG9tYWluEjoKEmRlc3RpbmF0aW9uX2RvbWFpbhgeIAEoDjIeLmNoYWluLmxpZmVjeWNsZS52MS5GbG93RG9tYWluEkQKF2xhdGVzdF9saWZlY3ljbGVfc291cmNlGBAgASgOMiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpZmVjeWNsZVNvdXJjZRI9ChBsaWZlY3ljbGVfcmVhc29uGBEgASgOMiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpZmVjeWNsZVJlYXNvbhI7Cg16aXBwZXJfcmVhc29uGCMgASgLMiQuY2hhaW4uemlwcGVyLnYxLlppcHBlclJlYXNvbkRldGFpbHMSGgoSc3RhcnRlZF9hdF91bml4X21zGBIgASgEEhoKEnVwZGF0ZWRfYXRfdW5peF9tcxgTIAEoBBIbChN0ZXJtaW5hbF9hdF91bml4X21zGBQgASgEEiAKGGxhc3RfYWN0aXZpdHlfYXRfdW5peF9tcxgVIAEoBBIPCgdpc19vcGVuGBYgASgIEhMKC2lzX3Rlcm1pbmFsGBcgASgIEh0KFWN1cnJlbnRfc3RlcF9zZXF1ZW5jZRgYIAEoDRJFChBjdXJyZW50X3Byb2dyZXNzGBkgASgLMisuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dTdW1tYXJ5UHJvZ3Jlc3NWaWV3EkMKEXByb2dyZXNzX3RpbWVsaW5lGBogAygLMiguY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dUaW1lbGluZUl0ZW1WaWV3EiQKHGVzdGltYXRlZF9jb21wbGV0aW9uX3VuaXhfbXMYGyABKAQSEgoKaXNfZGVsYXllZBgkIAEoCBI8Cg1wYXJ0aWNpcGF0aW9uGCUgASgOMiUuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dQYXJ0aWNpcGF0aW9uEh4KEXppcHBlcl9yZXF1ZXN0X2lkGCYgASgJSACIAQFCFAoSX3ppcHBlcl9yZXF1ZXN0X2lkIqsCChdGbG93U3VtbWFyeVByb2dyZXNzVmlldxInCh9jdXJyZW50X3N0ZXBfc3RhcnRlZF9hdF91bml4X21zGAEgASgEEikKIWN1cnJlbnRfc3RlcF9leHBlY3RlZF9kdXJhdGlvbl9tcxgCIAEoBBIdChVjdXJyZW50X2NvbmZpcm1hdGlvbnMYBSABKA0SHgoWcmVxdWlyZWRfY29uZmlybWF0aW9ucxgGIAEoDRIVCg1hcHByb3ZlX2NvdW50GAcgASgNEhQKDHJlamVjdF9jb3VudBgIIAEoDRIXCg92YWxpZGF0b3JfY291bnQYCSABKA0SGgoScmVxdWlyZWRfYXBwcm92YWxzGAogASgNEhsKE3JlcXVpcmVkX3JlamVjdGlvbnMYCyABKA0ixgYKDEZsb3dTdGVwVmlldxIQCghzZXF1ZW5jZRgBIAEoDRIqCgRzdGVwGAMgASgOMhwuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dTdGVwEi8KCWFzc2V0X2lkcxgHIAEoCzIcLmNoYWluLmxpZmVjeWNsZS52MS5Bc3NldElkcxIaChJwb2x5ZXN0ZXJfY2hhaW5faWQYCCABKA0SKwoKYW1vdW50X2UxOBgJIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSMwoLcmVxdWVzdF9mZWUYGCABKAsyHi5jaGFpbi5saWZlY3ljbGUudjEuUmVxdWVzdEZlZRIYChBtaWxlc3RvbmVfdHhfcmVmGAsgASgJEh0KFW1pbGVzdG9uZV90eF9jaGFpbl9pZBgaIAEoDRI9ChBsaWZlY3ljbGVfc291cmNlGAwgASgOMiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpZmVjeWNsZVNvdXJjZRI9ChBsaWZlY3ljbGVfcmVhc29uGA0gASgOMiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpZmVjeWNsZVJlYXNvbhI7Cg16aXBwZXJfcmVhc29uGBkgASgLMiQuY2hhaW4uemlwcGVyLnYxLlppcHBlclJlYXNvbkRldGFpbHMSHQoVY3VycmVudF9jb25maXJtYXRpb25zGA4gASgNEh4KFnJlcXVpcmVkX2NvbmZpcm1hdGlvbnMYDyABKA0SFQoNYXBwcm92ZV9jb3VudBgQIAEoDRIUCgxyZWplY3RfY291bnQYESABKA0SFwoPdmFsaWRhdG9yX2NvdW50GBIgASgNEhoKEnJlcXVpcmVkX2FwcHJvdmFscxgWIAEoDRIbChNyZXF1aXJlZF9yZWplY3Rpb25zGBcgASgNEhsKE29jY3VycmVkX2F0X3VuaXhfbXMYEyABKAQSJAocYmxvY2tfdGltZV9tb3ZpbmdfYXZlcmFnZV9tcxgUIAEoBBI8CgphY3Rpdml0aWVzGBUgAygLMiguY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dTdGVwQWN0aXZpdHlWaWV3EhYKDnJlZnVuZF9hZGRyZXNzGBsgASgJIuYEChRGbG93U3RlcEFjdGl2aXR5VmlldxIQCghzZXF1ZW5jZRgBIAEoDRIOCgZ0eF9yZWYYAiABKAkSEwoLdHhfY2hhaW5faWQYESABKA0SGwoTb2NjdXJyZWRfYXRfdW5peF9tcxgDIAEoBBI9ChBsaWZlY3ljbGVfc291cmNlGAQgASgOMiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpZmVjeWNsZVNvdXJjZRI9ChBsaWZlY3ljbGVfcmVhc29uGAUgASgOMiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpZmVjeWNsZVJlYXNvbhI7Cg16aXBwZXJfcmVhc29uGBAgASgLMiQuY2hhaW4uemlwcGVyLnYxLlppcHBlclJlYXNvbkRldGFpbHMSHQoVY3VycmVudF9jb25maXJtYXRpb25zGAYgASgNEh4KFnJlcXVpcmVkX2NvbmZpcm1hdGlvbnMYByABKA0SFQoNYXBwcm92ZV9jb3VudBgIIAEoDRIUCgxyZWplY3RfY291bnQYCSABKA0SFwoPdmFsaWRhdG9yX2NvdW50GAogASgNEjYKBGtpbmQYCyABKA4yKC5jaGFpbi5saWZlY3ljbGUudjEuRmxvd1N0ZXBBY3Rpdml0eUtpbmQSGgoScmVxdWlyZWRfYXBwcm92YWxzGAwgASgNEhsKE3JlcXVpcmVkX3JlamVjdGlvbnMYDSABKA0SKwoKYW1vdW50X2UxOBgOIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSHAoSbGVkZ2VyX3RyYW5zZmVyX2lkGA8gASgJQgAiqgEKFEZsb3dUaW1lbGluZUl0ZW1WaWV3EhAKCHNlcXVlbmNlGAEgASgNEioKBHN0ZXAYAiABKA4yHC5jaGFpbi5saWZlY3ljbGUudjEuRmxvd1N0ZXASNgoGc3RhdHVzGAMgASgOMiYuY2hhaW4ubGlmZWN5Y2xlLnYxLkZsb3dUaW1lbGluZVN0YXR1cxIcChRleHBlY3RlZF9kdXJhdGlvbl9tcxgEIAEoBCKZAQoORmxvd0RldGFpbFZpZXcSNAoHc3VtbWFyeRgBIAEoCzIjLmNoYWluLmxpZmVjeWNsZS52MS5GbG93U3VtbWFyeVZpZXcSOAoOb2JzZXJ2ZWRfc3RlcHMYAiADKAsyIC5jaGFpbi5saWZlY3ljbGUudjEuRmxvd1N0ZXBWaWV3EhcKD2Zyb21fbGl2ZV9zdGF0ZRgDIAEoCCo9CgxUeExvb2t1cEtpbmQSEgoOVFhfVU5TUEVDSUZJRUQQABINCglUWF9TT1VSQ0UQARIKCgZUWF9BTlkQAipbCglMaXN0U2NvcGUSFAoQTElTVF9VTlNQRUNJRklFRBAAEgwKCExJU1RfQUxMEAESEgoOTElTVF9PUEVOX09OTFkQAhIWChJMSVNUX1RFUk1JTkFMX09OTFkQAyo+CgRTb3J0EhQKEFNPUlRfVU5TUEVDSUZJRUQQABIPCgtTT1JUX05FV0VTVBABEg8KC1NPUlRfT0xERVNUEAIqXAoLTGlzdE9yZGVyQnkSGAoUT1JERVJfQllfVU5TUEVDSUZJRUQQABIaChZPUkRFUl9CWV9MQVNUX0FDVElWSVRZEAESFwoTT1JERVJfQllfU1RBUlRFRF9BVBACKmgKEUZsb3dQYXJ0aWNpcGF0aW9uEh0KGVBBUlRJQ0lQQVRJT05fVU5TUEVDSUZJRUQQABIXChNQQVJUSUNJUEFUSU9OX09XTkVSEAESGwoXUEFSVElDSVBBVElPTl9SRUNJUElFTlQQAipuCglFcnJvckNvZGUSGgoWRVJST1JfQ09ERV9VTlNQRUNJRklFRBAAEiIKHkVSUk9SX0NPREVfVElNRV9SQU5HRV9UT09fTE9ORxABEiEKHUVSUk9SX0NPREVfUEFHRV9UT0tFTl9JTlZBTElEEAIquAIKCEZsb3dTdGVwEhkKFUZMT1dfU1RFUF9VTlNQRUNJRklFRBAAEhQKEEZMT1dfU1RFUF9TT1VSQ0UQARIWChJGTE9XX1NURVBfVFJBTlNGRVIQAhIVChFGTE9XX1NURVBfUkVRVUVTVBADEhgKFEZMT1dfU1RFUF9WQUxJREFUSU9OEAQSFwoTRkxPV19TVEVQX0VYRUNVVElPThAFEiAKHEZMT1dfU1RFUF9CUklER0VfRlVMRklMTE1FTlQQBhIVChFGTE9XX1NURVBfRFJPUFBFRBAHEhQKEEZMT1dfU1RFUF9GQUlMRUQQCBIWChJGTE9XX1NURVBfUkVGVU5ERUQQCRIYChRGTE9XX1NURVBfRlVMRklMTElORxAKEhgKFEZMT1dfU1RFUF9TRVRUTEVNRU5UEAsqcQoURmxvd1N0ZXBBY3Rpdml0eUtpbmQSGAoUQUNUSVZJVFlfVU5TUEVDSUZJRUQQABITCg9BQ1RJVklUWV9NSU5URUQQARIUChBBQ1RJVklUWV9GVU5ESU5HEAISFAoQQUNUSVZJVFlfVFJBRElORxADKo4BChJGbG93VGltZWxpbmVTdGF0dXMSHwobVElNRUxJTkVfU1RBVFVTX1VOU1BFQ0lGSUVEEAASHQoZVElNRUxJTkVfU1RBVFVTX0NPTVBMRVRFRBABEhsKF1RJTUVMSU5FX1NUQVRVU19DVVJSRU5UEAISGwoXVElNRUxJTkVfU1RBVFVTX1BMQU5ORUQQAzKWBAoUTGlmZWN5Y2xlUmVhZFNlcnZpY2USXAoLR2V0Rmxvd0J5SWQSJi5jaGFpbi5saWZlY3ljbGUudjEuR2V0Rmxvd0J5SWRSZXF1ZXN0GiMuY2hhaW4ubGlmZWN5Y2xlLnYxLkdldEZsb3dSZXNwb25zZSIAEloKCUxpc3RGbG93cxIkLmNoYWluLmxpZmVjeWNsZS52MS5MaXN0Rmxvd3NSZXF1ZXN0GiUuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpc3RGbG93c1Jlc3BvbnNlIgASZgoNTGlzdEZsb3dzQnlUeBIoLmNoYWluLmxpZmVjeWNsZS52MS5MaXN0Rmxvd3NCeVR4UmVxdWVzdBopLmNoYWluLmxpZmVjeWNsZS52MS5MaXN0Rmxvd3NCeVR4UmVzcG9uc2UiABJvChBMaXN0QWNjb3VudEZsb3dzEisuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpc3RBY2NvdW50Rmxvd3NSZXF1ZXN0GiwuY2hhaW4ubGlmZWN5Y2xlLnYxLkxpc3RBY2NvdW50Rmxvd3NSZXNwb25zZSIAEmkKDkdldEFjY291bnRGbG93EikuY2hhaW4ubGlmZWN5Y2xlLnYxLkdldEFjY291bnRGbG93UmVxdWVzdBoqLmNoYWluLmxpZmVjeWNsZS52MS5HZXRBY2NvdW50Rmxvd1Jlc3BvbnNlIgAaAEJRWk9naXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL2NoYWluL2xpZmVjeWNsZS92MTtjaGFpbmxpZmVjeWNsZXYxYgZwcm90bzM=", [file_chain_lifecycle_v1_types, file_chain_zipper_v1_reason, file_polyester_api_options, file_polyester_type_v1_u128]);
 
 /**
  * GetFlowResponse returns one lifecycle flow with summary, factual steps, and
@@ -96,7 +96,10 @@ export type ListFlowsByTxRequest = Message<"chain.lifecycle.v1.ListFlowsByTxRequ
 
   /**
    * Opaque keyset cursor returned by a previous response. The cursor is
-   * exclusive and bound to the transaction hash and lookup mode.
+   * exclusive and bound to the transaction hash and lookup mode. Omit it, or
+   * send it empty, for the first page. A token that cannot continue this
+   * request, a blank one or one longer than 512 characters included, fails
+   * with invalid_argument (ERROR_CODE_PAGE_TOKEN_INVALID).
    *
    * @generated from field: string page_token = 4;
    */
@@ -205,6 +208,13 @@ export type ListFlowsRequest = Message<"chain.lifecycle.v1.ListFlowsRequest"> & 
    * selector, participation, every filter including scope, sort direction,
    * and ordering timestamp. The order and repetition of kinds or states do
    * not affect the cursor. The page limit may change between requests.
+   * The cursor keeps the time range of the first page, so its pages stay in
+   * that range even when the range was omitted. Cursors page within the
+   * range; to read further back, call again with an older range. Omit it, or
+   * send it empty, for the first page. A token that cannot continue this
+   * request, a blank one or one longer than 512 characters included, or one
+   * sent with another time range, fails with invalid_argument
+   * (ERROR_CODE_PAGE_TOKEN_INVALID).
    *
    * @generated from field: string page_token = 12;
    */
@@ -227,6 +237,26 @@ export type ListFlowsRequest = Message<"chain.lifecycle.v1.ListFlowsRequest"> & 
    * @generated from field: chain.lifecycle.v1.FlowParticipation participation = 14;
    */
   participation: FlowParticipation;
+
+  /**
+   * Inclusive lower bound on the ordering timestamp (`order_by`), in
+   * milliseconds since epoch (UTC). Omit or 0 for 7 days before the end. The
+   * range from start to end is at most 31 days; a longer one is refused with
+   * ERROR_CODE_TIME_RANGE_TOO_LONG. Every filter reads within this range.
+   *
+   * @generated from field: optional uint64 start_ms = 15;
+   */
+  startMs?: bigint | undefined;
+
+  /**
+   * Inclusive upper bound on the ordering timestamp (`order_by`), in
+   * milliseconds since epoch (UTC). Omit or 0 for now, or for start_ms when
+   * it is later than the server's clock, which may run behind yours. Must not
+   * be earlier than start_ms when both are set.
+   *
+   * @generated from field: optional uint64 end_ms = 16;
+   */
+  endMs?: bigint | undefined;
 };
 
 /**
@@ -353,6 +383,13 @@ export type ListAccountFlowsRequest = Message<"chain.lifecycle.v1.ListAccountFlo
    * scope, sort direction, and ordering timestamp. The order and repetition
    * of kinds or states do not affect the cursor. The page limit may change
    * between requests. Another account cannot use the cursor.
+   * The cursor keeps the time range of the first page, so its pages stay in
+   * that range even when the range was omitted. Cursors page within the
+   * range; to read further back, call again with an older range. Omit it, or
+   * send it empty, for the first page. A token that cannot continue this
+   * request, a blank one or one longer than 512 characters included, or one
+   * sent with another time range, fails with invalid_argument
+   * (ERROR_CODE_PAGE_TOKEN_INVALID).
    *
    * @generated from field: string page_token = 11;
    */
@@ -374,6 +411,26 @@ export type ListAccountFlowsRequest = Message<"chain.lifecycle.v1.ListAccountFlo
    * @generated from field: chain.lifecycle.v1.FlowParticipation participation = 13;
    */
   participation: FlowParticipation;
+
+  /**
+   * Inclusive lower bound on the ordering timestamp (`order_by`), in
+   * milliseconds since epoch (UTC). Omit or 0 for 7 days before the end. The
+   * range from start to end is at most 31 days; a longer one is refused with
+   * ERROR_CODE_TIME_RANGE_TOO_LONG. Every filter reads within this range.
+   *
+   * @generated from field: optional uint64 start_ms = 14;
+   */
+  startMs?: bigint | undefined;
+
+  /**
+   * Inclusive upper bound on the ordering timestamp (`order_by`), in
+   * milliseconds since epoch (UTC). Omit or 0 for now, or for start_ms when
+   * it is later than the server's clock, which may run behind yours. Must not
+   * be earlier than start_ms when both are set.
+   *
+   * @generated from field: optional uint64 end_ms = 15;
+   */
+  endMs?: bigint | undefined;
 };
 
 /**
@@ -413,6 +470,27 @@ export const ListAccountFlowsResponseSchema: GenMessage<ListAccountFlowsResponse
   messageDesc(file_chain_lifecycle_v1_lifecycle_read, 6);
 
 /**
+ * ErrorDetail is attached to ConnectRPC errors for structured error handling.
+ *
+ * @generated from message chain.lifecycle.v1.ErrorDetail
+ */
+export type ErrorDetail = Message<"chain.lifecycle.v1.ErrorDetail"> & {
+  /**
+   * Stable error code matching the REST problem+json "code" field.
+   *
+   * @generated from field: chain.lifecycle.v1.ErrorCode code = 1;
+   */
+  code: ErrorCode;
+};
+
+/**
+ * Describes the message chain.lifecycle.v1.ErrorDetail.
+ * Use `create(ErrorDetailSchema)` to create a new message.
+ */
+export const ErrorDetailSchema: GenMessage<ErrorDetail> = /*@__PURE__*/
+  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 7);
+
+/**
  * GetAccountFlowRequest selects one lifecycle flow of the authenticated
  * account by its public flow id.
  *
@@ -441,7 +519,7 @@ export type GetAccountFlowRequest = Message<"chain.lifecycle.v1.GetAccountFlowRe
  * Use `create(GetAccountFlowRequestSchema)` to create a new message.
  */
 export const GetAccountFlowRequestSchema: GenMessage<GetAccountFlowRequest> = /*@__PURE__*/
-  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 7);
+  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 8);
 
 /**
  * GetAccountFlowResponse returns one lifecycle flow of the account.
@@ -463,7 +541,7 @@ export type GetAccountFlowResponse = Message<"chain.lifecycle.v1.GetAccountFlowR
  * Use `create(GetAccountFlowResponseSchema)` to create a new message.
  */
 export const GetAccountFlowResponseSchema: GenMessage<GetAccountFlowResponse> = /*@__PURE__*/
-  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 8);
+  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 9);
 
 /**
  * FlowTxMatchView is one lifecycle flow matched by a transaction-hash search.
@@ -624,7 +702,7 @@ export type FlowTxMatchView = Message<"chain.lifecycle.v1.FlowTxMatchView"> & {
  * Use `create(FlowTxMatchViewSchema)` to create a new message.
  */
 export const FlowTxMatchViewSchema: GenMessage<FlowTxMatchView> = /*@__PURE__*/
-  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 9);
+  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 10);
 
 /**
  * ListFlowsByTxResponse returns a page of lifecycle flows that reference one
@@ -661,7 +739,7 @@ export type ListFlowsByTxResponse = Message<"chain.lifecycle.v1.ListFlowsByTxRes
  * Use `create(ListFlowsByTxResponseSchema)` to create a new message.
  */
 export const ListFlowsByTxResponseSchema: GenMessage<ListFlowsByTxResponse> = /*@__PURE__*/
-  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 10);
+  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 11);
 
 /**
  * FlowSummaryView is the compact lifecycle representation used by lists,
@@ -925,7 +1003,7 @@ export type FlowSummaryView = Message<"chain.lifecycle.v1.FlowSummaryView"> & {
  * Use `create(FlowSummaryViewSchema)` to create a new message.
  */
 export const FlowSummaryViewSchema: GenMessage<FlowSummaryView> = /*@__PURE__*/
-  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 11);
+  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 12);
 
 /**
  * FlowSummaryProgressView describes progress within the current visible step.
@@ -1003,7 +1081,7 @@ export type FlowSummaryProgressView = Message<"chain.lifecycle.v1.FlowSummaryPro
  * Use `create(FlowSummaryProgressViewSchema)` to create a new message.
  */
 export const FlowSummaryProgressViewSchema: GenMessage<FlowSummaryProgressView> = /*@__PURE__*/
-  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 12);
+  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 13);
 
 /**
  * FlowStepView is one factual observed visible step in the lifecycle detail
@@ -1192,7 +1270,7 @@ export type FlowStepView = Message<"chain.lifecycle.v1.FlowStepView"> & {
  * Use `create(FlowStepViewSchema)` to create a new message.
  */
 export const FlowStepViewSchema: GenMessage<FlowStepView> = /*@__PURE__*/
-  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 13);
+  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 14);
 
 /**
  * FlowStepActivityView is an expandable detail row underneath a visible step.
@@ -1330,7 +1408,7 @@ export type FlowStepActivityView = Message<"chain.lifecycle.v1.FlowStepActivityV
  * Use `create(FlowStepActivityViewSchema)` to create a new message.
  */
 export const FlowStepActivityViewSchema: GenMessage<FlowStepActivityView> = /*@__PURE__*/
-  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 14);
+  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 15);
 
 /**
  * FlowTimelineItemView is one item in the expected visible lifecycle progress
@@ -1374,7 +1452,7 @@ export type FlowTimelineItemView = Message<"chain.lifecycle.v1.FlowTimelineItemV
  * Use `create(FlowTimelineItemViewSchema)` to create a new message.
  */
 export const FlowTimelineItemViewSchema: GenMessage<FlowTimelineItemView> = /*@__PURE__*/
-  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 15);
+  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 16);
 
 /**
  * FlowDetailView is the full lifecycle detail response model.
@@ -1411,7 +1489,7 @@ export type FlowDetailView = Message<"chain.lifecycle.v1.FlowDetailView"> & {
  * Use `create(FlowDetailViewSchema)` to create a new message.
  */
 export const FlowDetailViewSchema: GenMessage<FlowDetailView> = /*@__PURE__*/
-  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 16);
+  messageDesc(file_chain_lifecycle_v1_lifecycle_read, 17);
 
 /**
  * TxLookupKind controls which transaction reference fields are searched.
@@ -1598,6 +1676,46 @@ export const FlowParticipationSchema: GenEnum<FlowParticipation> = /*@__PURE__*/
   enumDesc(file_chain_lifecycle_v1_lifecycle_read, 4);
 
 /**
+ * ErrorCode enumerates stable machine-readable error codes for the lifecycle
+ * read API. They mirror the REST problem+json "code" field for parity between
+ * REST and ConnectRPC clients.
+ *
+ * @generated from enum chain.lifecycle.v1.ErrorCode
+ */
+export enum ErrorCode {
+  /**
+   * Error code was not provided.
+   *
+   * @generated from enum value: ERROR_CODE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The time range of a list request is longer than 31 days. Nothing was
+   * read. Ask for at most 31 days per call, and step the range back to read
+   * older history.
+   *
+   * @generated from enum value: ERROR_CODE_TIME_RANGE_TOO_LONG = 1;
+   */
+  TIME_RANGE_TOO_LONG = 1,
+
+  /**
+   * The page_token cannot continue this request: it is malformed, was issued
+   * for another request, or carries another time range than the request's.
+   * Nothing was read. Request the first page again without a page_token.
+   *
+   * @generated from enum value: ERROR_CODE_PAGE_TOKEN_INVALID = 2;
+   */
+  PAGE_TOKEN_INVALID = 2,
+}
+
+/**
+ * Describes the enum chain.lifecycle.v1.ErrorCode.
+ */
+export const ErrorCodeSchema: GenEnum<ErrorCode> = /*@__PURE__*/
+  enumDesc(file_chain_lifecycle_v1_lifecycle_read, 5);
+
+/**
  * FlowStep is the public lifecycle step shown in API and realtime read
  * models. It is business-facing and intentionally hides the lower-level
  * technical milestone taxonomy.
@@ -1695,7 +1813,7 @@ export enum FlowStep {
  * Describes the enum chain.lifecycle.v1.FlowStep.
  */
 export const FlowStepSchema: GenEnum<FlowStep> = /*@__PURE__*/
-  enumDesc(file_chain_lifecycle_v1_lifecycle_read, 5);
+  enumDesc(file_chain_lifecycle_v1_lifecycle_read, 6);
 
 /**
  * @generated from enum chain.lifecycle.v1.FlowStepActivityKind
@@ -1734,7 +1852,7 @@ export enum FlowStepActivityKind {
  * Describes the enum chain.lifecycle.v1.FlowStepActivityKind.
  */
 export const FlowStepActivityKindSchema: GenEnum<FlowStepActivityKind> = /*@__PURE__*/
-  enumDesc(file_chain_lifecycle_v1_lifecycle_read, 6);
+  enumDesc(file_chain_lifecycle_v1_lifecycle_read, 7);
 
 /**
  * FlowTimelineStatus describes how a progress timeline item relates to the
@@ -1776,7 +1894,7 @@ export enum FlowTimelineStatus {
  * Describes the enum chain.lifecycle.v1.FlowTimelineStatus.
  */
 export const FlowTimelineStatusSchema: GenEnum<FlowTimelineStatus> = /*@__PURE__*/
-  enumDesc(file_chain_lifecycle_v1_lifecycle_read, 7);
+  enumDesc(file_chain_lifecycle_v1_lifecycle_read, 8);
 
 /**
  * LifecycleReadService exposes lifecycle flow lookup and listing APIs.
@@ -1806,7 +1924,9 @@ export const LifecycleReadService: GenService<{
    * ListFlows lists lifecycle flows with optional filters and keyset
    * pagination. It lists only flows that carry a chain transaction,
    * `source_tx_hash`, and identifies accounts by smart account address. An
-   * account lists all of its own flows with ListAccountFlows.
+   * account lists all of its own flows with ListAccountFlows. Each call reads
+   * a time range of at most 31 days, the last 7 days when the start is
+   * omitted; cursors page within it.
    *
    * @generated from rpc chain.lifecycle.v1.LifecycleReadService.ListFlows
    */
@@ -1830,7 +1950,9 @@ export const LifecycleReadService: GenService<{
    * ListAccountFlows lists the authenticated account's lifecycle flows with
    * optional filters and keyset pagination: the flows it owns and the
    * transfers it receives, including those without a chain transaction. API
-   * keys need the READ_FUNDING_FLOWS policy action.
+   * keys need the READ_FUNDING_FLOWS policy action. Each call reads a time
+   * range of at most 31 days, the last 7 days when the start is omitted;
+   * cursors page within it.
    *
    * @generated from rpc chain.lifecycle.v1.LifecycleReadService.ListAccountFlows
    */

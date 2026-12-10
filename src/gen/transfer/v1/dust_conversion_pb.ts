@@ -922,7 +922,8 @@ export const DustConversionService: GenService<{
    * List the account's conversions, newest first.
    *
    * Errors:
-   * - INVALID_ARGUMENT: INVALID_REQUEST (malformed page_token).
+   * - INVALID_ARGUMENT: PAGE_TOKEN_INVALID (the page_token cannot continue
+   *   this request; request the first page again without it).
    * - PERMISSION_DENIED: PERMISSION_DENIED or POLICY_DENIED.
    * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry later.
    *

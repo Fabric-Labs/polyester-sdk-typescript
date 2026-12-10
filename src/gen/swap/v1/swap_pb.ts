@@ -17,7 +17,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file swap/v1/swap.proto.
  */
 export const file_swap_v1_swap: GenFile = /*@__PURE__*/
-  fileDesc("ChJzd2FwL3YxL3N3YXAucHJvdG8SB3N3YXAudjEiwwEKCVN3YXBUZXJtcxIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASGQoPc291cmNlX2Fzc2V0X2lkGAIgASgNQgASHgoUZGVzdGluYXRpb25fYXNzZXRfaWQYAyABKA1CABItCgphbW91bnRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOEgAEiUKCWV4ZWN1dGlvbhgFIAEoCzISLnN3YXAudjEuRXhlY3V0aW9uOgBCCgoGYW1vdW50EgAiEQoPTWFya2V0RXhlY3V0aW9uIl0KDVR3YXBFeGVjdXRpb24SFQoLZHVyYXRpb25fbXMYASABKARCABIbChFzbGljZV9pbnRlcnZhbF9tcxgCIAEoBEIAEhYKDmppdHRlcl9lbmFibGVkGAMgASgIOgAibQoJRXhlY3V0aW9uEioKBm1hcmtldBgBIAEoCzIYLnN3YXAudjEuTWFya2V0RXhlY3V0aW9uSAASJgoEdHdhcBgCIAEoCzIWLnN3YXAudjEuVHdhcEV4ZWN1dGlvbkgAQgwKCHN0cmF0ZWd5EgAizwEKDFN3YXBRdW90ZUxlZxIRCglzeW1ib2xfaWQYASABKA0SGwoEc2lkZRgCIAEoDjINLnN3YXAudjEuU2lkZRIVCg1hdmVyYWdlX3ByaWNlGAMgASgJEhgKEHByaWNlX2ltcGFjdF9icHMYBCABKA0SHgoWdGFrZXJfZmVlX3JhdGVfcGVyY2VudBgFIAEoCRIoCgdmZWVfZTE4GAYgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIUCgxmZWVfYXNzZXRfaWQYByABKA0i8AIKCVN3YXBRdW90ZRIhCgV0ZXJtcxgBIAEoCzISLnN3YXAudjEuU3dhcFRlcm1zEiMKBGxlZ3MYAiADKAsyFS5zd2FwLnYxLlN3YXBRdW90ZUxlZxI4ChdleHBlY3RlZF9hbW91bnRfb3V0X2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSMwoSbWluX2Ftb3VudF9vdXRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBItCglxdW90ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KFWludGVybWVkaWF0ZV9hc3NldF9pZBgHIAEoDRIYChBwcmljZV9pbXBhY3RfYnBzGAggASgNEhQKDHRvdGFsX3NsaWNlcxgJIAEoDSK1AgoJU3dhcE9yZGVyEhIKCG9yZGVyX2lkGAEgASgGQgASEQoJc3ltYm9sX2lkGAIgASgNEhsKBHNpZGUYAyABKA4yDS5zd2FwLnYxLlNpZGUSCwoDbGVnGAQgASgNEigKBnN0YXR1cxgFIAEoDjIYLnN3YXAudjEuU3dhcE9yZGVyU3RhdHVzEhkKEWxpbWl0X3ByaWNlX3RpY2tzGAYgASgDEioKCXNwZW50X2UxOBgHIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLQoMcmVjZWl2ZWRfZTE4GAggASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIoCgdmZWVfZTE4GAkgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBINCgVzbGljZRgKIAEoDSLhAQoHU3dhcExlZxILCgNsZWcYASABKA0SEQoJc3ltYm9sX2lkGAIgASgNEhsKBHNpZGUYAyABKA4yDS5zd2FwLnYxLlNpZGUSKgoJc3BlbnRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBItCgxyZWNlaXZlZF9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EigKB2ZlZV9lMTgYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EhQKDGZlZV9hc3NldF9pZBgHIAEoDSKABwoJU3dhcFNsaWNlEg0KBWluZGV4GAEgASgNEi4KCnBsYW5uZWRfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2V4ZWN1dGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtmaW5pc2hlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoFc3RhdGUYBSABKA4yGC5zd2FwLnYxLlN3YXBTbGljZS5TdGF0ZRIpCgZyZWFzb24YBiABKA4yGS5zd2FwLnYxLlN3YXBTbGljZS5SZWFzb24SEQoJY29tcGxldGVkGAcgASgIEjEKEGlucHV0X3RyYWRlZF9lMTgYCCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjQKE291dHB1dF9yZWNlaXZlZF9lMTgYCSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjUKFHNlY29uZF9sZWdfaW5wdXRfZTE4GAogASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI5ChhpbnRlcm1lZGlhdGVfY2FycmllZF9lMTgYCyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei8KDGNhcnJ5X3JlYXNvbhgMIAEoDjIZLnN3YXAudjEuU3dhcFNsaWNlLlJlYXNvbiJyCgVTdGF0ZRIVChFTVEFURV9VTlNQRUNJRklFRBAAEgsKB1BMQU5ORUQQARINCglFWEVDVVRJTkcQAhIKCgZUUkFERUQQAxIRCg1QQVJUTFlfVFJBREVEEAQSCwoHU0tJUFBFRBAFEgoKBkZBSUxFRBAGIuoBCgZSZWFzb24SHAoYU0xJQ0VfUkVBU09OX1VOU1BFQ0lGSUVEEAASDwoLU0xPVF9NSVNTRUQQARIUChBERUFETElORV9SRUFDSEVEEAISEQoNTUFSS0VUX0NMT1NFRBADEhEKDUJFTE9XX01JTklNVU0QBBIRCg1BQk9WRV9NQVhJTVVNEAUSFgoSUFJPVEVDVElPTl9OT1RfTUVUEAYSCwoHUkVGVVNFRBAHEhoKFklOU1VGRklDSUVOVF9MSVFVSURJVFkQCBITCg9FWEVDVVRJT05fRU5ERUQQCRIMCghDQU5DRUxFRBAKItoBCgxTd2FwUHJvZ3Jlc3MSGAoQY29tcGxldGVkX3NsaWNlcxgBIAEoDRIUCgx0b3RhbF9zbGljZXMYAiABKA0SLgoKc3RhcnRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZGVhZGxpbmUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiIKBnNsaWNlcxgFIAMoCzISLnN3YXAudjEuU3dhcFNsaWNlEhgKEHNsaWNlc190cnVuY2F0ZWQYBiABKAgimQcKBFN3YXASEQoHc3dhcF9pZBgBIAEoBkIAEhcKD2lkZW1wb3RlbmN5X2tleRgCIAEoCRIXCg1zdWJhY2NvdW50X2lkGAMgASgGQgASFwoPc291cmNlX2Fzc2V0X2lkGAQgASgNEhwKFGRlc3RpbmF0aW9uX2Fzc2V0X2lkGAUgASgNEisKCmFtb3VudF9lMTgYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjMKEm1pbl9hbW91bnRfb3V0X2UxOBgHIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSIwoGc3RhdHVzGAggASgOMhMuc3dhcC52MS5Td2FwU3RhdHVzEiMKBnJlYXNvbhgJIAEoDjITLnN3YXAudjEuU3dhcFJlYXNvbhITCgtpc190ZXJtaW5hbBgKIAEoCBI0ChNleGVjdXRlZF9hbW91bnRfZTE4GAsgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIzChJ1bnNwZW50X2Ftb3VudF9lMTgYDCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjQKE3JlY2VpdmVkX2Ftb3VudF9lMTgYDSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EiIKBm9yZGVycxgPIAMoCzISLnN3YXAudjEuU3dhcE9yZGVyEi4KCmNyZWF0ZWRfYXQYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiUKCWV4ZWN1dGlvbhgRIAEoCzISLnN3YXAudjEuRXhlY3V0aW9uEh0KFWludGVybWVkaWF0ZV9hc3NldF9pZBgSIAEoDRI7ChppbnRlcm1lZGlhdGVfcmVtYWluZGVyX2UxOBgTIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSHgoEbGVncxgUIAMoCzIQLnN3YXAudjEuU3dhcExlZxInCghwcm9ncmVzcxgVIAEoCzIVLnN3YXAudjEuU3dhcFByb2dyZXNzEjcKE2NhbmNlbF9yZXF1ZXN0ZWRfYXQYFiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKEG9yZGVyc190cnVuY2F0ZWQYFyABKAgSDwoHdmVyc2lvbhgYIAEoBBIvCgdwdXJwb3NlGBkgASgOMh4ucG9seWVzdGVyLnR5cGUudjEuU3dhcFB1cnBvc2UiUwoQUXVvdGVTd2FwUmVxdWVzdBIjCgV0ZXJtcxgBIAEoCzISLnN3YXAudjEuU3dhcFRlcm1zQgASGgoQbWF4X3NsaXBwYWdlX2JwcxgCIAEoDUIAIjYKEVF1b3RlU3dhcFJlc3BvbnNlEiEKBXF1b3RlGAEgASgLMhIuc3dhcC52MS5Td2FwUXVvdGUiwgEKEUNyZWF0ZVN3YXBSZXF1ZXN0EhkKD2lkZW1wb3RlbmN5X2tleRgBIAEoCUIAEiMKBXRlcm1zGAIgASgLMhIuc3dhcC52MS5Td2FwVGVybXNCABI1ChJtaW5fYW1vdW50X291dF9lMTgYAyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4QgASNgoQcXVvdGVfZXhwaXJlc19hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCACIxChJDcmVhdGVTd2FwUmVzcG9uc2USGwoEc3dhcBgBIAEoCzINLnN3YXAudjEuU3dhcCJQCg5HZXRTd2FwUmVxdWVzdBITCgdzd2FwX2lkGAEgASgGQgBIABIbCg9pZGVtcG90ZW5jeV9rZXkYAiABKAlCAEgAQgwKCHNlbGVjdG9yEgAiLgoPR2V0U3dhcFJlc3BvbnNlEhsKBHN3YXAYASABKAsyDS5zd2FwLnYxLlN3YXAiJgoRQ2FuY2VsU3dhcFJlcXVlc3QSEQoHc3dhcF9pZBgBIAEoBkIAIjEKEkNhbmNlbFN3YXBSZXNwb25zZRIbCgRzd2FwGAEgASgLMg0uc3dhcC52MS5Td2FwImUKEExpc3RTd2Fwc1JlcXVlc3QSFwoNc3ViYWNjb3VudF9pZBgBIAEoBkIAEhEKCW9wZW5fb25seRgCIAEoCBIPCgVsaW1pdBgDIAEoDUIAEhQKCnBhZ2VfdG9rZW4YBCABKAlCACJKChFMaXN0U3dhcHNSZXNwb25zZRIcCgVzd2FwcxgBIAMoCzINLnN3YXAudjEuU3dhcBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiUQoVTGlzdFN3YXBPcmRlcnNSZXF1ZXN0EhEKB3N3YXBfaWQYASABKAZCABIPCgVsaW1pdBgCIAEoDUIAEhQKCnBhZ2VfdG9rZW4YAyABKAlCACJVChZMaXN0U3dhcE9yZGVyc1Jlc3BvbnNlEiIKBm9yZGVycxgBIAMoCzISLnN3YXAudjEuU3dhcE9yZGVyEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSK8AQoLRXJyb3JEZXRhaWwSIAoEY29kZRgBIAEoDjISLnN3YXAudjEuRXJyb3JDb2RlEhEKB3N3YXBfaWQYAiABKAZCABIvCg5taW5fYW1vdW50X2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLwoObWF4X2Ftb3VudF9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EhYKDm1heF9vcGVuX3N3YXBzGAUgASgNKi8KBFNpZGUSFAoQU0lERV9VTlNQRUNJRklFRBAAEgcKA0JVWRABEggKBFNFTEwQAiqVAQoKU3dhcFN0YXR1cxIWChJTVEFUVVNfVU5TUEVDSUZJRUQQABINCglFWEVDVVRJTkcQARINCglDT01QTEVURUQQAhIXChNQQVJUSUFMTFlfQ09NUExFVEVEEAMSCgoGRkFJTEVEEAQSDwoLUkVDT05DSUxJTkcQBRINCglDQU5DRUxJTkcQBhIMCghDQU5DRUxFRBAHKpwCCgpTd2FwUmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEhgKFElOU1VGRklDSUVOVF9CQUxBTkNFEAESFAoQUFJJQ0VfUFJPVEVDVElPThACEhYKEk1BUktFVF9VTkFWQUlMQUJMRRADEhsKF09SREVSX1NJWkVfT1VUX09GX1JBTkdFEAQSEAoMUkFURV9MSU1JVEVEEAUSEgoOT1JERVJfUkVKRUNURUQQBhILCgdFWFBJUkVEEAcSEwoPTUlOSU1VTV9OT1RfTUVUEAgSFgoSTUFYX09SREVSX1FVQU5USVRZEAkSHgoaSU5URVJNRURJQVRFX0JFTE9XX01JTklNVU0QChIRCg1VU0VSX0NBTkNFTEVEEAsqdgoPU3dhcE9yZGVyU3RhdHVzEhwKGE9SREVSX1NUQVRVU19VTlNQRUNJRklFRBAAEgsKB1BMQUNJTkcQARIKCgZQTEFDRUQQAhILCgdSRUZVU0VEEAMSDgoKTk9UX1BMQUNFRBAEEg8KC1VOQ09ORklSTUVEEAUqpwMKCUVycm9yQ29kZRIVChFFUlJPUl9VTlNQRUNJRklFRBAAEhUKEVJPVVRFX1VOU1VQUE9SVEVEEAESFwoTQU1PVU5UX09VVF9PRl9SQU5HRRACEhUKEVFVT1RFX1VOQVZBSUxBQkxFEAMSGwoXUFJPVEVDVElPTl9VTkFDSElFVkFCTEUQBBIRCg1RVU9URV9FWFBJUkVEEAUSGAoUSURFTVBPVEVOQ1lfQ09ORkxJQ1QQBhISCg5TV0FQX05PVF9GT1VORBAHEhkKFUlOVkFMSURfU1VCQUNDT1VOVF9JRBAIEhgKFFNVQkFDQ09VTlRfTk9UX0ZPVU5EEAkSFwoTU1VCQUNDT1VOVF9JTkFDVElWRRAKEhYKElNXQVBfTk9UX1BFUk1JVFRFRBALEhcKE1NFUlZJQ0VfVU5BVkFJTEFCTEUQDBIZChVESVJFQ1RJT05fVU5TVVBQT1JURUQQDRIWChJTV0FQX0FMUkVBRFlfRklOQUwQDhIXChNTV0FQX05PVF9DQU5DRUxBQkxFEA8SEwoPT1BFTl9TV0FQX0xJTUlUEBAywgMKC1N3YXBTZXJ2aWNlEkQKCVF1b3RlU3dhcBIZLnN3YXAudjEuUXVvdGVTd2FwUmVxdWVzdBoaLnN3YXAudjEuUXVvdGVTd2FwUmVzcG9uc2UiABJHCgpDcmVhdGVTd2FwEhouc3dhcC52MS5DcmVhdGVTd2FwUmVxdWVzdBobLnN3YXAudjEuQ3JlYXRlU3dhcFJlc3BvbnNlIgASPgoHR2V0U3dhcBIXLnN3YXAudjEuR2V0U3dhcFJlcXVlc3QaGC5zd2FwLnYxLkdldFN3YXBSZXNwb25zZSIAEkcKCkNhbmNlbFN3YXASGi5zd2FwLnYxLkNhbmNlbFN3YXBSZXF1ZXN0Ghsuc3dhcC52MS5DYW5jZWxTd2FwUmVzcG9uc2UiABJECglMaXN0U3dhcHMSGS5zd2FwLnYxLkxpc3RTd2Fwc1JlcXVlc3QaGi5zd2FwLnYxLkxpc3RTd2Fwc1Jlc3BvbnNlIgASUwoOTGlzdFN3YXBPcmRlcnMSHi5zd2FwLnYxLkxpc3RTd2FwT3JkZXJzUmVxdWVzdBofLnN3YXAudjEuTGlzdFN3YXBPcmRlcnNSZXNwb25zZSIAGgBCPFo6Z2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9zd2FwL3YxO3N3YXB2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_polyester_api_options, file_polyester_type_v1_swap_purpose, file_polyester_type_v1_u128]);
+  fileDesc("ChJzd2FwL3YxL3N3YXAucHJvdG8SB3N3YXAudjEiwwEKCVN3YXBUZXJtcxIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASGQoPc291cmNlX2Fzc2V0X2lkGAIgASgNQgASHgoUZGVzdGluYXRpb25fYXNzZXRfaWQYAyABKA1CABItCgphbW91bnRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOEgAEiUKCWV4ZWN1dGlvbhgFIAEoCzISLnN3YXAudjEuRXhlY3V0aW9uOgBCCgoGYW1vdW50EgAiEQoPTWFya2V0RXhlY3V0aW9uIl0KDVR3YXBFeGVjdXRpb24SFQoLZHVyYXRpb25fbXMYASABKARCABIbChFzbGljZV9pbnRlcnZhbF9tcxgCIAEoBEIAEhYKDmppdHRlcl9lbmFibGVkGAMgASgIOgAibQoJRXhlY3V0aW9uEioKBm1hcmtldBgBIAEoCzIYLnN3YXAudjEuTWFya2V0RXhlY3V0aW9uSAASJgoEdHdhcBgCIAEoCzIWLnN3YXAudjEuVHdhcEV4ZWN1dGlvbkgAQgwKCHN0cmF0ZWd5EgAizwEKDFN3YXBRdW90ZUxlZxIRCglzeW1ib2xfaWQYASABKA0SGwoEc2lkZRgCIAEoDjINLnN3YXAudjEuU2lkZRIVCg1hdmVyYWdlX3ByaWNlGAMgASgJEhgKEHByaWNlX2ltcGFjdF9icHMYBCABKA0SHgoWdGFrZXJfZmVlX3JhdGVfcGVyY2VudBgFIAEoCRIoCgdmZWVfZTE4GAYgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIUCgxmZWVfYXNzZXRfaWQYByABKA0i8AIKCVN3YXBRdW90ZRIhCgV0ZXJtcxgBIAEoCzISLnN3YXAudjEuU3dhcFRlcm1zEiMKBGxlZ3MYAiADKAsyFS5zd2FwLnYxLlN3YXBRdW90ZUxlZxI4ChdleHBlY3RlZF9hbW91bnRfb3V0X2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSMwoSbWluX2Ftb3VudF9vdXRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBItCglxdW90ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KFWludGVybWVkaWF0ZV9hc3NldF9pZBgHIAEoDRIYChBwcmljZV9pbXBhY3RfYnBzGAggASgNEhQKDHRvdGFsX3NsaWNlcxgJIAEoDSLQAgoJU3dhcE9yZGVyEhIKCG9yZGVyX2lkGAEgASgGQgASEQoJc3ltYm9sX2lkGAIgASgNEhsKBHNpZGUYAyABKA4yDS5zd2FwLnYxLlNpZGUSCwoDbGVnGAQgASgNEigKBnN0YXR1cxgFIAEoDjIYLnN3YXAudjEuU3dhcE9yZGVyU3RhdHVzEhkKEWxpbWl0X3ByaWNlX3RpY2tzGAYgASgDEioKCXNwZW50X2UxOBgHIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLQoMcmVjZWl2ZWRfZTE4GAggASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIoCgdmZWVfZTE4GAkgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBINCgVzbGljZRgKIAEoDRIZChFvcmRlcl91bmF2YWlsYWJsZRgLIAEoCCLhAQoHU3dhcExlZxILCgNsZWcYASABKA0SEQoJc3ltYm9sX2lkGAIgASgNEhsKBHNpZGUYAyABKA4yDS5zd2FwLnYxLlNpZGUSKgoJc3BlbnRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBItCgxyZWNlaXZlZF9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EigKB2ZlZV9lMTgYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EhQKDGZlZV9hc3NldF9pZBgHIAEoDSKABwoJU3dhcFNsaWNlEg0KBWluZGV4GAEgASgNEi4KCnBsYW5uZWRfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2V4ZWN1dGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtmaW5pc2hlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoFc3RhdGUYBSABKA4yGC5zd2FwLnYxLlN3YXBTbGljZS5TdGF0ZRIpCgZyZWFzb24YBiABKA4yGS5zd2FwLnYxLlN3YXBTbGljZS5SZWFzb24SEQoJY29tcGxldGVkGAcgASgIEjEKEGlucHV0X3RyYWRlZF9lMTgYCCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjQKE291dHB1dF9yZWNlaXZlZF9lMTgYCSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjUKFHNlY29uZF9sZWdfaW5wdXRfZTE4GAogASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI5ChhpbnRlcm1lZGlhdGVfY2FycmllZF9lMTgYCyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei8KDGNhcnJ5X3JlYXNvbhgMIAEoDjIZLnN3YXAudjEuU3dhcFNsaWNlLlJlYXNvbiJyCgVTdGF0ZRIVChFTVEFURV9VTlNQRUNJRklFRBAAEgsKB1BMQU5ORUQQARINCglFWEVDVVRJTkcQAhIKCgZUUkFERUQQAxIRCg1QQVJUTFlfVFJBREVEEAQSCwoHU0tJUFBFRBAFEgoKBkZBSUxFRBAGIuoBCgZSZWFzb24SHAoYU0xJQ0VfUkVBU09OX1VOU1BFQ0lGSUVEEAASDwoLU0xPVF9NSVNTRUQQARIUChBERUFETElORV9SRUFDSEVEEAISEQoNTUFSS0VUX0NMT1NFRBADEhEKDUJFTE9XX01JTklNVU0QBBIRCg1BQk9WRV9NQVhJTVVNEAUSFgoSUFJPVEVDVElPTl9OT1RfTUVUEAYSCwoHUkVGVVNFRBAHEhoKFklOU1VGRklDSUVOVF9MSVFVSURJVFkQCBITCg9FWEVDVVRJT05fRU5ERUQQCRIMCghDQU5DRUxFRBAKItoBCgxTd2FwUHJvZ3Jlc3MSGAoQY29tcGxldGVkX3NsaWNlcxgBIAEoDRIUCgx0b3RhbF9zbGljZXMYAiABKA0SLgoKc3RhcnRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZGVhZGxpbmUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiIKBnNsaWNlcxgFIAMoCzISLnN3YXAudjEuU3dhcFNsaWNlEhgKEHNsaWNlc190cnVuY2F0ZWQYBiABKAgimQcKBFN3YXASEQoHc3dhcF9pZBgBIAEoBkIAEhcKD2lkZW1wb3RlbmN5X2tleRgCIAEoCRIXCg1zdWJhY2NvdW50X2lkGAMgASgGQgASFwoPc291cmNlX2Fzc2V0X2lkGAQgASgNEhwKFGRlc3RpbmF0aW9uX2Fzc2V0X2lkGAUgASgNEisKCmFtb3VudF9lMTgYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjMKEm1pbl9hbW91bnRfb3V0X2UxOBgHIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSIwoGc3RhdHVzGAggASgOMhMuc3dhcC52MS5Td2FwU3RhdHVzEiMKBnJlYXNvbhgJIAEoDjITLnN3YXAudjEuU3dhcFJlYXNvbhITCgtpc190ZXJtaW5hbBgKIAEoCBI0ChNleGVjdXRlZF9hbW91bnRfZTE4GAsgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIzChJ1bnNwZW50X2Ftb3VudF9lMTgYDCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjQKE3JlY2VpdmVkX2Ftb3VudF9lMTgYDSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EiIKBm9yZGVycxgPIAMoCzISLnN3YXAudjEuU3dhcE9yZGVyEi4KCmNyZWF0ZWRfYXQYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiUKCWV4ZWN1dGlvbhgRIAEoCzISLnN3YXAudjEuRXhlY3V0aW9uEh0KFWludGVybWVkaWF0ZV9hc3NldF9pZBgSIAEoDRI7ChppbnRlcm1lZGlhdGVfcmVtYWluZGVyX2UxOBgTIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSHgoEbGVncxgUIAMoCzIQLnN3YXAudjEuU3dhcExlZxInCghwcm9ncmVzcxgVIAEoCzIVLnN3YXAudjEuU3dhcFByb2dyZXNzEjcKE2NhbmNlbF9yZXF1ZXN0ZWRfYXQYFiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKEG9yZGVyc190cnVuY2F0ZWQYFyABKAgSDwoHdmVyc2lvbhgYIAEoBBIvCgdwdXJwb3NlGBkgASgOMh4ucG9seWVzdGVyLnR5cGUudjEuU3dhcFB1cnBvc2UiUwoQUXVvdGVTd2FwUmVxdWVzdBIjCgV0ZXJtcxgBIAEoCzISLnN3YXAudjEuU3dhcFRlcm1zQgASGgoQbWF4X3NsaXBwYWdlX2JwcxgCIAEoDUIAIjYKEVF1b3RlU3dhcFJlc3BvbnNlEiEKBXF1b3RlGAEgASgLMhIuc3dhcC52MS5Td2FwUXVvdGUiwgEKEUNyZWF0ZVN3YXBSZXF1ZXN0EhkKD2lkZW1wb3RlbmN5X2tleRgBIAEoCUIAEiMKBXRlcm1zGAIgASgLMhIuc3dhcC52MS5Td2FwVGVybXNCABI1ChJtaW5fYW1vdW50X291dF9lMTgYAyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4QgASNgoQcXVvdGVfZXhwaXJlc19hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCACIxChJDcmVhdGVTd2FwUmVzcG9uc2USGwoEc3dhcBgBIAEoCzINLnN3YXAudjEuU3dhcCJQCg5HZXRTd2FwUmVxdWVzdBITCgdzd2FwX2lkGAEgASgGQgBIABIbCg9pZGVtcG90ZW5jeV9rZXkYAiABKAlCAEgAQgwKCHNlbGVjdG9yEgAiLgoPR2V0U3dhcFJlc3BvbnNlEhsKBHN3YXAYASABKAsyDS5zd2FwLnYxLlN3YXAiJgoRQ2FuY2VsU3dhcFJlcXVlc3QSEQoHc3dhcF9pZBgBIAEoBkIAIjEKEkNhbmNlbFN3YXBSZXNwb25zZRIbCgRzd2FwGAEgASgLMg0uc3dhcC52MS5Td2FwImUKEExpc3RTd2Fwc1JlcXVlc3QSFwoNc3ViYWNjb3VudF9pZBgBIAEoBkIAEhEKCW9wZW5fb25seRgCIAEoCBIPCgVsaW1pdBgDIAEoDUIAEhQKCnBhZ2VfdG9rZW4YBCABKAlCACJKChFMaXN0U3dhcHNSZXNwb25zZRIcCgVzd2FwcxgBIAMoCzINLnN3YXAudjEuU3dhcBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiUQoVTGlzdFN3YXBPcmRlcnNSZXF1ZXN0EhEKB3N3YXBfaWQYASABKAZCABIPCgVsaW1pdBgCIAEoDUIAEhQKCnBhZ2VfdG9rZW4YAyABKAlCACJVChZMaXN0U3dhcE9yZGVyc1Jlc3BvbnNlEiIKBm9yZGVycxgBIAMoCzISLnN3YXAudjEuU3dhcE9yZGVyEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSKyAgoLRXJyb3JEZXRhaWwSIAoEY29kZRgBIAEoDjISLnN3YXAudjEuRXJyb3JDb2RlEhEKB3N3YXBfaWQYAiABKAZCABIvCg5taW5fYW1vdW50X2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLwoObWF4X2Ftb3VudF9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EhYKDm1heF9vcGVuX3N3YXBzGAUgASgNEjUKFG1pbl9zbGljZV9hbW91bnRfZTE4GAYgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI9Chxyb3V0ZV9taW5pbXVtX2Ftb3VudF9vdXRfZTE4GAcgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOCovCgRTaWRlEhQKEFNJREVfVU5TUEVDSUZJRUQQABIHCgNCVVkQARIICgRTRUxMEAIqlQEKClN3YXBTdGF0dXMSFgoSU1RBVFVTX1VOU1BFQ0lGSUVEEAASDQoJRVhFQ1VUSU5HEAESDQoJQ09NUExFVEVEEAISFwoTUEFSVElBTExZX0NPTVBMRVRFRBADEgoKBkZBSUxFRBAEEg8KC1JFQ09OQ0lMSU5HEAUSDQoJQ0FOQ0VMSU5HEAYSDAoIQ0FOQ0VMRUQQByq8AgoKU3dhcFJlYXNvbhIWChJSRUFTT05fVU5TUEVDSUZJRUQQABIYChRJTlNVRkZJQ0lFTlRfQkFMQU5DRRABEhQKEFBSSUNFX1BST1RFQ1RJT04QAhIWChJNQVJLRVRfVU5BVkFJTEFCTEUQAxIbChdPUkRFUl9TSVpFX09VVF9PRl9SQU5HRRAEEhAKDFJBVEVfTElNSVRFRBAFEhIKDk9SREVSX1JFSkVDVEVEEAYSCwoHRVhQSVJFRBAHEhMKD01JTklNVU1fTk9UX01FVBAIEhYKEk1BWF9PUkRFUl9RVUFOVElUWRAJEh4KGklOVEVSTUVESUFURV9CRUxPV19NSU5JTVVNEAoSEQoNVVNFUl9DQU5DRUxFRBALEh4KGlNQT1RfVFJBRElOR19OT1RfUEVSTUlUVEVEEAwqdgoPU3dhcE9yZGVyU3RhdHVzEhwKGE9SREVSX1NUQVRVU19VTlNQRUNJRklFRBAAEgsKB1BMQUNJTkcQARIKCgZQTEFDRUQQAhILCgdSRUZVU0VEEAMSDgoKTk9UX1BMQUNFRBAEEg8KC1VOQ09ORklSTUVEEAUqtgQKCUVycm9yQ29kZRIVChFFUlJPUl9VTlNQRUNJRklFRBAAEhUKEVJPVVRFX1VOU1VQUE9SVEVEEAESFwoTQU1PVU5UX09VVF9PRl9SQU5HRRACEhUKEVFVT1RFX1VOQVZBSUxBQkxFEAMSGwoXUFJPVEVDVElPTl9VTkFDSElFVkFCTEUQBBIRCg1RVU9URV9FWFBJUkVEEAUSGAoUSURFTVBPVEVOQ1lfQ09ORkxJQ1QQBhISCg5TV0FQX05PVF9GT1VORBAHEhkKFUlOVkFMSURfU1VCQUNDT1VOVF9JRBAIEhgKFFNVQkFDQ09VTlRfTk9UX0ZPVU5EEAkSFwoTU1VCQUNDT1VOVF9JTkFDVElWRRAKEhYKElNXQVBfTk9UX1BFUk1JVFRFRBALEhcKE1NFUlZJQ0VfVU5BVkFJTEFCTEUQDBIZChVESVJFQ1RJT05fVU5TVVBQT1JURUQQDRIWChJTV0FQX0FMUkVBRFlfRklOQUwQDhIXChNTV0FQX05PVF9DQU5DRUxBQkxFEA8SEwoPT1BFTl9TV0FQX0xJTUlUEBASKQolU1VCQUNDT1VOVF9TUE9UX1RSQURJTkdfTk9UX1BFUk1JVFRFRBAREiYKIkFQSV9LRVlfU1BPVF9UUkFESU5HX05PVF9QRVJNSVRURUQQEhImCiJNSU5fQU1PVU5UX09VVF9CRUxPV19ST1VURV9NSU5JTVVNEBMSEgoOSU5URVJOQUxfRVJST1IQFDLCAwoLU3dhcFNlcnZpY2USRAoJUXVvdGVTd2FwEhkuc3dhcC52MS5RdW90ZVN3YXBSZXF1ZXN0Ghouc3dhcC52MS5RdW90ZVN3YXBSZXNwb25zZSIAEkcKCkNyZWF0ZVN3YXASGi5zd2FwLnYxLkNyZWF0ZVN3YXBSZXF1ZXN0Ghsuc3dhcC52MS5DcmVhdGVTd2FwUmVzcG9uc2UiABI+CgdHZXRTd2FwEhcuc3dhcC52MS5HZXRTd2FwUmVxdWVzdBoYLnN3YXAudjEuR2V0U3dhcFJlc3BvbnNlIgASRwoKQ2FuY2VsU3dhcBIaLnN3YXAudjEuQ2FuY2VsU3dhcFJlcXVlc3QaGy5zd2FwLnYxLkNhbmNlbFN3YXBSZXNwb25zZSIAEkQKCUxpc3RTd2FwcxIZLnN3YXAudjEuTGlzdFN3YXBzUmVxdWVzdBoaLnN3YXAudjEuTGlzdFN3YXBzUmVzcG9uc2UiABJTCg5MaXN0U3dhcE9yZGVycxIeLnN3YXAudjEuTGlzdFN3YXBPcmRlcnNSZXF1ZXN0Gh8uc3dhcC52MS5MaXN0U3dhcE9yZGVyc1Jlc3BvbnNlIgAaAEI8WjpnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL3N3YXAvdjE7c3dhcHYxYgZwcm90bzM=", [file_google_protobuf_timestamp, file_polyester_api_options, file_polyester_type_v1_swap_purpose, file_polyester_type_v1_u128]);
 
 /**
  * SwapTerms are the economic terms of one Swap: spend amount_e18 of the
@@ -372,7 +372,8 @@ export const SwapQuoteSchema: GenMessage<SwapQuote> = /*@__PURE__*/
  */
 export type SwapOrder = Message<"swap.v1.SwapOrder"> & {
   /**
-   * Spot order ID, once the market accepted the order; 0 before.
+   * Spot order ID, once the market accepted the order; 0 before, and 0 when
+   * order_unavailable is true.
    *
    * @generated from field: fixed64 order_id = 1;
    */
@@ -445,6 +446,15 @@ export type SwapOrder = Message<"swap.v1.SwapOrder"> & {
    * @generated from field: uint32 slice = 10;
    */
   slice: number;
+
+  /**
+   * The order's record is no longer available, so the order cannot be
+   * looked up and order_id is 0. The order's status and amounts above still
+   * stand.
+   *
+   * @generated from field: bool order_unavailable = 11;
+   */
+  orderUnavailable: boolean;
 };
 
 /**
@@ -1131,6 +1141,11 @@ export type CreateSwapRequest = Message<"swap.v1.CreateSwapRequest"> & {
    * on the account. An order the exchange first accepts after its window
    * (only under severe delay) may pay a later scheduled fee; if that takes a
    * fill below the minimum rate, the Swap fails closed with MINIMUM_NOT_MET.
+   * It must be at least the route's minimum output: what fills the smallest
+   * order each market of the route accepts, at least one unit. The minimum
+   * can move with prices. A smaller value fails with
+   * MIN_AMOUNT_OUT_BELOW_ROUTE_MINIMUM, which carries the minimum when it is
+   * exact (ErrorDetail.route_minimum_amount_out_e18).
    *
    * @generated from field: polyester.type.v1.U128 min_amount_out_e18 = 3;
    */
@@ -1467,6 +1482,50 @@ export type ErrorDetail = Message<"swap.v1.ErrorDetail"> & {
    * @generated from field: uint32 max_open_swaps = 5;
    */
   maxOpenSwaps: number;
+
+  /**
+   * AMOUNT_OUT_OF_RANGE for a TWAP of two or more slices only: the smallest
+   * amount each slice takes on the route that set min_amount_e18, under this
+   * request's terms, in 18-decimal units of the source asset. Set only when
+   * the amount is below min_amount_e18 and that route's slices set that
+   * minimum: min_amount_e18 is then the slice count times this amount, more
+   * than a Swap of the whole amount at market needs on that route. Unset for
+   * every other AMOUNT_OUT_OF_RANGE: when min_amount_e18 is what the whole
+   * amount needs at market, or the amount is above max_amount_e18.
+   *
+   * The amount divided by this amount, rounded down, is a slice count to try
+   * in a new quote, not a ceiling. It describes the route that set
+   * min_amount_e18 only: a Swap without a direct market can route through
+   * other assets, and another route may accept more slices of the same
+   * amount. It also applies to schedules of two or more slices only. A
+   * one-slice TWAP or a market Swap is priced as one order against the
+   * market's own minimum, not this one: when the division gives fewer than
+   * two, quote a one-slice TWAP or a market Swap before concluding that a
+   * larger amount is needed.
+   *
+   * The value holds for this request's terms only. With min_amount_out_e18
+   * (CreateSwap), the protection each slice is held to is derived from the
+   * requested amount and that minimum output, so another amount or minimum
+   * output can move the slice minimum either way. Quote again after changing
+   * the amount, the schedule or the protection; never treat the value as
+   * exact for another request.
+   *
+   * @generated from field: polyester.type.v1.U128 min_slice_amount_e18 = 6;
+   */
+  minSliceAmountE18?: U128 | undefined;
+
+  /**
+   * MIN_AMOUNT_OUT_BELOW_ROUTE_MINIMUM only: the smallest min_amount_out_e18
+   * the route currently accepts, in 18-decimal units of the destination
+   * asset: what fills the smallest order each market of the route accepts,
+   * at least one unit. It can move with prices; show it as guidance, not a
+   * guarantee. The amount can still be outside the market's limits at this
+   * value (AMOUNT_OUT_OF_RANGE). Unset for other codes and for a TWAP of
+   * more than one slice.
+   *
+   * @generated from field: polyester.type.v1.U128 route_minimum_amount_out_e18 = 7;
+   */
+  routeMinimumAmountOutE18?: U128 | undefined;
 };
 
 /**
@@ -1645,7 +1704,7 @@ export enum SwapReason {
   RATE_LIMITED = 5,
 
   /**
-   * The order was refused, for example by the sub-account's trading policy.
+   * The order was refused for a reason no other value names.
    *
    * @generated from enum value: ORDER_REJECTED = 6;
    */
@@ -1692,6 +1751,17 @@ export enum SwapReason {
    * @generated from enum value: USER_CANCELED = 11;
    */
   USER_CANCELED = 11,
+
+  /**
+   * An order was refused because the sub-account's policy does not allow
+   * spot trading on the order's market: the policy lacks TRADE_SPOT (Spot
+   * Trading Write), or limits spot trading to an allowlist of markets that
+   * does not include it. SWAP alone does not allow a Swap's orders: enable
+   * TRADE_SPOT on the sub-account's policy for every market of the route.
+   *
+   * @generated from enum value: SPOT_TRADING_NOT_PERMITTED = 12;
+   */
+  SPOT_TRADING_NOT_PERMITTED = 12,
 }
 
 /**
@@ -1778,7 +1848,9 @@ export enum ErrorCode {
 
   /**
    * The amount is outside the market's current limits. The error carries the
-   * limits (min_amount_e18, max_amount_e18) when known.
+   * limits (min_amount_e18, max_amount_e18) when known. A min_amount_out_e18
+   * below the route's minimum output fails with
+   * MIN_AMOUNT_OUT_BELOW_ROUTE_MINIMUM instead.
    *
    * @generated from enum value: AMOUNT_OUT_OF_RANGE = 2;
    */
@@ -1793,7 +1865,9 @@ export enum ErrorCode {
 
   /**
    * Current order-book depth cannot deliver min_amount_out_e18 (or the
-   * requested slippage): request a new quote.
+   * requested slippage): request a new quote. A TWAP is refused with this code
+   * whenever the same request at market is, since its slices are priced at
+   * the whole amount's market price.
    *
    * @generated from enum value: PROTECTION_UNACHIEVABLE = 4;
    */
@@ -1888,6 +1962,58 @@ export enum ErrorCode {
    * @generated from enum value: OPEN_SWAP_LIMIT = 16;
    */
   OPEN_SWAP_LIMIT = 16,
+
+  /**
+   * The sub-account's policy does not allow spot trading on a market of the
+   * route: it lacks TRADE_SPOT (Spot Trading Write), or limits spot trading
+   * to an allowlist of markets that does not include it. A Swap's orders are
+   * spot orders, and SWAP alone does not allow them: enable TRADE_SPOT on the
+   * sub-account's policy for every market of the route. When the calling API
+   * key's policy refuses any market of the route, the refusal is
+   * API_KEY_SPOT_TRADING_NOT_PERMITTED instead.
+   *
+   * @generated from enum value: SUBACCOUNT_SPOT_TRADING_NOT_PERMITTED = 17;
+   */
+  SUBACCOUNT_SPOT_TRADING_NOT_PERMITTED = 17,
+
+  /**
+   * The calling API key's policy does not allow spot trading on a market of
+   * the route: it lacks TRADE_SPOT (Spot Trading Write), or limits spot
+   * trading to an allowlist of markets that does not include it. SWAP alone
+   * does not allow a Swap's orders: enable TRADE_SPOT on the API key's policy
+   * for every market of the route. Named whatever the sub-account's policy
+   * allows.
+   *
+   * @generated from enum value: API_KEY_SPOT_TRADING_NOT_PERMITTED = 18;
+   */
+  API_KEY_SPOT_TRADING_NOT_PERMITTED = 18,
+
+  /**
+   * CreateSwap's min_amount_out_e18 is below the route's minimum output, so
+   * no amount can be swapped with it. When the minimum is exact, the error
+   * carries the smallest min_amount_out_e18 the route currently accepts
+   * (route_minimum_amount_out_e18); repeat the request with at least that
+   * value. It carries none for a TWAP of more than one slice, whose minimum
+   * also depends on how its slices split the amount. When the same request at
+   * market is refused because current depth cannot deliver
+   * min_amount_out_e18, it fails with PROTECTION_UNACHIEVABLE instead, a TWAP
+   * included, unless another intermediate asset of the route is refused only
+   * for this minimum. When an intermediate asset of the route takes the
+   * min_amount_out_e18, its refusal answers instead: PROTECTION_UNACHIEVABLE,
+   * or AMOUNT_OUT_OF_RANGE with limits.
+   *
+   * @generated from enum value: MIN_AMOUNT_OUT_BELOW_ROUTE_MINIMUM = 19;
+   */
+  MIN_AMOUNT_OUT_BELOW_ROUTE_MINIMUM = 19,
+
+  /**
+   * The request failed because of an unexpected server error and changed
+   * nothing: no Swap was created, reserved or canceled. Unlike
+   * SERVICE_UNAVAILABLE, it is not an outage that retrying resolves.
+   *
+   * @generated from enum value: INTERNAL_ERROR = 20;
+   */
+  INTERNAL_ERROR = 20,
 }
 
 /**
@@ -1913,8 +2039,10 @@ export const ErrorCodeSchema: GenEnum<ErrorCode> = /*@__PURE__*/
  * Requests are authenticated with a session token or a signed API key. The
  * caller needs the SWAP permission on the account: the trading roles grant it
  * on sub-accounts, and API keys and sub-account policies must include the SWAP
- * action. A Swap's orders also remain subject to the sub-account's spot
- * trading policy.
+ * action. A Swap's orders are spot orders, so they also need spot trading:
+ * the sub-account's policy and a calling API key's policy must include
+ * TRADE_SPOT for every market of the route; SWAP alone does not allow them.
+ * QuoteSwap and CreateSwap refuse a Swap either policy would refuse.
  *
  * Follow a Swap with GetSwap until is_terminal is true; a market Swap usually
  * completes within seconds, a TWAP by its deadline. CancelSwap stops a Swap
@@ -1937,8 +2065,12 @@ export const SwapService: GenService<{
    * - FAILED_PRECONDITION: ROUTE_UNSUPPORTED, DIRECTION_UNSUPPORTED,
    *   PROTECTION_UNACHIEVABLE or SUBACCOUNT_INACTIVE.
    * - NOT_FOUND: SUBACCOUNT_NOT_FOUND.
-   * - PERMISSION_DENIED: SWAP_NOT_PERMITTED.
+   * - PERMISSION_DENIED: SWAP_NOT_PERMITTED; or, when the route's markets
+   *   are not all allowed spot trading (TRADE_SPOT), API_KEY_SPOT_TRADING_NOT_PERMITTED
+   *   (the calling API key's policy, named first) or
+   *   SUBACCOUNT_SPOT_TRADING_NOT_PERMITTED (the sub-account's policy).
    * - UNAVAILABLE: QUOTE_UNAVAILABLE or SERVICE_UNAVAILABLE; retry later.
+   * - INTERNAL: INTERNAL_ERROR.
    * - UNAUTHENTICATED: missing or invalid credentials.
    *
    * @generated from rpc swap.v1.SwapService.QuoteSwap
@@ -1957,8 +2089,8 @@ export const SwapService: GenService<{
    * by repeating the request unchanged.
    *
    * Errors:
-   * - INVALID_ARGUMENT: malformed request, AMOUNT_OUT_OF_RANGE or
-   *   INVALID_SUBACCOUNT_ID.
+   * - INVALID_ARGUMENT: malformed request, AMOUNT_OUT_OF_RANGE,
+   *   MIN_AMOUNT_OUT_BELOW_ROUTE_MINIMUM or INVALID_SUBACCOUNT_ID.
    * - FAILED_PRECONDITION: ROUTE_UNSUPPORTED, DIRECTION_UNSUPPORTED,
    *   PROTECTION_UNACHIEVABLE, QUOTE_EXPIRED or SUBACCOUNT_INACTIVE; nothing is
    *   created.
@@ -1968,9 +2100,14 @@ export const SwapService: GenService<{
    *   conversions. Retry the same key once a Swap ends, refreshing an
    *   expired quote. A previously accepted key still returns its Swap.
    * - NOT_FOUND: SUBACCOUNT_NOT_FOUND.
-   * - PERMISSION_DENIED: SWAP_NOT_PERMITTED.
+   * - PERMISSION_DENIED: SWAP_NOT_PERMITTED; or, when the route's markets
+   *   are not all allowed spot trading (TRADE_SPOT), API_KEY_SPOT_TRADING_NOT_PERMITTED
+   *   (the calling API key's policy, named first) or
+   *   SUBACCOUNT_SPOT_TRADING_NOT_PERMITTED (the sub-account's policy);
+   *   nothing is created.
    * - UNAVAILABLE, DEADLINE_EXCEEDED: QUOTE_UNAVAILABLE, SERVICE_UNAVAILABLE
    *   or an unknown outcome; retry the same request.
+   * - INTERNAL: INTERNAL_ERROR; nothing is created.
    * - UNAUTHENTICATED: missing or invalid credentials.
    *
    * @generated from rpc swap.v1.SwapService.CreateSwap
@@ -1990,6 +2127,7 @@ export const SwapService: GenService<{
    * - NOT_FOUND: SWAP_NOT_FOUND.
    * - PERMISSION_DENIED: SWAP_NOT_PERMITTED.
    * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry later.
+   * - INTERNAL: INTERNAL_ERROR.
    * - UNAUTHENTICATED: missing or invalid credentials.
    *
    * @generated from rpc swap.v1.SwapService.GetSwap
@@ -2038,6 +2176,7 @@ export const SwapService: GenService<{
    * - PERMISSION_DENIED: SWAP_NOT_PERMITTED.
    * - UNAVAILABLE, DEADLINE_EXCEEDED: SERVICE_UNAVAILABLE or an unknown
    *   outcome; retry the same request.
+   * - INTERNAL: INTERNAL_ERROR; nothing is canceled.
    * - UNAUTHENTICATED: missing or invalid credentials.
    *
    * @generated from rpc swap.v1.SwapService.CancelSwap
@@ -2068,6 +2207,7 @@ export const SwapService: GenService<{
    * - NOT_FOUND: SUBACCOUNT_NOT_FOUND.
    * - PERMISSION_DENIED: SWAP_NOT_PERMITTED.
    * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry later.
+   * - INTERNAL: INTERNAL_ERROR.
    * - UNAUTHENTICATED: missing or invalid credentials.
    *
    * @generated from rpc swap.v1.SwapService.ListSwaps
@@ -2093,6 +2233,7 @@ export const SwapService: GenService<{
    * - NOT_FOUND: SWAP_NOT_FOUND.
    * - PERMISSION_DENIED: SWAP_NOT_PERMITTED.
    * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry later.
+   * - INTERNAL: INTERNAL_ERROR.
    * - UNAUTHENTICATED: missing or invalid credentials.
    *
    * @generated from rpc swap.v1.SwapService.ListSwapOrders

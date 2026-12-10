@@ -330,8 +330,8 @@ export const ListStatusEventsRequestSchema: GenMessage<ListStatusEventsRequest> 
  */
 export type ListStatusEventsResponse = Message<"system.v1.ListStatusEventsResponse"> & {
   /**
-   * Matching events ordered by start_time descending, then id descending:
-   * the latest start first.
+   * Matching events ordered by start time descending. Among events with the
+   * same start time, the most recently created event comes first.
    *
    * @generated from field: repeated system.v1.StatusEvent events = 1;
    */
@@ -597,9 +597,10 @@ export const SystemService: GenService<{
     output: typeof GetTimeResponseSchema;
   },
   /**
-   * List scheduled maintenance and incidents, the latest start first. With no
-   * states, it lists current and upcoming events. This public read supports
-   * cacheable ConnectRPC GET; answers can be up to 10 seconds old.
+   * List scheduled maintenance and incidents, latest start first. Events with
+   * the same start time are listed in reverse creation order. With no states,
+   * it lists current and upcoming events. This public read supports cacheable
+   * ConnectRPC GET; answers can be up to 10 seconds old.
    *
    * @generated from rpc system.v1.SystemService.ListStatusEvents
    */
