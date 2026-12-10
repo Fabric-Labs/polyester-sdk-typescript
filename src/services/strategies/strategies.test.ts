@@ -2668,4 +2668,33 @@ describe("StrategiesService", () => {
             detail: { service: "strategies", code: "BOT_PAUSE_ID_MISMATCH" },
         });
     });
+
+    it("decodes share-sized bot refusal codes", async () => {
+        for (const [wireCode, expectedCode] of [
+            [Proto.BotRefusalCode.SHARE_BASIS_UNKNOWN, "share_basis_unknown"],
+            [Proto.BotRefusalCode.SHARE_TOO_SMALL, "share_too_small"],
+        ] as const) {
+            const { service } = serviceWith({
+                getBot: create(Proto.GetBotResponseSchema, {
+                    bot: {
+                        botId: 21n,
+                        subaccountId: 4n,
+                        status: Proto.Bot_Status.RUNNING,
+                        attention: {
+                            latest: {
+                                code: wireCode,
+                                exchangeCode: 0,
+                                message: "share sizing",
+                            },
+                            refusedOrders: 2,
+                            since: ts(1_700_000_200),
+                        },
+                    },
+                }),
+            });
+            const res = await service.getBot({ botId: formatPublicId("bot", 21n) });
+            expect(res.bot.attention?.latest?.code).toBe(expectedCode);
+            expect(res.bot.attention?.latest?.exchangeCode).toBeNull();
+        }
+    });
 });

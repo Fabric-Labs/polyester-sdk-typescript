@@ -3,6 +3,8 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { describe, expect, it } from "vitest";
 import * as Alerts from "../../gen/alerts/v1/price_alerts_pb.js";
 import * as Proto from "../../gen/notifications/v1/notifications_pb.js";
+import * as OrdersProto from "../../gen/orders/v1/orders_pb.js";
+import * as StrategiesProto from "../../gen/strategies/v1/strategies_pb.js";
 import * as QuickSwapBrokerProto from "../../gen/swap/quickswap/v1/quickswap_broker_pb.js";
 import { createErrorMappingTransport } from "../../shared/connect-error-mapping.js";
 import {
@@ -678,6 +680,135 @@ describe("NotificationsService", () => {
             changes: { type: "api_key", label: { from: "Old", to: "Trader" } },
             ipAllowlistAddedNotShown: 2,
             ipAllowlistRemovedNotShown: 1,
+        });
+    });
+
+    it("filters by bots category and decodes bot refusal, resumed, and paused notices", async () => {
+        const base = {
+            notificationId: 901n,
+            title: "Bot notice",
+            text: "Summary",
+            createdAt: ts(1_700_000_000),
+        };
+        const { transport, service } = serviceWith({
+            notifications: [
+                create(Proto.NotificationSchema, {
+                    ...base,
+                    type: Proto.NotificationType.BOT_ORDERS_REFUSED,
+                    category: Proto.NotificationCategory.BOTS,
+                    detail: {
+                        case: "bot",
+                        value: {
+                            botId: 41n,
+                            botName: "Grid BTC",
+                            subaccountId: 7n,
+                            continuing: true,
+                            refusals: {
+                                refusedOrders: 5,
+                                since: ts(1_700_000_010),
+                                latestCode: StrategiesProto.BotRefusalCode.EXCHANGE_REFUSED,
+                                latestExchangeCode: OrdersProto.ErrorCode.INSUFFICIENT_FUNDS,
+                                latestSymbolId: 1,
+                                latestSymbol: "BTC-USDT",
+                                latestAt: ts(1_700_000_090),
+                            },
+                        },
+                    },
+                }),
+                create(Proto.NotificationSchema, {
+                    ...base,
+                    notificationId: 902n,
+                    type: Proto.NotificationType.BOT_ORDERS_RESUMED,
+                    category: Proto.NotificationCategory.BOTS,
+                    detail: {
+                        case: "bot",
+                        value: {
+                            botId: 41n,
+                            botName: "Grid BTC",
+                            subaccountId: 7n,
+                            resumedAt: ts(1_700_000_200),
+                            refusals: {
+                                refusedOrders: 5,
+                                since: ts(1_700_000_010),
+                                latestCode: StrategiesProto.BotRefusalCode.SHARE_TOO_SMALL,
+                                latestExchangeCode: 999_999 as OrdersProto.ErrorCode,
+                                latestSymbolId: 1,
+                                latestSymbol: "BTC-USDT",
+                                latestAt: ts(1_700_000_090),
+                            },
+                        },
+                    },
+                }),
+                create(Proto.NotificationSchema, {
+                    ...base,
+                    notificationId: 903n,
+                    type: Proto.NotificationType.BOT_PAUSED,
+                    category: Proto.NotificationCategory.BOTS,
+                    detail: {
+                        case: "bot",
+                        value: {
+                            botId: 41n,
+                            botName: "Grid BTC",
+                            subaccountId: 7n,
+                            pauseReason: StrategiesProto.Bot_PauseReason.START_FAILED,
+                            pausedAt: ts(1_700_000_300),
+                        },
+                    },
+                }),
+            ],
+            nextPageToken: "",
+        });
+
+        const page = await service.list({ categories: ["bots"] });
+        expect(transport.lastCall()?.message).toMatchObject({
+            categories: [Proto.NotificationCategory.BOTS],
+        });
+        expect(page.notifications[0]).toMatchObject({
+            type: "bot_orders_refused",
+            category: "bots",
+            detail: {
+                type: "bot",
+                botId: formatPublicId("bot", 41n),
+                botName: "Grid BTC",
+                subaccountId: formatPublicId("account", 7n),
+                continuing: true,
+                resumedAt: null,
+                pauseReason: "unspecified",
+                pausedAt: null,
+                refusals: {
+                    refusedOrders: 5,
+                    since: 1_700_000_010_000,
+                    latestCode: "exchange_refused",
+                    latestExchangeCode: "INSUFFICIENT_FUNDS",
+                    latestSymbolId: 1,
+                    latestSymbol: "BTC-USDT",
+                    latestAt: 1_700_000_090_000,
+                },
+            },
+        });
+        expect(page.notifications[1]).toMatchObject({
+            type: "bot_orders_resumed",
+            category: "bots",
+            detail: {
+                type: "bot",
+                resumedAt: 1_700_000_200_000,
+                refusals: {
+                    latestCode: "share_too_small",
+                    latestExchangeCode: "UNSPECIFIED",
+                },
+            },
+        });
+        expect(page.notifications[2]).toMatchObject({
+            type: "bot_paused",
+            category: "bots",
+            detail: {
+                type: "bot",
+                refusals: null,
+                continuing: false,
+                resumedAt: null,
+                pauseReason: "start_failed",
+                pausedAt: 1_700_000_300_000,
+            },
         });
     });
 });

@@ -251,6 +251,23 @@ describe("parseConnectErrorDetail", () => {
             parseConnectErrorDetail(
                 error([
                     {
+                        desc: WithdrawErrorDetailSchema,
+                        value: create(WithdrawErrorDetailSchema, {
+                            code: WithdrawErrorCode.AUTO_WITHDRAW_RULE_LIMIT_REACHED,
+                            maxRules: 1,
+                        }),
+                    },
+                ]),
+            ),
+        ).toEqual({
+            service: "withdraw",
+            code: "AUTO_WITHDRAW_RULE_LIMIT_REACHED",
+            maxRules: 1,
+        });
+        expect(
+            parseConnectErrorDetail(
+                error([
+                    {
                         desc: InternalTransferErrorDetailSchema,
                         value: create(InternalTransferErrorDetailSchema, {
                             code: InternalTransferErrorCode.DESTINATION_NOT_WHITELISTED,

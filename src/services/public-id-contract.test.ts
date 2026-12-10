@@ -53,6 +53,12 @@ import { GetStatementExportInputSchema } from "./statement-exports/statement-exp
 import { RevokeConnectedAppInputSchema } from "./connected-apps/connected-apps.schemas.js";
 import { GetIntegratorInputSchema } from "./integrators/integrators.schemas.js";
 import {
+    DeleteAutoWithdrawRuleInputSchema,
+    GetAutoWithdrawRuleInputSchema,
+    ListAutoWithdrawRunsInputSchema,
+    SetAutoWithdrawRuleEnabledInputSchema,
+} from "./auto-withdraw/auto-withdraw.schemas.js";
+import {
     GetFundLotInputSchema,
     GetLiquidationReceiptInputSchema,
     GetPoolLossInputSchema,
@@ -279,6 +285,41 @@ describe("kind-prefixed public ID contracts across services", () => {
                 () =>
                     parse(GetIntegratorInputSchema, {
                         integratorId: formatPublicId("order", 2n),
+                    }),
+            ],
+            [
+                "GetAutoWithdrawRuleInputSchema wrong kind",
+                () =>
+                    parse(GetAutoWithdrawRuleInputSchema, {
+                        ruleId: formatPublicId("autoWithdrawRun", 2n),
+                    }),
+            ],
+            [
+                "GetAutoWithdrawRuleInputSchema zero",
+                () => parse(GetAutoWithdrawRuleInputSchema, { ruleId: "awrl_1" }),
+            ],
+            [
+                "SetAutoWithdrawRuleEnabledInputSchema wrong kind",
+                () =>
+                    parse(SetAutoWithdrawRuleEnabledInputSchema, {
+                        ruleId: formatPublicId("account", 2n),
+                        expectedVersion: 1,
+                        enabled: false,
+                    }),
+            ],
+            [
+                "DeleteAutoWithdrawRuleInputSchema bare",
+                () =>
+                    parse(DeleteAutoWithdrawRuleInputSchema, {
+                        ruleId: "2",
+                        expectedVersion: 1,
+                    }),
+            ],
+            [
+                "ListAutoWithdrawRunsInputSchema wrong kind for ruleId",
+                () =>
+                    parse(ListAutoWithdrawRunsInputSchema, {
+                        ruleId: formatPublicId("autoWithdrawRun", 2n),
                     }),
             ],
             [

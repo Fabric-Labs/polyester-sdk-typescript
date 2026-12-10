@@ -276,6 +276,8 @@ describe("SubaccountActivityEventSchema details", () => {
             {
                 case: "autoWithdrawRule",
                 value: {
+                    ruleId: 101n,
+                    name: "Weekly sweep",
                     version: { from: 1n, to: 2n },
                     enabled: { from: false, to: true },
                     destinationsAdded: [
@@ -294,6 +296,8 @@ describe("SubaccountActivityEventSchema details", () => {
             },
             {
                 type: "auto_withdraw_rule",
+                ruleId: formatPublicId("autoWithdrawRule", 101n),
+                name: "Weekly sweep",
                 version: { from: 1, to: 2 },
                 enabled: { from: false, to: true },
                 destinationsAdded: [
@@ -326,6 +330,43 @@ describe("SubaccountActivityEventSchema details", () => {
                     transactionHash: `0x${"c".repeat(64)}`,
                     blockTime: 1_700_000_005_000,
                 },
+            },
+        ],
+        [
+            {
+                case: "depositDestination",
+                value: {
+                    previousDestination: Proto.ActivityDepositDestination.TRADING,
+                    destination: Proto.ActivityDepositDestination.FUNDING,
+                    chain: {
+                        transactionHash: `0x${"d".repeat(64)}`,
+                        blockTime: { seconds: 1_700_000_009n, nanos: 0 },
+                    },
+                },
+            },
+            {
+                type: "deposit_destination",
+                previousDestination: "trading",
+                destination: "funding",
+                chain: {
+                    transactionHash: `0x${"d".repeat(64)}`,
+                    blockTime: 1_700_000_009_000,
+                },
+            },
+        ],
+        [
+            {
+                case: "depositDestination",
+                value: {
+                    previousDestination: Proto.ActivityDepositDestination.UNSPECIFIED,
+                    destination: Proto.ActivityDepositDestination.FUNDING,
+                },
+            },
+            {
+                type: "deposit_destination",
+                previousDestination: "unspecified",
+                destination: "funding",
+                chain: undefined,
             },
         ],
         [{ case: undefined }, { type: "unspecified" }],
@@ -377,6 +418,18 @@ describe("SubaccountActivityEventSchema details", () => {
                 kind: "system",
                 systemReason: "chain_confirmed",
             },
+        });
+
+        const depositDest = v.parse(
+            SubaccountActivityEventSchema,
+            create(Proto.ActivityEventSchema, {
+                entityKind: Proto.ActivityEntityKind.ACTIVITY_ENTITY_DEPOSIT_DESTINATION,
+                eventAction: Proto.ActivityEventAction.ACTIVITY_ACTION_UPDATED,
+            }),
+        );
+        expect(depositDest).toMatchObject({
+            entityKind: "deposit_destination",
+            eventAction: "updated",
         });
     });
 

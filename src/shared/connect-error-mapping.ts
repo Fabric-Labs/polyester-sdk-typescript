@@ -419,6 +419,14 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
             options,
         );
     }
+    // Arrives as ResourceExhausted, which would otherwise map to a retryable RateLimitError;
+    // it clears only when an existing auto-withdraw rule is deleted.
+    if (detail?.service === "withdraw" && detail.code === "AUTO_WITHDRAW_RULE_LIMIT_REACHED") {
+        return new PreconditionFailedError(
+            withFallback("The account already holds the maximum number of auto-withdraw rules."),
+            options,
+        );
+    }
 
     // Arrives as ResourceExhausted, but clears only when a bot stops or reuses an indicator
     // setting, not on a retry.

@@ -42,6 +42,7 @@ import {
     ActivityAllowlistActionCodec,
     ActivityApiKeyKindCodec,
     ActivityBrokerRoleCodec,
+    ActivityDepositDestinationCodec,
     ActivityElevatedActionCodec,
     ActivitySignInFailureCodec,
     ActivitySignInMethodCodec,
@@ -708,6 +709,10 @@ function formatActivityDetails(details: Proto.ActivityDetails | undefined) {
             const d = kind.value;
             return {
                 type: "auto_withdraw_rule" as const,
+                /** Public ID of the rule (`awrl_…`); empty when recorded before rule IDs existed. */
+                ruleId: formatPublicIdOrEmpty("autoWithdrawRule", d.ruleId),
+                /** The rule's label after the event; empty when it has none. */
+                name: d.name,
                 /** Rule version before and after; undefined when the rule paused itself. */
                 version: change(d.version, Number),
                 /** Whether the rule is enabled before and after; undefined when the rule paused itself. */
@@ -727,6 +732,24 @@ function formatActivityDetails(details: Proto.ActivityDetails | undefined) {
             return {
                 type: "bridge_deposits" as const,
                 /** Transaction that confirmed pausing or resuming bridge deposit crediting. */
+                chain: chainConfirmation(d.chain),
+            };
+        }
+        case "depositDestination": {
+            const d = kind.value;
+            return {
+                type: "deposit_destination" as const,
+                /** Destination before the change; `"unspecified"` when not recorded before. */
+                previousDestination: enumLabel(
+                    ActivityDepositDestinationCodec.protoToOutput,
+                    d.previousDestination,
+                ),
+                /** Destination after the change (`"funding"`, `"trading"`, or `"unspecified"`). */
+                destination: enumLabel(
+                    ActivityDepositDestinationCodec.protoToOutput,
+                    d.destination,
+                ),
+                /** Transaction that confirmed the change. */
                 chain: chainConfirmation(d.chain),
             };
         }

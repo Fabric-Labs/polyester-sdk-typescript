@@ -80,6 +80,7 @@ export const ACTIVITY_ENTITY_KIND_VALUES = [
     "internal_transfer_whitelist",
     "auto_withdraw_rule",
     "bridge_deposits",
+    "deposit_destination",
 ] as const;
 export type ActivityEntityKindValue = (typeof ACTIVITY_ENTITY_KIND_VALUES)[number];
 
@@ -164,6 +165,9 @@ export type ActivityElevatedActionValue = (typeof ACTIVITY_ELEVATED_ACTION_VALUE
 
 export const ACTIVITY_ALLOWLIST_ACTION_VALUES = ["add", "remove"] as const;
 export type ActivityAllowlistActionValue = (typeof ACTIVITY_ALLOWLIST_ACTION_VALUES)[number];
+
+export const ACTIVITY_DEPOSIT_DESTINATION_VALUES = ["funding", "trading"] as const;
+export type ActivityDepositDestinationValue = (typeof ACTIVITY_DEPOSIT_DESTINATION_VALUES)[number];
 
 export const SubaccountRoleCodec = {
     inputToProto: {
@@ -280,6 +284,7 @@ export const ActivityEntityKindCodec = {
             Proto.ActivityEntityKind.ACTIVITY_ENTITY_INTERNAL_TRANSFER_WHITELIST,
         auto_withdraw_rule: Proto.ActivityEntityKind.ACTIVITY_ENTITY_AUTO_WITHDRAW_RULE,
         bridge_deposits: Proto.ActivityEntityKind.ACTIVITY_ENTITY_BRIDGE_DEPOSITS,
+        deposit_destination: Proto.ActivityEntityKind.ACTIVITY_ENTITY_DEPOSIT_DESTINATION,
     } satisfies InputToProto<ActivityEntityKindValue, Proto.ActivityEntityKind>,
     protoToOutput: {
         [Proto.ActivityEntityKind.ACTIVITY_ENTITY_UNSPECIFIED]: "unspecified",
@@ -298,6 +303,7 @@ export const ActivityEntityKindCodec = {
             "internal_transfer_whitelist",
         [Proto.ActivityEntityKind.ACTIVITY_ENTITY_AUTO_WITHDRAW_RULE]: "auto_withdraw_rule",
         [Proto.ActivityEntityKind.ACTIVITY_ENTITY_BRIDGE_DEPOSITS]: "bridge_deposits",
+        [Proto.ActivityEntityKind.ACTIVITY_ENTITY_DEPOSIT_DESTINATION]: "deposit_destination",
     } satisfies ProtoToOutput<Proto.ActivityEntityKind, ActivityEntityKindValue>,
 } as const;
 
@@ -449,4 +455,12 @@ export const ActivityAllowlistActionCodec = {
         [Proto.ActivityAllowlistAction.ACTIVITY_ALLOWLIST_ADD]: "add",
         [Proto.ActivityAllowlistAction.ACTIVITY_ALLOWLIST_REMOVE]: "remove",
     } satisfies ProtoToOutput<Proto.ActivityAllowlistAction, ActivityAllowlistActionValue>,
+} as const;
+
+export const ActivityDepositDestinationCodec = {
+    protoToOutput: {
+        [Proto.ActivityDepositDestination.UNSPECIFIED]: "unspecified",
+        [Proto.ActivityDepositDestination.FUNDING]: "funding",
+        [Proto.ActivityDepositDestination.TRADING]: "trading",
+    } satisfies ProtoToOutput<Proto.ActivityDepositDestination, ActivityDepositDestinationValue>,
 } as const;

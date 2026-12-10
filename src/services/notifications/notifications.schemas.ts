@@ -8,10 +8,12 @@ import { formatNullablePublicId, formatPublicIdOrEmpty } from "../../utils/publi
 import { tsObjToMs } from "../../utils/time.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import { fromU128 } from "../../utils/u128.js";
+import { orderErrorCodeName } from "../orders/order-errors.schemas.js";
 import {
     PriceAlertDirectionCodec,
     PriceAlertPriceSourceCodec,
 } from "../price-alerts/price-alerts.codecs.js";
+import { BotPauseReasonCodec, BotRefusalCodeCodec } from "../strategies/strategies.codecs.js";
 import {
     formatActivityApiKeyDetails,
     formatActivityPolicyDetails,
@@ -329,6 +331,46 @@ function formatDetail(detail: Proto.Notification["detail"]) {
                 /** Machine-readable failure or pause reason; empty otherwise. */
                 reason: notice.reason,
                 occurredAt: tsObjToMs(notice.occurredAt) ?? null,
+            };
+        }
+        case "bot": {
+            const notice = detail.value;
+            return {
+                /** Trading bot refusal, recovery or pause notice. */
+                type: "bot" as const,
+                /** Public bot ID (`bot_…`). */
+                botId: formatPublicIdOrEmpty("bot", notice.botId),
+                /** The owner's label for the bot when the notification was created. */
+                botName: notice.botName,
+                /** Public ID of the bot's own sub-account (`acc_…`). */
+                subaccountId: formatPublicIdOrEmpty("account", notice.subaccountId),
+                /** Refusal run for `bot_orders_refused` and `bot_orders_resumed`; null for `bot_paused`. */
+                refusals: notice.refusals
+                    ? {
+                          refusedOrders: notice.refusals.refusedOrders,
+                          since: tsObjToMs(notice.refusals.since) ?? null,
+                          latestCode: enumLabel(
+                              BotRefusalCodeCodec.protoToOutput,
+                              notice.refusals.latestCode,
+                          ),
+                          /** Exchange error code when `latestCode` is `"exchange_refused"`; null otherwise. */
+                          latestExchangeCode:
+                              notice.refusals.latestExchangeCode === 0
+                                  ? null
+                                  : orderErrorCodeName(notice.refusals.latestExchangeCode),
+                          latestSymbolId: notice.refusals.latestSymbolId,
+                          latestSymbol: notice.refusals.latestSymbol,
+                          latestAt: tsObjToMs(notice.refusals.latestAt) ?? null,
+                      }
+                    : null,
+                /** `bot_orders_refused` only: true when an earlier notification already reported these refusals. */
+                continuing: notice.continuing,
+                /** `bot_orders_resumed` only: when the exchange accepted the bot's order; null otherwise. */
+                resumedAt: tsObjToMs(notice.resumedAt) ?? null,
+                /** `bot_paused` only: why the bot paused; `"unspecified"` otherwise. */
+                pauseReason: enumLabel(BotPauseReasonCodec.protoToOutput, notice.pauseReason),
+                /** `bot_paused` only: when the bot paused; null otherwise. */
+                pausedAt: tsObjToMs(notice.pausedAt) ?? null,
             };
         }
         default:

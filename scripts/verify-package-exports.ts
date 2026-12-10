@@ -97,6 +97,7 @@ try {
     AUTO_WITHDRAW_CONVERSION_TWAP_DEFAULT_DURATION_MS,
     AUTO_WITHDRAW_CONVERSION_TWAP_MAX_DURATION_MS,
     AUTO_WITHDRAW_CONVERSION_TWAP_MIN_DURATION_MS,
+    OCO_LEG_MAX_CHILD_ORDERS,
     POV_MAX_DURATION_MS,
     POV_MAX_PARTICIPATION_RATE_BPS,
     POV_MIN_DURATION_MS,
@@ -344,38 +345,76 @@ async function verifyServiceInference(): Promise<void> {
         {
             account: "main",
             expectedVersion: 0,
+            name: "Weekly treasury sweep",
             schedule: { cadence: "weekly", weekday: "friday", minuteOfDay: 540 },
-            destinations: [
-                {
-                    assetId: 1,
-                    destinationChainId: 8453,
-                    destinationAddress: "0xabc",
-                    minAmount: "10",
-                    maxAmount: "1000",
-                },
-            ],
-            minUsdValue: null,
+            payout: {
+                type: "sweep",
+                destinations: [
+                    {
+                        target: {
+                            assetId: 1,
+                            destinationChainId: 8453,
+                            destinationAddress: "0xabc",
+                        },
+                        minAmount: "10",
+                        maxAmount: "1000",
+                        keepAtLeast: "50",
+                    },
+                ],
+                minUsdValue: null,
+            },
+            conversion: {
+                payoutAssetId: 1,
+                sources: [{ assetId: 2, keepAtLeast: "0", maxPerRun: null }],
+                twapDurationMs: 300_000,
+            },
         } satisfies import("@polyester/sdk").SetAutoWithdrawRuleInput,
         { stepUpToken: "step-up" },
     );
     expectType<import("@polyester/sdk").AutoWithdrawRule>(autoWithdrawRule);
     expectNotAny(autoWithdrawRule, true);
+    expectType<string>(autoWithdrawRule.ruleId);
+    expectType<string>(autoWithdrawRule.name);
     expectType<import("@polyester/sdk").AutoWithdrawSchedule>(autoWithdrawRule.schedule);
-    expectType<string | null>(autoWithdrawRule.minUsdValue);
-    expectType<import("@polyester/sdk").AutoWithdrawRule | null>(await client.autoWithdraw.getRule());
-    const autoWithdrawRuns = await client.autoWithdraw.listRuns({ limit: 20, pageToken: "" });
+    expectType<import("@polyester/sdk").AutoWithdrawPayout>(autoWithdrawRule.payout);
+    expectType<import("@polyester/sdk").AutoWithdrawRuleConversion | null>(
+        autoWithdrawRule.conversion,
+    );
+    expectType<import("@polyester/sdk").AutoWithdrawRule[]>(
+        await client.autoWithdraw.listRules({ account: "main" }),
+    );
+    expectType<import("@polyester/sdk").AutoWithdrawRule>(
+        await client.autoWithdraw.getRule({
+            ruleId: autoWithdrawRule.ruleId,
+        } satisfies import("@polyester/sdk").GetAutoWithdrawRuleInput),
+    );
+    expectType<void>(
+        await client.autoWithdraw.deleteRule({
+            ruleId: autoWithdrawRule.ruleId,
+            expectedVersion: autoWithdrawRule.version,
+        } satisfies import("@polyester/sdk").DeleteAutoWithdrawRuleInput),
+    );
+    const autoWithdrawPreviews = await client.autoWithdraw.previewRuns({ account: "main" });
+    expectType<import("@polyester/sdk").PreviewAutoWithdrawRunsResult>(autoWithdrawPreviews);
+    expectType<import("@polyester/sdk").AutoWithdrawRulePreview[]>(autoWithdrawPreviews.previews);
+    const autoWithdrawRuns = await client.autoWithdraw.listRuns({
+        ruleId: autoWithdrawRule.ruleId,
+        limit: 20,
+        pageToken: "",
+    });
     expectType<import("@polyester/sdk").ListAutoWithdrawRunsResult>(autoWithdrawRuns);
     expectType<import("@polyester/sdk").AutoWithdrawRunState | "unspecified" | undefined>(
         autoWithdrawRuns.runs[0]?.state,
     );
+    expectType<string | undefined>(autoWithdrawRuns.runs[0]?.runId);
+    expectType<string | undefined>(autoWithdrawRuns.runs[0]?.ruleId);
     expectType<string | undefined>(autoWithdrawRuns.runs[0]?.steps[0]?.amount);
-    expectType<number | null>(autoWithdrawRule.payoutAssetId);
     expectType<import("@polyester/sdk").AutoWithdrawConversion[] | undefined>(
         autoWithdrawRuns.runs[0]?.conversions,
     );
-    expectType<import("@polyester/sdk").AutoWithdrawConversionWaitReason | "unspecified" | null | undefined>(
-        autoWithdrawRuns.runs[0]?.conversions[0]?.waitReason,
-    );
+    expectType<
+        import("@polyester/sdk").AutoWithdrawConversionWaitReason | "unspecified" | null | undefined
+    >(autoWithdrawRuns.runs[0]?.conversions[0]?.waitReason);
     const priceAlert = await client.priceAlerts.create({
         symbolId: 1,
         direction: "above",
@@ -702,6 +741,7 @@ async function verifyServiceInference(): Promise<void> {
         },
     };
     expectType<ConnectPrivateSwapsParams>(privateSwapsParams);
+    expectType<number>(OCO_LEG_MAX_CHILD_ORDERS);
     expectType<number>(POV_MIN_PARTICIPATION_RATE_BPS);
     expectType<number>(POV_MAX_PARTICIPATION_RATE_BPS);
     expectType<number>(POV_MIN_DURATION_MS);

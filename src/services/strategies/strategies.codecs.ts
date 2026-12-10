@@ -439,6 +439,8 @@ export const STRATEGY_BOT_REFUSAL_CODE_VALUES = [
     "auth_refused",
     "gateway_rate_limited",
     "not_sent_not_enabled",
+    "share_basis_unknown",
+    "share_too_small",
 ] as const;
 /** Why one of a bot's orders was refused or not sent. */
 export type StrategyBotRefusalCode = (typeof STRATEGY_BOT_REFUSAL_CODE_VALUES)[number];
@@ -490,5 +492,7 @@ export const BotRefusalCodeCodec = {
         [Proto.BotRefusalCode.AUTH_REFUSED]: "auth_refused",
         [Proto.BotRefusalCode.GATEWAY_RATE_LIMITED]: "gateway_rate_limited",
         [Proto.BotRefusalCode.NOT_SENT_NOT_ENABLED]: "not_sent_not_enabled",
+        [Proto.BotRefusalCode.SHARE_BASIS_UNKNOWN]: "share_basis_unknown",
+        [Proto.BotRefusalCode.SHARE_TOO_SMALL]: "share_too_small",
     } satisfies ProtoToOutput<Proto.BotRefusalCode, StrategyBotRefusalCode>,
 } as const;

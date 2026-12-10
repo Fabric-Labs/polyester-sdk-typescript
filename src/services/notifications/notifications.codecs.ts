@@ -12,15 +12,24 @@ export const NOTIFICATION_TYPE_VALUES = [
     "auto_withdraw_payout_failed",
     "auto_withdraw_rule_paused",
     "auto_withdraw_payout_skipped_insufficient_balance",
+    "bot_orders_refused",
+    "bot_orders_resumed",
+    "bot_paused",
 ] as const;
 /** What a notification reports; each type belongs to one category. */
 export type NotificationType = (typeof NOTIFICATION_TYPE_VALUES)[number];
 
-export const NOTIFICATION_CATEGORY_VALUES = ["alerts", "security", "auto_withdraw"] as const;
+export const NOTIFICATION_CATEGORY_VALUES = [
+    "alerts",
+    "security",
+    "auto_withdraw",
+    "bots",
+] as const;
 /**
  * `alerts` holds alerts the caller set; `security` holds account security events;
  * `auto_withdraw` holds auto-withdraw payouts and rule pauses of the account, its sub-accounts,
- * and QuickSwap broker vaults whose payouts the caller manages.
+ * and QuickSwap broker vaults whose payouts the caller manages; `bots` holds notices about the
+ * caller's trading bots.
  */
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORY_VALUES)[number];
 
@@ -124,6 +133,9 @@ export const NotificationTypeCodec = {
         [Proto.NotificationType.AUTO_WITHDRAW_RULE_PAUSED]: "auto_withdraw_rule_paused",
         [Proto.NotificationType.AUTO_WITHDRAW_PAYOUT_SKIPPED_INSUFFICIENT_BALANCE]:
             "auto_withdraw_payout_skipped_insufficient_balance",
+        [Proto.NotificationType.BOT_ORDERS_REFUSED]: "bot_orders_refused",
+        [Proto.NotificationType.BOT_ORDERS_RESUMED]: "bot_orders_resumed",
+        [Proto.NotificationType.BOT_PAUSED]: "bot_paused",
     } satisfies ProtoToOutput<Proto.NotificationType, NotificationType>,
 } as const;
 
@@ -132,12 +144,14 @@ export const NotificationCategoryCodec = {
         alerts: Proto.NotificationCategory.ALERTS,
         security: Proto.NotificationCategory.SECURITY,
         auto_withdraw: Proto.NotificationCategory.AUTO_WITHDRAW,
+        bots: Proto.NotificationCategory.BOTS,
     } satisfies InputToProto<NotificationCategory, Proto.NotificationCategory>,
     protoToOutput: {
         [Proto.NotificationCategory.CATEGORY_UNSPECIFIED]: "unspecified",
         [Proto.NotificationCategory.ALERTS]: "alerts",
         [Proto.NotificationCategory.SECURITY]: "security",
         [Proto.NotificationCategory.AUTO_WITHDRAW]: "auto_withdraw",
+        [Proto.NotificationCategory.BOTS]: "bots",
     } satisfies ProtoToOutput<Proto.NotificationCategory, NotificationCategory>,
 } as const;
 

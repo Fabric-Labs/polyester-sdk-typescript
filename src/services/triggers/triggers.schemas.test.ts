@@ -1765,6 +1765,21 @@ describe("OCO and batch cancel schemas", () => {
             clientTriggerId: "",
             failureReason: "quote_size_too_small",
         });
+        expect(
+            v.parse(
+                schema,
+                baseWireTrigger({
+                    orderListId: 70n,
+                    status: Proto.TriggerStatus.STATUS_FAILED,
+                    terminalReason: {
+                        case: "failureReason",
+                        value: Proto.TriggerFailureReason.LEG_CHILD_LIMIT,
+                    },
+                }),
+            ),
+        ).toMatchObject({
+            failureReason: "leg_child_limit",
+        });
     });
 
     it("encodes POV trigger creation and enforces participation rate, duration, limit price, and feeAsset bounds", () => {
