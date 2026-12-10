@@ -836,4 +836,95 @@ describe("MarketOverviewService", () => {
             vi.useRealTimers();
         }
     });
+
+    it("keeps a newer snapshot row over an older buffered trade while applying equal-time and newer updates", async () => {
+        const snapshot = deferred<Record<string, unknown>>();
+        const transport = unaryTransport(() => snapshot.promise);
+        const realtime = realtimeClientStub();
+        const onEvent = vi.fn();
+        const scales = createCatalogSdkScales(() =>
+            createTestCatalog({
+                assets: [
+                    BTC,
+                    USDT,
+                    { ...BTC, symbol: "ETH", ledgerId: 3 },
+                    { ...BTC, symbol: "SOL", ledgerId: 4 },
+                ],
+                pairs: [
+                    BTC_USDT,
+                    { ...BTC_USDT, symbolId: 202, symbol: "ETH-USDT", baseAsset: "ETH" },
+                    { ...BTC_USDT, symbolId: 303, symbol: "SOL-USDT", baseAsset: "SOL" },
+                ],
+            }),
+        );
+        const service = new MarketOverviewService(
+            { publicApi: transport.transport },
+            realtime.realtime,
+            scales,
+        );
+
+        const stop = service.subscribe({ onEvent });
+        try {
+            realtime.params?.onConnected?.();
+            await flushMicrotasks();
+
+            realtime.params?.onPublication(
+                create(Proto.MarketOverviewBatchSchema, {
+                    markets: [
+                        // Strictly older (even within the same millisecond) than the snapshot.
+                        market({
+                            symbolId: 101,
+                            lastPriceTicks: 60_100_000_000_000n,
+                            lastTradeTsNs: 1_700_000_000_000_100_000n,
+                        }),
+                        // Equal trade timestamp: should still refresh quotes/stats.
+                        market({
+                            symbolId: 202,
+                            lastPriceTicks: 2_000_000_000_000n,
+                            bestBidTicks: 1_999_000_000_000n,
+                            lastTradeTsNs: 1_700_000_000_000_500_000n,
+                        }),
+                        // Newer trade timestamp: should win over snapshot.
+                        market({
+                            symbolId: 303,
+                            lastPriceTicks: 303_000_000_000n,
+                            lastTradeTsNs: 1_700_000_000_001_000_000n,
+                        }),
+                    ],
+                }),
+            );
+
+            snapshot.resolve({
+                markets: [
+                    market({
+                        symbolId: 101,
+                        lastPriceTicks: 60_200_000_000_000n,
+                        lastTradeTsNs: 1_700_000_000_000_900_000n,
+                    }),
+                    market({
+                        symbolId: 202,
+                        lastPriceTicks: 2_000_000_000_000n,
+                        bestBidTicks: 1_990_000_000_000n,
+                        lastTradeTsNs: 1_700_000_000_000_500_000n,
+                    }),
+                    market({
+                        symbolId: 303,
+                        lastPriceTicks: 300_000_000_000n,
+                        lastTradeTsNs: 1_700_000_000_000_000_000n,
+                    }),
+                ],
+                nextPageToken: "",
+            });
+            await flushMicrotasks();
+
+            expect(onEvent).toHaveBeenCalledTimes(1);
+            expect(onEvent.mock.calls[0]?.[0]).toEqual([
+                expect.objectContaining({ symbolId: 101, lastPrice: "60200" }),
+                expect.objectContaining({ symbolId: 202, bestBid: "1999" }),
+                expect.objectContaining({ symbolId: 303, lastPrice: "303" }),
+            ]);
+        } finally {
+            stop();
+        }
+    });
 });

@@ -149,7 +149,8 @@ export class MarketOverviewService {
         const symbolIds = new Set(input.symbolIds);
         const includeSparklines = input.includeSparklines ?? true;
         const sparklineIntervals = input.sparklineIntervals ?? ["24h"];
-        const listMarketOverview = this.list.bind(this);
+        const client = this.#client;
+        const scales = this.#scales;
         const parseMarkets = this.#decodeMarkets.bind(this);
         function emit(): void {
             input.onEvent(Array.from(bySymbolId.values()));
@@ -173,12 +174,14 @@ export class MarketOverviewService {
             }
         }
 
-        async function fetchSnapshot(): Promise<MarketOverview[]> {
-            const result = await listMarketOverview({
+        async function fetchSnapshot(): Promise<Proto.MarketOverview[]> {
+            const validatedInput = parse(ListMarketOverviewInputSchema, {
                 symbolIds: input.symbolIds,
                 includeSparklines,
                 sparklineIntervals,
             });
+            const callOptions = await readyCallOptions(scales);
+            const result = await client.listMarketOverview(validatedInput, callOptions);
             return result.markets;
         }
 
@@ -198,9 +201,20 @@ export class MarketOverviewService {
             readPublication: (batch) => batch.markets.filter(matchesSymbol),
             bufferPublicationKey: (market) => market.symbolId,
             applySnapshot: (markets, bufferedMarkets) => {
+                const snapshotLastTradeTsNs = new Map<number, bigint>();
+                for (const market of markets) {
+                    if (!matchesSymbol(market)) continue;
+                    snapshotLastTradeTsNs.set(market.symbolId, market.lastTradeTsNs ?? 0n);
+                }
+                const freshBufferedMarkets = bufferedMarkets.filter((market) => {
+                    const snapshotTsNs = snapshotLastTradeTsNs.get(market.symbolId);
+                    return (
+                        snapshotTsNs === undefined || (market.lastTradeTsNs ?? 0n) >= snapshotTsNs
+                    );
+                });
                 bySymbolId.clear();
-                applyMarkets(markets);
-                applyMarkets(parseMarkets(bufferedMarkets));
+                applyMarkets(parseMarkets(markets));
+                applyMarkets(parseMarkets(freshBufferedMarkets));
                 emit();
             },
             applyLivePublications: (markets) => {

@@ -1967,4 +1967,18 @@ describe("OCO and batch cancel schemas", () => {
             }).trailingDistance,
         ).toEqual({ case: "trailingDistanceBps", value: 10_000 });
     });
+
+    it("rejects explicitly blank parentOrderId and orderListId filters instead of dropping them", () => {
+        for (const blank of ["", " \t "]) {
+            expect(() => parse(ListTriggersInputSchema, { parentOrderId: blank })).toThrow(
+                ValidationError,
+            );
+            expect(() => parse(ListTriggersInputSchema, { orderListId: blank })).toThrow(
+                ValidationError,
+            );
+        }
+        const omitted = parse(ListTriggersInputSchema, {});
+        expect(omitted.parentOrderId).toBeUndefined();
+        expect(omitted.orderListId).toBeUndefined();
+    });
 });

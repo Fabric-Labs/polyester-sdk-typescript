@@ -421,4 +421,114 @@ describe("ZipperService", () => {
             error: expect.objectContaining({ message: expect.any(String) }),
         });
     });
+
+    it("keeps newer snapshot supply over an older buffered update while applying equal-time and newer updates", async () => {
+        const snapshot = deferred<Record<string, unknown>>();
+        const realtime = realtimeClientStub();
+        const onEvent = vi.fn();
+        const service = new ZipperService(
+            { publicApi: unaryTransport(() => snapshot.promise).transport },
+            realtime.realtime,
+            testScales,
+        );
+
+        const unsubscribe = service.subscribeZippedAssetSupply({ onEvent });
+        try {
+            realtime.params?.onConnected?.();
+            realtime.params?.onPublication(
+                create(Proto.ZippedAssetSupplyBatchSchema, {
+                    updates: [
+                        // Strictly older observation: must not regress snapshot's available 2.5.
+                        {
+                            zippedAssetId: 1001,
+                            supplyQ: 1_300_000n,
+                            status: Proto.SupplyStatus.STALE,
+                            observedAt: { seconds: 1_700_000_080n, nanos: 0 },
+                        },
+                        // Equal-time status transition: should apply.
+                        {
+                            zippedAssetId: 1002,
+                            supplyQ: 4_000_000n,
+                            status: Proto.SupplyStatus.STALE,
+                            observedAt: { seconds: 1_700_000_100n, nanos: 0 },
+                        },
+                        // Newer observation: should apply.
+                        {
+                            zippedAssetId: 1003,
+                            supplyQ: 9_000_000n,
+                            status: AVAILABLE,
+                            observedAt: { seconds: 1_700_000_120n, nanos: 0 },
+                        },
+                    ],
+                }),
+            );
+
+            snapshot.resolve({
+                chains: [],
+                assets: [
+                    {
+                        asset: "USDT",
+                        ledgerId: 1,
+                        name: "Tether",
+                        icon: "",
+                        quantityScale: 6,
+                        quantityDisplayDecimals: 6,
+                        variants: [
+                            {
+                                zippedAssetId: 1001,
+                                chainId: 1,
+                                supplyQ: 2_500_000n,
+                                supplyStatus: AVAILABLE,
+                                supplyObservedAt: { seconds: 1_700_000_100n, nanos: 0 },
+                            },
+                            {
+                                zippedAssetId: 1002,
+                                chainId: 2,
+                                supplyQ: 4_000_000n,
+                                supplyStatus: AVAILABLE,
+                                supplyObservedAt: { seconds: 1_700_000_100n, nanos: 0 },
+                            },
+                            {
+                                zippedAssetId: 1003,
+                                chainId: 3,
+                                supplyQ: 5_000_000n,
+                                supplyStatus: AVAILABLE,
+                                supplyObservedAt: { seconds: 1_700_000_100n, nanos: 0 },
+                            },
+                        ],
+                        uAssetId: "u-usdt",
+                    },
+                ],
+                contracts: [],
+                tsSec: 100n,
+            });
+            await flushAsync();
+
+            expect(onEvent).toHaveBeenCalledOnce();
+            expect(onEvent).toHaveBeenCalledWith({
+                updates: [
+                    {
+                        zippedAssetId: 1001,
+                        supply: "2.5",
+                        status: "available",
+                        observedAt: 1_700_000_100_000,
+                    },
+                    {
+                        zippedAssetId: 1002,
+                        supply: "4",
+                        status: "stale",
+                        observedAt: 1_700_000_100_000,
+                    },
+                    {
+                        zippedAssetId: 1003,
+                        supply: "9",
+                        status: "available",
+                        observedAt: 1_700_000_120_000,
+                    },
+                ],
+            });
+        } finally {
+            unsubscribe();
+        }
+    });
 });
