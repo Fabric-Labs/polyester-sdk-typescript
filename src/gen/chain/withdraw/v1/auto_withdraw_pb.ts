@@ -17,7 +17,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file chain/withdraw/v1/auto_withdraw.proto.
  */
 export const file_chain_withdraw_v1_auto_withdraw: GenFile = /*@__PURE__*/
-  fileDesc("CiVjaGFpbi93aXRoZHJhdy92MS9hdXRvX3dpdGhkcmF3LnByb3RvEhFjaGFpbi53aXRoZHJhdy52MSLuAQoUQXV0b1dpdGhkcmF3U2NoZWR1bGUSOQoHY2FkZW5jZRgBIAEoDjImLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd0NhZGVuY2VCABI5Cgd3ZWVrZGF5GAIgASgOMiYuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3V2Vla2RheUIAEhcKDW1pbnV0ZV9vZl9kYXkYAyABKA1CABIYCg5taW51dGVfb2ZfaG91chgEIAEoDUIAEhYKDGRheV9vZl9tb250aBgFIAEoDUIAEhUKC2FuY2hvcl9kYXRlGAYgASgJQgAiggIKF0F1dG9XaXRoZHJhd0Rlc3RpbmF0aW9uEhIKCGFzc2V0X2lkGAEgASgNQgASHgoUZGVzdGluYXRpb25fY2hhaW5faWQYAiABKARCABIdChNkZXN0aW5hdGlvbl9hZGRyZXNzGAMgASgJQgASMQoObWluX2Ftb3VudF9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4QgASMQoObWF4X2Ftb3VudF9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4QgASLgoNbWluX2Zsb29yX2UxOBgGIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgiZAoRQXV0b1dpdGhkcmF3UGF1c2USEAoIYXNzZXRfaWQYASABKA0SDgoGcmVhc29uGAIgASgJEi0KCXBhdXNlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiwgMKEEF1dG9XaXRoZHJhd1J1bGUSFwoNc3ViYWNjb3VudF9pZBgBIAEoBkIAEg8KB3ZlcnNpb24YAiABKA0SDwoHZW5hYmxlZBgDIAEoCBI5CghzY2hlZHVsZRgEIAEoCzInLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1NjaGVkdWxlEkAKDGRlc3RpbmF0aW9ucxgFIAMoCzIqLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd0Rlc3RpbmF0aW9uEi4KCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjMKBXBhdXNlGAcgASgLMiQuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UGF1c2USMgoRbWluX3VzZF92YWx1ZV9lMTgYCCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Eh8KFWNyZWF0ZWRfYnlfYWNjb3VudF9pZBgJIAEoBkIAEhcKD3BheW91dF9hc3NldF9pZBgKIAEoDRIjChtjb252ZXJzaW9uX3R3YXBfZHVyYXRpb25fbXMYCyABKAQixAIKGlNldEF1dG9XaXRoZHJhd1J1bGVSZXF1ZXN0EhcKDXN1YmFjY291bnRfaWQYASABKAZCABIYChBleHBlY3RlZF92ZXJzaW9uGAIgASgNEjsKCHNjaGVkdWxlGAMgASgLMicuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3U2NoZWR1bGVCABJCCgxkZXN0aW5hdGlvbnMYBCADKAsyKi5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdEZXN0aW5hdGlvbkIAEjIKEW1pbl91c2RfdmFsdWVfZTE4GAUgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIXCg9wYXlvdXRfYXNzZXRfaWQYBiABKA0SJQobY29udmVyc2lvbl90d2FwX2R1cmF0aW9uX21zGAcgASgEQgAiUAobU2V0QXV0b1dpdGhkcmF3UnVsZVJlc3BvbnNlEjEKBHJ1bGUYASABKAsyIy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdWxlImkKIVNldEF1dG9XaXRoZHJhd1J1bGVFbmFibGVkUmVxdWVzdBIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASGgoQZXhwZWN0ZWRfdmVyc2lvbhgCIAEoDUIAEg8KB2VuYWJsZWQYAyABKAgiVwoiU2V0QXV0b1dpdGhkcmF3UnVsZUVuYWJsZWRSZXNwb25zZRIxCgRydWxlGAEgASgLMiMuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UnVsZSI1ChpHZXRBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgAiUAobR2V0QXV0b1dpdGhkcmF3UnVsZVJlc3BvbnNlEjEKBHJ1bGUYASABKAsyIy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdWxlIosDChBBdXRvV2l0aGRyYXdTdGVwEhAKCGFzc2V0X2lkGAEgASgNEhwKFGRlc3RpbmF0aW9uX2NoYWluX2lkGAIgASgEEhsKE2Rlc3RpbmF0aW9uX2FkZHJlc3MYAyABKAkSLgoNYXZhaWxhYmxlX2UxOBgEIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSKwoKYW1vdW50X2UxOBgFIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSNwoFc3RhdGUYBiABKA4yKC5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdTdGVwU3RhdGUSDgoGcmVhc29uGAcgASgJEhEKCWludGVudF9pZBgIIAEoCRIPCgd0eF9oYXNoGAkgASgJEi4KDXZhbHVlX3VzZF9lMTgYCiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjAKD25ldHdvcmtfZmVlX2UxOBgLIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgiiAMKD0F1dG9XaXRoZHJhd1J1bhIPCgdydW5fc2VxGAEgASgEEhQKDHJ1bGVfdmVyc2lvbhgCIAEoDRIxCg1zY2hlZHVsZWRfZm9yGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI2CgVzdGF0ZRgEIAEoDjInLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1J1blN0YXRlEg4KBnJlYXNvbhgFIAEoCRIyCgVzdGVwcxgGIAMoCzIjLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1N0ZXASLgoKY3JlYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLZmluaXNoZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEj4KC2NvbnZlcnNpb25zGAkgAygLMikuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3Q29udmVyc2lvbiKXBAoWQXV0b1dpdGhkcmF3Q29udmVyc2lvbhIXCg9zb3VyY2VfYXNzZXRfaWQYASABKA0SKwoKYW1vdW50X2UxOBgCIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSEQoHc3dhcF9pZBgDIAEoBkIAEiUKCWV4ZWN1dGlvbhgEIAEoCzISLnN3YXAudjEuRXhlY3V0aW9uEiMKBnN0YXR1cxgFIAEoDjITLnN3YXAudjEuU3dhcFN0YXR1cxIjCgZyZWFzb24YBiABKA4yEy5zd2FwLnYxLlN3YXBSZWFzb24SEwoLaXNfdGVybWluYWwYByABKAgSNAoTZXhlY3V0ZWRfYW1vdW50X2UxOBgIIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSMwoSdW5zcGVudF9hbW91bnRfZTE4GAkgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI0ChNyZWNlaXZlZF9hbW91bnRfZTE4GAogASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIeCgRsZWdzGAsgAygLMhAuc3dhcC52MS5Td2FwTGVnEhMKC3NraXBfcmVhc29uGAwgASgJEkgKC3dhaXRfcmVhc29uGA0gASgOMjMuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3Q29udmVyc2lvbldhaXRSZWFzb24iXQobTGlzdEF1dG9XaXRoZHJhd1J1bnNSZXF1ZXN0EhcKDXN1YmFjY291bnRfaWQYASABKAZCABIPCgVsaW1pdBgCIAEoDUIAEhQKCnBhZ2VfdG9rZW4YAyABKAlCACJpChxMaXN0QXV0b1dpdGhkcmF3UnVuc1Jlc3BvbnNlEjAKBHJ1bnMYASADKAsyIi5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdW4SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIjgKHVByZXZpZXdBdXRvV2l0aGRyYXdSdW5SZXF1ZXN0EhcKDXN1YmFjY291bnRfaWQYASABKAZCACL9BAoYQXV0b1dpdGhkcmF3UHJldmlld0Fzc2V0EhAKCGFzc2V0X2lkGAEgASgNEhwKFGRlc3RpbmF0aW9uX2NoYWluX2lkGAIgASgEEhsKE2Rlc3RpbmF0aW9uX2FkZHJlc3MYAyABKAkSLgoNYXZhaWxhYmxlX2UxOBgEIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLAoLcGF5YWJsZV9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei4KDWhlbGRfYmFja19lMTgYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EhMKC2hvbGRfcmVhc29uGAcgASgJEiwKC21pbmltdW1fZTE4GAggASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIuCg12YWx1ZV91c2RfZTE4GAkgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBItCglwcmljZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKD25ldHdvcmtfZmVlX2UxOBgLIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSOgoWbmV0d29ya19mZWVfc2FtcGxlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoMcGF5YWJsZV9mcm9tGA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBJECgpjb252ZXJzaW9uGA4gASgLMjAuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UHJldmlld0NvbnZlcnNpb24i/QEKHUF1dG9XaXRoZHJhd1ByZXZpZXdDb252ZXJzaW9uEhcKD3BheW91dF9hc3NldF9pZBgBIAEoDRI4ChdleHBlY3RlZF9hbW91bnRfb3V0X2UxOBgCIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSMwoSbWluX2Ftb3VudF9vdXRfZTE4GAMgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIYChBwcmljZV9pbXBhY3RfYnBzGAQgASgNEiUKCWV4ZWN1dGlvbhgFIAEoCzISLnN3YXAudjEuRXhlY3V0aW9uEhMKC3NraXBfcmVhc29uGAYgASgJIvwCCh5QcmV2aWV3QXV0b1dpdGhkcmF3UnVuUmVzcG9uc2USPAoGc3RhdHVzGAEgASgOMiwuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UHJldmlld1N0YXR1cxIvCgtuZXh0X3J1bl9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFAoMcnVsZV92ZXJzaW9uGAMgASgNEjMKBXBhdXNlGAQgASgLMiQuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UGF1c2USMgoRbWluX3VzZF92YWx1ZV9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjsKBmFzc2V0cxgGIAMoCzIrLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1ByZXZpZXdBc3NldBIvCgtjb21wdXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAqbAoTQXV0b1dpdGhkcmF3Q2FkZW5jZRIXChNDQURFTkNFX1VOU1BFQ0lGSUVEEAASCQoFREFJTFkQARIKCgZXRUVLTFkQAhIKCgZIT1VSTFkQAxIMCghCSVdFRUtMWRAEEgsKB01PTlRITFkQBSqKAQoTQXV0b1dpdGhkcmF3V2Vla2RheRIXChNXRUVLREFZX1VOU1BFQ0lGSUVEEAASCgoGTU9OREFZEAESCwoHVFVFU0RBWRACEg0KCVdFRE5FU0RBWRADEgwKCFRIVVJTREFZEAQSCgoGRlJJREFZEAUSDAoIU0FUVVJEQVkQBhIKCgZTVU5EQVkQByq0AQoUQXV0b1dpdGhkcmF3UnVuU3RhdGUSGQoVUlVOX1NUQVRFX1VOU1BFQ0lGSUVEEAASDwoLUlVOX1BMQU5ORUQQARIOCgpSVU5fUEFZSU5HEAISEQoNUlVOX0NPTVBMRVRFRBADEhgKFFJVTl9QQVJUSUFMTFlfRkFJTEVEEAQSDgoKUlVOX0ZBSUxFRBAFEg8KC1JVTl9TS0lQUEVEEAYSEgoOUlVOX0NPTlZFUlRJTkcQByqlAQoVQXV0b1dpdGhkcmF3U3RlcFN0YXRlEhoKFlNURVBfU1RBVEVfVU5TUEVDSUZJRUQQABIQCgxTVEVQX1BFTkRJTkcQARITCg9TVEVQX1NVQk1JVFRJTkcQAhISCg5TVEVQX1NVQk1JVFRFRBADEhIKDlNURVBfQ09NUExFVEVEEAQSDwoLU1RFUF9GQUlMRUQQBRIQCgxTVEVQX1NLSVBQRUQQBipUCiBBdXRvV2l0aGRyYXdDb252ZXJzaW9uV2FpdFJlYXNvbhIbChdXQUlUX1JFQVNPTl9VTlNQRUNJRklFRBAAEhMKD09QRU5fU1dBUF9MSU1JVBABKoYBChlBdXRvV2l0aGRyYXdQcmV2aWV3U3RhdHVzEh4KGlBSRVZJRVdfU1RBVFVTX1VOU1BFQ0lGSUVEEAASDAoIV0lMTF9QQVkQARIOCgpST0xMU19PVkVSEAISEgoOTk9fREVTVElOQVRJT04QAxIKCgZQQVVTRUQQBBILCgdOT19SVUxFEAUykQUKE0F1dG9XaXRoZHJhd1NlcnZpY2USdgoTU2V0QXV0b1dpdGhkcmF3UnVsZRItLmNoYWluLndpdGhkcmF3LnYxLlNldEF1dG9XaXRoZHJhd1J1bGVSZXF1ZXN0Gi4uY2hhaW4ud2l0aGRyYXcudjEuU2V0QXV0b1dpdGhkcmF3UnVsZVJlc3BvbnNlIgASiwEKGlNldEF1dG9XaXRoZHJhd1J1bGVFbmFibGVkEjQuY2hhaW4ud2l0aGRyYXcudjEuU2V0QXV0b1dpdGhkcmF3UnVsZUVuYWJsZWRSZXF1ZXN0GjUuY2hhaW4ud2l0aGRyYXcudjEuU2V0QXV0b1dpdGhkcmF3UnVsZUVuYWJsZWRSZXNwb25zZSIAEnYKE0dldEF1dG9XaXRoZHJhd1J1bGUSLS5jaGFpbi53aXRoZHJhdy52MS5HZXRBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBouLmNoYWluLndpdGhkcmF3LnYxLkdldEF1dG9XaXRoZHJhd1J1bGVSZXNwb25zZSIAEnkKFExpc3RBdXRvV2l0aGRyYXdSdW5zEi4uY2hhaW4ud2l0aGRyYXcudjEuTGlzdEF1dG9XaXRoZHJhd1J1bnNSZXF1ZXN0Gi8uY2hhaW4ud2l0aGRyYXcudjEuTGlzdEF1dG9XaXRoZHJhd1J1bnNSZXNwb25zZSIAEn8KFlByZXZpZXdBdXRvV2l0aGRyYXdSdW4SMC5jaGFpbi53aXRoZHJhdy52MS5QcmV2aWV3QXV0b1dpdGhkcmF3UnVuUmVxdWVzdBoxLmNoYWluLndpdGhkcmF3LnYxLlByZXZpZXdBdXRvV2l0aGRyYXdSdW5SZXNwb25zZSIAGgBCT1pNZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9jaGFpbi93aXRoZHJhdy92MTtjaGFpbndpdGhkcmF3djFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_polyester_api_options, file_polyester_type_v1_u128, file_swap_v1_swap]);
+  fileDesc("CiVjaGFpbi93aXRoZHJhdy92MS9hdXRvX3dpdGhkcmF3LnByb3RvEhFjaGFpbi53aXRoZHJhdy52MSLuAQoUQXV0b1dpdGhkcmF3U2NoZWR1bGUSOQoHY2FkZW5jZRgBIAEoDjImLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd0NhZGVuY2VCABI5Cgd3ZWVrZGF5GAIgASgOMiYuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3V2Vla2RheUIAEhcKDW1pbnV0ZV9vZl9kYXkYAyABKA1CABIYCg5taW51dGVfb2ZfaG91chgEIAEoDUIAEhYKDGRheV9vZl9tb250aBgFIAEoDUIAEhUKC2FuY2hvcl9kYXRlGAYgASgJQgAiZwoSQXV0b1dpdGhkcmF3VGFyZ2V0EhIKCGFzc2V0X2lkGAEgASgNQgASHgoUZGVzdGluYXRpb25fY2hhaW5faWQYAiABKARCABIdChNkZXN0aW5hdGlvbl9hZGRyZXNzGAMgASgJQgAioQIKHEF1dG9XaXRoZHJhd1N3ZWVwRGVzdGluYXRpb24SNwoGdGFyZ2V0GAEgASgLMiUuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3VGFyZ2V0QgASMQoObWluX2Ftb3VudF9lMTgYAiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4QgASMQoObWF4X2Ftb3VudF9lMTgYAyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4QgASMgoRa2VlcF9hdF9sZWFzdF9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei4KDW1pbl9mbG9vcl9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4IpYBChdBdXRvV2l0aGRyYXdTd2VlcFBheW91dBJHCgxkZXN0aW5hdGlvbnMYASADKAsyLy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdTd2VlcERlc3RpbmF0aW9uQgASMgoRbWluX3VzZF92YWx1ZV9lMTgYAiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4IpgBChxBdXRvV2l0aGRyYXdDb252ZXJzaW9uU291cmNlEhIKCGFzc2V0X2lkGAEgASgNQgASMgoRa2VlcF9hdF9sZWFzdF9lMTgYAiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjAKD21heF9wZXJfcnVuX2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgilwEKGkF1dG9XaXRoZHJhd1J1bGVDb252ZXJzaW9uEhkKD3BheW91dF9hc3NldF9pZBgBIAEoDUIAEkIKB3NvdXJjZXMYAiADKAsyLy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdDb252ZXJzaW9uU291cmNlQgASGgoQdHdhcF9kdXJhdGlvbl9tcxgDIAEoBEIAImQKEUF1dG9XaXRoZHJhd1BhdXNlEhAKCGFzc2V0X2lkGAEgASgNEg4KBnJlYXNvbhgCIAEoCRItCglwYXVzZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIrkDChBBdXRvV2l0aGRyYXdSdWxlEhEKB3J1bGVfaWQYASABKAZCABIXCg1zdWJhY2NvdW50X2lkGAIgASgGQgASDwoHdmVyc2lvbhgDIAEoDRIMCgRuYW1lGAQgASgJEg8KB2VuYWJsZWQYBSABKAgSOQoIc2NoZWR1bGUYBiABKAsyJy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdTY2hlZHVsZRI7CgVzd2VlcBgHIAEoCzIqLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1N3ZWVwUGF5b3V0SAASQQoKY29udmVyc2lvbhgJIAEoCzItLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1J1bGVDb252ZXJzaW9uEjMKBXBhdXNlGAogASgLMiQuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UGF1c2USLgoKY3JlYXRlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHwoVY3JlYXRlZF9ieV9hY2NvdW50X2lkGAwgASgGQgBCCAoGcGF5b3V0IjcKHExpc3RBdXRvV2l0aGRyYXdSdWxlc1JlcXVlc3QSFwoNc3ViYWNjb3VudF9pZBgBIAEoBkIAIlMKHUxpc3RBdXRvV2l0aGRyYXdSdWxlc1Jlc3BvbnNlEjIKBXJ1bGVzGAEgAygLMiMuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UnVsZSIvChpHZXRBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBIRCgdydWxlX2lkGAEgASgGQgAiUAobR2V0QXV0b1dpdGhkcmF3UnVsZVJlc3BvbnNlEjEKBHJ1bGUYASABKAsyIy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdWxlIrcCChpTZXRBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASEQoHcnVsZV9pZBgCIAEoBkIAEhgKEGV4cGVjdGVkX3ZlcnNpb24YAyABKA0SDAoEbmFtZRgEIAEoCRI7CghzY2hlZHVsZRgFIAEoCzInLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1NjaGVkdWxlQgASOwoFc3dlZXAYBiABKAsyKi5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdTd2VlcFBheW91dEgAEkEKCmNvbnZlcnNpb24YCCABKAsyLS5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdWxlQ29udmVyc2lvbkIICgZwYXlvdXQiUAobU2V0QXV0b1dpdGhkcmF3UnVsZVJlc3BvbnNlEjEKBHJ1bGUYASABKAsyIy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdWxlImMKIVNldEF1dG9XaXRoZHJhd1J1bGVFbmFibGVkUmVxdWVzdBIRCgdydWxlX2lkGAEgASgGQgASGgoQZXhwZWN0ZWRfdmVyc2lvbhgCIAEoDUIAEg8KB2VuYWJsZWQYAyABKAgiVwoiU2V0QXV0b1dpdGhkcmF3UnVsZUVuYWJsZWRSZXNwb25zZRIxCgRydWxlGAEgASgLMiMuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UnVsZSJOCh1EZWxldGVBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBIRCgdydWxlX2lkGAEgASgGQgASGgoQZXhwZWN0ZWRfdmVyc2lvbhgCIAEoDUIAIiAKHkRlbGV0ZUF1dG9XaXRoZHJhd1J1bGVSZXNwb25zZSKLAwoQQXV0b1dpdGhkcmF3U3RlcBIQCghhc3NldF9pZBgBIAEoDRIcChRkZXN0aW5hdGlvbl9jaGFpbl9pZBgCIAEoBBIbChNkZXN0aW5hdGlvbl9hZGRyZXNzGAMgASgJEi4KDWF2YWlsYWJsZV9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EisKCmFtb3VudF9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjcKBXN0YXRlGAYgASgOMiguY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3U3RlcFN0YXRlEg4KBnJlYXNvbhgHIAEoCRIRCglpbnRlbnRfaWQYCCABKAkSDwoHdHhfaGFzaBgJIAEoCRIuCg12YWx1ZV91c2RfZTE4GAogASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIwCg9uZXR3b3JrX2ZlZV9lMTgYCyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Iq0DCg9BdXRvV2l0aGRyYXdSdW4SDwoHcnVuX3NlcRgBIAEoBBIUCgxydWxlX3ZlcnNpb24YAiABKA0SMQoNc2NoZWR1bGVkX2ZvchgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNgoFc3RhdGUYBCABKA4yJy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdW5TdGF0ZRIOCgZyZWFzb24YBSABKAkSMgoFc3RlcHMYBiADKAsyIy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdTdGVwEi4KCmNyZWF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2ZpbmlzaGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI+Cgtjb252ZXJzaW9ucxgJIAMoCzIpLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd0NvbnZlcnNpb24SEAoGcnVuX2lkGAogASgGQgASEQoHcnVsZV9pZBgLIAEoBkIAIpcEChZBdXRvV2l0aGRyYXdDb252ZXJzaW9uEhcKD3NvdXJjZV9hc3NldF9pZBgBIAEoDRIrCgphbW91bnRfZTE4GAIgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIRCgdzd2FwX2lkGAMgASgGQgASJQoJZXhlY3V0aW9uGAQgASgLMhIuc3dhcC52MS5FeGVjdXRpb24SIwoGc3RhdHVzGAUgASgOMhMuc3dhcC52MS5Td2FwU3RhdHVzEiMKBnJlYXNvbhgGIAEoDjITLnN3YXAudjEuU3dhcFJlYXNvbhITCgtpc190ZXJtaW5hbBgHIAEoCBI0ChNleGVjdXRlZF9hbW91bnRfZTE4GAggASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIzChJ1bnNwZW50X2Ftb3VudF9lMTgYCSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjQKE3JlY2VpdmVkX2Ftb3VudF9lMTgYCiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Eh4KBGxlZ3MYCyADKAsyEC5zd2FwLnYxLlN3YXBMZWcSEwoLc2tpcF9yZWFzb24YDCABKAkSSAoLd2FpdF9yZWFzb24YDSABKA4yMy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdDb252ZXJzaW9uV2FpdFJlYXNvbiJwChtMaXN0QXV0b1dpdGhkcmF3UnVuc1JlcXVlc3QSFwoNc3ViYWNjb3VudF9pZBgBIAEoBkIAEg8KBWxpbWl0GAIgASgNQgASFAoKcGFnZV90b2tlbhgDIAEoCUIAEhEKB3J1bGVfaWQYBCABKAZCACJpChxMaXN0QXV0b1dpdGhkcmF3UnVuc1Jlc3BvbnNlEjAKBHJ1bnMYASADKAsyIi5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdW4SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIjkKHlByZXZpZXdBdXRvV2l0aGRyYXdSdW5zUmVxdWVzdBIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgAi/QQKGEF1dG9XaXRoZHJhd1ByZXZpZXdBc3NldBIQCghhc3NldF9pZBgBIAEoDRIcChRkZXN0aW5hdGlvbl9jaGFpbl9pZBgCIAEoBBIbChNkZXN0aW5hdGlvbl9hZGRyZXNzGAMgASgJEi4KDWF2YWlsYWJsZV9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EiwKC3BheWFibGVfZTE4GAUgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIuCg1oZWxkX2JhY2tfZTE4GAYgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBITCgtob2xkX3JlYXNvbhgHIAEoCRIsCgttaW5pbXVtX2UxOBgIIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLgoNdmFsdWVfdXNkX2UxOBgJIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLQoJcHJpY2VkX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCg9uZXR3b3JrX2ZlZV9lMTgYCyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjoKFm5ldHdvcmtfZmVlX3NhbXBsZWRfYXQYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDHBheWFibGVfZnJvbRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASRAoKY29udmVyc2lvbhgOIAEoCzIwLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1ByZXZpZXdDb252ZXJzaW9uIq8CCh1BdXRvV2l0aGRyYXdQcmV2aWV3Q29udmVyc2lvbhIXCg9wYXlvdXRfYXNzZXRfaWQYASABKA0SOAoXZXhwZWN0ZWRfYW1vdW50X291dF9lMTgYAiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjMKEm1pbl9hbW91bnRfb3V0X2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSGAoQcHJpY2VfaW1wYWN0X2JwcxgEIAEoDRIlCglleGVjdXRpb24YBSABKAsyEi5zd2FwLnYxLkV4ZWN1dGlvbhITCgtza2lwX3JlYXNvbhgGIAEoCRIwCg9zZWxsX2Ftb3VudF9lMTgYByABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4ItcCChdBdXRvV2l0aGRyYXdSdWxlUHJldmlldxIRCgdydWxlX2lkGAEgASgGQgASFAoMcnVsZV92ZXJzaW9uGAIgASgNEjwKBnN0YXR1cxgDIAEoDjIsLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1ByZXZpZXdTdGF0dXMSLwoLbmV4dF9ydW5fYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjMKBXBhdXNlGAUgASgLMiQuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UGF1c2USMgoRbWluX3VzZF92YWx1ZV9lMTgYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjsKBmFzc2V0cxgHIAMoCzIrLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1ByZXZpZXdBc3NldCKQAQofUHJldmlld0F1dG9XaXRoZHJhd1J1bnNSZXNwb25zZRI8CghwcmV2aWV3cxgBIAMoCzIqLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1J1bGVQcmV2aWV3Ei8KC2NvbXB1dGVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCpsChNBdXRvV2l0aGRyYXdDYWRlbmNlEhcKE0NBREVOQ0VfVU5TUEVDSUZJRUQQABIJCgVEQUlMWRABEgoKBldFRUtMWRACEgoKBkhPVVJMWRADEgwKCEJJV0VFS0xZEAQSCwoHTU9OVEhMWRAFKooBChNBdXRvV2l0aGRyYXdXZWVrZGF5EhcKE1dFRUtEQVlfVU5TUEVDSUZJRUQQABIKCgZNT05EQVkQARILCgdUVUVTREFZEAISDQoJV0VETkVTREFZEAMSDAoIVEhVUlNEQVkQBBIKCgZGUklEQVkQBRIMCghTQVRVUkRBWRAGEgoKBlNVTkRBWRAHKrQBChRBdXRvV2l0aGRyYXdSdW5TdGF0ZRIZChVSVU5fU1RBVEVfVU5TUEVDSUZJRUQQABIPCgtSVU5fUExBTk5FRBABEg4KClJVTl9QQVlJTkcQAhIRCg1SVU5fQ09NUExFVEVEEAMSGAoUUlVOX1BBUlRJQUxMWV9GQUlMRUQQBBIOCgpSVU5fRkFJTEVEEAUSDwoLUlVOX1NLSVBQRUQQBhISCg5SVU5fQ09OVkVSVElORxAHKqUBChVBdXRvV2l0aGRyYXdTdGVwU3RhdGUSGgoWU1RFUF9TVEFURV9VTlNQRUNJRklFRBAAEhAKDFNURVBfUEVORElORxABEhMKD1NURVBfU1VCTUlUVElORxACEhIKDlNURVBfU1VCTUlUVEVEEAMSEgoOU1RFUF9DT01QTEVURUQQBBIPCgtTVEVQX0ZBSUxFRBAFEhAKDFNURVBfU0tJUFBFRBAGKlQKIEF1dG9XaXRoZHJhd0NvbnZlcnNpb25XYWl0UmVhc29uEhsKF1dBSVRfUkVBU09OX1VOU1BFQ0lGSUVEEAASEwoPT1BFTl9TV0FQX0xJTUlUEAEqeQoZQXV0b1dpdGhkcmF3UHJldmlld1N0YXR1cxIeChpQUkVWSUVXX1NUQVRVU19VTlNQRUNJRklFRBAAEgwKCFdJTExfUEFZEAESDgoKUk9MTFNfT1ZFUhACEhIKDk5PX0RFU1RJTkFUSU9OEAMSCgoGUEFVU0VEEAQylAcKE0F1dG9XaXRoZHJhd1NlcnZpY2USdgoTU2V0QXV0b1dpdGhkcmF3UnVsZRItLmNoYWluLndpdGhkcmF3LnYxLlNldEF1dG9XaXRoZHJhd1J1bGVSZXF1ZXN0Gi4uY2hhaW4ud2l0aGRyYXcudjEuU2V0QXV0b1dpdGhkcmF3UnVsZVJlc3BvbnNlIgASiwEKGlNldEF1dG9XaXRoZHJhd1J1bGVFbmFibGVkEjQuY2hhaW4ud2l0aGRyYXcudjEuU2V0QXV0b1dpdGhkcmF3UnVsZUVuYWJsZWRSZXF1ZXN0GjUuY2hhaW4ud2l0aGRyYXcudjEuU2V0QXV0b1dpdGhkcmF3UnVsZUVuYWJsZWRSZXNwb25zZSIAEn8KFkRlbGV0ZUF1dG9XaXRoZHJhd1J1bGUSMC5jaGFpbi53aXRoZHJhdy52MS5EZWxldGVBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBoxLmNoYWluLndpdGhkcmF3LnYxLkRlbGV0ZUF1dG9XaXRoZHJhd1J1bGVSZXNwb25zZSIAEnwKFUxpc3RBdXRvV2l0aGRyYXdSdWxlcxIvLmNoYWluLndpdGhkcmF3LnYxLkxpc3RBdXRvV2l0aGRyYXdSdWxlc1JlcXVlc3QaMC5jaGFpbi53aXRoZHJhdy52MS5MaXN0QXV0b1dpdGhkcmF3UnVsZXNSZXNwb25zZSIAEnYKE0dldEF1dG9XaXRoZHJhd1J1bGUSLS5jaGFpbi53aXRoZHJhdy52MS5HZXRBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBouLmNoYWluLndpdGhkcmF3LnYxLkdldEF1dG9XaXRoZHJhd1J1bGVSZXNwb25zZSIAEnkKFExpc3RBdXRvV2l0aGRyYXdSdW5zEi4uY2hhaW4ud2l0aGRyYXcudjEuTGlzdEF1dG9XaXRoZHJhd1J1bnNSZXF1ZXN0Gi8uY2hhaW4ud2l0aGRyYXcudjEuTGlzdEF1dG9XaXRoZHJhd1J1bnNSZXNwb25zZSIAEoIBChdQcmV2aWV3QXV0b1dpdGhkcmF3UnVucxIxLmNoYWluLndpdGhkcmF3LnYxLlByZXZpZXdBdXRvV2l0aGRyYXdSdW5zUmVxdWVzdBoyLmNoYWluLndpdGhkcmF3LnYxLlByZXZpZXdBdXRvV2l0aGRyYXdSdW5zUmVzcG9uc2UiABoAQk9aTWdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vY2hhaW4vd2l0aGRyYXcvdjE7Y2hhaW53aXRoZHJhd3YxYgZwcm90bzM=", [file_google_protobuf_timestamp, file_polyester_api_options, file_polyester_type_v1_u128, file_swap_v1_swap]);
 
 /**
  * AutoWithdrawSchedule is a rule's UTC run slot. Only the fields of its
@@ -79,14 +79,14 @@ export const AutoWithdrawScheduleSchema: GenMessage<AutoWithdrawSchedule> = /*@_
   messageDesc(file_chain_withdraw_v1_auto_withdraw, 0);
 
 /**
- * AutoWithdrawDestination pays one asset, in kind, to one external-chain
- * address.
+ * AutoWithdrawTarget is where one destination of a rule pays: one asset, in
+ * kind, to one external-chain address.
  *
- * @generated from message chain.withdraw.v1.AutoWithdrawDestination
+ * @generated from message chain.withdraw.v1.AutoWithdrawTarget
  */
-export type AutoWithdrawDestination = Message<"chain.withdraw.v1.AutoWithdrawDestination"> & {
+export type AutoWithdrawTarget = Message<"chain.withdraw.v1.AutoWithdrawTarget"> & {
   /**
-   * Ledger asset paid. At most one destination per asset.
+   * Ledger asset paid. At most one destination per asset in a rule.
    *
    * @generated from field: uint32 asset_id = 1;
    */
@@ -109,47 +109,195 @@ export type AutoWithdrawDestination = Message<"chain.withdraw.v1.AutoWithdrawDes
    * @generated from field: string destination_address = 3;
    */
   destinationAddress: string;
+};
+
+/**
+ * Describes the message chain.withdraw.v1.AutoWithdrawTarget.
+ * Use `create(AutoWithdrawTargetSchema)` to create a new message.
+ */
+export const AutoWithdrawTargetSchema: GenMessage<AutoWithdrawTarget> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 1);
+
+/**
+ * AutoWithdrawSweepDestination pays the balance of one asset above what the
+ * rule keeps, between a minimum and a maximum per run. Amounts are in
+ * 18-decimal asset units.
+ *
+ * @generated from message chain.withdraw.v1.AutoWithdrawSweepDestination
+ */
+export type AutoWithdrawSweepDestination = Message<"chain.withdraw.v1.AutoWithdrawSweepDestination"> & {
+  /**
+   * Where the destination pays.
+   *
+   * @generated from field: chain.withdraw.v1.AutoWithdrawTarget target = 1;
+   */
+  target?: AutoWithdrawTarget | undefined;
 
   /**
    * A run pays this asset only when the payable amount reaches this
-   * minimum, in 18-decimal asset units, and the rule's min_usd_value_e18;
-   * otherwise the balance stays on the account for a later run. Must be at
-   * least min_floor_e18 when the rule is set.
+   * minimum and the rule's min_usd_value_e18; otherwise the balance stays on
+   * the account for a later run. Must be at least min_floor_e18 when the
+   * rule is set.
    *
-   * @generated from field: polyester.type.v1.U128 min_amount_e18 = 4;
+   * @generated from field: polyester.type.v1.U128 min_amount_e18 = 2;
    */
   minAmountE18?: U128 | undefined;
 
   /**
-   * The most one run pays this asset, in 18-decimal asset units; at least
-   * min_amount_e18. A larger balance pays this ceiling and the rest stays on
-   * the account.
+   * The most one run pays this asset; at least min_amount_e18. A larger
+   * balance pays this ceiling and the rest stays on the account.
    *
-   * @generated from field: polyester.type.v1.U128 max_amount_e18 = 5;
+   * @generated from field: polyester.type.v1.U128 max_amount_e18 = 3;
    */
   maxAmountE18?: U128 | undefined;
 
   /**
-   * Returned in responses only; ignored in requests. The least amount one
-   * payout to this destination can pay now, in 18-decimal asset units: the
-   * route's withdrawal minimum, and more than its current network fee. It
-   * follows the network fee, so it can change between reads. A run pays at
-   * least this floor and min_amount_e18, and a new rule needs a
-   * min_amount_e18 of at least the floor. Unset when the route or its network
-   * fee is not known now; a new rule for that destination is then refused
-   * with FEE_UNAVAILABLE or a route code.
+   * Auto-withdraw sends only what is above this amount when it calculates
+   * the payout; unset or zero keeps nothing. The account's other activity
+   * between the calculation and the payout, such as trades, withdrawals and
+   * fees, can leave less on the account.
    *
-   * @generated from field: polyester.type.v1.U128 min_floor_e18 = 6;
+   * @generated from field: polyester.type.v1.U128 keep_at_least_e18 = 4;
+   */
+  keepAtLeastE18?: U128 | undefined;
+
+  /**
+   * Returned in responses only; ignored in requests. The least amount one
+   * payout to this destination can pay now: the route's withdrawal minimum,
+   * and more than its current network fee. It follows the network fee, so
+   * it can change between reads. A run pays at least this floor and
+   * min_amount_e18, and a new rule needs a min_amount_e18 of at least the
+   * floor. Unset when the route or its network fee is not known now; a new
+   * rule for that destination is then refused with FEE_UNAVAILABLE or a
+   * route code.
+   *
+   * @generated from field: polyester.type.v1.U128 min_floor_e18 = 5;
    */
   minFloorE18?: U128 | undefined;
 };
 
 /**
- * Describes the message chain.withdraw.v1.AutoWithdrawDestination.
- * Use `create(AutoWithdrawDestinationSchema)` to create a new message.
+ * Describes the message chain.withdraw.v1.AutoWithdrawSweepDestination.
+ * Use `create(AutoWithdrawSweepDestinationSchema)` to create a new message.
  */
-export const AutoWithdrawDestinationSchema: GenMessage<AutoWithdrawDestination> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 1);
+export const AutoWithdrawSweepDestinationSchema: GenMessage<AutoWithdrawSweepDestination> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 2);
+
+/**
+ * AutoWithdrawSweepPayout pays each destination's balance above what it
+ * keeps, up to its maximum. The network fee is taken out of each payout.
+ *
+ * @generated from message chain.withdraw.v1.AutoWithdrawSweepPayout
+ */
+export type AutoWithdrawSweepPayout = Message<"chain.withdraw.v1.AutoWithdrawSweepPayout"> & {
+  /**
+   * One destination per paid asset, 1 to 32, ordered by asset_id in
+   * responses.
+   *
+   * @generated from field: repeated chain.withdraw.v1.AutoWithdrawSweepDestination destinations = 1;
+   */
+  destinations: AutoWithdrawSweepDestination[];
+
+  /**
+   * Least USD value one payout pays, in 18-decimal USD units; unset or zero
+   * for no USD minimum. Each run values each asset's payable amount at the
+   * current index price. A smaller amount stays on the account for a later
+   * run, and the asset is skipped with reason price_unavailable when no
+   * current price is available. A payout never goes below its destination's
+   * min_amount_e18 or the route's withdrawal minimum.
+   *
+   * @generated from field: polyester.type.v1.U128 min_usd_value_e18 = 2;
+   */
+  minUsdValueE18?: U128 | undefined;
+};
+
+/**
+ * Describes the message chain.withdraw.v1.AutoWithdrawSweepPayout.
+ * Use `create(AutoWithdrawSweepPayoutSchema)` to create a new message.
+ */
+export const AutoWithdrawSweepPayoutSchema: GenMessage<AutoWithdrawSweepPayout> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 3);
+
+/**
+ * AutoWithdrawConversionSource sets how much of one asset a run may sell.
+ *
+ * @generated from message chain.withdraw.v1.AutoWithdrawConversionSource
+ */
+export type AutoWithdrawConversionSource = Message<"chain.withdraw.v1.AutoWithdrawConversionSource"> & {
+  /**
+   * Source asset ID. Each source is listed once and differs from the payout asset.
+   *
+   * @generated from field: uint32 asset_id = 1;
+   */
+  assetId: number;
+
+  /**
+   * When the run is sized, only the balance above this amount can be sold.
+   * In 18-decimal source asset units. Unset keeps nothing.
+   *
+   * @generated from field: polyester.type.v1.U128 keep_at_least_e18 = 2;
+   */
+  keepAtLeastE18?: U128 | undefined;
+
+  /**
+   * Maximum sold when the run is sized, in 18-decimal source asset units.
+   * Unset means no cap. Zero sells nothing.
+   *
+   * @generated from field: polyester.type.v1.U128 max_per_run_e18 = 3;
+   */
+  maxPerRunE18?: U128 | undefined;
+};
+
+/**
+ * Describes the message chain.withdraw.v1.AutoWithdrawConversionSource.
+ * Use `create(AutoWithdrawConversionSourceSchema)` to create a new message.
+ */
+export const AutoWithdrawConversionSourceSchema: GenMessage<AutoWithdrawConversionSource> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 4);
+
+/**
+ * AutoWithdrawRuleConversion converts the listed assets into one payout
+ * asset, through Swaps placed from the account, before a run pays. Only a
+ * sweep rule converts, and its one destination pays the payout asset. An
+ * asset the conversion does not list is never converted: it stays on the
+ * account.
+ *
+ * @generated from message chain.withdraw.v1.AutoWithdrawRuleConversion
+ */
+export type AutoWithdrawRuleConversion = Message<"chain.withdraw.v1.AutoWithdrawRuleConversion"> & {
+  /**
+   * Ledger asset the listed assets are converted into, and the asset of the
+   * rule's one destination.
+   *
+   * @generated from field: uint32 payout_asset_id = 1;
+   */
+  payoutAssetId: number;
+
+  /**
+   * Ledger assets converted, 1 to 32, each at most once and never the
+   * payout asset; ordered by asset ID in responses.
+   *
+   * @generated from field: repeated chain.withdraw.v1.AutoWithdrawConversionSource sources = 2;
+   */
+  sources: AutoWithdrawConversionSource[];
+
+  /**
+   * Duration of a conversion that runs as TWAP, in milliseconds, 60000 to
+   * 3600000; zero means 300000. A conversion runs as TWAP when its USD value
+   * exceeds 10,000 or its quoted price impact exceeds 0.5%, otherwise at
+   * market.
+   *
+   * @generated from field: uint64 twap_duration_ms = 3;
+   */
+  twapDurationMs: bigint;
+};
+
+/**
+ * Describes the message chain.withdraw.v1.AutoWithdrawRuleConversion.
+ * Use `create(AutoWithdrawRuleConversionSchema)` to create a new message.
+ */
+export const AutoWithdrawRuleConversionSchema: GenMessage<AutoWithdrawRuleConversion> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 5);
 
 /**
  * AutoWithdrawPause reports why a rule stopped running on its own.
@@ -167,7 +315,7 @@ export type AutoWithdrawPause = Message<"chain.withdraw.v1.AutoWithdrawPause"> &
   /**
    * Machine-readable reason: destination_not_whitelisted when the
    * destination left the account's external withdraw whitelist,
-   * destination_invalid when it is no longer a valid destination, or
+   * destination_invalid when it is no longer a valid destination,
    * authority_revoked when the person who set the rule may no longer change
    * it or withdraw from the account. On a broker vault the rule pauses with
    * authority_revoked as soon as its author's broker role changes in any
@@ -192,104 +340,106 @@ export type AutoWithdrawPause = Message<"chain.withdraw.v1.AutoWithdrawPause"> &
  * Use `create(AutoWithdrawPauseSchema)` to create a new message.
  */
 export const AutoWithdrawPauseSchema: GenMessage<AutoWithdrawPause> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 2);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 6);
 
 /**
- * AutoWithdrawRule is one version of an account's auto-withdraw rule. Each
- * change, pause or resume creates the next version; only the latest version
- * runs, and a run in progress keeps the version it started with but pays
- * nothing further once that version is no longer the latest.
+ * AutoWithdrawRule is one version of one of an account's auto-withdraw
+ * rules. Each change, pause or resume creates the rule's next version; only
+ * the latest version runs, and a run in progress keeps the version it
+ * started with but pays nothing further once that version is no longer the
+ * latest. An account holds at most one rule.
  *
  * @generated from message chain.withdraw.v1.AutoWithdrawRule
  */
 export type AutoWithdrawRule = Message<"chain.withdraw.v1.AutoWithdrawRule"> & {
   /**
+   * Public rule ID, the same for every version of the rule and never reused.
+   *
+   * @generated from field: fixed64 rule_id = 1;
+   */
+  ruleId: bigint;
+
+  /**
    * Public subaccount ID the rule belongs to; zero for the root account.
    *
-   * @generated from field: fixed64 subaccount_id = 1;
+   * @generated from field: fixed64 subaccount_id = 2;
    */
   subaccountId: bigint;
 
   /**
    * Rule version, starting at 1.
    *
-   * @generated from field: uint32 version = 2;
+   * @generated from field: uint32 version = 3;
    */
   version: number;
+
+  /**
+   * The rule's label; empty when it has none.
+   *
+   * @generated from field: string name = 4;
+   */
+  name: string;
 
   /**
    * Whether the rule runs. A paused version (enabled false) keeps its
    * schedule and destinations, so it resumes to the same destinations. The
    * rule runs only while enabled and without a pause.
    *
-   * @generated from field: bool enabled = 3;
+   * @generated from field: bool enabled = 5;
    */
   enabled: boolean;
 
   /**
    * When the rule runs.
    *
-   * @generated from field: chain.withdraw.v1.AutoWithdrawSchedule schedule = 4;
+   * @generated from field: chain.withdraw.v1.AutoWithdrawSchedule schedule = 6;
    */
   schedule?: AutoWithdrawSchedule | undefined;
 
   /**
-   * One destination per paid asset, ordered by asset_id. Empty only on a
-   * version that was disabled before pausing kept destinations.
+   * How the rule's payouts are sized.
    *
-   * @generated from field: repeated chain.withdraw.v1.AutoWithdrawDestination destinations = 5;
+   * @generated from oneof chain.withdraw.v1.AutoWithdrawRule.payout
    */
-  destinations: AutoWithdrawDestination[];
+  payout: {
+    /**
+     * Pays each destination's balance above what it keeps.
+     *
+     * @generated from field: chain.withdraw.v1.AutoWithdrawSweepPayout sweep = 7;
+     */
+    value: AutoWithdrawSweepPayout;
+    case: "sweep";
+  } | { case: undefined; value?: undefined };
 
   /**
-   * When this version was created.
+   * Set on a rule that converts assets into one payout asset before it
+   * pays; unset pays every asset in kind.
    *
-   * @generated from field: google.protobuf.Timestamp created_at = 6;
+   * @generated from field: chain.withdraw.v1.AutoWithdrawRuleConversion conversion = 9;
    */
-  createdAt?: Timestamp | undefined;
+  conversion?: AutoWithdrawRuleConversion | undefined;
 
   /**
-   * Set when the rule paused itself; resuming it or setting a new rule
+   * Set when the rule paused itself; resuming it or setting a new version
    * clears it.
    *
-   * @generated from field: chain.withdraw.v1.AutoWithdrawPause pause = 7;
+   * @generated from field: chain.withdraw.v1.AutoWithdrawPause pause = 10;
    */
   pause?: AutoWithdrawPause | undefined;
 
   /**
-   * Least USD value one payout of the rule pays, in 18-decimal USD units;
-   * zero means no USD minimum.
+   * When this version was created.
    *
-   * @generated from field: polyester.type.v1.U128 min_usd_value_e18 = 8;
+   * @generated from field: google.protobuf.Timestamp created_at = 11;
    */
-  minUsdValueE18?: U128 | undefined;
+  createdAt?: Timestamp | undefined;
 
   /**
    * Public account ID of the person who created this version.
    *
-   * @generated from field: fixed64 created_by_account_id = 9;
+   * @generated from field: fixed64 created_by_account_id = 12;
    */
   createdByAccountId: bigint;
-
-  /**
-   * Ledger asset every other asset with a balance is converted into, through
-   * a Swap placed from the account, before the run pays it; zero pays every
-   * asset in kind. When set, destinations has exactly one entry, for this
-   * asset.
-   *
-   * @generated from field: uint32 payout_asset_id = 10;
-   */
-  payoutAssetId: number;
-
-  /**
-   * Duration of a conversion that runs as TWAP, in milliseconds, 60000 to
-   * 3600000; zero means 300000. A conversion runs as TWAP when its USD value
-   * exceeds 10,000 or its quoted price impact exceeds 0.5%, otherwise at
-   * market.
-   *
-   * @generated from field: uint64 conversion_twap_duration_ms = 11;
-   */
-  conversionTwapDurationMs: bigint;
 };
 
 /**
@@ -297,80 +447,168 @@ export type AutoWithdrawRule = Message<"chain.withdraw.v1.AutoWithdrawRule"> & {
  * Use `create(AutoWithdrawRuleSchema)` to create a new message.
  */
 export const AutoWithdrawRuleSchema: GenMessage<AutoWithdrawRule> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 3);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 7);
 
 /**
- * SetAutoWithdrawRuleRequest creates or replaces the rule of the root
- * account or one subaccount.
+ * ListAutoWithdrawRulesRequest reads the rules of the root account or one
+ * subaccount.
  *
- * @generated from message chain.withdraw.v1.SetAutoWithdrawRuleRequest
+ * @generated from message chain.withdraw.v1.ListAutoWithdrawRulesRequest
  */
-export type SetAutoWithdrawRuleRequest = Message<"chain.withdraw.v1.SetAutoWithdrawRuleRequest"> & {
+export type ListAutoWithdrawRulesRequest = Message<"chain.withdraw.v1.ListAutoWithdrawRulesRequest"> & {
   /**
    * Public subaccount ID; omit for the root account.
    *
    * @generated from field: fixed64 subaccount_id = 1;
    */
   subaccountId: bigint;
+};
+
+/**
+ * Describes the message chain.withdraw.v1.ListAutoWithdrawRulesRequest.
+ * Use `create(ListAutoWithdrawRulesRequestSchema)` to create a new message.
+ */
+export const ListAutoWithdrawRulesRequestSchema: GenMessage<ListAutoWithdrawRulesRequest> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 8);
+
+/**
+ * ListAutoWithdrawRulesResponse returns the latest version of each rule of
+ * the account that is not deleted, oldest rule first. The list is complete:
+ * an account holds at most one rule.
+ *
+ * @generated from message chain.withdraw.v1.ListAutoWithdrawRulesResponse
+ */
+export type ListAutoWithdrawRulesResponse = Message<"chain.withdraw.v1.ListAutoWithdrawRulesResponse"> & {
+  /**
+   * The rules, oldest first; empty when the account has none.
+   *
+   * @generated from field: repeated chain.withdraw.v1.AutoWithdrawRule rules = 1;
+   */
+  rules: AutoWithdrawRule[];
+};
+
+/**
+ * Describes the message chain.withdraw.v1.ListAutoWithdrawRulesResponse.
+ * Use `create(ListAutoWithdrawRulesResponseSchema)` to create a new message.
+ */
+export const ListAutoWithdrawRulesResponseSchema: GenMessage<ListAutoWithdrawRulesResponse> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 9);
+
+/**
+ * GetAutoWithdrawRuleRequest reads the latest version of one rule.
+ *
+ * @generated from message chain.withdraw.v1.GetAutoWithdrawRuleRequest
+ */
+export type GetAutoWithdrawRuleRequest = Message<"chain.withdraw.v1.GetAutoWithdrawRuleRequest"> & {
+  /**
+   * Public rule ID.
+   *
+   * @generated from field: fixed64 rule_id = 1;
+   */
+  ruleId: bigint;
+};
+
+/**
+ * Describes the message chain.withdraw.v1.GetAutoWithdrawRuleRequest.
+ * Use `create(GetAutoWithdrawRuleRequestSchema)` to create a new message.
+ */
+export const GetAutoWithdrawRuleRequestSchema: GenMessage<GetAutoWithdrawRuleRequest> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 10);
+
+/**
+ * GetAutoWithdrawRuleResponse returns the rule's latest version.
+ *
+ * @generated from message chain.withdraw.v1.GetAutoWithdrawRuleResponse
+ */
+export type GetAutoWithdrawRuleResponse = Message<"chain.withdraw.v1.GetAutoWithdrawRuleResponse"> & {
+  /**
+   * The latest version.
+   *
+   * @generated from field: chain.withdraw.v1.AutoWithdrawRule rule = 1;
+   */
+  rule?: AutoWithdrawRule | undefined;
+};
+
+/**
+ * Describes the message chain.withdraw.v1.GetAutoWithdrawRuleResponse.
+ * Use `create(GetAutoWithdrawRuleResponseSchema)` to create a new message.
+ */
+export const GetAutoWithdrawRuleResponseSchema: GenMessage<GetAutoWithdrawRuleResponse> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 11);
+
+/**
+ * SetAutoWithdrawRuleRequest creates a rule, or replaces the latest version
+ * of one with a new version.
+ *
+ * @generated from message chain.withdraw.v1.SetAutoWithdrawRuleRequest
+ */
+export type SetAutoWithdrawRuleRequest = Message<"chain.withdraw.v1.SetAutoWithdrawRuleRequest"> & {
+  /**
+   * Public subaccount ID the rule belongs to; omit for the root account.
+   * When rule_id is set, it may be omitted; when set, it must be the rule's
+   * account.
+   *
+   * @generated from field: fixed64 subaccount_id = 1;
+   */
+  subaccountId: bigint;
 
   /**
-   * The version the change replaces: 0 when the account has no rule yet,
-   * otherwise its latest version. A mismatch is rejected so concurrent
+   * Public rule ID of the rule replaced; omit to create a rule.
+   *
+   * @generated from field: fixed64 rule_id = 2;
+   */
+  ruleId: bigint;
+
+  /**
+   * The version the change replaces: the rule's latest version when rule_id
+   * is set, and 0 to create a rule. A mismatch is rejected so concurrent
    * changes never overwrite each other.
    *
-   * @generated from field: uint32 expected_version = 2;
+   * @generated from field: uint32 expected_version = 3;
    */
   expectedVersion: number;
 
   /**
+   * The rule's label, at most 64 printable characters; empty for none.
+   *
+   * @generated from field: string name = 4;
+   */
+  name: string;
+
+  /**
    * When the rule runs.
    *
-   * @generated from field: chain.withdraw.v1.AutoWithdrawSchedule schedule = 3;
+   * @generated from field: chain.withdraw.v1.AutoWithdrawSchedule schedule = 5;
    */
   schedule?: AutoWithdrawSchedule | undefined;
 
   /**
-   * Destinations, one per asset, 1 to 32.
+   * How the rule's payouts are sized; exactly one is required.
    *
-   * @generated from field: repeated chain.withdraw.v1.AutoWithdrawDestination destinations = 4;
+   * @generated from oneof chain.withdraw.v1.SetAutoWithdrawRuleRequest.payout
    */
-  destinations: AutoWithdrawDestination[];
+  payout: {
+    /**
+     * Pays each destination's balance above what it keeps.
+     *
+     * @generated from field: chain.withdraw.v1.AutoWithdrawSweepPayout sweep = 6;
+     */
+    value: AutoWithdrawSweepPayout;
+    case: "sweep";
+  } | { case: undefined; value?: undefined };
 
   /**
-   * Least USD value one payout pays, in 18-decimal USD units; unset or zero
-   * for no USD minimum. Each run values each asset's payable amount at the
-   * current index price. A smaller amount stays on the account for a later
-   * run, and the asset is skipped with reason price_unavailable when no
-   * current price is available. A payout never goes below its destination's
-   * min_amount_e18 or the route's withdrawal minimum.
-   *
-   * @generated from field: polyester.type.v1.U128 min_usd_value_e18 = 5;
-   */
-  minUsdValueE18?: U128 | undefined;
-
-  /**
-   * Ledger asset every other asset with a balance is converted into, through
-   * a Swap placed from the account, before the run pays it; zero pays every
-   * asset in kind. When set, destinations has exactly one entry, for this
-   * asset. Creating or resuming a rule with a payout asset also needs the
-   * permission to swap on the account; on a broker vault that is the
+   * Converts the listed assets into one payout asset before each run pays;
+   * omit to pay every asset in kind. The rule's one destination must pay the
+   * payout asset. Creating or resuming a rule with a conversion also needs
+   * the permission to swap on the account; on a broker vault that is the
    * permission to manage its payouts (the Owner and Finance roles). Pausing
    * it does not, and a run whose author lost it leaves the assets in kind
    * (policy_denied).
    *
-   * @generated from field: uint32 payout_asset_id = 6;
+   * @generated from field: chain.withdraw.v1.AutoWithdrawRuleConversion conversion = 8;
    */
-  payoutAssetId: number;
-
-  /**
-   * Duration of a conversion that runs as TWAP, in milliseconds, 60000 to
-   * 3600000; zero means 300000. A conversion runs as TWAP when its USD value
-   * exceeds 10,000 or its quoted price impact exceeds 0.5%, otherwise at
-   * market.
-   *
-   * @generated from field: uint64 conversion_twap_duration_ms = 7;
-   */
-  conversionTwapDurationMs: bigint;
+  conversion?: AutoWithdrawRuleConversion | undefined;
 };
 
 /**
@@ -378,7 +616,7 @@ export type SetAutoWithdrawRuleRequest = Message<"chain.withdraw.v1.SetAutoWithd
  * Use `create(SetAutoWithdrawRuleRequestSchema)` to create a new message.
  */
 export const SetAutoWithdrawRuleRequestSchema: GenMessage<SetAutoWithdrawRuleRequest> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 4);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 12);
 
 /**
  * SetAutoWithdrawRuleResponse returns the new rule version.
@@ -399,25 +637,25 @@ export type SetAutoWithdrawRuleResponse = Message<"chain.withdraw.v1.SetAutoWith
  * Use `create(SetAutoWithdrawRuleResponseSchema)` to create a new message.
  */
 export const SetAutoWithdrawRuleResponseSchema: GenMessage<SetAutoWithdrawRuleResponse> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 5);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 13);
 
 /**
- * SetAutoWithdrawRuleEnabledRequest pauses or resumes the rule of the root
- * account or one subaccount, keeping its schedule and destinations.
+ * SetAutoWithdrawRuleEnabledRequest pauses or resumes one rule, keeping its
+ * schedule and destinations.
  *
  * @generated from message chain.withdraw.v1.SetAutoWithdrawRuleEnabledRequest
  */
 export type SetAutoWithdrawRuleEnabledRequest = Message<"chain.withdraw.v1.SetAutoWithdrawRuleEnabledRequest"> & {
   /**
-   * Public subaccount ID; omit for the root account.
+   * Public rule ID.
    *
-   * @generated from field: fixed64 subaccount_id = 1;
+   * @generated from field: fixed64 rule_id = 1;
    */
-  subaccountId: bigint;
+  ruleId: bigint;
 
   /**
-   * The account's latest rule version. A mismatch is rejected so concurrent
-   * changes never overwrite each other.
+   * The rule's latest version. A mismatch is rejected so concurrent changes
+   * never overwrite each other.
    *
    * @generated from field: uint32 expected_version = 2;
    */
@@ -436,7 +674,7 @@ export type SetAutoWithdrawRuleEnabledRequest = Message<"chain.withdraw.v1.SetAu
  * Use `create(SetAutoWithdrawRuleEnabledRequestSchema)` to create a new message.
  */
 export const SetAutoWithdrawRuleEnabledRequestSchema: GenMessage<SetAutoWithdrawRuleEnabledRequest> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 6);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 14);
 
 /**
  * SetAutoWithdrawRuleEnabledResponse returns the rule's latest version.
@@ -458,49 +696,51 @@ export type SetAutoWithdrawRuleEnabledResponse = Message<"chain.withdraw.v1.SetA
  * Use `create(SetAutoWithdrawRuleEnabledResponseSchema)` to create a new message.
  */
 export const SetAutoWithdrawRuleEnabledResponseSchema: GenMessage<SetAutoWithdrawRuleEnabledResponse> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 7);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 15);
 
 /**
- * GetAutoWithdrawRuleRequest reads the latest rule version.
+ * DeleteAutoWithdrawRuleRequest deletes one rule.
  *
- * @generated from message chain.withdraw.v1.GetAutoWithdrawRuleRequest
+ * @generated from message chain.withdraw.v1.DeleteAutoWithdrawRuleRequest
  */
-export type GetAutoWithdrawRuleRequest = Message<"chain.withdraw.v1.GetAutoWithdrawRuleRequest"> & {
+export type DeleteAutoWithdrawRuleRequest = Message<"chain.withdraw.v1.DeleteAutoWithdrawRuleRequest"> & {
   /**
-   * Public subaccount ID; omit for the root account.
+   * Public rule ID.
    *
-   * @generated from field: fixed64 subaccount_id = 1;
+   * @generated from field: fixed64 rule_id = 1;
    */
-  subaccountId: bigint;
+  ruleId: bigint;
+
+  /**
+   * The rule's latest version. A mismatch is rejected so concurrent changes
+   * never overwrite each other.
+   *
+   * @generated from field: uint32 expected_version = 2;
+   */
+  expectedVersion: number;
 };
 
 /**
- * Describes the message chain.withdraw.v1.GetAutoWithdrawRuleRequest.
- * Use `create(GetAutoWithdrawRuleRequestSchema)` to create a new message.
+ * Describes the message chain.withdraw.v1.DeleteAutoWithdrawRuleRequest.
+ * Use `create(DeleteAutoWithdrawRuleRequestSchema)` to create a new message.
  */
-export const GetAutoWithdrawRuleRequestSchema: GenMessage<GetAutoWithdrawRuleRequest> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 8);
+export const DeleteAutoWithdrawRuleRequestSchema: GenMessage<DeleteAutoWithdrawRuleRequest> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 16);
 
 /**
- * GetAutoWithdrawRuleResponse returns the latest rule version.
+ * DeleteAutoWithdrawRuleResponse confirms the deletion.
  *
- * @generated from message chain.withdraw.v1.GetAutoWithdrawRuleResponse
+ * @generated from message chain.withdraw.v1.DeleteAutoWithdrawRuleResponse
  */
-export type GetAutoWithdrawRuleResponse = Message<"chain.withdraw.v1.GetAutoWithdrawRuleResponse"> & {
-  /**
-   * The latest version; unset when the account never had a rule.
-   *
-   * @generated from field: chain.withdraw.v1.AutoWithdrawRule rule = 1;
-   */
-  rule?: AutoWithdrawRule | undefined;
+export type DeleteAutoWithdrawRuleResponse = Message<"chain.withdraw.v1.DeleteAutoWithdrawRuleResponse"> & {
 };
 
 /**
- * Describes the message chain.withdraw.v1.GetAutoWithdrawRuleResponse.
- * Use `create(GetAutoWithdrawRuleResponseSchema)` to create a new message.
+ * Describes the message chain.withdraw.v1.DeleteAutoWithdrawRuleResponse.
+ * Use `create(DeleteAutoWithdrawRuleResponseSchema)` to create a new message.
  */
-export const GetAutoWithdrawRuleResponseSchema: GenMessage<GetAutoWithdrawRuleResponse> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 9);
+export const DeleteAutoWithdrawRuleResponseSchema: GenMessage<DeleteAutoWithdrawRuleResponse> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 17);
 
 /**
  * AutoWithdrawStep is one asset's payout in a run.
@@ -539,8 +779,9 @@ export type AutoWithdrawStep = Message<"chain.withdraw.v1.AutoWithdrawStep"> & {
 
   /**
    * What the step pays, in 18-decimal asset units: the available balance
-   * up to the ceiling, rounded down to whole on-chain units. Zero when
-   * skipped. The remainder stays on the account.
+   * above the destination's keep_at_least_e18 when the payout was
+   * calculated, up to the ceiling, rounded down to whole on-chain units.
+   * Zero when skipped. The remainder stays on the account.
    *
    * @generated from field: polyester.type.v1.U128 amount_e18 = 5;
    */
@@ -555,7 +796,11 @@ export type AutoWithdrawStep = Message<"chain.withdraw.v1.AutoWithdrawStep"> & {
 
   /**
    * Machine-readable reason for a skipped or failed step, such as
-   * below_minimum, price_unavailable (the rule has a USD minimum and no
+   * below_minimum, below_reserve (the available balance was not above the
+   * destination's keep_at_least_e18 when the payout was calculated; the
+   * funds stay), insufficient_balance (less was available when the payout
+   * was made than when it was calculated, so nothing was paid; the next run
+   * calculates again), price_unavailable (the rule has a USD minimum and no
    * current price valued the asset; the funds stay for a later run),
    * rule_superseded, destination_not_whitelisted, destination_cooling_down
    * (a broker vault's destination added to its external withdraw whitelist
@@ -568,8 +813,10 @@ export type AutoWithdrawStep = Message<"chain.withdraw.v1.AutoWithdrawStep"> & {
    * (withdrawals are paused for scheduled maintenance; the funds stay for a
    * later run), authority_revoked, gateway_capacity_insufficient (the funds
    * stay for a later run), withdrawals_disabled (the environment does not
-   * allow withdrawals; the funds stay on the account), withdrawal_released
-   * or withdrawal_failed; empty otherwise.
+   * allow withdrawals; the funds stay on the account),
+   * mandate_format_outdated (the rule was authorized in an earlier rule
+   * format; nothing was paid), withdrawal_released or withdrawal_failed;
+   * empty otherwise.
    *
    * @generated from field: string reason = 7;
    */
@@ -622,10 +869,10 @@ export type AutoWithdrawStep = Message<"chain.withdraw.v1.AutoWithdrawStep"> & {
  * Use `create(AutoWithdrawStepSchema)` to create a new message.
  */
 export const AutoWithdrawStepSchema: GenMessage<AutoWithdrawStep> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 10);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 18);
 
 /**
- * AutoWithdrawRun is one scheduled run of an account's rule.
+ * AutoWithdrawRun is one scheduled run of one of an account's rules.
  *
  * @generated from message chain.withdraw.v1.AutoWithdrawRun
  */
@@ -696,6 +943,21 @@ export type AutoWithdrawRun = Message<"chain.withdraw.v1.AutoWithdrawRun"> & {
    * @generated from field: repeated chain.withdraw.v1.AutoWithdrawConversion conversions = 9;
    */
   conversions: AutoWithdrawConversion[];
+
+  /**
+   * Public run ID.
+   *
+   * @generated from field: fixed64 run_id = 10;
+   */
+  runId: bigint;
+
+  /**
+   * Public ID of the rule the run executes. A deleted rule's ID keeps
+   * naming its runs.
+   *
+   * @generated from field: fixed64 rule_id = 11;
+   */
+  ruleId: bigint;
 };
 
 /**
@@ -703,7 +965,7 @@ export type AutoWithdrawRun = Message<"chain.withdraw.v1.AutoWithdrawRun"> & {
  * Use `create(AutoWithdrawRunSchema)` to create a new message.
  */
 export const AutoWithdrawRunSchema: GenMessage<AutoWithdrawRun> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 11);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 19);
 
 /**
  * AutoWithdrawConversion is one asset a run converts into its rule's payout
@@ -792,7 +1054,8 @@ export type AutoWithdrawConversion = Message<"chain.withdraw.v1.AutoWithdrawConv
 
   /**
    * Why the asset was not converted (route_unsupported, below_minimum,
-   * above_maximum, conversion_unavailable, price_unavailable,
+   * above_maximum, source_below_reserve, source_cap_zero, dust, conversion_unavailable,
+   * price_unavailable, conversion_not_planned, source_cap_exceeded, reserve_input_mismatch,
    * conversion_refused, rule_superseded or policy_denied); empty otherwise.
    * Its balance stays on the account.
    *
@@ -813,7 +1076,7 @@ export type AutoWithdrawConversion = Message<"chain.withdraw.v1.AutoWithdrawConv
  * Use `create(AutoWithdrawConversionSchema)` to create a new message.
  */
 export const AutoWithdrawConversionSchema: GenMessage<AutoWithdrawConversion> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 12);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 20);
 
 /**
  * ListAutoWithdrawRunsRequest pages through an account's runs, newest first.
@@ -837,12 +1100,21 @@ export type ListAutoWithdrawRunsRequest = Message<"chain.withdraw.v1.ListAutoWit
 
   /**
    * Opaque, exclusive, keyset-backed cursor from a previous response,
-   * bound to the caller's account or subaccount and the newest-first
-   * run_seq order. Empty for the first page.
+   * bound to the caller's account or subaccount, the rule_id filter and the
+   * newest-first run_seq order. Empty for the first page.
    *
    * @generated from field: string page_token = 3;
    */
   pageToken: string;
+
+  /**
+   * Public rule ID: only that rule's runs, including a deleted rule's; omit
+   * for every rule's runs. A rule of another account answers
+   * AUTO_WITHDRAW_RULE_NOT_FOUND.
+   *
+   * @generated from field: fixed64 rule_id = 4;
+   */
+  ruleId: bigint;
 };
 
 /**
@@ -850,7 +1122,7 @@ export type ListAutoWithdrawRunsRequest = Message<"chain.withdraw.v1.ListAutoWit
  * Use `create(ListAutoWithdrawRunsRequestSchema)` to create a new message.
  */
 export const ListAutoWithdrawRunsRequestSchema: GenMessage<ListAutoWithdrawRunsRequest> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 13);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 21);
 
 /**
  * ListAutoWithdrawRunsResponse returns one page of runs, newest first.
@@ -878,15 +1150,15 @@ export type ListAutoWithdrawRunsResponse = Message<"chain.withdraw.v1.ListAutoWi
  * Use `create(ListAutoWithdrawRunsResponseSchema)` to create a new message.
  */
 export const ListAutoWithdrawRunsResponseSchema: GenMessage<ListAutoWithdrawRunsResponse> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 14);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 22);
 
 /**
- * PreviewAutoWithdrawRunRequest previews the next run of the rule of the
+ * PreviewAutoWithdrawRunsRequest previews the next run of each rule of the
  * root account or one subaccount.
  *
- * @generated from message chain.withdraw.v1.PreviewAutoWithdrawRunRequest
+ * @generated from message chain.withdraw.v1.PreviewAutoWithdrawRunsRequest
  */
-export type PreviewAutoWithdrawRunRequest = Message<"chain.withdraw.v1.PreviewAutoWithdrawRunRequest"> & {
+export type PreviewAutoWithdrawRunsRequest = Message<"chain.withdraw.v1.PreviewAutoWithdrawRunsRequest"> & {
   /**
    * Public subaccount ID; omit for the root account.
    *
@@ -896,11 +1168,11 @@ export type PreviewAutoWithdrawRunRequest = Message<"chain.withdraw.v1.PreviewAu
 };
 
 /**
- * Describes the message chain.withdraw.v1.PreviewAutoWithdrawRunRequest.
- * Use `create(PreviewAutoWithdrawRunRequestSchema)` to create a new message.
+ * Describes the message chain.withdraw.v1.PreviewAutoWithdrawRunsRequest.
+ * Use `create(PreviewAutoWithdrawRunsRequestSchema)` to create a new message.
  */
-export const PreviewAutoWithdrawRunRequestSchema: GenMessage<PreviewAutoWithdrawRunRequest> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 15);
+export const PreviewAutoWithdrawRunsRequestSchema: GenMessage<PreviewAutoWithdrawRunsRequest> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 23);
 
 /**
  * AutoWithdrawPreviewAsset is what the next run would do with one asset,
@@ -942,8 +1214,9 @@ export type AutoWithdrawPreviewAsset = Message<"chain.withdraw.v1.AutoWithdrawPr
 
   /**
    * What the run would pay, in 18-decimal asset units: the available balance
-   * up to max_amount_e18, rounded down to whole on-chain units, or zero when
-   * it holds. The network fee is taken out of it on the way.
+   * above the destination's keep_at_least_e18, up to max_amount_e18, rounded
+   * down to whole on-chain units, or zero when it holds. The network fee is
+   * taken out of it on the way.
    *
    * @generated from field: polyester.type.v1.U128 payable_e18 = 5;
    */
@@ -951,21 +1224,26 @@ export type AutoWithdrawPreviewAsset = Message<"chain.withdraw.v1.AutoWithdrawPr
 
   /**
    * What would stay on the account, in 18-decimal asset units:
-   * available_e18 minus payable_e18.
+   * available_e18 less the sale for a conversion source, or less payable_e18 for a payout.
    *
    * @generated from field: polyester.type.v1.U128 held_back_e18 = 6;
    */
   heldBackE18?: U128 | undefined;
 
   /**
-   * Why held_back_e18 stays, or why nothing pays: below_minimum (below
+   * Why held_back_e18 stays, or why nothing pays: below_reserve (the
+   * available balance is not above the destination's keep_at_least_e18, so
+   * nothing pays), below_minimum (what is above keep_at_least_e18 is below
    * minimum_e18 or the rule's min_usd_value_e18), price_unavailable (the
    * rule has a USD minimum and no current price values the asset),
    * no_destination (the rule pays no destination for the asset),
    * destination_cooling_down (a broker vault pays a destination only once
    * it has been on the vault's external withdraw whitelist for 24 hours;
-   * see payable_from), above_max (the balance above max_amount_e18 stays),
-   * dust (less than one whole on-chain unit stays) or, on a rule with a
+   * see payable_from), above_max (what is above keep_at_least_e18 exceeds
+   * max_amount_e18; the rest stays), keep_at_least (keep_at_least_e18 stays,
+   * with any part of a whole on-chain unit above it), dust (less than one
+   * whole on-chain unit stays, on a destination keeping nothing) or, on a
+   * rule with a
    * payout asset, converts (the asset is converted into the payout asset
    * instead; see conversion) or why it would not be converted (see
    * conversion.skip_reason). An otherwise payable destination holds its
@@ -1036,7 +1314,7 @@ export type AutoWithdrawPreviewAsset = Message<"chain.withdraw.v1.AutoWithdrawPr
 
   /**
    * Set on an asset the rule converts into its payout asset: what converting
-   * its whole available balance is quoted to deliver now. Such an asset pays
+   * its sized sell amount is quoted to deliver now. Such an asset pays
    * nothing in kind (payable_e18 zero); its hold_reason is converts, or why
    * it would stay on the account.
    *
@@ -1050,7 +1328,7 @@ export type AutoWithdrawPreviewAsset = Message<"chain.withdraw.v1.AutoWithdrawPr
  * Use `create(AutoWithdrawPreviewAssetSchema)` to create a new message.
  */
 export const AutoWithdrawPreviewAssetSchema: GenMessage<AutoWithdrawPreviewAsset> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 16);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 24);
 
 /**
  * AutoWithdrawPreviewConversion is the current quote for converting one
@@ -1102,11 +1380,18 @@ export type AutoWithdrawPreviewConversion = Message<"chain.withdraw.v1.AutoWithd
   execution?: Execution | undefined;
 
   /**
-   * Why the asset would not be converted now (route_unsupported, below_minimum, above_maximum, conversion_unavailable, price_unavailable); empty when it would. Its balance stays on the account.
+   * Why the asset would not be converted now (source_below_reserve, source_cap_zero, dust, route_unsupported, below_minimum, above_maximum, conversion_unavailable, price_unavailable); empty when it would. Its balance stays on the account.
    *
    * @generated from field: string skip_reason = 6;
    */
   skipReason: string;
+
+  /**
+   * Source amount the run would sell, in 18-decimal source asset units. Zero when skipped.
+   *
+   * @generated from field: polyester.type.v1.U128 sell_amount_e18 = 7;
+   */
+  sellAmountE18?: U128 | undefined;
 };
 
 /**
@@ -1114,75 +1399,105 @@ export type AutoWithdrawPreviewConversion = Message<"chain.withdraw.v1.AutoWithd
  * Use `create(AutoWithdrawPreviewConversionSchema)` to create a new message.
  */
 export const AutoWithdrawPreviewConversionSchema: GenMessage<AutoWithdrawPreviewConversion> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 17);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 25);
 
 /**
- * PreviewAutoWithdrawRunResponse previews the next run.
+ * AutoWithdrawRulePreview previews the next run of one rule.
  *
- * @generated from message chain.withdraw.v1.PreviewAutoWithdrawRunResponse
+ * @generated from message chain.withdraw.v1.AutoWithdrawRulePreview
  */
-export type PreviewAutoWithdrawRunResponse = Message<"chain.withdraw.v1.PreviewAutoWithdrawRunResponse"> & {
+export type AutoWithdrawRulePreview = Message<"chain.withdraw.v1.AutoWithdrawRulePreview"> & {
+  /**
+   * Public rule ID.
+   *
+   * @generated from field: fixed64 rule_id = 1;
+   */
+  ruleId: bigint;
+
+  /**
+   * The rule's latest version.
+   *
+   * @generated from field: uint32 rule_version = 2;
+   */
+  ruleVersion: number;
+
   /**
    * Whether the next run would pay.
    *
-   * @generated from field: chain.withdraw.v1.AutoWithdrawPreviewStatus status = 1;
+   * @generated from field: chain.withdraw.v1.AutoWithdrawPreviewStatus status = 3;
    */
   status: AutoWithdrawPreviewStatus;
 
   /**
    * When the next run starts: its UTC slot, or, while a due slot waits for
    * the scheduler, that slot. For an hourly rule, the next hourly check.
-   * Unset when the account has no rule or the rule is paused.
+   * Unset when the rule is paused.
    *
-   * @generated from field: google.protobuf.Timestamp next_run_at = 2;
+   * @generated from field: google.protobuf.Timestamp next_run_at = 4;
    */
   nextRunAt?: Timestamp | undefined;
 
   /**
-   * The latest rule version; zero when the account has no rule.
-   *
-   * @generated from field: uint32 rule_version = 3;
-   */
-  ruleVersion: number;
-
-  /**
    * Set when the rule paused itself; a rule paused by a person has none.
    *
-   * @generated from field: chain.withdraw.v1.AutoWithdrawPause pause = 4;
+   * @generated from field: chain.withdraw.v1.AutoWithdrawPause pause = 5;
    */
   pause?: AutoWithdrawPause | undefined;
 
   /**
    * The rule's least USD value of one payout, in 18-decimal USD units; zero
-   * means no USD minimum. Unset when the account has no rule.
+   * means no USD minimum.
    *
-   * @generated from field: polyester.type.v1.U128 min_usd_value_e18 = 5;
+   * @generated from field: polyester.type.v1.U128 min_usd_value_e18 = 6;
    */
   minUsdValueE18?: U128 | undefined;
 
   /**
    * One entry per destination of the rule, then per other asset with a
-   * positive balance, ordered by asset_id. Empty when the account has no
-   * rule or the rule is paused.
+   * positive balance, ordered by asset_id. Empty when the rule is paused.
    *
-   * @generated from field: repeated chain.withdraw.v1.AutoWithdrawPreviewAsset assets = 6;
+   * @generated from field: repeated chain.withdraw.v1.AutoWithdrawPreviewAsset assets = 7;
    */
   assets: AutoWithdrawPreviewAsset[];
+};
+
+/**
+ * Describes the message chain.withdraw.v1.AutoWithdrawRulePreview.
+ * Use `create(AutoWithdrawRulePreviewSchema)` to create a new message.
+ */
+export const AutoWithdrawRulePreviewSchema: GenMessage<AutoWithdrawRulePreview> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 26);
+
+/**
+ * PreviewAutoWithdrawRunsResponse previews the next run of each rule.
+ *
+ * @generated from message chain.withdraw.v1.PreviewAutoWithdrawRunsResponse
+ */
+export type PreviewAutoWithdrawRunsResponse = Message<"chain.withdraw.v1.PreviewAutoWithdrawRunsResponse"> & {
+  /**
+   * One preview per rule that is not deleted, oldest rule first; empty when
+   * the account has no rule. Each preview sizes its rule from the balances
+   * now: when rules have different next runs, an earlier run may spend a
+   * balance first and leave less for a later one.
+   *
+   * @generated from field: repeated chain.withdraw.v1.AutoWithdrawRulePreview previews = 1;
+   */
+  previews: AutoWithdrawRulePreview[];
 
   /**
-   * When the balances, prices and fees the preview used were read.
+   * When the balances, prices and fees the previews used were read.
    *
-   * @generated from field: google.protobuf.Timestamp computed_at = 7;
+   * @generated from field: google.protobuf.Timestamp computed_at = 2;
    */
   computedAt?: Timestamp | undefined;
 };
 
 /**
- * Describes the message chain.withdraw.v1.PreviewAutoWithdrawRunResponse.
- * Use `create(PreviewAutoWithdrawRunResponseSchema)` to create a new message.
+ * Describes the message chain.withdraw.v1.PreviewAutoWithdrawRunsResponse.
+ * Use `create(PreviewAutoWithdrawRunsResponseSchema)` to create a new message.
  */
-export const PreviewAutoWithdrawRunResponseSchema: GenMessage<PreviewAutoWithdrawRunResponse> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 18);
+export const PreviewAutoWithdrawRunsResponseSchema: GenMessage<PreviewAutoWithdrawRunsResponse> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 27);
 
 /**
  * AutoWithdrawCadence is how often an auto-withdraw rule runs. Every slot
@@ -1536,13 +1851,6 @@ export enum AutoWithdrawPreviewStatus {
    * @generated from enum value: PAUSED = 4;
    */
   PAUSED = 4,
-
-  /**
-   * The account has no rule.
-   *
-   * @generated from enum value: NO_RULE = 5;
-   */
-  NO_RULE = 5,
 }
 
 /**
@@ -1552,13 +1860,13 @@ export const AutoWithdrawPreviewStatusSchema: GenEnum<AutoWithdrawPreviewStatus>
   enumDesc(file_chain_withdraw_v1_auto_withdraw, 5);
 
 /**
- * AutoWithdrawService manages scheduled in-kind auto-withdraw rules for a
- * root account or subaccount. A rule pays each asset's balance out on an
- * hourly, daily, weekly, biweekly or monthly UTC slot, through the normal
- * withdraw path, only to destinations on the account's external withdraw
- * whitelist. Changing or
- * resuming a rule requires a person with withdraw rights and a fresh
- * single-use MFA step-up, and pausing it requires such a person without a
+ * AutoWithdrawService manages scheduled auto-withdraw rules for a root
+ * account or subaccount. A rule pays balances out on an hourly, daily,
+ * weekly, biweekly or monthly UTC slot, through the normal withdraw path,
+ * only to destinations on the account's external withdraw whitelist. An
+ * account holds at most one rule. Creating, changing or resuming a rule
+ * requires a person with withdraw rights and a fresh single-use MFA
+ * step-up; pausing or deleting it requires such a person without a
  * step-up; API keys can read rules, runs and previews but never change
  * them. An API key reads only when its policy grants READ_AUTO_WITHDRAW (or
  * MANAGE_AUTO_WITHDRAW), and only its own account: a root-account key reads
@@ -1568,21 +1876,31 @@ export const AutoWithdrawPreviewStatusSchema: GenEnum<AutoWithdrawPreviewStatus>
  */
 export const AutoWithdrawService: GenService<{
   /**
-   * Create the account's rule, or replace its latest version with a new
-   * one. Requires a session login with withdraw rights on the account and
-   * a fresh single-use step-up; every destination must be on the account's
-   * external withdraw whitelist.
+   * Create a rule, or replace the latest version of one with a new version.
+   * Requires a session login with withdraw rights on the account and a fresh
+   * single-use step-up; every destination must be on the account's external
+   * withdraw whitelist.
    *
-   * A refused destination answers a typed code whose ErrorDetail.field_path
-   * names the field, such as destinations[0].min_amount_e18:
+   * Without rule_id it creates a rule, at most once per step-up: a retry
+   * with the same step-up and the same content returns the rule it created.
+   * A second rule on the account answers AUTO_WITHDRAW_RULE_LIMIT_REACHED,
+   * with ErrorDetail.max_rules. With rule_id it writes the rule's next
+   * version; a deleted rule answers AUTO_WITHDRAW_RULE_DELETED, and a stale
+   * expected_version answers VERSION_CONFLICT.
+   *
+   * A refused field answers a typed code whose ErrorDetail.field_path names
+   * it, such as sweep.destinations[0].min_amount_e18:
+   * AUTO_WITHDRAW_RULE_NAME_INVALID, PAYOUT_MODE_REQUIRED (no payout set),
+   * DUPLICATE_DESTINATION_ASSET, SWEEP_MAX_BELOW_MIN,
    * EXTERNAL_DESTINATION_NOT_WHITELISTED, DESTINATION_INVALID (not a valid
    * address on its chain), ROUTE_UNSUPPORTED (no enabled withdrawal route
-   * pays the asset to that chain) or MIN_AMOUNT_BELOW_FLOOR (its
-   * ErrorDetail.min_floor_e18 is the floor). A stale expected_version
-   * answers VERSION_CONFLICT. A rule with a payout_asset_id converts the
-   * account's other assets through Swaps, whose orders are spot orders: on a
-   * subaccount whose policy does not include TRADE_SPOT it answers
-   * SPOT_TRADING_NOT_PERMITTED, since SWAP alone does not allow them.
+   * pays the asset to that chain), MIN_AMOUNT_BELOW_FLOOR (its
+   * ErrorDetail.min_floor_e18 is the floor), CONVERSION_SOURCES_REQUIRED or
+   * CONVERSION_SOURCE_INVALID (a source repeated, or the payout asset). A
+   * rule with a conversion converts the account's assets through Swaps,
+   * whose orders are spot orders: on a subaccount whose policy does not
+   * include TRADE_SPOT it answers SPOT_TRADING_NOT_PERMITTED, since SWAP
+   * alone does not allow them.
    *
    * @generated from rpc chain.withdraw.v1.AutoWithdrawService.SetAutoWithdrawRule
    */
@@ -1592,17 +1910,22 @@ export const AutoWithdrawService: GenService<{
     output: typeof SetAutoWithdrawRuleResponseSchema;
   },
   /**
-   * Pause or resume the account's rule, keeping its schedule and
-   * destinations. Requires a session login with withdraw rights on the
-   * account. Pausing needs no step-up. Resuming needs a fresh single-use
-   * step-up, checks again that every destination is still a valid
-   * destination on the account's external withdraw whitelist, and clears a
-   * pause the rule set itself; a refused destination answers the typed codes
-   * of SetAutoWithdrawRule, and the rule stays paused. A rule already in the
-   * requested state is returned unchanged. A stale expected_version answers
-   * VERSION_CONFLICT. Resuming a rule with a payout asset on a subaccount
-   * whose policy does not include TRADE_SPOT answers
-   * SPOT_TRADING_NOT_PERMITTED, and the rule stays paused.
+   * Pause or resume a rule, keeping its schedule and destinations. Requires
+   * a session login with withdraw rights on the account. Pausing needs no
+   * step-up. Resuming needs a fresh single-use step-up, checks again that
+   * every destination is still a valid destination on the account's
+   * external withdraw whitelist, and clears a pause the rule set itself; a
+   * refused destination answers the typed codes of SetAutoWithdrawRule, and
+   * the rule stays paused. A rule with a conversion that lists no source
+   * asset answers CONVERSION_SOURCES_REQUIRED and stays paused: set it
+   * again with its sources. A rule already in the requested state is
+   * returned unchanged. A stale expected_version answers VERSION_CONFLICT,
+   * and a deleted rule AUTO_WITHDRAW_RULE_DELETED. Resuming a rule with a
+   * conversion on a subaccount whose policy does not include TRADE_SPOT
+   * answers SPOT_TRADING_NOT_PERMITTED, and the rule stays paused.
+   * A malformed rule_id answers AUTO_WITHDRAW_RULE_ID_INVALID, and a rule
+   * ID of no rule of the caller's accounts answers
+   * AUTO_WITHDRAW_RULE_NOT_FOUND.
    *
    * @generated from rpc chain.withdraw.v1.AutoWithdrawService.SetAutoWithdrawRuleEnabled
    */
@@ -1612,7 +1935,46 @@ export const AutoWithdrawService: GenService<{
     output: typeof SetAutoWithdrawRuleEnabledResponseSchema;
   },
   /**
-   * Read the account's latest rule version.
+   * Delete a rule. It stops paying at once: a run in progress pays nothing
+   * further. Requires a session login with withdraw rights on the account,
+   * and no step-up. A deleted rule's ID keeps naming its runs and its
+   * account activity, and a later write naming it answers
+   * AUTO_WITHDRAW_RULE_DELETED. A stale expected_version answers
+   * VERSION_CONFLICT.
+   * A malformed rule_id answers AUTO_WITHDRAW_RULE_ID_INVALID, and a rule
+   * ID of no rule of the caller's accounts answers
+   * AUTO_WITHDRAW_RULE_NOT_FOUND.
+   *
+   * @generated from rpc chain.withdraw.v1.AutoWithdrawService.DeleteAutoWithdrawRule
+   */
+  deleteAutoWithdrawRule: {
+    methodKind: "unary";
+    input: typeof DeleteAutoWithdrawRuleRequestSchema;
+    output: typeof DeleteAutoWithdrawRuleResponseSchema;
+  },
+  /**
+   * Read the latest version of each of the account's rules that is not
+   * deleted.
+   *
+   * An API key needs READ_AUTO_WITHDRAW in its policy and reads only its own
+   * account. Both refusals answer PERMISSION_DENIED: a key whose policy lacks
+   * the action gets "api key policy does not allow READ_AUTO_WITHDRAW", and a
+   * key that names an account other than its own, such as a root-account key
+   * naming a subaccount, gets "api key target scope mismatch".
+   *
+   * @generated from rpc chain.withdraw.v1.AutoWithdrawService.ListAutoWithdrawRules
+   */
+  listAutoWithdrawRules: {
+    methodKind: "unary";
+    input: typeof ListAutoWithdrawRulesRequestSchema;
+    output: typeof ListAutoWithdrawRulesResponseSchema;
+  },
+  /**
+   * Read the latest version of one rule. A deleted rule answers
+   * AUTO_WITHDRAW_RULE_DELETED.
+   * A malformed rule_id answers AUTO_WITHDRAW_RULE_ID_INVALID, and a rule
+   * ID of no rule of the caller's accounts answers
+   * AUTO_WITHDRAW_RULE_NOT_FOUND.
    *
    * An API key needs READ_AUTO_WITHDRAW in its policy and reads only its own
    * account. Both refusals answer PERMISSION_DENIED: a key whose policy lacks
@@ -1628,7 +1990,8 @@ export const AutoWithdrawService: GenService<{
     output: typeof GetAutoWithdrawRuleResponseSchema;
   },
   /**
-   * List the account's auto-withdraw runs with their payouts, newest first.
+   * List the account's auto-withdraw runs with their payouts, newest first,
+   * of every rule or of one.
    *
    * An API key needs READ_AUTO_WITHDRAW in its policy and reads only its own
    * account. Both refusals answer PERMISSION_DENIED: a key whose policy lacks
@@ -1644,13 +2007,13 @@ export const AutoWithdrawService: GenService<{
     output: typeof ListAutoWithdrawRunsResponseSchema;
   },
   /**
-   * Preview the account's next auto-withdraw run from its balances now:
-   * when it starts, whether it would pay, and per asset what it would pay,
-   * what would stay and why, its USD value and the expected network fee. It
-   * plans exactly as the run does; balances, prices and fees can change
-   * before the run starts. A price that is not current leaves the value
-   * unset instead of failing the read. When prices cannot be read at all,
-   * the values stay unset too, unless the rule has a USD minimum: prices
+   * Preview the next run of each of the account's rules from its balances
+   * now: when it starts, whether it would pay, and per asset what it would
+   * pay, what would stay and why, its USD value and the expected network
+   * fee. It plans exactly as the run does; balances, prices and fees can
+   * change before the run starts. A price that is not current leaves the
+   * value unset instead of failing the read. When prices cannot be read at
+   * all, the values stay unset too, unless a rule has a USD minimum: prices
    * then decide what pays, so the read answers UNAVAILABLE and can be
    * retried.
    *
@@ -1660,12 +2023,12 @@ export const AutoWithdrawService: GenService<{
    * key that names an account other than its own, such as a root-account key
    * naming a subaccount, gets "api key target scope mismatch".
    *
-   * @generated from rpc chain.withdraw.v1.AutoWithdrawService.PreviewAutoWithdrawRun
+   * @generated from rpc chain.withdraw.v1.AutoWithdrawService.PreviewAutoWithdrawRuns
    */
-  previewAutoWithdrawRun: {
+  previewAutoWithdrawRuns: {
     methodKind: "unary";
-    input: typeof PreviewAutoWithdrawRunRequestSchema;
-    output: typeof PreviewAutoWithdrawRunResponseSchema;
+    input: typeof PreviewAutoWithdrawRunsRequestSchema;
+    output: typeof PreviewAutoWithdrawRunsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_chain_withdraw_v1_auto_withdraw, 0);
