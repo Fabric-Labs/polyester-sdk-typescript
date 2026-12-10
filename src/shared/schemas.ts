@@ -161,10 +161,7 @@ export const positivePublicIdInputSchema = publicIdInputSchema;
  * Creates a schema for an optional kind-prefixed public ID input (`<prefix>_<base58>` -> `bigint | undefined`).
  */
 export function optionalPublicIdInputSchema(kind: PublicIdKind, fieldName: string) {
-    return v.pipe(
-        OptionalTrimmedStringSchema,
-        v.transform((value) => (value ? publicIdToBigInt(kind, value, fieldName) : undefined)),
-    );
+    return v.optional(publicIdInputSchema(kind, fieldName));
 }
 
 /**

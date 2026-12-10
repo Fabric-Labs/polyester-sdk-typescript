@@ -346,6 +346,14 @@ describe("NotificationsService", () => {
                     ],
                 }),
         ],
+        [
+            "an empty markAllRead cutoff",
+            (s: NotificationsService) => s.markAllRead({ throughNotificationId: "" }),
+        ],
+        [
+            "a whitespace-only markAllRead cutoff",
+            (s: NotificationsService) => s.markAllRead({ throughNotificationId: " \t " }),
+        ],
     ])("rejects %s before sending", async (_name, call) => {
         const { transport, service } = serviceWith({});
         await expect(call(service)).rejects.toBeInstanceOf(ValidationError);

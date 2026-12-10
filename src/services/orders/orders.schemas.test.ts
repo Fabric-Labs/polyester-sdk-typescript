@@ -6,6 +6,7 @@ import * as ProtoWrite from "../../gen/orders/v1/orders_pb.js";
 import { AccountCode, TransferCode } from "../../gen/ledger/v1/catalog_pb.js";
 import { CatalogConversionError, type EnrichedPairConfig } from "../../catalogs/index.js";
 import { createCatalogSdkScales } from "../../shared/decimal-surface.js";
+import { ValidationError } from "../../shared/errors.js";
 import { createTestCatalog } from "../../testing/catalog.js";
 import { parse } from "../../shared/validation.js";
 import {
@@ -2718,5 +2719,17 @@ describe("OrderTransferSchema", () => {
             scope: "swap",
             swapId: formatPublicId("swap", 88n),
         });
+    });
+
+    it("rejects explicitly blank lineageId and triggerId filters instead of dropping them", () => {
+        for (const schema of [OpenOrdersInputSchema, OrderHistoryInputSchema]) {
+            for (const blank of ["", " \t "]) {
+                expect(() => parse(schema, { lineageId: blank })).toThrow(ValidationError);
+                expect(() => parse(schema, { triggerId: blank })).toThrow(ValidationError);
+            }
+            const omitted = parse(schema, {});
+            expect(omitted.lineageId).toBeUndefined();
+            expect(omitted.triggerId).toBeUndefined();
+        }
     });
 });

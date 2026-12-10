@@ -99,6 +99,14 @@ export class ZipperService {
                     }
                 }
                 for (const update of parseUpdates(bufferedUpdates)) {
+                    const existing = latestByZippedAssetId.get(update.zippedAssetId);
+                    if (
+                        existing?.observedAt !== undefined &&
+                        update.observedAt !== undefined &&
+                        update.observedAt < existing.observedAt
+                    ) {
+                        continue;
+                    }
                     latestByZippedAssetId.set(update.zippedAssetId, update);
                 }
                 input.onEvent({ updates: [...latestByZippedAssetId.values()] });
