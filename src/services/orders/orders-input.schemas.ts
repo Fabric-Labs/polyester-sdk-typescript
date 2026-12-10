@@ -6,6 +6,7 @@ import { tsNsToMs } from "../../utils/time.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import {
+    accountIdInputSchema,
     optionalPublicIdInputSchema,
     optionalPublicIdSchema,
     OptionalTimestampMsSchema,
@@ -167,6 +168,24 @@ const StaticPegInputSchema = v.pipe(
     ),
 );
 
+/** Optional integrator fee charged on each fill in tenths of a basis point (1 to 500 = 0.001% to 0.5%). */
+const IntegratorFeeInputSchema = v.pipe(
+    v.strictObject({
+        /** Public account ID (`acc_…`) of the integrator's main account. */
+        integratorId: accountIdInputSchema("integratorFee.integratorId"),
+        /** Fee in tenths of a basis point of each fill's fee basis, 1 to 500 (0.001% to 0.5%). */
+        feeRateTenthBps: v.pipe(
+            v.number(),
+            v.integer(),
+            v.minValue(1, "integratorFee.feeRateTenthBps must be between 1 and 500"),
+            v.maxValue(500, "integratorFee.feeRateTenthBps must be between 1 and 500"),
+        ),
+    }),
+    v.transform(({ integratorId, feeRateTenthBps }) =>
+        create(ProtoWrite.IntegratorFeeSchema, { integratorId, feeRateTenthBps }),
+    ),
+);
+
 function createOrderIntentBaseEntries(scales: SdkScales) {
     return {
         symbolId: SymbolIdInputSchema,
@@ -187,6 +206,11 @@ function createOrderIntentBaseEntries(scales: SdkScales) {
         risk: createRiskPolicyInputSchema(scales),
         /** Takes the limit price from the book at entry; `execution.price` stays the BUY cap or SELL floor. */
         peg: v.optional(StaticPegInputSchema),
+        /**
+         * Optional integrator fee charged on top of the trading fee; requires the account's approval
+         * of the integrator. Not allowed with attached risk.
+         */
+        integratorFee: v.optional(IntegratorFeeInputSchema),
     };
 }
 
@@ -215,9 +239,10 @@ type OrderIntentRuleInput = {
     quoteProceeds?: string;
     risk?: unknown;
     peg?: unknown;
+    integratorFee?: unknown;
 };
 
-/** Quote-proceeds sizing, static peg and iceberg combinations the exchange refuses. */
+/** Quote-proceeds sizing, static peg, iceberg and integrator fee combinations the exchange refuses. */
 function orderIntentRuleViolation(input: OrderIntentRuleInput): string | undefined {
     const ioc = input.execution.case === "marketIoc" || input.execution.case === "limitIoc";
     if (input.quoteProceeds !== undefined && (input.side !== ProtoWrite.Side.SELL || !ioc)) {
@@ -236,6 +261,9 @@ function orderIntentRuleViolation(input: OrderIntentRuleInput): string | undefin
     }
     if (input.execution.displayQty !== undefined && input.risk !== undefined) {
         return "execution.displayQty cannot be combined with attached risk";
+    }
+    if (input.integratorFee !== undefined && input.risk !== undefined) {
+        return "integratorFee cannot be combined with attached risk";
     }
     return undefined;
 }
@@ -430,10 +458,14 @@ function createOrderExecutionInputSchema(scales: SdkScales) {
                 case: "marketIoc" as const,
                 value: create(ProtoWrite.MarketIocSchema, {
                     maxSlippage: parseMarketMaxSlippage(scales, maxSlippage),
-                    clientRefPriceTicks:
-                        clientRefPrice === undefined
-                            ? 0n
-                            : priceToTicks("execution.clientRefPrice", clientRefPrice),
+                    ...(clientRefPrice === undefined
+                        ? {}
+                        : {
+                              clientRefPriceTicks: priceToTicks(
+                                  "execution.clientRefPrice",
+                                  clientRefPrice,
+                              ),
+                          }),
                 }),
             })),
         ),

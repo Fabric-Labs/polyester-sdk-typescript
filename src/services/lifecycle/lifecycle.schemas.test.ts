@@ -246,6 +246,30 @@ describe("ListLifecycleFlowsByTxInputSchema", () => {
             }),
         ).toThrow("txHash must be a valid EVM hash or chain-native transaction id.");
     });
+
+    it("forwards startMs and endMs on lifecycle flow list inputs and rejects reversed ranges", () => {
+        expect(
+            v.parse(ListLifecycleFlowsInputSchema, {
+                startMs: 1_700_000_000_000,
+                endMs: 1_700_086_400_000,
+            }),
+        ).toMatchObject({
+            startMs: 1_700_000_000_000n,
+            endMs: 1_700_086_400_000n,
+        });
+        expect(() =>
+            v.parse(ListLifecycleFlowsInputSchema, {
+                startMs: 1_700_086_400_000,
+                endMs: 1_700_000_000_000,
+            }),
+        ).toThrow("endMs must not be earlier than startMs.");
+        expect(() =>
+            v.parse(ListLifecycleAccountFlowsInputSchema, {
+                startMs: 1_700_086_400_000,
+                endMs: 1_700_000_000_000,
+            }),
+        ).toThrow("endMs must not be earlier than startMs.");
+    });
 });
 
 describe("LifecycleFlowSummarySchema", () => {

@@ -66,6 +66,7 @@ const OrderFieldsSchema = v.object({
     leavesQtyScaled: v.bigint(),
     displayQtyScaled: v.optional(v.bigint(), 0n),
     hiddenQtyScaled: v.optional(v.bigint(), 0n),
+    stpReducedQuantity: v.optional(v.bigint()),
     avgPriceTicks: v.bigint(),
     avgPriceE18: v.optional(U128Schema),
     cumNotional: v.optional(U128Schema),
@@ -146,6 +147,12 @@ function toOrder(
                   hiddenQty: scaledToDecimalOutput(o.hiddenQtyScaled, baseQtyScale),
               }
             : {}),
+        // Preserves absence: omitted for pre-field history, `"0"` when present and zero.
+        ...(o.stpReducedQuantity === undefined
+            ? {}
+            : {
+                  stpReducedQty: scaledToDecimalOutput(o.stpReducedQuantity, baseQtyScale),
+              }),
         avgPx:
             o.avgPriceE18 === undefined
                 ? scaledToDecimalOutput(o.avgPriceTicks, scales.price())

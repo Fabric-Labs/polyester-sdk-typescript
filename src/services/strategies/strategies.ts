@@ -881,7 +881,6 @@ export class StrategiesService {
             entries: res.entries.map(formatBotLogEntry),
             nextPageToken: res.nextPageToken,
             followToken: res.followToken,
-            deployedAgain: res.deployedAgain,
         };
     }
 

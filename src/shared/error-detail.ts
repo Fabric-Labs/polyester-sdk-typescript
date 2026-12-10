@@ -15,8 +15,11 @@ import type { ErrorCode as PriceAlertErrorCode } from "../gen/alerts/v1/price_al
 import type { AuthErrorCode } from "../gen/auth/v1/auth_pb.js";
 import type { ProfileErrorCode } from "../gen/auth/v1/profile_pb.js";
 import type { ErrorCode as ClaimsErrorCode } from "../gen/claims/v1/claims_pb.js";
+import type { ErrorCode as LifecycleErrorCode } from "../gen/chain/lifecycle/v1/lifecycle_read_pb.js";
 import type { ErrorCode as WithdrawErrorCode } from "../gen/chain/withdraw/v1/withdraw_pb.js";
+import type { IntegratorErrorCode } from "../gen/integrators/v1/integrators_pb.js";
 import type { ErrorCode as LedgerErrorCode } from "../gen/ledger/read/v1/ledger_read_pb.js";
+import type { ErrorCode as LendingErrorCode } from "../gen/lending/v1/lending_pb.js";
 import type { ErrorCode as MarketOverviewErrorCode } from "../gen/marketoverview/v1/marketoverview_pb.js";
 import type { ErrorCode as NotificationErrorCode } from "../gen/notifications/v1/notifications_pb.js";
 import type { ErrorCode as SwapErrorCode } from "../gen/swap/v1/swap_pb.js";
@@ -122,7 +125,24 @@ export type PolyesterErrorDetail =
           maxAmount?: string;
           /** With `OPEN_SWAP_LIMIT`: maximum number of concurrent open swaps per funding account. */
           maxOpenSwaps?: number;
+          /**
+           * With `AMOUNT_OUT_OF_RANGE` on a multi-slice TWAP: the smallest amount one slice
+           * currently accepts for the refused request's terms, as a decimal of the source asset.
+           */
+          minSliceAmount?: string;
+          /**
+           * With `MIN_AMOUNT_OUT_BELOW_ROUTE_MINIMUM`: the smallest `minAmountOut` the route
+           * currently accepts, as a decimal of the destination asset.
+           */
+          routeMinimumAmountOut?: string;
       }
+    | { service: "lifecycle"; code: NamedCode<typeof LifecycleErrorCode> }
+    | {
+          service: "integrators";
+          code: NamedCode<typeof IntegratorErrorCode>;
+          message: string;
+      }
+    | { service: "lending"; code: NamedCode<typeof LendingErrorCode> }
     | { service: "alerts"; code: NamedCode<typeof PriceAlertErrorCode> }
     | {
           service: "assistant";
@@ -209,9 +229,12 @@ const DECODER_LOADERS: Record<string, () => Promise<{ decode: ErrorDetailDecoder
     "auth.v1.AuthErrorDetail": () => import("./error-details/auth.js"),
     "auth.v1.ProfileErrorDetail": () => import("./error-details/profile.js"),
     "orders.v1.ErrorDetail": () => import("./error-details/orders.js"),
+    "chain.lifecycle.v1.ErrorDetail": () => import("./error-details/lifecycle.js"),
     "chain.withdraw.v1.ErrorDetail": () => import("./error-details/withdraw.js"),
+    "integrators.v1.IntegratorErrorDetail": () => import("./error-details/integrators.js"),
     "transfer.v1.ErrorDetail": () => import("./error-details/internal-transfer.js"),
     "ledger.read.v1.ErrorDetail": () => import("./error-details/ledger.js"),
+    "lending.v1.ErrorDetail": () => import("./error-details/lending.js"),
     "marketoverview.v1.ErrorDetail": () => import("./error-details/market-overview.js"),
     "marketdata.v1.ErrorDetail": () => import("./error-details/market-data.js"),
     "claims.v1.ErrorDetail": () => import("./error-details/claims.js"),

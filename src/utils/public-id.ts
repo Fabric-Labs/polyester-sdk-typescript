@@ -48,6 +48,9 @@ export const publicIdPrefixes = {
     memory: "mem",
     image: "img",
     setup: "setup",
+    liquidationReceipt: "liq",
+    lendingLoss: "lls",
+    fundLot: "lot",
 } as const;
 
 export type PublicIdKind = keyof typeof publicIdPrefixes;

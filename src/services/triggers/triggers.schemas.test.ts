@@ -159,6 +159,7 @@ describe("ListTriggerEventsInputSchema", () => {
             | "activated"
             | "armed"
             | "fire_refused"
+            | "exit_modified"
             | undefined
         >();
         expect(

@@ -379,4 +379,62 @@ describe("SubaccountActivityEventSchema details", () => {
             },
         });
     });
+
+    it("formats copied action, preserves boolChange absence vs false, and decodes policy/destination additions", () => {
+        const policyEvent = v.parse(
+            SubaccountActivityEventSchema,
+            create(Proto.ActivityEventSchema, {
+                entityKind: Proto.ActivityEntityKind.ACTIVITY_ENTITY_POLICY,
+                eventAction: Proto.ActivityEventAction.ACTIVITY_ACTION_COPIED,
+                details: {
+                    kind: {
+                        case: "policy",
+                        value: {
+                            apiKeyId: "k_1",
+                            apiKeyLabel: "Bot Key",
+                            spotMarkets: { added: [{ symbolId: 1 }], removed: [{ symbolId: 2 }] },
+                            allSpotMarkets: { to: false },
+                        },
+                    },
+                },
+            }),
+        );
+        expect(policyEvent).toMatchObject({
+            eventAction: "copied",
+            details: {
+                type: "policy",
+                apiKeyId: "k_1",
+                apiKeyLabel: "Bot Key",
+                spotMarkets: { added: [{ symbolId: 1 }], removed: [{ symbolId: 2 }] },
+                allSpotMarkets: { to: false },
+            },
+        });
+        if (policyEvent.details?.type === "policy") {
+            expect(policyEvent.details.allSpotMarkets?.from).toBeUndefined();
+        }
+
+        const destEvent = v.parse(
+            SubaccountActivityEventSchema,
+            create(Proto.ActivityEventSchema, {
+                entityKind: Proto.ActivityEntityKind.ACTIVITY_ENTITY_DESTINATION,
+                eventAction: Proto.ActivityEventAction.ACTIVITY_ACTION_COPIED,
+                details: {
+                    kind: {
+                        case: "destination",
+                        value: {
+                            sourceAccountId: 3n,
+                            sourceAddressBookEntryId: 9n,
+                            targetAccountId: 4n,
+                        },
+                    },
+                },
+            }),
+        );
+        expect(destEvent.details).toMatchObject({
+            type: "destination",
+            sourceAccountId: formatPublicId("account", 3n),
+            sourceAddressBookEntryId: formatPublicId("addressBookEntry", 9n),
+            targetAccountId: formatPublicId("account", 4n),
+        });
+    });
 });

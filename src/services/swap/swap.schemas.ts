@@ -406,9 +406,10 @@ export const SwapOrderSchema = v.pipe(
         receivedE18: AmountE18Schema,
         feeE18: AmountE18Schema,
         slice: v.number(),
+        orderUnavailable: v.optional(v.boolean(), false),
     }),
     v.transform((order) => ({
-        /** Spot order ID once the market accepted it; `null` before. */
+        /** Spot order ID once the market accepted it; `null` before or when `orderUnavailable` is true. */
         orderId: formatNullablePublicId("order", order.orderId),
         symbolId: order.symbolId,
         side: order.side,
@@ -425,6 +426,8 @@ export const SwapOrderSchema = v.pipe(
         fee: e18ToDecimal(order.feeE18),
         /** Zero-based TWAP slice the order belongs to; 0 at market. */
         slice: order.slice,
+        /** True when the order's record is unavailable (`orderId` is `null`). */
+        orderUnavailable: order.orderUnavailable,
     })),
 );
 

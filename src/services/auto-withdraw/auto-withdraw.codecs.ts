@@ -145,11 +145,12 @@ export type AutoWithdrawPauseReason =
     | "authority_revoked"
     | (string & {});
 
-/** Why a run was skipped. Unknown future reasons pass through as strings. */
+/** Why a run was skipped or failed without paying. Unknown future reasons pass through as strings. */
 export type AutoWithdrawRunReason =
     | "nothing_to_pay"
     | "price_unavailable"
     | "rule_superseded"
+    | "conversion_failed"
     | (string & {});
 
 /** Why a step was skipped or failed. Unknown future reasons pass through as strings. */
@@ -163,6 +164,8 @@ export type AutoWithdrawStepReason =
     | "route_suspended"
     /** The destination route's Zipper `supplyStatus` is `missing` or `stale`; the funds stay for a later run. */
     | "supply_unavailable"
+    /** Withdrawals are paused for scheduled maintenance; the funds stay for a later run. */
+    | "withdrawals_paused"
     | "authority_revoked"
     | "gateway_capacity_insufficient"
     /** The environment does not allow withdrawals; the funds stay on the account. */
@@ -202,4 +205,7 @@ export type AutoWithdrawHoldReason =
     | "above_max"
     | "dust"
     | "converts"
+    | "supply_missing"
+    | "supply_stale"
+    | "amount_exceeds_supply"
     | AutoWithdrawConversionSkipReason;

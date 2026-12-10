@@ -222,4 +222,18 @@ describe("GetUserTradesInputSchema", () => {
             }),
         ).toThrow();
     });
+
+    it("decodes integratorId and integratorFee separately from exchange fee on UserTrade", () => {
+        const schema = createUserTradeSchema(testScales());
+        const parsed = v.parse(
+            schema,
+            trade({
+                integratorId: 42n,
+                integratorFeeAmountE18: { hi: 0n, lo: 250_000_000_000_000_000n },
+            }),
+        );
+        expect(parsed.integratorId).toBe(formatPublicId("account", 42n));
+        expect(parsed.integratorFee).toBe("0.25");
+        expect(parsed.fee).toBe("0.000000000000000123");
+    });
 });

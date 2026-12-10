@@ -214,6 +214,32 @@ const LifecycleFlowFilterEntries = {
         v.optional(v.picklist(LIFECYCLE_LIST_ORDER_BY_VALUES), "last_activity"),
         v.transform((value) => LifecycleListOrderByCodec.inputToProto[value]),
     ),
+    /**
+     * Inclusive lower bound on the ordering timestamp (`orderBy`), in epoch ms (UTC).
+     * Omit or 0 for 7 days before `endMs`. The range is at most 31 days.
+     */
+    startMs: v.optional(
+        v.pipe(
+            v.number(),
+            v.integer(),
+            v.minValue(0),
+            v.maxValue(Number.MAX_SAFE_INTEGER),
+            v.transform((value) => BigInt(value)),
+        ),
+    ),
+    /**
+     * Inclusive upper bound on the ordering timestamp (`orderBy`), in epoch ms (UTC).
+     * Omit or 0 for now. Must not be earlier than `startMs` when both are set.
+     */
+    endMs: v.optional(
+        v.pipe(
+            v.number(),
+            v.integer(),
+            v.minValue(0),
+            v.maxValue(Number.MAX_SAFE_INTEGER),
+            v.transform((value) => BigInt(value)),
+        ),
+    ),
 };
 
 const LifecycleFlowParticipationEntry = {
@@ -244,6 +270,15 @@ export const ListLifecycleFlowsInputSchema = v.pipe(
             !value.participation || value.accountSelector !== undefined,
         "participation requires accountSelector.",
     ),
+    v.check(
+        (value) =>
+            value.startMs === undefined ||
+            value.startMs === 0n ||
+            value.endMs === undefined ||
+            value.endMs === 0n ||
+            value.endMs >= value.startMs,
+        "endMs must not be earlier than startMs.",
+    ),
     v.transform(
         (value) =>
             ({
@@ -260,6 +295,8 @@ export const ListLifecycleFlowsInputSchema = v.pipe(
                 unifiedAssetIds: value.unifiedAssetIds,
                 pageToken: value.pageToken,
                 orderBy: value.orderBy,
+                ...(value.startMs !== undefined ? { startMs: value.startMs } : {}),
+                ...(value.endMs !== undefined ? { endMs: value.endMs } : {}),
             }) satisfies MessageInitShape<typeof ListFlowsRequestSchema>,
     ),
 );
@@ -274,6 +311,15 @@ export const ListLifecycleAccountFlowsInputSchema = v.pipe(
         ...LifecycleFlowFilterEntries,
         ...LifecycleFlowParticipationEntry,
     }),
+    v.check(
+        (value) =>
+            value.startMs === undefined ||
+            value.startMs === 0n ||
+            value.endMs === undefined ||
+            value.endMs === 0n ||
+            value.endMs >= value.startMs,
+        "endMs must not be earlier than startMs.",
+    ),
     v.transform(
         ({ account, ...value }) =>
             ({

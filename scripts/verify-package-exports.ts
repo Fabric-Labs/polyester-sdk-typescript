@@ -162,7 +162,12 @@ import {
     checkpointsPb,
     claimsPb,
     feesPb,
+    integratorsPb,
     ledgerReadPb,
+    lendingExplorerPb,
+    lendingPb,
+    lendingReadPb,
+    lendingSettingsPb,
     ordersPb,
     ordersReadPb,
     quickswapBrokerPb,
@@ -182,6 +187,8 @@ import { assistantService } from "@polyester/sdk/services/assistant";
 import { autoWithdrawService } from "@polyester/sdk/services/auto-withdraw";
 import { connectedAppsService } from "@polyester/sdk/services/connected-apps";
 import { dustConversionService } from "@polyester/sdk/services/dust-conversion";
+import { integratorsService } from "@polyester/sdk/services/integrators";
+import { lendingService } from "@polyester/sdk/services/lending";
 import { notificationsService } from "@polyester/sdk/services/notifications";
 import { swapService } from "@polyester/sdk/services/swap";
 import { ordersService } from "@polyester/sdk/services/orders";
@@ -213,6 +220,9 @@ function expectNotAny<T>(_value: T, _proof: IsAny<T> extends true ? never : true
 
 async function verifyServiceInference(): Promise<void> {
     expectType<"acc">(publicIdPrefixes.account);
+    expectType<"liq">(publicIdPrefixes.liquidationReceipt);
+    expectType<"lls">(publicIdPrefixes.lendingLoss);
+    expectType<"lot">(publicIdPrefixes.fundLot);
     expectType<PublicIdPrefix>(publicIdPrefixes.order);
     expectType<PublicIdKind>("transfer");
     expectType<WidePublicIdKind>("dustConversion");
@@ -591,6 +601,7 @@ async function verifyServiceInference(): Promise<void> {
         await client.strategies.resumeBot({
             botId: "1",
             idempotencyKey: "resume-1",
+            expectedPauseId: "pause-1",
         } satisfies import("@polyester/sdk").ResumeBotInput),
     );
     const explainedWithSettings = await client.strategies.explain({
@@ -810,6 +821,96 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").StatementExportDownloadUrl>(
         await client.statementExports.getDownloadUrl({ exportId: statementExport.exportId }),
     );
+    const statementHistory = await client.statementExports.getHistory();
+    expectType<import("@polyester/sdk").StatementHistory>(statementHistory);
+    expectType<number | null>(statementHistory.historyAvailableFrom);
+    expectNotAny(statementHistory, true);
+    const integratorProfile = await client.integrators.register({
+        name: "Acme Desk",
+        website: "https://acme.example",
+        payoutAccountId: formatPublicId("account", 1n),
+        maxFeeTenthBps: 50,
+    } satisfies import("@polyester/sdk").RegisterIntegratorInput);
+    expectType<import("@polyester/sdk").IntegratorProfile>(integratorProfile);
+    expectNotAny(integratorProfile, true);
+    expectType<import("@polyester/sdk").IntegratorStatus | "unspecified">(
+        integratorProfile.integrator.status,
+    );
+    expectType<import("@polyester/sdk").Integrator>(
+        await client.integrators.get({ integratorId: formatPublicId("account", 1n) }),
+    );
+    expectType<import("@polyester/sdk").IntegratorFeeApproval>(
+        await client.integrators.approveFee(
+            {
+                accountId: formatPublicId("account", 2n),
+                integratorId: formatPublicId("account", 1n),
+                maxFeeTenthBps: 25,
+            } satisfies import("@polyester/sdk").ApproveIntegratorFeeInput,
+            { stepUpToken: "step-up" },
+        ),
+    );
+    expectType<import("@polyester/sdk").IntegratorFeeApproval[]>(
+        await client.integrators.listFeeApprovals({ accountId: formatPublicId("account", 2n) }),
+    );
+    expectNotAny(integratorsPb.IntegratorRegistrationService, true);
+    const lendingPools = await client.lending.listPools({ poolKind: "regular" });
+    expectType<import("@polyester/sdk").LendingPool[]>(lendingPools);
+    expectNotAny(lendingPools[0], true);
+    const lendingSettings = await client.lending.getSettings();
+    expectType<import("@polyester/sdk").LendingSettingsState>(lendingSettings);
+    expectNotAny(lendingSettings, true);
+    expectType<import("@polyester/sdk").StoredLendingSettings>(
+        await client.lending.updateSettings(
+            { expectedRevision: "0", marginEnabled: true },
+            { stepUpToken: "step-up" },
+        ),
+    );
+    expectType<import("@polyester/sdk").SetAutoLendResult>(
+        await client.lending.setAutoLend({
+            assetId: 1,
+            poolKind: "regular",
+            enabled: true,
+            floor: "100",
+            expectedRevision: "0",
+        } satisfies import("@polyester/sdk").SetAutoLendInput),
+    );
+    expectType<import("@polyester/sdk").EmergencyFundSummary>(
+        await client.lending.getEmergencyFund(),
+    );
+    expectType<import("@polyester/sdk").LiquidationReceipt>(
+        await client.lending.getLiquidationReceipt({
+            receiptId: formatPublicId("liquidationReceipt", 1n),
+        }),
+    );
+    expectNotAny(lendingPb.PoolKind, true);
+    expectNotAny(lendingReadPb.LendingReadService, true);
+    expectNotAny(lendingSettingsPb.LendingSettingsService, true);
+    expectNotAny(lendingExplorerPb.LendingExplorerService, true);
+    const lifecycleDetail: Extract<PolyesterErrorDetail, { service: "lifecycle" }> = {
+        service: "lifecycle",
+        code: "TIME_RANGE_TOO_LONG",
+    };
+    const integratorsDetail: Extract<PolyesterErrorDetail, { service: "integrators" }> = {
+        service: "integrators",
+        code: "INTEGRATOR_NOT_FOUND",
+        message: "Not found",
+    };
+    const lendingDetail: Extract<PolyesterErrorDetail, { service: "lending" }> = {
+        service: "lending",
+        code: "SETTINGS_REVISION_CONFLICT",
+    };
+    const swapSliceDetail: Extract<PolyesterErrorDetail, { service: "swap" }> = {
+        service: "swap",
+        code: "MIN_AMOUNT_OUT_BELOW_ROUTE_MINIMUM",
+        minSliceAmount: "10",
+        routeMinimumAmountOut: "9.5",
+    };
+    expectType<PolyesterErrorDetail>(lifecycleDetail);
+    expectType<PolyesterErrorDetail>(integratorsDetail);
+    expectType<PolyesterErrorDetail>(lendingDetail);
+    expectType<PolyesterErrorDetail>(swapSliceDetail);
+    expectType<import("@polyester/sdk").TransferCodeValue>("integrator_fee");
+    expectType<import("@polyester/sdk").PolicyAction>("read-integrator-fee-approvals");
     const profitAndLoss = await client.profitAndLoss.get({
         window: "days_7",
     } satisfies import("@polyester/sdk").GetProfitAndLossInput);
@@ -1073,7 +1174,7 @@ async function verifyServiceInference(): Promise<void> {
     expectType<string>(ladderDetails.executedQty);
     expectType<number>(ladderDetails.executedLevels);
     const triggerEvents = await client.triggers.listEvents({ triggerId: "T", eventType: "activated" });
-    expectType<"fired" | "canceled" | "updated" | "failed" | "activated" | "armed" | "fire_refused" | "unspecified" | undefined>(
+    expectType<"fired" | "canceled" | "updated" | "failed" | "activated" | "armed" | "fire_refused" | "exit_modified" | "unspecified" | undefined>(
         triggerEvents.events[0]?.eventType,
     );
     expectType<import("@polyester/sdk").TriggerEvent["failureReason"]>(
@@ -1160,6 +1261,8 @@ async function verifyCoreServiceAccessors(): Promise<void> {
     expectType<typeof client.assistant>(assistantService(browserCore));
     expectType<typeof client.statementExports>(statementExportsService(browserCore));
     expectType<typeof client.dustConversion>(dustConversionService(browserCore));
+    expectType<typeof client.integrators>(integratorsService(browserCore));
+    expectType<typeof client.lending>(lendingService(browserCore));
     expectType<typeof client.swap>(swapService(browserCore));
     expectType<typeof client.strategies>(strategiesService(browserCore));
     expectType<import("@polyester/sdk").AuthState>(browserCore.auth.getState());

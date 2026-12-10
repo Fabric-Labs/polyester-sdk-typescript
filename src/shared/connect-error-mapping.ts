@@ -77,6 +77,7 @@ function hasTransientServiceError(detail: PolyesterErrorDetail | undefined): boo
             "STEP_UP_UNAVAILABLE",
             "CAPITAL_VIEW_UNAVAILABLE",
             "ACCOUNT_SHARD_UNAVAILABLE",
+            "BATCH_OUTCOME_UNAVAILABLE",
         ].includes(detail.code);
     }
     if (detail?.service === "swap") {
@@ -145,7 +146,14 @@ function mfaErrorKind(detail: PolyesterErrorDetail | undefined): MfaErrorKind | 
     ) {
         return "session-elevation";
     }
-    if (detail?.service === "auth" && detail.code === "AUTH_STEP_UP_REQUIRED") return "step-up";
+    if (
+        (detail?.service === "auth" &&
+            (detail.code === "AUTH_STEP_UP_REQUIRED" ||
+                detail.code === "AUTH_STEP_UP_PROOF_CONSUMED")) ||
+        (detail?.service === "lending" && detail.code === "STEP_UP_REQUIRED")
+    ) {
+        return "step-up";
+    }
     if (detail?.service === "auth" && detail.code === "AUTH_MFA_NOT_ENROLLED") return "enrollment";
     return null;
 }
@@ -372,6 +380,42 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
     if (detail?.service === "strategies" && detail.code === "NOTES_REVISION_CONFLICT") {
         return new RevisionConflictError(
             withFallback("Strategy notes changed since they were last read."),
+            options,
+        );
+    }
+    // Arrives as Aborted, which would otherwise map to a retryable TransientError or generic conflict.
+    if (detail?.service === "strategies" && detail.code === "BOT_PAUSE_ID_MISMATCH") {
+        return new RevisionConflictError(
+            withFallback(
+                "Bot is no longer in the expected pause. Read the bot again before resuming.",
+            ),
+            options,
+        );
+    }
+    if (detail?.service === "lending" && detail.code === "SETTINGS_REVISION_CONFLICT") {
+        return new RevisionConflictError(
+            withFallback("Lending settings changed since they were last read."),
+            options,
+        );
+    }
+    if (detail?.service === "lending" && detail.code === "SETTINGS_CHANGE_PENDING") {
+        return new PreconditionFailedError(
+            withFallback("A previous lending settings change is still being applied."),
+            options,
+        );
+    }
+    if (detail?.service === "orders" && detail.code === "TRIGGER_WRITE_VERSION_MISMATCH") {
+        return new RevisionConflictError(
+            withFallback("Trigger changed since it was last read."),
+            options,
+        );
+    }
+    // Scheduled maintenance pause can last up to two hours; never auto-retry as transient unavailable.
+    if (detail?.service === "withdraw" && detail.code === "WITHDRAWALS_PAUSED") {
+        return new PreconditionFailedError(
+            withFallback(
+                "Withdrawals from Trading are paused for scheduled maintenance. Retry once maintenance ends.",
+            ),
             options,
         );
     }

@@ -7,6 +7,7 @@ export type {
     ListStatementExportsResult,
     StatementExport,
     StatementExportDownloadUrl,
+    StatementHistory,
 } from "./statement-exports.schemas.js";
 export type {
     StatementExportFailureReason,

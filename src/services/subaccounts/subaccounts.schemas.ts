@@ -413,7 +413,8 @@ function change<F, T>(c: { from: F; to: F } | undefined, map: (value: F) => T) {
 }
 /** An empty string is unset. */
 const textChange = (c: Proto.ActivityTextChange | undefined) => change(c, (s) => s);
-const boolChange = (c: Proto.ActivityBoolChange | undefined) => change(c, (b) => b);
+/** Preserves absence (`undefined`) distinct from an explicit `false`. */
+const boolChange = (c: Proto.ActivityBoolChange | undefined) => c && { from: c.from, to: c.to };
 /** Epoch milliseconds; `undefined` is unset. */
 const timeChange = (c: Proto.ActivityTimeChange | undefined) =>
     c && { from: tsObjToMs(c.from), to: tsObjToMs(c.to) };
@@ -502,6 +503,61 @@ function formatActivityItem(item: Proto.ActivityItem | undefined) {
     };
 }
 
+export function formatActivityApiKeyDetails(d: Proto.ActivityApiKeyDetails) {
+    return {
+        label: textChange(d.label),
+        status: change(d.status, labelWith(ApiKeyStatusCodec.protoToOutput)),
+        purpose: change(d.purpose, labelWith(ApiKeyPurposeCodec.protoToOutput)),
+        icon: textChange(d.icon),
+        color: textChange(d.color),
+        ipAllowlist: listChange(d.ipAllowlist),
+        expiresAt: timeChange(d.expiresAt),
+        apiPolicyId: idChange("policy", d.apiPolicyId),
+        /** Strategy bot the key belongs to, as `ApiKey.strategyBotId` is. */
+        strategyBotId: formatOptionalPublicId("bot", d.strategyBotId),
+    };
+}
+
+export function formatActivityPolicyDetails(d: Proto.ActivityPolicyDetails) {
+    return {
+        name: textChange(d.name),
+        description: textChange(d.description),
+        actions: d.actions && {
+            added: d.actions.added.map(policyActionLabelFor),
+            removed: d.actions.removed.map(policyActionLabelFor),
+        },
+        allSpotMarkets: boolChange(d.allSpotMarkets),
+        /** Spot markets selected or deselected by this change. */
+        spotMarkets: d.spotMarkets && {
+            added: d.spotMarkets.added.map((m) => ({ symbolId: m.symbolId })),
+            removed: d.spotMarkets.removed.map((m) => ({ symbolId: m.symbolId })),
+        },
+        /** Decimal USDT string; `"0"` is no cap. */
+        maxOrderNotional: change(d.maxOrderNotional, (value) =>
+            scaledToDecimalOutput(value, QUOTE_NOTIONAL_SCALE),
+        ),
+        /** `0` is no cap. */
+        maxOpenOrders: change(d.maxOpenOrders, Number),
+        tradingHalted: boolChange(d.tradingHalted),
+        locked: boolChange(d.locked),
+        reviewAt: timeChange(d.reviewAt),
+        expiresAt: timeChange(d.expiresAt),
+        assistantPreset: enumLabel(AssistantKeyPresetCodec.protoToOutput, d.assistantPreset),
+        /** Policy this one was copied from. */
+        sourceTemplateId: formatOptionalPublicId("policy", d.sourceTemplateId),
+        /** Revision of that template when it was copied, as a decimal string. */
+        sourceTemplateRevision: d.sourceTemplateRevision.toString(),
+        /** Sub-account policy bound to the event's sub-account. */
+        subaccountPolicyId: idChange("policy", d.subaccountPolicyId),
+        /** Strategy bot the policy was made for, as `ApiKey.strategyBotId` is. */
+        strategyBotId: formatOptionalPublicId("bot", d.strategyBotId),
+        /** Public ID (`ak_…`) of the API key bound to the policy at the time of the event; `""` when none. */
+        apiKeyId: d.apiKeyId,
+        /** Label of that key at the time of the event; empty string for an unlabeled key, `undefined` when absent. */
+        apiKeyLabel: d.apiKeyLabel,
+    };
+}
+
 function formatActivityDetails(details: Proto.ActivityDetails | undefined) {
     if (!details) return undefined;
     const { kind } = details;
@@ -529,57 +585,16 @@ function formatActivityDetails(details: Proto.ActivityDetails | undefined) {
                 ),
             };
         }
-        case "apiKey": {
-            const d = kind.value;
+        case "apiKey":
             return {
                 type: "api_key" as const,
-                label: textChange(d.label),
-                status: change(d.status, labelWith(ApiKeyStatusCodec.protoToOutput)),
-                purpose: change(d.purpose, labelWith(ApiKeyPurposeCodec.protoToOutput)),
-                icon: textChange(d.icon),
-                color: textChange(d.color),
-                ipAllowlist: listChange(d.ipAllowlist),
-                expiresAt: timeChange(d.expiresAt),
-                apiPolicyId: idChange("policy", d.apiPolicyId),
-                /** Strategy bot the key belongs to, as `ApiKey.strategyBotId` is. */
-                strategyBotId: formatOptionalPublicId("bot", d.strategyBotId),
+                ...formatActivityApiKeyDetails(kind.value),
             };
-        }
-        case "policy": {
-            const d = kind.value;
+        case "policy":
             return {
                 type: "policy" as const,
-                name: textChange(d.name),
-                description: textChange(d.description),
-                actions: d.actions && {
-                    added: d.actions.added.map(policyActionLabelFor),
-                    removed: d.actions.removed.map(policyActionLabelFor),
-                },
-                allSpotMarkets: boolChange(d.allSpotMarkets),
-                /** Decimal USDT string; `"0"` is no cap. */
-                maxOrderNotional: change(d.maxOrderNotional, (value) =>
-                    scaledToDecimalOutput(value, QUOTE_NOTIONAL_SCALE),
-                ),
-                /** `0` is no cap. */
-                maxOpenOrders: change(d.maxOpenOrders, Number),
-                tradingHalted: boolChange(d.tradingHalted),
-                locked: boolChange(d.locked),
-                reviewAt: timeChange(d.reviewAt),
-                expiresAt: timeChange(d.expiresAt),
-                assistantPreset: enumLabel(
-                    AssistantKeyPresetCodec.protoToOutput,
-                    d.assistantPreset,
-                ),
-                /** Policy this one was copied from. */
-                sourceTemplateId: formatOptionalPublicId("policy", d.sourceTemplateId),
-                /** Revision of that template when it was copied, as a decimal string. */
-                sourceTemplateRevision: d.sourceTemplateRevision.toString(),
-                /** Sub-account policy bound to the event's sub-account. */
-                subaccountPolicyId: idChange("policy", d.subaccountPolicyId),
-                /** Strategy bot the policy was made for, as `ApiKey.strategyBotId` is. */
-                strategyBotId: formatOptionalPublicId("bot", d.strategyBotId),
+                ...formatActivityPolicyDetails(kind.value),
             };
-        }
         case "subaccount": {
             const d = kind.value;
             return {
@@ -628,6 +643,15 @@ function formatActivityDetails(details: Proto.ActivityDetails | undefined) {
                         formatPublicIdOrEmpty("addressBookTag", tagId),
                     ),
                 },
+                /** On a copy, the account or sub-account that owns the source address book. */
+                sourceAccountId: formatOptionalPublicId("account", d.sourceAccountId),
+                /** On a copy, the entry in the source address book. */
+                sourceAddressBookEntryId: formatOptionalPublicId(
+                    "addressBookEntry",
+                    d.sourceAddressBookEntryId,
+                ),
+                /** On a copy, the account or sub-account whose address book received the new entry. */
+                targetAccountId: formatOptionalPublicId("account", d.targetAccountId),
             };
         }
         case "brokerAllowlist": {

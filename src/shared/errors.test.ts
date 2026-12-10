@@ -1513,4 +1513,89 @@ describe("error mapping through transports", () => {
             },
         });
     });
+
+    it("maps new step-up, revision-conflict, maintenance-pause, and transient batch codes accurately", async () => {
+        const { ErrorCode: LendingErrorCode, ErrorDetailSchema: LendingErrorDetailSchema } =
+            await import("../gen/lending/v1/lending_pb.js");
+        const { ErrorCode: StrategiesErrorCode, ErrorDetailSchema: StrategiesErrorDetailSchema } =
+            await import("../gen/strategies/v1/strategies_pb.js");
+
+        const consumedStepUp = connectErrorToPolyesterError(
+            new ConnectError("consumed", Code.PermissionDenied, undefined, [
+                {
+                    desc: AuthErrorDetailSchema,
+                    value: create(AuthErrorDetailSchema, {
+                        code: AuthErrorCode.AUTH_STEP_UP_PROOF_CONSUMED,
+                        message: "Step-up proof already consumed",
+                    }),
+                },
+            ]),
+        );
+        expect(consumedStepUp).toBeInstanceOf(StepUpRequiredError);
+        expect(consumedStepUp.retryable).toBe(false);
+
+        const lendingStepUp = connectErrorToPolyesterError(
+            new ConnectError("step-up", Code.PermissionDenied, undefined, [
+                {
+                    desc: LendingErrorDetailSchema,
+                    value: create(LendingErrorDetailSchema, {
+                        code: LendingErrorCode.STEP_UP_REQUIRED,
+                    }),
+                },
+            ]),
+        );
+        expect(lendingStepUp).toBeInstanceOf(StepUpRequiredError);
+
+        const pauseMismatch = connectErrorToPolyesterError(
+            new ConnectError("stale pause", Code.Aborted, undefined, [
+                {
+                    desc: StrategiesErrorDetailSchema,
+                    value: create(StrategiesErrorDetailSchema, {
+                        code: StrategiesErrorCode.BOT_PAUSE_ID_MISMATCH,
+                    }),
+                },
+            ]),
+        );
+        expect(pauseMismatch).toBeInstanceOf(RevisionConflictError);
+        expect(pauseMismatch.retryable).toBe(false);
+
+        const triggerWriteMismatch = connectErrorToPolyesterError(
+            new ConnectError("stale trigger", Code.Aborted, undefined, [
+                {
+                    desc: OrderErrorDetailSchema,
+                    value: create(OrderErrorDetailSchema, {
+                        code: OrderErrorCode.TRIGGER_WRITE_VERSION_MISMATCH,
+                    }),
+                },
+            ]),
+        );
+        expect(triggerWriteMismatch).toBeInstanceOf(RevisionConflictError);
+        expect(triggerWriteMismatch.retryable).toBe(false);
+
+        const withdrawalsPaused = connectErrorToPolyesterError(
+            new ConnectError("paused", Code.Unavailable, undefined, [
+                {
+                    desc: WithdrawErrorDetailSchema,
+                    value: create(WithdrawErrorDetailSchema, {
+                        code: WithdrawErrorCode.WITHDRAWALS_PAUSED,
+                    }),
+                },
+            ]),
+        );
+        expect(withdrawalsPaused).toBeInstanceOf(PreconditionFailedError);
+        expect(withdrawalsPaused.retryable).toBe(false);
+
+        const batchUnavailable = connectErrorToPolyesterError(
+            new ConnectError("unavailable", Code.Unavailable, undefined, [
+                {
+                    desc: InternalTransferErrorDetailSchema,
+                    value: create(InternalTransferErrorDetailSchema, {
+                        code: InternalTransferErrorCode.BATCH_OUTCOME_UNAVAILABLE,
+                    }),
+                },
+            ]),
+        );
+        expect(batchUnavailable).toBeInstanceOf(ServiceUnavailableError);
+        expect(batchUnavailable.retryable).toBe(true);
+    });
 });
