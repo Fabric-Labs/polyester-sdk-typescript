@@ -2732,4 +2732,83 @@ describe("OrderTransferSchema", () => {
             expect(omitted.triggerId).toBeUndefined();
         }
     });
+
+    it("omits MarketIoc.clientRefPriceTicks when clientRefPrice is omitted", () => {
+        const schema = createNewOrderInputSchema(testScales());
+        const encoded = v.parse(schema, {
+            symbolId: 1,
+            side: "buy",
+            qty: "0.5",
+            execution: { type: "market_ioc" },
+        });
+        expect(encoded.order?.execution?.case).toBe("marketIoc");
+        if (encoded.order?.execution?.case === "marketIoc") {
+            expect(encoded.order.execution.value.clientRefPriceTicks).toBeUndefined();
+        }
+    });
+
+    it("encodes integratorFee on order intents, enforces 1..500 bounds, and forbids combining with risk", () => {
+        const schema = createNewOrderInputSchema(testScales());
+        const integratorId = formatPublicId("account", 77n);
+        const encoded = v.parse(schema, {
+            symbolId: 1,
+            side: "buy",
+            qty: "0.5",
+            execution: { type: "limit_gtc", price: "100" },
+            integratorFee: { integratorId, feeRateTenthBps: 25 },
+        });
+        expect(encoded.order?.integratorFee).toMatchObject({
+            integratorId: 77n,
+            feeRateTenthBps: 25,
+        });
+
+        expect(() =>
+            v.parse(schema, {
+                symbolId: 1,
+                side: "buy",
+                qty: "0.5",
+                execution: { type: "limit_gtc", price: "100" },
+                integratorFee: { integratorId, feeRateTenthBps: 501 },
+            }),
+        ).toThrow();
+
+        expect(() =>
+            v.parse(schema, {
+                symbolId: 1,
+                side: "buy",
+                qty: "0.5",
+                execution: { type: "limit_gtc", price: "100" },
+                integratorFee: { integratorId, feeRateTenthBps: 25 },
+                risk: {
+                    takeProfit: { triggerPrice: "120", execution: { type: "market_ioc" } },
+                },
+            }),
+        ).toThrow("integratorFee cannot be combined with attached risk");
+    });
+
+    it("decodes stpReducedQty only when stpReducedQuantity is present on Order", () => {
+        const orderSchema = createOrderSchema(testScales());
+        const base = {
+            orderId: 57n,
+            symbolId: 1,
+            side: ProtoWrite.Side.BUY,
+            status: ProtoRead.OrderStatus.FILLED,
+            orderType: ProtoWrite.OrderType.LIMIT,
+            timeInForce: ProtoWrite.TimeInForce.GTC,
+        };
+        const absent = v.parse(orderSchema, create(ProtoRead.OrderSchema, base));
+        expect(absent.stpReducedQty).toBeUndefined();
+
+        const zero = v.parse(
+            orderSchema,
+            create(ProtoRead.OrderSchema, { ...base, stpReducedQuantity: 0n }),
+        );
+        expect(zero.stpReducedQty).toBe("0");
+
+        const reduced = v.parse(
+            orderSchema,
+            create(ProtoRead.OrderSchema, { ...base, stpReducedQuantity: 25_000_000n }),
+        );
+        expect(reduced.stpReducedQty).toBe("0.25");
+    });
 });

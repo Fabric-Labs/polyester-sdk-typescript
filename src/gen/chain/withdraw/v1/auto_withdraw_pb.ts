@@ -564,11 +564,12 @@ export type AutoWithdrawStep = Message<"chain.withdraw.v1.AutoWithdrawStep"> & {
    * its withdrawal_status SUSPENDED in the deposit and withdraw config shows;
    * the funds stay for a later run), supply_unavailable (the destination
    * route's supply_status in the deposit and withdraw config is MISSING or
-   * STALE; the funds stay for a later run), authority_revoked,
-   * gateway_capacity_insufficient (the funds stay for a later run),
-   * withdrawals_disabled (the environment does not allow withdrawals; the
-   * funds stay on the account), withdrawal_released or withdrawal_failed;
-   * empty otherwise.
+   * STALE; the funds stay for a later run), withdrawals_paused
+   * (withdrawals are paused for scheduled maintenance; the funds stay for a
+   * later run), authority_revoked, gateway_capacity_insufficient (the funds
+   * stay for a later run), withdrawals_disabled (the environment does not
+   * allow withdrawals; the funds stay on the account), withdrawal_released
+   * or withdrawal_failed; empty otherwise.
    *
    * @generated from field: string reason = 7;
    */
@@ -660,7 +661,8 @@ export type AutoWithdrawRun = Message<"chain.withdraw.v1.AutoWithdrawRun"> & {
   /**
    * Machine-readable reason for a skipped run: nothing_to_pay,
    * price_unavailable (an asset was not paid because no current price valued
-   * it) or rule_superseded; empty otherwise.
+   * it) or rule_superseded; for a failed run that paid nothing because a
+   * conversion failed, conversion_failed; empty otherwise.
    *
    * @generated from field: string reason = 5;
    */
@@ -966,7 +968,11 @@ export type AutoWithdrawPreviewAsset = Message<"chain.withdraw.v1.AutoWithdrawPr
    * dust (less than one whole on-chain unit stays) or, on a rule with a
    * payout asset, converts (the asset is converted into the payout asset
    * instead; see conversion) or why it would not be converted (see
-   * conversion.skip_reason); empty when the whole balance pays.
+   * conversion.skip_reason). An otherwise payable destination holds its
+   * full balance for supply_missing (no supply sample for its route),
+   * supply_stale (the last sample is too old), or amount_exceeds_supply
+   * (the proposed payout exceeds current route supply). Empty when the
+   * whole balance pays. Execution checks supply again.
    *
    * @generated from field: string hold_reason = 7;
    */
@@ -1354,7 +1360,9 @@ export enum AutoWithdrawRunState {
 
   /**
    * Every attempted payout failed. Each failed step says where its funds are
-   * (STEP_FAILED).
+   * (STEP_FAILED). With reason conversion_failed, nothing was paid because a
+   * conversion into the payout asset failed: the conversion's status and
+   * reason say why, and its amount stays on the account.
    *
    * @generated from enum value: RUN_FAILED = 5;
    */
@@ -1505,7 +1513,8 @@ export enum AutoWithdrawPreviewStatus {
   /**
    * Nothing would pay: every asset with a destination is below its minimum
    * or the rule's USD minimum, has no current price for that minimum, or
-   * pays a broker vault's destination that is still cooling down. The
+   * pays a broker vault's destination that is still cooling down, or lacks
+   * sufficient current supply on its destination route. The
    * balance stays on the account for a later run.
    *
    * @generated from enum value: ROLLS_OVER = 2;
@@ -1570,7 +1579,10 @@ export const AutoWithdrawService: GenService<{
    * address on its chain), ROUTE_UNSUPPORTED (no enabled withdrawal route
    * pays the asset to that chain) or MIN_AMOUNT_BELOW_FLOOR (its
    * ErrorDetail.min_floor_e18 is the floor). A stale expected_version
-   * answers VERSION_CONFLICT.
+   * answers VERSION_CONFLICT. A rule with a payout_asset_id converts the
+   * account's other assets through Swaps, whose orders are spot orders: on a
+   * subaccount whose policy does not include TRADE_SPOT it answers
+   * SPOT_TRADING_NOT_PERMITTED, since SWAP alone does not allow them.
    *
    * @generated from rpc chain.withdraw.v1.AutoWithdrawService.SetAutoWithdrawRule
    */
@@ -1588,7 +1600,9 @@ export const AutoWithdrawService: GenService<{
    * pause the rule set itself; a refused destination answers the typed codes
    * of SetAutoWithdrawRule, and the rule stays paused. A rule already in the
    * requested state is returned unchanged. A stale expected_version answers
-   * VERSION_CONFLICT.
+   * VERSION_CONFLICT. Resuming a rule with a payout asset on a subaccount
+   * whose policy does not include TRADE_SPOT answers
+   * SPOT_TRADING_NOT_PERMITTED, and the rule stays paused.
    *
    * @generated from rpc chain.withdraw.v1.AutoWithdrawService.SetAutoWithdrawRuleEnabled
    */

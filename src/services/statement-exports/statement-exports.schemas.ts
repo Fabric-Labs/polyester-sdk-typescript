@@ -227,3 +227,18 @@ export const StatementExportDownloadUrlSchema = v.object({
 });
 
 export type StatementExportDownloadUrl = v.InferOutput<typeof StatementExportDownloadUrlSchema>;
+
+export const StatementHistorySchema = v.pipe(
+    v.object({
+        historyAvailableFrom: OptionalTimestampMsSchema,
+    }),
+    v.transform(({ historyAvailableFrom }) => ({
+        /**
+         * Earliest instant a `balances` or `pdf` statement export may start at (epoch ms),
+         * or `null` while no balance history is available yet.
+         */
+        historyAvailableFrom: historyAvailableFrom ?? null,
+    })),
+);
+
+export type StatementHistory = v.InferOutput<typeof StatementHistorySchema>;

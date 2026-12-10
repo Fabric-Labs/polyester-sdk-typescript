@@ -630,7 +630,6 @@ describe("StrategiesService", () => {
                 ],
                 nextPageToken: "",
                 followToken: "follow",
-                deployedAgain: true,
             },
         });
 
@@ -670,7 +669,6 @@ describe("StrategiesService", () => {
             entries: [{ sequence: "9", time: null, kind: "error", message: "boom" }],
             nextPageToken: "",
             followToken: "follow",
-            deployedAgain: true,
         });
         expect(transport.lastCall()?.message).toEqual({
             botId: 3n,
@@ -784,10 +782,11 @@ describe("StrategiesService", () => {
                 event: "on_timer",
                 orders: [{ buy: "BTC/USDT", qty: "0.1" }],
                 logs: ["bought"],
+                callSeq: "0",
             },
         ]);
         expect(details.errors).toEqual([
-            { time: 1_700_000_060_000, event: "on_fill", message: "boom" },
+            { time: 1_700_000_060_000, event: "on_fill", message: "boom", callSeq: "0" },
         ]);
     });
 
@@ -1883,7 +1882,11 @@ describe("StrategiesService", () => {
         });
 
         await expect(
-            service.resumeBot({ botId: formatPublicId("bot", 12n), idempotencyKey: "resume-1" }),
+            service.resumeBot({
+                botId: formatPublicId("bot", 12n),
+                idempotencyKey: "resume-1",
+                expectedPauseId: "pause-1",
+            }),
         ).resolves.toMatchObject({
             botId: formatPublicId("bot", 12n),
             name: "Grid Bot",
@@ -1894,16 +1897,25 @@ describe("StrategiesService", () => {
         expect(transport.calls[0]?.message).toEqual({
             botId: 12n,
             idempotencyKey: "resume-1",
+            expectedPauseId: "pause-1",
         });
 
-        await service.resumeBot({ botId: formatPublicId("bot", 12n) });
+        await service.resumeBot({
+            botId: formatPublicId("bot", 12n),
+            expectedPauseId: "pause-2",
+        });
         const generated = transport.calls[1]?.message as Proto.ResumeBotRequest | undefined;
         expect(generated?.botId).toBe(12n);
+        expect(generated?.expectedPauseId).toBe("pause-2");
         expect(generated?.idempotencyKey).toMatch(/^[A-Za-z0-9._:-]{1,128}$/u);
 
         const notPaused = rejectingService(Code.FailedPrecondition, {
             code: Proto.ErrorCode.BOT_NOT_PAUSED,
-        }).resumeBot({ botId: formatPublicId("bot", 12n), idempotencyKey: "resume-2" });
+        }).resumeBot({
+            botId: formatPublicId("bot", 12n),
+            idempotencyKey: "resume-2",
+            expectedPauseId: "pause-2",
+        });
         await expect(notPaused).rejects.toBeInstanceOf(PreconditionFailedError);
         await expect(notPaused).rejects.toMatchObject({
             retryable: false,
@@ -2503,5 +2515,157 @@ describe("StrategiesService", () => {
         ]);
         expect(publicApi.calls[1]?.message).toEqual({ templateId: "grid" });
         expect(publicApi.calls[2]?.message).toEqual({ listingId: 3n });
+    });
+
+    it("decodes bot pauseId, attention, callSeq, botMarkets, dataGapsLeftOut, film bars/sizing, and BOT_PAUSE_ID_MISMATCH", async () => {
+        const { service } = serviceWith({
+            getBot: create(Proto.GetBotResponseSchema, {
+                bot: {
+                    botId: 21n,
+                    subaccountId: 4n,
+                    status: Proto.Bot_Status.PAUSED,
+                    pauseReason: Proto.Bot_PauseReason.START_FAILED,
+                    pauseId: " pause-token-with-spaces ",
+                    attention: {
+                        latest: {
+                            code: Proto.BotRefusalCode.EXCHANGE_REFUSED,
+                            exchangeCode: 4,
+                            message: "not enough USDT",
+                        },
+                        refusedOrders: 3,
+                        since: ts(1_700_000_123),
+                    },
+                },
+                decisions: [{ decidedAt: ts(1_700_000_100), event: "on_timer", callSeq: 41n }],
+                errors: [
+                    { time: ts(1_700_000_120), event: "on_fill", message: "err", callSeq: 42n },
+                ],
+            }),
+            getBacktest: create(Proto.GetBacktestResponseSchema, {
+                backtest: {
+                    backtestId: 99n,
+                    status: Proto.Backtest_Status.DONE,
+                    report: { dataGapsLeftOut: 4 },
+                },
+            }),
+            getStrategyReference: create(Proto.GetStrategyReferenceResponseSchema, {
+                botMarkets: ["BTC-USDT"],
+            }),
+            getStrategyFilm: create(Proto.GetStrategyFilmResponseSchema, {
+                film: {
+                    status: Proto.StrategyFilm_Status.ABSENT,
+                    absentReason: Proto.StrategyFilm_AbsentReason.SETTINGS_UNSUPPORTED,
+                    data: {
+                        bars: [
+                            {
+                                market: 0,
+                                firstTsSec: 1_700_000_000n,
+                                barSec: 3600,
+                                opens: ["100"],
+                                highs: ["105"],
+                                lows: ["99"],
+                                closes: ["104"],
+                                timeframe: "1h",
+                            },
+                        ],
+                        steps: [
+                            {
+                                id: "s-1",
+                                kind: Proto.FilmStep_Kind.PLACE,
+                                sizing: {
+                                    price: "100",
+                                    atr: "2.5",
+                                    stopDistance: "5",
+                                    riskQuote: "25",
+                                    equity: "1000",
+                                    qty: "5",
+                                    stopLevelId: "lvl-stop",
+                                },
+                            },
+                        ],
+                    },
+                    scenes: [
+                        {
+                            kind: {
+                                case: "watch",
+                                value: { sizingStepId: "s-1" },
+                            },
+                        },
+                    ],
+                },
+            }),
+        });
+
+        const botRes = await service.getBot({ botId: formatPublicId("bot", 21n) });
+        expect(botRes.bot.pauseId).toBe(" pause-token-with-spaces ");
+        expect(botRes.bot.attention).toEqual({
+            latest: {
+                code: "exchange_refused",
+                exchangeCode: "UNKNOWN_SYMBOL",
+                message: "not enough USDT",
+            },
+            refusedOrders: 3,
+            since: 1_700_000_123_000,
+        });
+        expect(botRes.decisions[0]?.callSeq).toBe("41");
+        expect(botRes.errors[0]?.callSeq).toBe("42");
+
+        await expect(
+            service.getBacktest({ backtestId: formatPublicId("backtest", 99n) }),
+        ).resolves.toMatchObject({ report: { dataGapsLeftOut: 4 } });
+
+        await expect(service.getReference()).resolves.toMatchObject({
+            botMarkets: ["BTC-USDT"],
+        });
+
+        const film = await service.getFilm({ versionId: "v1" });
+        expect(film).toMatchObject({
+            status: "absent",
+            absentReason: "settings_unsupported",
+            data: {
+                bars: [
+                    {
+                        market: 0,
+                        firstTsSec: 1_700_000_000,
+                        barSec: 3600,
+                        opens: ["100"],
+                        highs: ["105"],
+                        lows: ["99"],
+                        closes: ["104"],
+                        timeframe: "1h",
+                    },
+                ],
+                steps: [
+                    {
+                        id: "s-1",
+                        sizing: {
+                            price: "100",
+                            atr: "2.5",
+                            stopDistance: "5",
+                            riskQuote: "25",
+                            equity: "1000",
+                            qty: "5",
+                            stopLevelId: "lvl-stop",
+                        },
+                    },
+                ],
+            },
+            scenes: [{ kind: { type: "watch", sizingStepId: "s-1" } }],
+        });
+
+        // Empty expectedPauseId rejected before call
+        await expect(
+            service.resumeBot({ botId: formatPublicId("bot", 21n), expectedPauseId: "" }),
+        ).rejects.toBeInstanceOf(ValidationError);
+
+        // BOT_PAUSE_ID_MISMATCH maps to non-retryable RevisionConflictError
+        const stalePause = rejectingService(Code.Aborted, {
+            code: Proto.ErrorCode.BOT_PAUSE_ID_MISMATCH,
+        }).resumeBot({ botId: formatPublicId("bot", 21n), expectedPauseId: "stale" });
+        await expect(stalePause).rejects.toBeInstanceOf(RevisionConflictError);
+        await expect(stalePause).rejects.toMatchObject({
+            retryable: false,
+            detail: { service: "strategies", code: "BOT_PAUSE_ID_MISMATCH" },
+        });
     });
 });

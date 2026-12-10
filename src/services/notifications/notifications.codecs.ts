@@ -1,4 +1,5 @@
 import * as Proto from "../../gen/notifications/v1/notifications_pb.js";
+import * as QuickSwapBrokerProto from "../../gen/swap/quickswap/v1/quickswap_broker_pb.js";
 import type { InputToProto, ProtoToOutput } from "../../utils/types.js";
 
 export const NOTIFICATION_TYPE_VALUES = [
@@ -73,9 +74,42 @@ export const AUTO_WITHDRAW_FUNDS_LOCATION_VALUES = [
     "funds_on_account",
     "funds_refunded_to_smart_account_wallet",
     "funds_settled_outside_polyester_chain",
+    "funds_location_unconfirmed",
 ] as const;
 /** Where the funds of a failed auto-withdraw payout are. */
 export type AutoWithdrawFundsLocation = (typeof AUTO_WITHDRAW_FUNDS_LOCATION_VALUES)[number];
+
+export const TELEGRAM_APPROVAL_RESULT_VALUES = [
+    "accepted",
+    "partly_accepted",
+    "refused",
+    "not_sent",
+    "unconfirmed",
+] as const;
+/** What happened after an approved Telegram action ended. */
+export type TelegramApprovalResult = (typeof TELEGRAM_APPROVAL_RESULT_VALUES)[number];
+
+export const TELEGRAM_APPROVAL_NOT_SENT_REASON_VALUES = [
+    "expired_before_send",
+    "send_not_started",
+] as const;
+/** Why an approved Telegram action was never sent (`result === "not_sent"`). */
+export type TelegramApprovalNotSentReason =
+    (typeof TELEGRAM_APPROVAL_NOT_SENT_REASON_VALUES)[number];
+
+export const BROKER_ALLOWLIST_CHANGE_STATUS_VALUES = ["pending", "applied", "not_applied"] as const;
+/** Current state of a broker vault payout address allowlist change. */
+export type BrokerAllowlistChangeStatus = (typeof BROKER_ALLOWLIST_CHANGE_STATUS_VALUES)[number];
+
+export const BROKER_ALLOWLIST_CHANGE_FAILURE_VALUES = [
+    "timed_out",
+    "not_listed_on_chain",
+    "limit_reached",
+    "requester_no_longer_allowed",
+    "refused",
+] as const;
+/** Why a broker vault payout address allowlist change was not applied. */
+export type BrokerAllowlistChangeFailure = (typeof BROKER_ALLOWLIST_CHANGE_FAILURE_VALUES)[number];
 
 export const NotificationTypeCodec = {
     protoToOutput: {
@@ -172,5 +206,54 @@ export const AutoWithdrawFundsLocationCodec = {
             "funds_refunded_to_smart_account_wallet",
         [Proto.AutoWithdrawFundsLocation.FUNDS_SETTLED_OUTSIDE_POLYESTER_CHAIN]:
             "funds_settled_outside_polyester_chain",
+        [Proto.AutoWithdrawFundsLocation.FUNDS_LOCATION_UNCONFIRMED]: "funds_location_unconfirmed",
     } satisfies ProtoToOutput<Proto.AutoWithdrawFundsLocation, AutoWithdrawFundsLocation>,
+} as const;
+
+export const TelegramApprovalResultCodec = {
+    protoToOutput: {
+        [Proto.TelegramApprovalResult.RESULT_UNSPECIFIED]: "unspecified",
+        [Proto.TelegramApprovalResult.ACCEPTED]: "accepted",
+        [Proto.TelegramApprovalResult.PARTLY_ACCEPTED]: "partly_accepted",
+        [Proto.TelegramApprovalResult.REFUSED]: "refused",
+        [Proto.TelegramApprovalResult.NOT_SENT]: "not_sent",
+        [Proto.TelegramApprovalResult.UNCONFIRMED]: "unconfirmed",
+    } satisfies ProtoToOutput<Proto.TelegramApprovalResult, TelegramApprovalResult>,
+} as const;
+
+export const TelegramApprovalNotSentReasonCodec = {
+    protoToOutput: {
+        [Proto.TelegramApprovalNotSentReason.REASON_UNSPECIFIED]: "unspecified",
+        [Proto.TelegramApprovalNotSentReason.EXPIRED_BEFORE_SEND]: "expired_before_send",
+        [Proto.TelegramApprovalNotSentReason.SEND_NOT_STARTED]: "send_not_started",
+    } satisfies ProtoToOutput<Proto.TelegramApprovalNotSentReason, TelegramApprovalNotSentReason>,
+} as const;
+
+export const BrokerAllowlistChangeStatusCodec = {
+    protoToOutput: {
+        [QuickSwapBrokerProto.AllowlistChangeStatus.ALLOWLIST_CHANGE_STATUS_UNSPECIFIED]:
+            "unspecified",
+        [QuickSwapBrokerProto.AllowlistChangeStatus.PENDING]: "pending",
+        [QuickSwapBrokerProto.AllowlistChangeStatus.APPLIED]: "applied",
+        [QuickSwapBrokerProto.AllowlistChangeStatus.NOT_APPLIED]: "not_applied",
+    } satisfies ProtoToOutput<
+        QuickSwapBrokerProto.AllowlistChangeStatus,
+        BrokerAllowlistChangeStatus
+    >,
+} as const;
+
+export const BrokerAllowlistChangeFailureCodec = {
+    protoToOutput: {
+        [QuickSwapBrokerProto.AllowlistChangeFailure.ALLOWLIST_CHANGE_FAILURE_UNSPECIFIED]:
+            "unspecified",
+        [QuickSwapBrokerProto.AllowlistChangeFailure.TIMED_OUT]: "timed_out",
+        [QuickSwapBrokerProto.AllowlistChangeFailure.NOT_LISTED_ON_CHAIN]: "not_listed_on_chain",
+        [QuickSwapBrokerProto.AllowlistChangeFailure.LIMIT_REACHED]: "limit_reached",
+        [QuickSwapBrokerProto.AllowlistChangeFailure.REQUESTER_NO_LONGER_ALLOWED]:
+            "requester_no_longer_allowed",
+        [QuickSwapBrokerProto.AllowlistChangeFailure.REFUSED]: "refused",
+    } satisfies ProtoToOutput<
+        QuickSwapBrokerProto.AllowlistChangeFailure,
+        BrokerAllowlistChangeFailure
+    >,
 } as const;

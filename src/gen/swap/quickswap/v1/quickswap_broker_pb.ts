@@ -247,7 +247,8 @@ export type BrokerKey = Message<"swap.quickswap.v1.BrokerKey"> & {
   keyId: string;
 
   /**
-   * Label given at creation; empty for a key created by rotation.
+   * Label given at creation. A key created by rotation keeps the label of the
+   * key it replaced.
    *
    * @generated from field: string label = 2;
    */
@@ -261,8 +262,8 @@ export type BrokerKey = Message<"swap.quickswap.v1.BrokerKey"> & {
   createdAt?: Timestamp | undefined;
 
   /**
-   * Public account ID of the member who created the key; 0 for a key that a
-   * key created by rotating itself.
+   * Public account ID of the member who created the key; 0 for a key created
+   * when a broker API key rotated itself.
    *
    * @generated from field: fixed64 created_by_account_id = 4;
    */
@@ -1009,7 +1010,8 @@ export type RotateKeyResponse = Message<"swap.quickswap.v1.RotateKeyResponse"> &
   token: string;
 
   /**
-   * The old key, with the end of its overlap.
+   * The old key: expires_at is the end of its overlap, or, when
+   * overlap_seconds was 0, revoked_at is set and active is false.
    *
    * @generated from field: swap.quickswap.v1.BrokerKey previous_key = 3;
    */
@@ -1412,7 +1414,7 @@ export type QuickSwapSummary = Message<"swap.quickswap.v1.QuickSwapSummary"> & {
   deliveredValueUsd?: TokenAmount | undefined;
 
   /**
-   * When status became terminal; unset while not terminal. As
+   * When the QuickSwap ended; unset while not terminal. As
    * QuickSwap.terminal_at: unlike updated_at, a later change to a terminal
    * QuickSwap, such as its USD values being set, never moves it.
    *
@@ -2608,8 +2610,9 @@ export type PayoutStep = Message<"swap.quickswap.v1.PayoutStep"> & {
    * for a later run), route_suspended (withdrawals to the destination's
    * network were suspended; the balance stays for a later run),
    * supply_unavailable (the destination route's zToken supply was not known
-   * or not current; the balance stays for a later run),
-   * destination_invalid, authority_revoked,
+   * or not current; the balance stays for a later run), withdrawals_paused
+   * (withdrawals were paused for scheduled maintenance; the balance stays
+   * for a later run), destination_invalid, authority_revoked,
    * withdrawal_refused,
    * gateway_capacity_insufficient, withdrawal_released (the withdrawal was
    * released before it was sent; nothing left the vault) or
@@ -4924,8 +4927,9 @@ export enum PayoutStatus {
    * valued an asset), destination_cooling_down (the destination was added
    * to the vault's external withdraw whitelist less than 24 hours ago),
    * route_suspended (withdrawals to the destination's network were
-   * suspended) or supply_unavailable (the destination route's zToken supply
-   * was not known or not current). Each
+   * suspended), supply_unavailable (the destination route's zToken supply
+   * was not known or not current) or withdrawals_paused (withdrawals were
+   * paused for scheduled maintenance). Each
    * step carries the balance evaluated, its value and the minimum it was
    * held to.
    *

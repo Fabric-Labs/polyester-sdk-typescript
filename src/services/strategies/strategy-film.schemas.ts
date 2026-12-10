@@ -202,6 +202,18 @@ function formatFilmData(d: Proto.FilmData | undefined) {
                 otherLineId: c.otherLineId,
                 above: c.above,
             })),
+            /** How a buy was sized from its stop, as exact decimal strings; null otherwise. */
+            sizing: s.sizing
+                ? {
+                      price: s.sizing.price,
+                      atr: s.sizing.atr,
+                      stopDistance: s.sizing.stopDistance,
+                      riskQuote: s.sizing.riskQuote,
+                      equity: s.sizing.equity,
+                      qty: s.sizing.qty,
+                      stopLevelId: s.sizing.stopLevelId,
+                  }
+                : null,
         })),
         biggestFall: formatFilmStretch(d.biggestFall),
         longestWait: formatFilmStretch(d.longestWait),
@@ -230,6 +242,17 @@ function formatFilmData(d: Proto.FilmData | undefined) {
         checks: d.checks,
         notShown: d.notShown.map((n) => ({ label: n.label })),
         tape: formatFilmTape(d.tape),
+        /** Consecutive candle runs per market; prices are exact decimal strings. */
+        bars: (d.bars ?? []).map((b) => ({
+            market: b.market,
+            firstTsSec: Number(b.firstTsSec),
+            barSec: b.barSec,
+            opens: b.opens,
+            highs: b.highs,
+            lows: b.lows,
+            closes: b.closes,
+            timeframe: b.timeframe,
+        })),
     };
 }
 
@@ -269,6 +292,8 @@ function formatFilmSceneKind(k: Proto.FilmScene["kind"]) {
                 range: k.value.range,
                 nearStepId: k.value.nearStepId,
                 tight: k.value.tight,
+                /** Film step ID of a buy whose sizing the scene measures; empty for none. */
+                sizingStepId: k.value.sizingStepId ?? "",
             };
         case "rule":
             return {

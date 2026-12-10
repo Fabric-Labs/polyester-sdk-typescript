@@ -31,6 +31,7 @@ export const SWAP_REASON_VALUES = [
     "max_order_quantity",
     "intermediate_below_minimum",
     "user_canceled",
+    "spot_trading_not_permitted",
 ] as const;
 /**
  * Why a `partially_completed`, `failed` or `canceled` swap did not trade its whole amount.
@@ -116,6 +117,7 @@ export const SwapReasonCodec = {
         [Proto.SwapReason.MAX_ORDER_QUANTITY]: "max_order_quantity",
         [Proto.SwapReason.INTERMEDIATE_BELOW_MINIMUM]: "intermediate_below_minimum",
         [Proto.SwapReason.USER_CANCELED]: "user_canceled",
+        [Proto.SwapReason.SPOT_TRADING_NOT_PERMITTED]: "spot_trading_not_permitted",
     } satisfies ProtoToOutput<Proto.SwapReason, SwapReason>,
 } as const;
 

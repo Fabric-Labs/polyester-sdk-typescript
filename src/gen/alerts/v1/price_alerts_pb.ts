@@ -119,7 +119,9 @@ export type PriceAlert = Message<"alerts.v1.PriceAlert"> & {
 
   /**
    * Revision of the alert, starting at 1. It increases with every change the
-   * caller makes; pass it as expected_revision to UpdateAlert.
+   * caller makes and when the alert fires, so an update decided before a fire
+   * is refused with REVISION_CONFLICT; pass it as expected_revision to
+   * UpdateAlert.
    *
    * @generated from field: uint64 revision = 10;
    */

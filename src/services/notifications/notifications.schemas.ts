@@ -13,9 +13,15 @@ import {
     PriceAlertPriceSourceCodec,
 } from "../price-alerts/price-alerts.codecs.js";
 import {
+    formatActivityApiKeyDetails,
+    formatActivityPolicyDetails,
+} from "../subaccounts/subaccounts.schemas.js";
+import {
     AdminKeyActionCodec,
     AutoWithdrawFundsLocationCodec,
     BrokerAllowlistActionCodec,
+    BrokerAllowlistChangeFailureCodec,
+    BrokerAllowlistChangeStatusCodec,
     BrokerAllowlistEventCodec,
     NOTIFICATION_CATEGORY_VALUES,
     NOTIFICATION_READ_STATE_VALUES,
@@ -23,6 +29,8 @@ import {
     NotificationReadStateCodec,
     NotificationTypeCodec,
     TelegramApprovalActionCodec,
+    TelegramApprovalNotSentReasonCodec,
+    TelegramApprovalResultCodec,
 } from "./notifications.codecs.js";
 
 const NotificationIdInputSchema = publicIdInputSchema("notification", "notificationId");
@@ -142,10 +150,39 @@ function formatDetail(detail: Proto.Notification["detail"]) {
                 action: enumLabel(TelegramApprovalActionCodec.protoToOutput, notice.action),
                 /** Trading account (subaccount) the action acted on. */
                 accountId: formatPublicIdOrEmpty("account", notice.accountId),
+                /** Label of the trading account when the notification was recorded; empty when none. */
+                accountLabel: notice.accountLabel ?? "",
+                /** Numeric spot market identifier of the action; 0 when it names no single market. */
+                symbolId: notice.symbolId ?? 0,
+                /** Market symbol, e.g. `"SOL-USDT"`; empty when `symbolId` is 0. */
+                symbol: notice.symbol ?? "",
                 summary: notice.summary,
                 /** Key parameters in display order, such as market, side and quantity. */
-                parameters: notice.parameters.map(({ label, value }) => ({ label, value })),
+                parameters: notice.parameters.map(({ label, value, amount }) => ({
+                    label,
+                    value,
+                    ...(amount ? { amount: { value: amount.value, asset: amount.asset } } : {}),
+                })),
                 approvedAt: tsObjToMs(notice.approvedAt) ?? null,
+                /** What happened after the approval; null until the action ends. Not cached/immutable across reads. */
+                outcome: notice.outcome
+                    ? {
+                          result: enumLabel(
+                              TelegramApprovalResultCodec.protoToOutput,
+                              notice.outcome.result,
+                          ),
+                          notSentReason: enumLabel(
+                              TelegramApprovalNotSentReasonCodec.protoToOutput,
+                              notice.outcome.notSentReason,
+                          ),
+                          items: (notice.outcome.items ?? []).map((item) => ({
+                              clientOrderId: item.clientOrderId,
+                              orderId: formatNullablePublicId("order", item.orderId),
+                              rejectReason: item.rejectReason,
+                          })),
+                          recordedAt: tsObjToMs(notice.outcome.recordedAt) ?? null,
+                      }
+                    : null,
             };
         }
         case "brokerAllowlist": {
@@ -155,6 +192,8 @@ function formatDetail(detail: Proto.Notification["detail"]) {
                 broker: notice.broker,
                 /** Sub-account ID of the broker vault. */
                 vaultAccountId: formatPublicIdOrEmpty("account", notice.vaultAccountId),
+                /** The vault's label when the change was requested; empty when none. */
+                vaultLabel: notice.vaultLabel ?? "",
                 /** The change's ID; key the broker's vault allowlist view on it. */
                 changeId: formatPublicIdOrEmpty("allowlistChange", notice.changeId),
                 event: enumLabel(BrokerAllowlistEventCodec.protoToOutput, notice.event),
@@ -170,27 +209,84 @@ function formatDetail(detail: Proto.Notification["detail"]) {
                  * after it is listed.
                  */
                 requestedByAccountId: formatPublicIdOrEmpty("account", notice.requestedByAccountId),
+                /** Username of the member who requested the change; empty when none. */
+                requestedByUsername: notice.requestedByUsername ?? "",
+                /** Live status of the change as of this read; null when the caller may no longer read the broker. */
+                currentState: notice.currentState
+                    ? {
+                          status: enumLabel(
+                              BrokerAllowlistChangeStatusCodec.protoToOutput,
+                              notice.currentState.status,
+                          ),
+                          failure: enumLabel(
+                              BrokerAllowlistChangeFailureCodec.protoToOutput,
+                              notice.currentState.failure,
+                          ),
+                          closedAt: tsObjToMs(notice.currentState.closedAt) ?? null,
+                          payableFrom: tsObjToMs(notice.currentState.payableFrom) ?? null,
+                      }
+                    : null,
             };
         }
-        case "telegramLink":
+        case "telegramLink": {
+            const notice = detail.value;
             return {
                 /** A Telegram account was linked; if the caller did not link it, unlink it. */
                 type: "telegram_linked" as const,
-                linkedAt: tsObjToMs(detail.value.linkedAt) ?? null,
+                linkedAt: tsObjToMs(notice.linkedAt) ?? null,
+                /** Numeric Telegram user ID, as a decimal string. */
+                telegramUserId: notice.telegramUserId ?? "",
+                /** Telegram username without `"@"` when linked; empty when none. */
+                telegramUsername: notice.telegramUsername ?? "",
+                /** Display name as Telegram reported it when linked. */
+                telegramDisplayName: notice.telegramDisplayName ?? "",
+                /** IP address of the session that confirmed the link. */
+                sourceIp: notice.sourceIp ?? "",
+                /** User agent of that session; empty when none. */
+                userAgent: notice.userAgent ?? "",
             };
+        }
         case "adminKeyAction": {
             const notice = detail.value;
+            const changes =
+                notice.changes?.case === "apiKeyChanges"
+                    ? {
+                          type: "api_key" as const,
+                          ...formatActivityApiKeyDetails(notice.changes.value),
+                      }
+                    : notice.changes?.case === "policyChanges"
+                      ? {
+                            type: "policy" as const,
+                            ...formatActivityPolicyDetails(notice.changes.value),
+                        }
+                      : null;
             return {
                 /** An admin API key changed a key or policy; if nobody on the account did, revoke it. */
                 type: "admin_key_action" as const,
                 adminKeyId: notice.adminKeyId,
+                /** Label of the admin key when it made the change; empty when none. */
+                adminKeyLabel: notice.adminKeyLabel ?? "",
                 action: enumLabel(AdminKeyActionCodec.protoToOutput, notice.action),
                 /** The API key changed; empty for a sub-account policy change. */
                 keyId: notice.keyId,
+                /** Label of the API key changed; empty for a sub-account policy change or unlabeled key. */
+                keyLabel: notice.keyLabel ?? "",
                 /** Null for the main account, or for a sub-account policy update. */
                 subaccountId: formatNullablePublicId("account", notice.subaccountId),
+                /** Label of the sub-account when the change was made; empty when none. */
+                subaccountLabel: notice.subaccountLabel ?? "",
                 /** API key policy for `set_api_key_policy`, sub-account policy for the sub-account actions; null when none. */
                 policyId: formatNullablePublicId("policy", notice.policyId),
+                /** Name of `policyId` when the change was made; empty when none. */
+                policyName: notice.policyName ?? "",
+                /** Name of the replaced policy on policy-binding changes; empty when none. */
+                previousPolicyName: notice.previousPolicyName ?? "",
+                /** What the change changed, with values before and after; null when absent. */
+                changes,
+                /** Count of added IP allowlist entries omitted beyond the first 64. */
+                ipAllowlistAddedNotShown: notice.ipAllowlistAddedNotShown ?? 0,
+                /** Count of removed IP allowlist entries omitted beyond the first 64. */
+                ipAllowlistRemovedNotShown: notice.ipAllowlistRemovedNotShown ?? 0,
                 sourceIp: notice.sourceIp,
                 changedAt: tsObjToMs(notice.changedAt) ?? null,
             };

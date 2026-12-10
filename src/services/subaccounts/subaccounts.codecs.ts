@@ -102,6 +102,7 @@ export const ACTIVITY_EVENT_ACTION_VALUES = [
     "applied",
     "exported",
     "added",
+    "copied",
 ] as const;
 export type ActivityEventActionValue = (typeof ACTIVITY_EVENT_ACTION_VALUES)[number];
 
@@ -320,6 +321,7 @@ export const ActivityEventActionCodec = {
         applied: Proto.ActivityEventAction.ACTIVITY_ACTION_APPLIED,
         exported: Proto.ActivityEventAction.ACTIVITY_ACTION_EXPORTED,
         added: Proto.ActivityEventAction.ACTIVITY_ACTION_ADDED,
+        copied: Proto.ActivityEventAction.ACTIVITY_ACTION_COPIED,
     } satisfies InputToProto<ActivityEventActionValue, Proto.ActivityEventAction>,
     protoToOutput: {
         [Proto.ActivityEventAction.ACTIVITY_ACTION_UNSPECIFIED]: "unspecified",
@@ -341,6 +343,7 @@ export const ActivityEventActionCodec = {
         [Proto.ActivityEventAction.ACTIVITY_ACTION_APPLIED]: "applied",
         [Proto.ActivityEventAction.ACTIVITY_ACTION_EXPORTED]: "exported",
         [Proto.ActivityEventAction.ACTIVITY_ACTION_ADDED]: "added",
+        [Proto.ActivityEventAction.ACTIVITY_ACTION_COPIED]: "copied",
     } satisfies ProtoToOutput<Proto.ActivityEventAction, ActivityEventActionValue>,
 } as const;
 

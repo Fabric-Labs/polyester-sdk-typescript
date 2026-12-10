@@ -3,6 +3,7 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { describe, expect, it } from "vitest";
 import * as Alerts from "../../gen/alerts/v1/price_alerts_pb.js";
 import * as Proto from "../../gen/notifications/v1/notifications_pb.js";
+import * as QuickSwapBrokerProto from "../../gen/swap/quickswap/v1/quickswap_broker_pb.js";
 import { createErrorMappingTransport } from "../../shared/connect-error-mapping.js";
 import {
     ResourceNotFoundError,
@@ -515,5 +516,168 @@ describe("NotificationsService", () => {
                 detail: { type: "telegram_approval", action: expected },
             });
         }
+    });
+
+    it("decodes funds_location_unconfirmed, telegram approval outcomes/amounts, broker allowlist currentState, telegramLink, and adminKeyAction", async () => {
+        const base = {
+            notificationId: 501n,
+            title: "Notice",
+            text: "Details",
+            createdAt: ts(1_700_000_000),
+        };
+        const { service } = serviceWith({
+            notifications: [
+                create(Proto.NotificationSchema, {
+                    ...base,
+                    type: Proto.NotificationType.AUTO_WITHDRAW_PAYOUT_FAILED,
+                    category: Proto.NotificationCategory.AUTO_WITHDRAW,
+                    detail: {
+                        case: "autoWithdraw",
+                        value: {
+                            fundsLocation:
+                                Proto.AutoWithdrawFundsLocation.FUNDS_LOCATION_UNCONFIRMED,
+                            reason: "conversion_failed",
+                        },
+                    },
+                }),
+                create(Proto.NotificationSchema, {
+                    ...base,
+                    type: Proto.NotificationType.TELEGRAM_APPROVAL,
+                    category: Proto.NotificationCategory.SECURITY,
+                    detail: {
+                        case: "telegramApproval",
+                        value: {
+                            approvalId: 12n,
+                            action: Proto.TelegramApprovalAction.PLACE_ORDER,
+                            accountId: 5n,
+                            accountLabel: "Desk",
+                            symbolId: 1,
+                            symbol: "BTC/USDT",
+                            summary: "Buy BTC",
+                            parameters: [
+                                {
+                                    label: "Amount",
+                                    value: "1.5 BTC",
+                                    amount: { value: "1.5", asset: "BTC" },
+                                },
+                            ],
+                            outcome: {
+                                result: Proto.TelegramApprovalResult.NOT_SENT,
+                                notSentReason:
+                                    Proto.TelegramApprovalNotSentReason.EXPIRED_BEFORE_SEND,
+                            },
+                        },
+                    },
+                }),
+                create(Proto.NotificationSchema, {
+                    ...base,
+                    type: Proto.NotificationType.BROKER_ALLOWLIST_CHANGE,
+                    category: Proto.NotificationCategory.SECURITY,
+                    detail: {
+                        case: "brokerAllowlist",
+                        value: {
+                            vaultAccountId: 9n,
+                            vaultLabel: "Main Vault",
+                            changeId: 15n,
+                            requestedByUsername: "alice",
+                            currentState: {
+                                status: QuickSwapBrokerProto.AllowlistChangeStatus.NOT_APPLIED,
+                                failure: QuickSwapBrokerProto.AllowlistChangeFailure.TIMED_OUT,
+                                closedAt: ts(1_700_000_900),
+                            },
+                        },
+                    },
+                }),
+                create(Proto.NotificationSchema, {
+                    ...base,
+                    type: Proto.NotificationType.TELEGRAM_LINKED,
+                    category: Proto.NotificationCategory.SECURITY,
+                    detail: {
+                        case: "telegramLink",
+                        value: {
+                            telegramUserId: "12345",
+                            telegramUsername: "ada",
+                            telegramDisplayName: "Ada",
+                            sourceIp: "198.51.100.1",
+                            userAgent: "Polyester/1.0",
+                            linkedAt: ts(1_700_000_100),
+                        },
+                    },
+                }),
+                create(Proto.NotificationSchema, {
+                    ...base,
+                    type: Proto.NotificationType.ADMIN_KEY_ACTION,
+                    category: Proto.NotificationCategory.SECURITY,
+                    detail: {
+                        case: "adminKeyAction",
+                        value: {
+                            adminKeyId: "ak_1",
+                            adminKeyLabel: "Ops",
+                            keyId: "k_2",
+                            keyLabel: "Trader",
+                            subaccountId: 7n,
+                            subaccountLabel: "Sub 7",
+                            policyName: "Spot Policy",
+                            changes: {
+                                case: "apiKeyChanges",
+                                value: {
+                                    label: { from: "Old", to: "Trader" },
+                                },
+                            },
+                            ipAllowlistAddedNotShown: 2,
+                            ipAllowlistRemovedNotShown: 1,
+                            changedAt: ts(1_700_000_200),
+                        },
+                    },
+                }),
+            ],
+            nextPageToken: "",
+        });
+
+        const page = await service.list();
+        expect(page.notifications[0]?.detail).toMatchObject({
+            type: "auto_withdraw",
+            fundsLocation: "funds_location_unconfirmed",
+        });
+        expect(page.notifications[1]?.detail).toMatchObject({
+            type: "telegram_approval",
+            accountLabel: "Desk",
+            symbolId: 1,
+            symbol: "BTC/USDT",
+            parameters: [
+                { label: "Amount", value: "1.5 BTC", amount: { value: "1.5", asset: "BTC" } },
+            ],
+            outcome: { result: "not_sent", notSentReason: "expired_before_send" },
+        });
+        expect(page.notifications[2]?.detail).toMatchObject({
+            type: "broker_allowlist_change",
+            vaultLabel: "Main Vault",
+            requestedByUsername: "alice",
+            currentState: {
+                status: "not_applied",
+                failure: "timed_out",
+                closedAt: 1_700_000_900_000,
+                payableFrom: null,
+            },
+        });
+        expect(page.notifications[3]?.detail).toMatchObject({
+            type: "telegram_linked",
+            telegramUserId: "12345",
+            telegramUsername: "ada",
+            telegramDisplayName: "Ada",
+            sourceIp: "198.51.100.1",
+            userAgent: "Polyester/1.0",
+            linkedAt: 1_700_000_100_000,
+        });
+        expect(page.notifications[4]?.detail).toMatchObject({
+            type: "admin_key_action",
+            adminKeyLabel: "Ops",
+            keyLabel: "Trader",
+            subaccountLabel: "Sub 7",
+            policyName: "Spot Policy",
+            changes: { type: "api_key", label: { from: "Old", to: "Trader" } },
+            ipAllowlistAddedNotShown: 2,
+            ipAllowlistRemovedNotShown: 1,
+        });
     });
 });

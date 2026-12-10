@@ -44,6 +44,7 @@ export const TRANSFER_CODE_VALUES = [
     "lending_credit_line_recovery",
     "lending_yield_reserve_return",
     "lending_takeover_collateral",
+    "integrator_fee",
 ] as const;
 /**
  * Ledger transfer type. `system_adjustment` can credit or debit the account (a seeding credit
@@ -114,6 +115,7 @@ export const TransferCodeCodec = {
         lending_credit_line_recovery: TransferCode.LENDING_CREDIT_LINE_RECOVERY,
         lending_yield_reserve_return: TransferCode.LENDING_YIELD_RESERVE_RETURN,
         lending_takeover_collateral: TransferCode.LENDING_TAKEOVER_COLLATERAL,
+        integrator_fee: TransferCode.INTEGRATOR_FEE,
     } satisfies InputToProto<TransferCodeValue, TransferCode>,
     protoToOutput: {
         [TransferCode.TRANSFER_CODE_UNSPECIFIED]: "unspecified",
@@ -156,5 +158,6 @@ export const TransferCodeCodec = {
         [TransferCode.LENDING_CREDIT_LINE_RECOVERY]: "lending_credit_line_recovery",
         [TransferCode.LENDING_YIELD_RESERVE_RETURN]: "lending_yield_reserve_return",
         [TransferCode.LENDING_TAKEOVER_COLLATERAL]: "lending_takeover_collateral",
+        [TransferCode.INTEGRATOR_FEE]: "integrator_fee",
     } satisfies ProtoToOutput<TransferCode, TransferCodeValue>,
 } as const;

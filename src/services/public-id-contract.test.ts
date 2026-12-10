@@ -51,6 +51,12 @@ import { GetNotificationInputSchema } from "./notifications/notifications.schema
 import { CancelPriceAlertInputSchema } from "./price-alerts/price-alerts.schemas.js";
 import { GetStatementExportInputSchema } from "./statement-exports/statement-exports.schemas.js";
 import { RevokeConnectedAppInputSchema } from "./connected-apps/connected-apps.schemas.js";
+import { GetIntegratorInputSchema } from "./integrators/integrators.schemas.js";
+import {
+    GetFundLotInputSchema,
+    GetLiquidationReceiptInputSchema,
+    GetPoolLossInputSchema,
+} from "./lending/lending.schemas.js";
 import type { SdkScales } from "../shared/decimal-surface.js";
 import * as ProtoSubaccounts from "../gen/auth/v1/subaccounts_pb.js";
 import * as ProtoTriggers from "../gen/triggers/v1/triggers_pb.js";
@@ -266,6 +272,34 @@ describe("kind-prefixed public ID contracts across services", () => {
                 () =>
                     parse(RevokeConnectedAppInputSchema, {
                         connectedAppId: formatPublicId("account", 2n),
+                    }),
+            ],
+            [
+                "GetIntegratorInputSchema wrong kind",
+                () =>
+                    parse(GetIntegratorInputSchema, {
+                        integratorId: formatPublicId("order", 2n),
+                    }),
+            ],
+            [
+                "GetPoolLossInputSchema wrong kind",
+                () =>
+                    parse(GetPoolLossInputSchema, {
+                        lossId: formatPublicId("fundLot", 2n),
+                    }),
+            ],
+            [
+                "GetFundLotInputSchema wrong kind",
+                () =>
+                    parse(GetFundLotInputSchema, {
+                        lotId: formatPublicId("liquidationReceipt", 2n),
+                    }),
+            ],
+            [
+                "GetLiquidationReceiptInputSchema wrong kind",
+                () =>
+                    parse(GetLiquidationReceiptInputSchema, {
+                        receiptId: formatPublicId("lendingLoss", 2n),
                     }),
             ],
         ];

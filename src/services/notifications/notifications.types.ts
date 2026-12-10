@@ -12,9 +12,13 @@ export type {
     AdminKeyAction,
     AutoWithdrawFundsLocation,
     BrokerAllowlistAction,
+    BrokerAllowlistChangeFailure,
+    BrokerAllowlistChangeStatus,
     BrokerAllowlistEvent,
     NotificationCategory,
     NotificationReadState,
     NotificationType,
     TelegramApprovalAction,
+    TelegramApprovalNotSentReason,
+    TelegramApprovalResult,
 } from "./notifications.codecs.js";

@@ -16,8 +16,10 @@ import { depositService } from "./services/deposit/service.js";
 import { feesService } from "./services/fees/service.js";
 import { guardSignerService } from "./services/guard-signer/service.js";
 import { heatmapService } from "./services/heatmap/service.js";
+import { integratorsService } from "./services/integrators/service.js";
 import { internalTransfersService } from "./services/internal-transfers/service.js";
 import { dustConversionService } from "./services/dust-conversion/service.js";
+import { lendingService } from "./services/lending/service.js";
 import { lifecycleService } from "./services/lifecycle/service.js";
 import { marketDataService } from "./services/market-data/service.js";
 import { marketOverviewService } from "./services/market-overview/service.js";
@@ -86,6 +88,8 @@ export const POLYESTER_SERVICES = {
     vip: vipService,
     fees: feesService,
     tradingRateLimits: tradingRateLimitsService,
+    integrators: integratorsService,
+    lending: lendingService,
 };
 
 /** Service getters shared by the full clients; each returns the same instance as its accessor. */

@@ -24,5 +24,16 @@ export function decode(raw: ConnectErrorDetail): PolyesterErrorDetail | undefine
             ? { maxAmount: scaledToDecimal(fromU128(swap.maxAmountE18), 18) }
             : {}),
         ...(swap.maxOpenSwaps ? { maxOpenSwaps: swap.maxOpenSwaps } : {}),
+        ...(swap.minSliceAmountE18
+            ? { minSliceAmount: scaledToDecimal(fromU128(swap.minSliceAmountE18), 18) }
+            : {}),
+        ...(swap.routeMinimumAmountOutE18
+            ? {
+                  routeMinimumAmountOut: scaledToDecimal(
+                      fromU128(swap.routeMinimumAmountOutE18),
+                      18,
+                  ),
+              }
+            : {}),
     };
 }

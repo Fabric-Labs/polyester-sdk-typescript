@@ -59,6 +59,7 @@ export const TRIGGER_EVENT_TYPE_VALUES = [
     "activated",
     "armed",
     "fire_refused",
+    "exit_modified",
 ] as const;
 export type TriggerEventTypeValue = (typeof TRIGGER_EVENT_TYPE_VALUES)[number];
 
@@ -259,6 +260,7 @@ export const TriggerEventTypeCodec = {
         activated: Proto.TriggerEventType.EVENT_ACTIVATED,
         armed: Proto.TriggerEventType.EVENT_ARMED,
         fire_refused: Proto.TriggerEventType.EVENT_FIRE_REFUSED,
+        exit_modified: Proto.TriggerEventType.EVENT_EXIT_MODIFIED,
     } satisfies InputToProto<TriggerEventTypeValue, Proto.TriggerEventType>,
     protoToOutput: {
         [Proto.TriggerEventType.EVENT_UNSPECIFIED]: "unspecified",
@@ -269,6 +271,7 @@ export const TriggerEventTypeCodec = {
         [Proto.TriggerEventType.EVENT_ACTIVATED]: "activated",
         [Proto.TriggerEventType.EVENT_ARMED]: "armed",
         [Proto.TriggerEventType.EVENT_FIRE_REFUSED]: "fire_refused",
+        [Proto.TriggerEventType.EVENT_EXIT_MODIFIED]: "exit_modified",
     } satisfies ProtoToOutput<Proto.TriggerEventType, TriggerEventTypeLabelValue>,
 } as const;
 

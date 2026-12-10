@@ -352,4 +352,17 @@ describe("StatementExportsService", () => {
             },
         });
     });
+
+    it("reads the earliest statement history timestamp and returns null when absent", async () => {
+        const withTs = serviceWith({ historyAvailableFrom: ts(1_700_500_000) });
+        await expect(withTs.service.getHistory()).resolves.toEqual({
+            historyAvailableFrom: 1_700_500_000_000,
+        });
+        expect(withTs.transport.lastCall()?.method.name).toBe("GetStatementHistory");
+
+        const withoutTs = serviceWith({});
+        await expect(withoutTs.service.getHistory()).resolves.toEqual({
+            historyAvailableFrom: null,
+        });
+    });
 });

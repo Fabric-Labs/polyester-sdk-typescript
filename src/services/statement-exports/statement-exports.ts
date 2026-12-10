@@ -14,6 +14,7 @@ import {
     ListStatementExportsResultSchema,
     StatementExportDownloadUrlSchema,
     StatementExportSchema,
+    StatementHistorySchema,
     type CancelStatementExportInput,
     type CreateStatementExportInput,
     type GetStatementExportDownloadUrlInput,
@@ -22,6 +23,7 @@ import {
     type ListStatementExportsResult,
     type StatementExport,
     type StatementExportDownloadUrl,
+    type StatementHistory,
 } from "./statement-exports.schemas.js";
 
 /**
@@ -132,5 +134,15 @@ export class StatementExportsService {
             toConnectCallOptions(options),
         );
         return parse(ListStatementExportsResultSchema, response);
+    }
+
+    /**
+     * Returns the earliest instant a `balances` or `pdf` statement export may start at,
+     * shared across every account and subaccount (`historyAvailableFrom: null` when no balance
+     * history is available yet).
+     */
+    async getHistory(options?: PolyesterRequestOptions): Promise<StatementHistory> {
+        const response = await this.#client.getStatementHistory({}, toConnectCallOptions(options));
+        return parse(StatementHistorySchema, response);
     }
 }

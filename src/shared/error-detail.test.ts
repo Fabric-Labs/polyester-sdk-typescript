@@ -5,9 +5,21 @@ import { toU128 } from "../utils/u128.js";
 import { AuthErrorCode, AuthErrorDetailSchema } from "../gen/auth/v1/auth_pb.js";
 import { ProfileErrorCode, ProfileErrorDetailSchema } from "../gen/auth/v1/profile_pb.js";
 import {
+    ErrorCode as LifecycleErrorCode,
+    ErrorDetailSchema as LifecycleErrorDetailSchema,
+} from "../gen/chain/lifecycle/v1/lifecycle_read_pb.js";
+import {
     ErrorCode as WithdrawErrorCode,
     ErrorDetailSchema as WithdrawErrorDetailSchema,
 } from "../gen/chain/withdraw/v1/withdraw_pb.js";
+import {
+    IntegratorErrorCode,
+    IntegratorErrorDetailSchema,
+} from "../gen/integrators/v1/integrators_pb.js";
+import {
+    ErrorCode as LendingErrorCode,
+    ErrorDetailSchema as LendingErrorDetailSchema,
+} from "../gen/lending/v1/lending_pb.js";
 import {
     ErrorCode as ClaimsErrorCode,
     ErrorDetailSchema as ClaimsErrorDetailSchema,
@@ -47,7 +59,10 @@ import {
 } from "../gen/ai/v1/assistant_pb.js";
 import { ErrorDetailSchema as PriceAlertErrorDetailSchema } from "../gen/alerts/v1/price_alerts_pb.js";
 import { ErrorDetailSchema as NotificationErrorDetailSchema } from "../gen/notifications/v1/notifications_pb.js";
-import { ErrorDetailSchema as SwapErrorDetailSchema } from "../gen/swap/v1/swap_pb.js";
+import {
+    ErrorCode as SwapErrorCode,
+    ErrorDetailSchema as SwapErrorDetailSchema,
+} from "../gen/swap/v1/swap_pb.js";
 import {
     ErrorCode as StrategiesErrorCode,
     ErrorDetailSchema as StrategiesErrorDetailSchema,
@@ -311,9 +326,12 @@ describe("parseConnectErrorDetail", () => {
                 AuthErrorDetailSchema,
                 ProfileErrorDetailSchema,
                 OrderErrorDetailSchema,
+                LifecycleErrorDetailSchema,
                 WithdrawErrorDetailSchema,
+                IntegratorErrorDetailSchema,
                 InternalTransferErrorDetailSchema,
                 LedgerErrorDetailSchema,
+                LendingErrorDetailSchema,
                 MarketOverviewErrorDetailSchema,
                 MarketDataErrorDetailSchema,
                 ClaimsErrorDetailSchema,
@@ -493,6 +511,70 @@ describe("parseConnectErrorDetail", () => {
             service: "assistant",
             code: "UI_TOOL_ALREADY_RESOLVED",
             uiToolStatus: "timed_out",
+        });
+
+        expect(
+            parseConnectErrorDetail(
+                error([
+                    {
+                        desc: LifecycleErrorDetailSchema,
+                        value: create(LifecycleErrorDetailSchema, {
+                            code: LifecycleErrorCode.TIME_RANGE_TOO_LONG,
+                        }),
+                    },
+                ]),
+            ),
+        ).toEqual({ service: "lifecycle", code: "TIME_RANGE_TOO_LONG" });
+
+        expect(
+            parseConnectErrorDetail(
+                error([
+                    {
+                        desc: IntegratorErrorDetailSchema,
+                        value: create(IntegratorErrorDetailSchema, {
+                            code: IntegratorErrorCode.INTEGRATOR_FEE_ABOVE_DECLARED_MAX,
+                            message: "exceeds max",
+                        }),
+                    },
+                ]),
+            ),
+        ).toEqual({
+            service: "integrators",
+            code: "INTEGRATOR_FEE_ABOVE_DECLARED_MAX",
+            message: "exceeds max",
+        });
+
+        expect(
+            parseConnectErrorDetail(
+                error([
+                    {
+                        desc: LendingErrorDetailSchema,
+                        value: create(LendingErrorDetailSchema, {
+                            code: LendingErrorCode.SETTINGS_REVISION_CONFLICT,
+                        }),
+                    },
+                ]),
+            ),
+        ).toEqual({ service: "lending", code: "SETTINGS_REVISION_CONFLICT" });
+
+        expect(
+            parseConnectErrorDetail(
+                error([
+                    {
+                        desc: SwapErrorDetailSchema,
+                        value: create(SwapErrorDetailSchema, {
+                            code: SwapErrorCode.MIN_AMOUNT_OUT_BELOW_ROUTE_MINIMUM,
+                            minSliceAmountE18: toU128(5_000_000_000_000_000_000n),
+                            routeMinimumAmountOutE18: toU128(250_000_000_000_000_000n),
+                        }),
+                    },
+                ]),
+            ),
+        ).toEqual({
+            service: "swap",
+            code: "MIN_AMOUNT_OUT_BELOW_ROUTE_MINIMUM",
+            minSliceAmount: "5",
+            routeMinimumAmountOut: "0.25",
         });
     });
 });

@@ -23,6 +23,7 @@ import {
 } from "../../utils/public-id.js";
 import { tsObjToMs } from "../../utils/time.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
+import { orderErrorCodeName } from "../orders/order-errors.schemas.js";
 import {
     BacktestStatusCodec,
     BotFundingChangeDeliveryCodec,
@@ -32,6 +33,7 @@ import {
     BotLogKindCodec,
     BotStatusCodec,
     BotPauseReasonCodec,
+    BotRefusalCodeCodec,
     DeployStateCodec,
     DeployWaitReasonCodec,
     EvidenceGradeCodec,
@@ -446,6 +448,12 @@ export type StopBotInput = v.InferInput<typeof StopBotInputSchema>;
 export const ResumeBotInputSchema = v.strictObject({
     botId: BotIdSchema,
     /**
+     * The pause the caller read and intends to end (`bot.pauseId`). Opaque string; sent verbatim.
+     * Resumes only while the bot is still in that pause (`RevisionConflictError` /
+     * `BOT_PAUSE_ID_MISMATCH` otherwise).
+     */
+    expectedPauseId: v.pipe(v.string(), v.minLength(1, "expectedPauseId is required.")),
+    /**
      * Client-chosen key making retries idempotent. Generated automatically when omitted; pass your
      * own key to reuse it across retries.
      */
@@ -602,6 +610,8 @@ export function formatStrategyReference(r: Proto.GetStrategyReferenceResponse) {
         /** Skill documents in order; the order is part of `skillPackVersion`. */
         skillPack: r.skillPack.map((d) => ({ name: d.name, markdown: d.markdown })),
         skillPackVersion: r.skillPackVersion,
+        /** Markets open to bots on this deployment, sorted, each once; empty when none. */
+        botMarkets: r.botMarkets ?? [],
     };
 }
 export type StrategyReference = ReturnType<typeof formatStrategyReference>;
@@ -1025,6 +1035,8 @@ function report(r: Proto.BacktestReport | undefined) {
             /** True when the bot was exposed across the gap, so the result is less certain. */
             affected: g.affected,
         })),
+        /** Count of data gaps omitted beyond the first 1,024 in `dataGaps`. */
+        dataGapsLeftOut: r.dataGapsLeftOut ?? 0,
         warnings: r.warnings,
     };
 }
@@ -1238,6 +1250,34 @@ export function formatBot(b: Proto.Bot) {
          * unconfirmed trigger); `unspecified` otherwise.
          */
         pauseReason: enumLabel(BotPauseReasonCodec.protoToOutput, b.pauseReason),
+        /**
+         * Opaque identifier of the current pause (`status === "paused"`), passed verbatim to
+         * `resumeBot` as `expectedPauseId`. Empty when not paused. Never parse it.
+         */
+        pauseId: b.pauseId ?? "",
+        /**
+         * Set while the bot's orders keep being refused or not sent; null otherwise.
+         */
+        attention: b.attention
+            ? {
+                  latest: b.attention.latest
+                      ? {
+                            code: enumLabel(
+                                BotRefusalCodeCodec.protoToOutput,
+                                b.attention.latest.code,
+                            ),
+                            /** Exchange error code when `code` is `"exchange_refused"`; null otherwise. */
+                            exchangeCode:
+                                b.attention.latest.exchangeCode === 0
+                                    ? null
+                                    : orderErrorCodeName(b.attention.latest.exchangeCode),
+                            message: b.attention.latest.message,
+                        }
+                      : null,
+                  refusedOrders: b.attention.refusedOrders,
+                  since: ms(b.attention.since),
+              }
+            : null,
         versionId: b.versionId,
         /** The strategy and revision it runs; null without a linked strategy. */
         strategy: strategyRef(b.strategyId, b.revision),
@@ -1282,6 +1322,8 @@ export function formatBot(b: Proto.Bot) {
     };
 }
 export type StrategyBot = ReturnType<typeof formatBot>;
+export type StrategyBotAttention = NonNullable<StrategyBot["attention"]>;
+export type StrategyBotRefusal = NonNullable<StrategyBotAttention["latest"]>;
 
 export function formatStopBotResult(r: Proto.StopBotResponse) {
     if (!r.bot) throw new Error("StopBot response is missing its bot");
@@ -1326,10 +1368,18 @@ const formatBotDecisions = (decisions: readonly Proto.BotDecision[]) =>
         orders: d.orders as JsonObject[],
         /** Its log lines from the call, oldest first: at most 20, shortened ones ending with `…`. */
         logs: d.logs,
+        /** Unique, increasing call sequence number (uint64 decimal string; gaps are normal). */
+        callSeq: (d.callSeq ?? 0n).toString(),
     }));
 
 const formatBotErrors = (errors: readonly Proto.BotError[]) =>
-    errors.map((e) => ({ time: ms(e.time), event: e.event, message: e.message }));
+    errors.map((e) => ({
+        time: ms(e.time),
+        event: e.event,
+        message: e.message,
+        /** Unique, increasing call sequence number (uint64 decimal string; gaps are normal). */
+        callSeq: (e.callSeq ?? 0n).toString(),
+    }));
 
 export function formatBotDetails(r: Proto.GetBotResponse) {
     if (!r.bot) throw new Error("GetBot response is missing its bot");
@@ -1605,13 +1655,11 @@ export type ListStrategyBacktestTradesResult = {
 };
 /**
  * Oldest first, in increasing `sequence`; an empty `nextPageToken` means no more for now.
- * `followToken`, set on the last page, reads what the same deployment writes later: pass it as
- * `pageToken`, now or later. `deployedAgain` means a new run started a new log, read by listing
- * again without `pageToken`; this log can still grow, and `followToken` keeps reading it.
+ * `followToken`, set on the last page, reads what the bot writes later: pass it as
+ * `pageToken`, now or later.
  */
 export type ListStrategyBotLogsResult = {
     entries: StrategyBotLogEntry[];
     nextPageToken: string;
     followToken: string;
-    deployedAgain: boolean;
 };

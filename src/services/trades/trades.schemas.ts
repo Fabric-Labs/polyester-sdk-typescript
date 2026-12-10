@@ -4,7 +4,7 @@ import { parse } from "../../shared/validation.js";
 import { tsNsToISO, tsNsToMs } from "../../utils/time.js";
 import { SideSchema, SymbolIdInputSchema } from "../shared.js";
 import { FeeAssetCodec, OrderSideCodec } from "../orders/orders.codecs.js";
-import { formatPublicIdOrEmpty } from "../../utils/public-id.js";
+import { formatOptionalPublicId, formatPublicIdOrEmpty } from "../../utils/public-id.js";
 import { optionalUint64DecimalFilterSchema, U128Schema } from "../../shared/schemas.js";
 import { parseOptionalUint64DecimalStrict } from "../../utils/numbers.js";
 import { PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
@@ -33,6 +33,8 @@ const UserTradeFieldsSchema = v.object({
     tsNs: v.bigint(),
     matchId: v.bigint(),
     lineage: v.optional(OrderLineageSchema),
+    integratorId: v.optional(v.bigint()),
+    integratorFeeAmountE18: v.optional(U128Schema),
 });
 
 type UserTradeFields = v.InferOutput<typeof UserTradeFieldsSchema>;
@@ -44,6 +46,7 @@ function toUserTrade(
     lineage: UserTradeFields["lineage"],
 ) {
     const feeAsset = enumLabel(FeeAssetCodec.protoToOutput, t.feeAsset);
+    const integratorId = formatOptionalPublicId("account", t.integratorId);
     return {
         orderId: formatPublicIdOrEmpty("order", t.orderId),
         symbolId: t.symbolId,
@@ -62,6 +65,17 @@ function toUserTrade(
                   ),
               }),
         feeIsRebate: t.feeIsRebate,
+        /** Public account ID (`acc_…`) of the integrator's main account; absent when the order named none. */
+        ...(integratorId === undefined ? {} : { integratorId }),
+        /** Exact integrator fee in `feeAsset`, separate from `fee`; absent when the order named no integrator. */
+        ...(t.integratorFeeAmountE18 === undefined
+            ? {}
+            : {
+                  integratorFee: scaledToDecimalOutput(
+                      fromU128(t.integratorFeeAmountE18),
+                      E18_SCALE,
+                  ),
+              }),
         tsNs: t.tsNs.toString(),
         tsIso: tsNsToISO(t.tsNs),
         tsMs: tsNsToMs(t.tsNs),

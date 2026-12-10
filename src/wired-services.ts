@@ -27,9 +27,16 @@ import { ChangelogService } from "./gen/changelog/v1/changelog_pb.js";
 import { CheckpointService } from "./gen/checkpoints/v1/checkpoints_pb.js";
 import { ClaimsService } from "./gen/claims/v1/claims_pb.js";
 import { FeeService } from "./gen/fees/v1/fees_pb.js";
+import {
+    IntegratorApprovalService,
+    IntegratorRegistrationService,
+} from "./gen/integrators/v1/integrators_pb.js";
 import { LedgerReadService } from "./gen/ledger/read/v1/ledger_read_pb.js";
 import { DustConversionService } from "./gen/transfer/v1/dust_conversion_pb.js";
 import { StatementExportService } from "./gen/ledger/read/v1/statement_export_pb.js";
+import { LendingExplorerService } from "./gen/lending/v1/lending_explorer_pb.js";
+import { LendingReadService } from "./gen/lending/v1/lending_read_pb.js";
+import { LendingSettingsService } from "./gen/lending/v1/lending_settings_pb.js";
 import { HeatmapService } from "./gen/marketdata/v1/heatmap_pb.js";
 import { MarketDataService } from "./gen/marketdata/v1/marketdata_pb.js";
 import { MarketOverviewService } from "./gen/marketoverview/v1/marketoverview_pb.js";
@@ -73,8 +80,13 @@ export const WIRED_SERVICE_DESCRIPTORS: readonly DescService[] = [
     FeeService,
     GuardSignerService,
     HeatmapService,
+    IntegratorApprovalService,
+    IntegratorRegistrationService,
     InternalTransferService,
     LedgerReadService,
+    LendingExplorerService,
+    LendingReadService,
+    LendingSettingsService,
     LifecycleReadService,
     MarketDataService,
     MarketOverviewService,

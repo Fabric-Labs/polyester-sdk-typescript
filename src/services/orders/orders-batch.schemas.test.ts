@@ -301,14 +301,14 @@ describe("batch create schemas", () => {
         }
     });
 
-    it("rejects duplicate non-empty client-order IDs while allowing empty or omitted IDs", () => {
+    it("allows repeated client-order IDs so the server evaluates each item individually", () => {
         const schema = createBatchCreateOrdersInputSchema(testScales());
 
         expect(() =>
             v.parse(schema, {
                 items: [limitOrder("order-a"), limitOrder("order-a")],
             }),
-        ).toThrow("Each non-empty batch create clientOrderId must be unique");
+        ).not.toThrow();
         expect(() =>
             v.parse(schema, {
                 items: [limitOrder(""), { ...limitOrder("order-b"), clientOrderId: undefined }],

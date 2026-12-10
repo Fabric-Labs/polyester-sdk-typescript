@@ -25,6 +25,8 @@ export const STRATEGY_FILM_ABSENT_REASON_VALUES = [
     "checks_not_passed",
     "narration_failed",
     "daily_limit",
+    "film_failed",
+    "settings_unsupported",
 ] as const;
 export type StrategyFilmAbsentReason = (typeof STRATEGY_FILM_ABSENT_REASON_VALUES)[number];
 
@@ -42,6 +44,8 @@ export const StrategyFilmAbsentReasonCodec = {
         [Proto.StrategyFilm_AbsentReason.CHECKS_NOT_PASSED]: "checks_not_passed",
         [Proto.StrategyFilm_AbsentReason.NARRATION_FAILED]: "narration_failed",
         [Proto.StrategyFilm_AbsentReason.DAILY_LIMIT]: "daily_limit",
+        [Proto.StrategyFilm_AbsentReason.FILM_FAILED]: "film_failed",
+        [Proto.StrategyFilm_AbsentReason.SETTINGS_UNSUPPORTED]: "settings_unsupported",
     } satisfies ProtoToOutput<Proto.StrategyFilm_AbsentReason, StrategyFilmAbsentReason>,
 } as const;
 
