@@ -58,12 +58,14 @@ export type PolyesterErrorDetail =
     | {
           service: "withdraw";
           code: NamedCode<typeof WithdrawErrorCode>;
-          /** Request field the refusal concerns, such as `destinations[0].min_amount_e18`. */
+          /** Request field the refusal concerns, such as `sweep.destinations[0].min_amount_e18`. */
           fieldPath?: string;
           /** Least amount the destination accepts, as a decimal; with `MIN_AMOUNT_BELOW_FLOOR`. */
           minFloor?: string;
           /** Epoch ms when a cooling-down destination can be paid; retry after it. */
           payableFrom?: number;
+          /** Maximum auto-withdraw rules the account may hold; with `AUTO_WITHDRAW_RULE_LIMIT_REACHED`. */
+          maxRules?: number;
       }
     | {
           service: "internal_transfer";

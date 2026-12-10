@@ -13,13 +13,16 @@ import { ValidationError } from "../../shared/errors.js";
 import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import {
     BigIntStringSchema,
+    optionalPublicIdInputSchema,
     OptionalTimestampMsSchema,
+    publicIdInputSchema,
     publicIdOrEmptySchema,
     TimestampMsSchema,
     U128Schema,
 } from "../../shared/schemas.js";
 import { PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
 import { formatNullablePublicId } from "../../utils/public-id.js";
+import { removeUndefined } from "../../utils/remove-undefined.js";
 import type { DecodedEnum } from "../../utils/types.js";
 import { fromU128, toU128 } from "../../utils/u128.js";
 import { PositiveUint32InputSchema } from "../shared.js";
@@ -46,7 +49,7 @@ function e18ToDecimal(value: v.InferOutput<typeof U128Schema> | undefined): stri
     return scaledToDecimalOutput(fromU128(value), E18_SCALE);
 }
 
-/** Unset means unknown, never zero. */
+/** Unset means unknown or omitted, never zero. */
 function optionalE18ToDecimal(value: v.InferOutput<typeof U128Schema> | undefined): string | null {
     return value ? e18ToDecimal(value) : null;
 }
@@ -59,6 +62,8 @@ export const AutoWithdrawScopedInputSchema = v.pipe(
     AccountScopedInputSchema,
     v.transform(({ account }) => ({ subaccountId: accountScopeToSubaccountId(account) })),
 );
+
+const RuleIdInputSchema = publicIdInputSchema("autoWithdrawRule", "ruleId");
 
 const Uint32InputSchema = v.pipe(
     v.number(),
@@ -78,6 +83,12 @@ const AnchorDateSchema = v.pipe(
         const parsed = new Date(`${date}T00:00:00Z`);
         return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(date);
     }, "anchorDate must be a real calendar date"),
+);
+
+const RuleNameInputSchema = v.pipe(
+    v.string(),
+    v.check((value) => [...value].length <= 64, "name must be at most 64 characters"),
+    v.check((value) => !/\p{Cc}/u.test(value), "name must contain only printable characters"),
 );
 
 /**
@@ -122,12 +133,8 @@ export const AutoWithdrawScheduleInputSchema = v.pipe(
 
 export type AutoWithdrawScheduleInput = v.InferInput<typeof AutoWithdrawScheduleInputSchema>;
 
-/**
- * One asset paid in kind to one whitelisted external-chain address. `minAmount` and
- * `maxAmount` are decimal asset amounts (up to 18 decimals); a run pays the balance up to
- * `maxAmount` once it reaches `minAmount`.
- */
-const AutoWithdrawDestinationInputSchema = v.pipe(
+/** Where one destination of a rule pays: one asset, in kind, to one whitelisted external-chain address. */
+const AutoWithdrawTargetInputSchema = v.pipe(
     v.strictObject({
         assetId: PositiveUint32InputSchema,
         /** Polyester chain ID of the network: a Zipper chain's `chainId`, not its `nativeChainId`. */
@@ -138,10 +145,32 @@ const AutoWithdrawDestinationInputSchema = v.pipe(
             v.maxValue(Number.MAX_SAFE_INTEGER),
         ),
         destinationAddress: v.pipe(v.string(), v.trim(), v.minLength(1)),
+    }),
+    v.transform(({ destinationChainId, ...target }) => ({
+        ...target,
+        destinationChainId: BigInt(destinationChainId),
+    })),
+);
+
+export type AutoWithdrawTargetInput = v.InferInput<typeof AutoWithdrawTargetInputSchema>;
+
+/**
+ * Pays the balance of one asset above what is kept when the payout is calculated, between
+ * `minAmount` and `maxAmount` per run. Amounts are decimal asset strings (up to 18 decimals).
+ */
+const AutoWithdrawSweepDestinationInputSchema = v.pipe(
+    v.strictObject({
+        target: AutoWithdrawTargetInputSchema,
         minAmount: v.string(),
         maxAmount: v.string(),
+        /**
+         * Amount kept when the payout is calculated: auto-withdraw sends only what is above this
+         * amount; omit or null to keep nothing. Other activity on the account between calculation
+         * and payout can leave less on the account.
+         */
+        keepAtLeast: v.optional(v.nullable(v.string())),
     }),
-    v.transform(({ minAmount, maxAmount, destinationChainId, ...destination }) => {
+    v.transform(({ target, minAmount, maxAmount, keepAtLeast }) => {
         const min = decimalInputToE18("minAmount", minAmount);
         const max = decimalInputToE18("maxAmount", maxAmount);
         if (max === 0n || max < min) {
@@ -149,87 +178,194 @@ const AutoWithdrawDestinationInputSchema = v.pipe(
                 `maxAmount must be greater than 0 and at least minAmount: ${maxAmount}`,
             );
         }
-        return {
-            ...destination,
-            destinationChainId: BigInt(destinationChainId),
+        return removeUndefined({
+            target,
             minAmountE18: toU128(min),
             maxAmountE18: toU128(max),
-        };
+            keepAtLeastE18:
+                keepAtLeast == null
+                    ? undefined
+                    : toU128(decimalInputToE18("keepAtLeast", keepAtLeast)),
+        });
     }),
 );
 
-export type AutoWithdrawDestinationInput = v.InferInput<typeof AutoWithdrawDestinationInputSchema>;
+export type AutoWithdrawSweepDestinationInput = v.InferInput<
+    typeof AutoWithdrawSweepDestinationInputSchema
+>;
 
-export const SetAutoWithdrawRuleInputSchema = v.pipe(
+const AutoWithdrawSweepPayoutInputSchema = v.pipe(
     v.strictObject({
-        ...AccountScopeInputEntries,
-        /** The version this change replaces: 0 when the account has no rule yet. */
-        expectedVersion: Uint32InputSchema,
-        schedule: AutoWithdrawScheduleInputSchema,
+        type: v.literal("sweep"),
         destinations: v.pipe(
-            v.array(AutoWithdrawDestinationInputSchema),
+            v.array(AutoWithdrawSweepDestinationInputSchema),
             v.minLength(1, "At least one destination is required."),
             v.maxLength(32, "At most 32 destinations are allowed."),
             v.check(
                 (destinations) =>
-                    new Set(destinations.map((d) => d.assetId)).size === destinations.length,
+                    new Set(destinations.map((d) => d.target.assetId)).size === destinations.length,
                 "At most one destination per asset is allowed.",
             ),
         ),
         /** Least USD value one payout pays, as a decimal; omit or null for no USD minimum. */
         minUsdValue: v.optional(v.nullable(v.string())),
+    }),
+    v.transform(({ destinations, minUsdValue }) => ({
+        case: "sweep" as const,
+        value: removeUndefined({
+            destinations,
+            minUsdValueE18:
+                minUsdValue == null
+                    ? undefined
+                    : toU128(decimalInputToE18("minUsdValue", minUsdValue)),
+        }),
+    })),
+);
+
+/** How the rule's payouts are sized. Currently supports `"sweep"`; future releases may add modes. */
+export const AutoWithdrawPayoutInputSchema = v.variant("type", [
+    AutoWithdrawSweepPayoutInputSchema,
+]);
+
+export type AutoWithdrawPayoutInput = v.InferInput<typeof AutoWithdrawPayoutInputSchema>;
+
+/**
+ * Sets how much of one source asset a run may sell into the conversion's payout asset.
+ * Both `keepAtLeast` and `maxPerRun` preserve presence on the wire: omitting `maxPerRun` (or
+ * passing `null`) means no cap, whereas `"0"` explicitly caps the sale at zero (sells nothing).
+ */
+const AutoWithdrawConversionSourceInputSchema = v.pipe(
+    v.strictObject({
+        assetId: PositiveUint32InputSchema,
         /**
-         * Asset every other asset is converted into, through a swap from the account, before the
-         * run pays it; omit or null to pay every asset in kind. With a payout asset,
-         * `destinations` has exactly one entry, for that asset, and creating the rule also needs
-         * the swap permission on the account.
+         * Amount kept when the run is sized: only the balance above this amount can be sold.
+         * Omit or null to keep nothing.
          */
-        payoutAssetId: v.optional(v.nullable(PositiveUint32InputSchema)),
+        keepAtLeast: v.optional(v.nullable(v.string())),
+        /**
+         * Maximum sold when the run is sized. Omit or null for no cap; `"0"` sells nothing.
+         */
+        maxPerRun: v.optional(v.nullable(v.string())),
+    }),
+    v.transform(({ assetId, keepAtLeast, maxPerRun }) =>
+        removeUndefined({
+            assetId,
+            keepAtLeastE18:
+                keepAtLeast == null
+                    ? undefined
+                    : toU128(decimalInputToE18("keepAtLeast", keepAtLeast)),
+            maxPerRunE18:
+                maxPerRun == null ? undefined : toU128(decimalInputToE18("maxPerRun", maxPerRun)),
+        }),
+    ),
+);
+
+export type AutoWithdrawConversionSourceInput = v.InferInput<
+    typeof AutoWithdrawConversionSourceInputSchema
+>;
+
+/**
+ * Converts the listed source assets into `payoutAssetId` through swaps from the account before
+ * each run pays. Only a sweep rule converts, and its single destination must pay `payoutAssetId`.
+ * Creating or resuming a rule with a conversion also needs the swap permission on the account.
+ */
+const AutoWithdrawRuleConversionInputSchema = v.pipe(
+    v.strictObject({
+        payoutAssetId: PositiveUint32InputSchema,
+        sources: v.pipe(
+            v.array(AutoWithdrawConversionSourceInputSchema),
+            v.minLength(1, "At least one conversion source is required."),
+            v.maxLength(32, "At most 32 conversion sources are allowed."),
+            v.check(
+                (sources) => new Set(sources.map((s) => s.assetId)).size === sources.length,
+                "At most one conversion source per asset is allowed.",
+            ),
+        ),
         /**
          * Duration of a conversion that runs as TWAP, in milliseconds (60000 to 3600000); omit or
          * null for 300000. A conversion runs as TWAP when worth over 10,000 USD or its quoted
          * price impact exceeds 0.5%, otherwise at market.
          */
-        conversionTwapDurationMs: v.optional(
-            v.nullable(v.pipe(v.number(), v.safeInteger(), v.gtValue(0))),
-        ),
+        twapDurationMs: v.optional(v.nullable(v.pipe(v.number(), v.safeInteger(), v.gtValue(0)))),
     }),
-    v.transform(({ account, minUsdValue, payoutAssetId, conversionTwapDurationMs, ...input }) => ({
+    v.check(
+        ({ payoutAssetId, sources }) => sources.every((s) => s.assetId !== payoutAssetId),
+        "Conversion sources cannot include payoutAssetId.",
+    ),
+    v.transform(({ payoutAssetId, sources, twapDurationMs }) =>
+        removeUndefined({
+            payoutAssetId,
+            sources,
+            twapDurationMs: twapDurationMs == null ? undefined : BigInt(twapDurationMs),
+        }),
+    ),
+);
+
+export type AutoWithdrawRuleConversionInput = v.InferInput<
+    typeof AutoWithdrawRuleConversionInputSchema
+>;
+
+export const SetAutoWithdrawRuleInputSchema = v.pipe(
+    v.strictObject({
+        ...AccountScopeInputEntries,
+        /** Public rule ID (`awrl_…`) of the rule replaced; omit to create a rule. */
+        ruleId: optionalPublicIdInputSchema("autoWithdrawRule", "ruleId"),
+        /** The version this change replaces: 0 to create a rule, or the rule's latest version when `ruleId` is set. */
+        expectedVersion: Uint32InputSchema,
+        /** The rule's label, at most 64 printable characters; omit or empty for none. */
+        name: v.optional(RuleNameInputSchema),
+        schedule: AutoWithdrawScheduleInputSchema,
+        payout: AutoWithdrawPayoutInputSchema,
+        /**
+         * Converts the listed source assets into one payout asset through swaps from the account
+         * before each run pays; omit or null to pay every asset in kind.
+         */
+        conversion: v.optional(v.nullable(AutoWithdrawRuleConversionInputSchema)),
+    }),
+    v.transform(({ account, conversion, ...input }) => ({
         ...input,
         subaccountId: accountScopeToSubaccountId(account),
-        minUsdValueE18:
-            minUsdValue == null ? undefined : toU128(decimalInputToE18("minUsdValue", minUsdValue)),
-        payoutAssetId: payoutAssetId ?? undefined,
-        conversionTwapDurationMs:
-            conversionTwapDurationMs == null ? undefined : BigInt(conversionTwapDurationMs),
+        conversion: conversion ?? undefined,
     })),
 );
 
 export type SetAutoWithdrawRuleInput = v.InferInput<typeof SetAutoWithdrawRuleInputSchema>;
 
-export const SetAutoWithdrawRuleEnabledInputSchema = v.pipe(
-    v.strictObject({
-        ...AccountScopeInputEntries,
-        /** The account's latest rule version. */
-        expectedVersion: Uint32InputSchema,
-        /** `false` pauses the rule; `true` resumes it. */
-        enabled: v.boolean(),
-    }),
-    v.transform(({ account, expectedVersion, enabled }) => ({
-        subaccountId: accountScopeToSubaccountId(account),
-        expectedVersion,
-        enabled,
-    })),
-);
+export const GetAutoWithdrawRuleInputSchema = v.strictObject({
+    /** Public rule ID (`awrl_…`). */
+    ruleId: RuleIdInputSchema,
+});
+
+export type GetAutoWithdrawRuleInput = v.InferInput<typeof GetAutoWithdrawRuleInputSchema>;
+
+export const SetAutoWithdrawRuleEnabledInputSchema = v.strictObject({
+    /** Public rule ID (`awrl_…`). */
+    ruleId: RuleIdInputSchema,
+    /** The rule's latest version. */
+    expectedVersion: Uint32InputSchema,
+    /** `false` pauses the rule; `true` resumes it. */
+    enabled: v.boolean(),
+});
 
 export type SetAutoWithdrawRuleEnabledInput = v.InferInput<
     typeof SetAutoWithdrawRuleEnabledInputSchema
 >;
 
+export const DeleteAutoWithdrawRuleInputSchema = v.strictObject({
+    /** Public rule ID (`awrl_…`). */
+    ruleId: RuleIdInputSchema,
+    /** The rule's latest version. */
+    expectedVersion: Uint32InputSchema,
+});
+
+export type DeleteAutoWithdrawRuleInput = v.InferInput<typeof DeleteAutoWithdrawRuleInputSchema>;
+
 /** `limit` is 0 through 100; 0 or omitted uses the server default of 20. */
 export const ListAutoWithdrawRunsInputSchema = v.pipe(
     v.strictObject({
         ...AccountScopeInputEntries,
+        /** Public rule ID (`awrl_…`): only that rule's runs (including deleted rules); omit for every rule's runs. */
+        ruleId: optionalPublicIdInputSchema("autoWithdrawRule", "ruleId"),
         limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(100)), 0),
         pageToken: v.optional(v.pipe(v.string(), v.trim()), ""),
     }),
@@ -289,33 +425,119 @@ function reasonSchema<TReason extends string>() {
     );
 }
 
-const AutoWithdrawDestinationSchema = v.pipe(
+const AutoWithdrawTargetSchema = v.pipe(
     v.object({
         assetId: v.number(),
         destinationChainId: v.bigint(),
         destinationAddress: v.string(),
+    }),
+    v.transform(({ destinationChainId, ...target }) => ({
+        ...target,
+        destinationChainId: Number(destinationChainId),
+    })),
+);
+
+/** Where one destination of a rule pays. */
+export type AutoWithdrawTarget = v.InferOutput<typeof AutoWithdrawTargetSchema>;
+
+const AutoWithdrawSweepDestinationSchema = v.pipe(
+    v.object({
+        target: AutoWithdrawTargetSchema,
         minAmountE18: v.optional(U128Schema),
         maxAmountE18: v.optional(U128Schema),
+        keepAtLeastE18: v.optional(U128Schema),
         minFloorE18: v.optional(U128Schema),
     }),
-    v.transform(
-        ({ minAmountE18, maxAmountE18, minFloorE18, destinationChainId, ...destination }) => ({
-            ...destination,
-            destinationChainId: Number(destinationChainId),
-            minAmount: e18ToDecimal(minAmountE18),
-            maxAmount: e18ToDecimal(maxAmountE18),
-            minFloor: optionalE18ToDecimal(minFloorE18),
-        }),
-    ),
+    v.transform(({ target, minAmountE18, maxAmountE18, keepAtLeastE18, minFloorE18 }) => ({
+        target,
+        minAmount: e18ToDecimal(minAmountE18),
+        maxAmount: e18ToDecimal(maxAmountE18),
+        /**
+         * Amount kept when the payout is calculated; null when unset (keeps nothing). Other
+         * account activity between calculation and payout can leave less on the account.
+         */
+        keepAtLeast: optionalE18ToDecimal(keepAtLeastE18),
+        minFloor: optionalE18ToDecimal(minFloorE18),
+    })),
 );
 
 /**
- * `minFloor` is the least one payout to the destination can pay now (the route's withdrawal
- * minimum, above its current network fee); a new rule's `minAmount` must be at least this
- * floor. It follows the network fee, and is null when the route or fee is unknown: show no
- * floor then, not zero.
+ * One sweep destination of a rule. `minFloor` is the least one payout to the destination can pay
+ * now (the route's withdrawal minimum, above its current network fee); a new rule's `minAmount`
+ * must be at least this floor. It follows the network fee, and is null when the route or fee is
+ * unknown: show no floor then, not zero.
  */
-export type AutoWithdrawDestination = v.InferOutput<typeof AutoWithdrawDestinationSchema>;
+export type AutoWithdrawSweepDestination = v.InferOutput<typeof AutoWithdrawSweepDestinationSchema>;
+
+const AutoWithdrawSweepPayoutSchema = v.pipe(
+    v.object({
+        destinations: v.optional(v.array(AutoWithdrawSweepDestinationSchema), []),
+        minUsdValueE18: v.optional(U128Schema),
+    }),
+    v.transform(({ destinations, minUsdValueE18 }) => ({
+        type: "sweep" as const,
+        destinations,
+        /** Least USD value one payout pays, as a decimal; null when there is no USD minimum. */
+        minUsdValue: fromU128(minUsdValueE18) === 0n ? null : e18ToDecimal(minUsdValueE18),
+    })),
+);
+
+export type AutoWithdrawSweepPayout = v.InferOutput<typeof AutoWithdrawSweepPayoutSchema>;
+
+/**
+ * How a rule's payouts are sized. Treat this union as open: a payout mode added in a future
+ * release decodes as `{ type: "unspecified" }`.
+ */
+export type AutoWithdrawPayout = AutoWithdrawSweepPayout | { type: "unspecified" };
+
+const AutoWithdrawPayoutSchema = v.pipe(
+    v.object({
+        case: v.optional(v.string()),
+        value: v.optional(v.unknown()),
+    }),
+    v.transform((payout): AutoWithdrawPayout => {
+        if (payout.case === "sweep" && payout.value !== undefined) {
+            return v.parse(AutoWithdrawSweepPayoutSchema, payout.value);
+        }
+        return { type: "unspecified" };
+    }),
+);
+
+const AutoWithdrawConversionSourceSchema = v.pipe(
+    v.object({
+        assetId: v.number(),
+        keepAtLeastE18: v.optional(U128Schema),
+        maxPerRunE18: v.optional(U128Schema),
+    }),
+    v.transform(({ assetId, keepAtLeastE18, maxPerRunE18 }) => ({
+        assetId,
+        /** Amount kept when the run is sized; null when unset (keeps nothing). */
+        keepAtLeast: optionalE18ToDecimal(keepAtLeastE18),
+        /** Maximum sold when the run is sized; null when unset (no cap), `"0"` sells nothing. */
+        maxPerRun: optionalE18ToDecimal(maxPerRunE18),
+    })),
+);
+
+export type AutoWithdrawConversionSource = v.InferOutput<typeof AutoWithdrawConversionSourceSchema>;
+
+const AutoWithdrawRuleConversionSchema = v.pipe(
+    v.object({
+        payoutAssetId: v.number(),
+        sources: v.optional(v.array(AutoWithdrawConversionSourceSchema), []),
+        twapDurationMs: v.optional(v.bigint(), 0n),
+    }),
+    v.transform(({ payoutAssetId, sources, twapDurationMs }) => ({
+        payoutAssetId,
+        sources,
+        /** TWAP duration in milliseconds (300000 when the rule left it at the default). */
+        twapDurationMs:
+            twapDurationMs === 0n
+                ? AUTO_WITHDRAW_CONVERSION_TWAP_DEFAULT_DURATION_MS
+                : Number(twapDurationMs),
+    })),
+);
+
+export type AutoWithdrawRuleConversion = v.InferOutput<typeof AutoWithdrawRuleConversionSchema>;
 
 const AutoWithdrawPauseSchema = v.object({
     assetId: v.number(),
@@ -330,55 +552,40 @@ export type AutoWithdrawPause = v.InferOutput<typeof AutoWithdrawPauseSchema>;
 
 export const AutoWithdrawRuleSchema = v.pipe(
     v.object({
+        ruleId: v.optional(publicIdOrEmptySchema("autoWithdrawRule"), 0n),
         subaccountId: v.optional(publicIdOrEmptySchema("account"), 0n),
         version: v.number(),
+        name: v.optional(v.string(), ""),
         enabled: v.boolean(),
         schedule: v.optional(AutoWithdrawScheduleSchema),
-        destinations: v.array(AutoWithdrawDestinationSchema),
-        createdAt: TimestampMsSchema,
+        payout: v.optional(AutoWithdrawPayoutSchema),
+        conversion: v.optional(AutoWithdrawRuleConversionSchema),
         pause: v.optional(AutoWithdrawPauseSchema),
-        minUsdValueE18: v.optional(U128Schema),
+        createdAt: TimestampMsSchema,
         createdByAccountId: v.optional(publicIdOrEmptySchema("account"), 0n),
-        payoutAssetId: v.optional(v.number(), 0),
-        conversionTwapDurationMs: v.optional(v.bigint(), 0n),
     }),
-    v.transform(
-        ({
-            schedule,
-            pause,
-            minUsdValueE18,
-            payoutAssetId,
-            conversionTwapDurationMs,
-            ...rule
-        }) => ({
-            ...rule,
-            schedule: schedule ?? ({ cadence: "unspecified" } as AutoWithdrawSchedule),
-            pause: pause ?? null,
-            minUsdValue: fromU128(minUsdValueE18) === 0n ? null : e18ToDecimal(minUsdValueE18),
-            payoutAssetId: payoutAssetId === 0 ? null : payoutAssetId,
-            // Zero means the default, 300000, on a rule that converts.
-            conversionTwapDurationMs:
-                payoutAssetId === 0
-                    ? null
-                    : conversionTwapDurationMs === 0n
-                      ? AUTO_WITHDRAW_CONVERSION_TWAP_DEFAULT_DURATION_MS
-                      : Number(conversionTwapDurationMs),
-        }),
-    ),
+    v.transform(({ schedule, payout, conversion, pause, ...rule }) => ({
+        ...rule,
+        schedule: schedule ?? ({ cadence: "unspecified" } as AutoWithdrawSchedule),
+        payout: payout ?? ({ type: "unspecified" } as AutoWithdrawPayout),
+        conversion: conversion ?? null,
+        pause: pause ?? null,
+    })),
 );
 
 /**
- * One version of an account's rule. `subaccountId` is the public subaccount ID, `""` for the
- * root account; `createdByAccountId` is the public account ID of whoever created the version.
- * Times are epoch milliseconds. `minUsdValue` is null when the rule has no USD minimum. A paused
+ * One version of an account's auto-withdraw rule. `ruleId` is the public rule ID (`awrl_…`);
+ * `subaccountId` is the public subaccount ID, `""` for the root account; `createdByAccountId` is
+ * the public account ID of whoever created the version. Times are epoch milliseconds. A paused
  * version (`enabled: false`) keeps its schedule and destinations. `pause` is set when the rule
- * paused itself; resuming it or setting a new rule clears it. The rule runs only while
- * `enabled` is true and `pause` is null. `payoutAssetId` is the asset every other asset is
- * converted into before paying, null for a rule that pays in kind; `conversionTwapDurationMs`
- * is its conversions' TWAP duration (300000 when the rule left it at the default), null on an
- * in-kind rule.
+ * paused itself; resuming it or setting a new version clears it. The rule runs only while
+ * `enabled` is true and `pause` is null. `conversion` is null on a rule that pays in kind.
  */
 export type AutoWithdrawRule = v.InferOutput<typeof AutoWithdrawRuleSchema>;
+
+export const ListAutoWithdrawRulesResultSchema = v.object({
+    rules: v.optional(v.array(AutoWithdrawRuleSchema), []),
+});
 
 const AutoWithdrawStepSchema = v.pipe(
     v.object({
@@ -474,6 +681,8 @@ export type AutoWithdrawConversion = v.InferOutput<typeof AutoWithdrawConversion
 
 const AutoWithdrawRunSchema = v.pipe(
     v.object({
+        runId: v.optional(publicIdOrEmptySchema("autoWithdrawRun"), 0n),
+        ruleId: v.optional(publicIdOrEmptySchema("autoWithdrawRule"), 0n),
         runSeq: BigIntStringSchema,
         ruleVersion: v.number(),
         scheduledFor: TimestampMsSchema,
@@ -488,8 +697,9 @@ const AutoWithdrawRunSchema = v.pipe(
 );
 
 /**
- * One scheduled run. Times are epoch milliseconds; `finishedAt` is null while in progress.
- * `conversions` lists a payout-asset rule's conversions by `sourceAssetId`; empty in kind.
+ * One scheduled run. `runId` (`awr_…`) identifies the run and `ruleId` (`awrl_…`) identifies its
+ * rule (even after deletion). Times are epoch milliseconds; `finishedAt` is null while in
+ * progress. `conversions` lists a conversion rule's conversions by `sourceAssetId`; empty in kind.
  */
 export type AutoWithdrawRun = v.InferOutput<typeof AutoWithdrawRunSchema>;
 
@@ -504,24 +714,29 @@ export type ListAutoWithdrawRunsResult = v.InferOutput<typeof ListAutoWithdrawRu
 const AutoWithdrawPreviewConversionSchema = v.pipe(
     v.object({
         payoutAssetId: v.number(),
+        sellAmountE18: v.optional(U128Schema),
         expectedAmountOutE18: v.optional(U128Schema),
         minAmountOutE18: v.optional(U128Schema),
         priceImpactBps: v.number(),
         execution: SwapExecutionSchema,
         skipReason: reasonSchema<AutoWithdrawConversionSkipReason>(),
     }),
-    v.transform(({ expectedAmountOutE18, minAmountOutE18, execution, ...conversion }) => ({
-        payoutAssetId: conversion.payoutAssetId,
-        expectedAmountOut: e18ToDecimal(expectedAmountOutE18),
-        minAmountOut: e18ToDecimal(minAmountOutE18),
-        priceImpactBps: conversion.priceImpactBps,
-        execution: execution ?? null,
-        skipReason: conversion.skipReason,
-    })),
+    v.transform(
+        ({ sellAmountE18, expectedAmountOutE18, minAmountOutE18, execution, ...conversion }) => ({
+            payoutAssetId: conversion.payoutAssetId,
+            /** Source amount the run would sell, as a decimal string (`"0"` when skipped). */
+            sellAmount: e18ToDecimal(sellAmountE18),
+            expectedAmountOut: e18ToDecimal(expectedAmountOutE18),
+            minAmountOut: e18ToDecimal(minAmountOutE18),
+            priceImpactBps: conversion.priceImpactBps,
+            execution: execution ?? null,
+            skipReason: conversion.skipReason,
+        }),
+    ),
 );
 
 /**
- * The current quote for converting an asset's whole available balance into the payout asset.
+ * The current quote for converting an asset's sized sell amount into the payout asset.
  * `expectedAmountOut` is after every leg's fee at current depth, `minAmountOut` that less the 1%
  * slippage protection; a TWAP's slices execute at their own time's prices. `execution` is how the
  * run would trade it; `skipReason` says why it would not convert now (null when it would).
@@ -568,24 +783,25 @@ const AutoWithdrawPreviewAssetSchema = v.pipe(
 
 /**
  * What the next run would do with one asset, sized from the balance now. Amounts are decimal
- * strings; `heldBack` is `available` minus `payable`, and `holdReason` says why it stays (null
- * when the whole balance pays). `destinationChainId` and `destinationAddress` are null for an
- * asset the rule pays nowhere. `minimum`, `valueUsd`, `networkFee` and their times are null
- * when unknown, never zero. `payableFrom` is set only while a broker vault's destination cools
- * down. Times are epoch milliseconds. `conversion` is set on an asset a payout-asset rule
- * converts: it pays nothing in kind, and the payout asset's entry includes the expected outputs.
+ * strings; `heldBack` is `available` minus the sale for a conversion source or minus `payable`
+ * for a payout, and `holdReason` says why it stays (null when the whole balance pays).
+ * `destinationChainId` and `destinationAddress` are null for an asset the rule pays nowhere.
+ * `minimum`, `valueUsd`, `networkFee` and their times are null when unknown, never zero.
+ * `payableFrom` is set only while a broker vault's destination cools down. Times are epoch
+ * milliseconds. `conversion` is set on a conversion source asset: it pays nothing in kind, and
+ * the payout asset's entry includes the expected outputs.
  */
 export type AutoWithdrawPreviewAsset = v.InferOutput<typeof AutoWithdrawPreviewAssetSchema>;
 
-export const AutoWithdrawPreviewSchema = v.pipe(
+export const AutoWithdrawRulePreviewSchema = v.pipe(
     v.object({
+        ruleId: v.optional(publicIdOrEmptySchema("autoWithdrawRule"), 0n),
+        ruleVersion: v.optional(v.number(), 0),
         status: enumLabelSchema(AutoWithdrawPreviewStatusCodec.protoToOutput),
         nextRunAt: OptionalTimestampMsSchema,
-        ruleVersion: v.optional(v.number(), 0),
         pause: v.optional(AutoWithdrawPauseSchema),
         minUsdValueE18: v.optional(U128Schema),
         assets: v.array(AutoWithdrawPreviewAssetSchema),
-        computedAt: TimestampMsSchema,
     }),
     v.transform(({ nextRunAt, pause, minUsdValueE18, ...preview }) => ({
         ...preview,
@@ -596,9 +812,18 @@ export const AutoWithdrawPreviewSchema = v.pipe(
 );
 
 /**
- * The account's next run as it would go now; balances, prices and fees can change before
- * `nextRunAt`. `nextRunAt` is null without a rule or while it is paused; `ruleVersion` is 0
- * without a rule. `pause` is set only when the rule paused itself. `minUsdValue` is null when
- * there is no USD minimum. Times are epoch milliseconds.
+ * One rule's next run as it would go now; balances, prices and fees can change before
+ * `nextRunAt`. `nextRunAt` is null while the rule is paused. `pause` is set only when the rule
+ * paused itself. `minUsdValue` is null when there is no USD minimum. Times are epoch milliseconds.
  */
-export type AutoWithdrawPreview = v.InferOutput<typeof AutoWithdrawPreviewSchema>;
+export type AutoWithdrawRulePreview = v.InferOutput<typeof AutoWithdrawRulePreviewSchema>;
+
+export const PreviewAutoWithdrawRunsResultSchema = v.object({
+    previews: v.optional(v.array(AutoWithdrawRulePreviewSchema), []),
+    computedAt: TimestampMsSchema,
+});
+
+/** Previews of each non-deleted rule of the account, oldest first, read at `computedAt`. */
+export type PreviewAutoWithdrawRunsResult = v.InferOutput<
+    typeof PreviewAutoWithdrawRunsResultSchema
+>;

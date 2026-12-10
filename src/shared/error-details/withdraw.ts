@@ -20,5 +20,6 @@ export function decode(raw: ConnectErrorDetail): PolyesterErrorDetail | undefine
     }
     const payableFrom = tsObjToMs(withdraw.payableFrom);
     if (payableFrom !== undefined) detail.payableFrom = payableFrom;
+    if (withdraw.maxRules) detail.maxRules = withdraw.maxRules;
     return detail;
 }

@@ -56,7 +56,6 @@ export const AUTO_WITHDRAW_PREVIEW_STATUS_VALUES = [
     "rolls_over",
     "no_destination",
     "paused",
-    "no_rule",
 ] as const;
 export type AutoWithdrawPreviewStatus = (typeof AUTO_WITHDRAW_PREVIEW_STATUS_VALUES)[number];
 
@@ -134,7 +133,6 @@ export const AutoWithdrawPreviewStatusCodec = {
         [Proto.AutoWithdrawPreviewStatus.ROLLS_OVER]: "rolls_over",
         [Proto.AutoWithdrawPreviewStatus.NO_DESTINATION]: "no_destination",
         [Proto.AutoWithdrawPreviewStatus.PAUSED]: "paused",
-        [Proto.AutoWithdrawPreviewStatus.NO_RULE]: "no_rule",
     } satisfies ProtoToOutput<Proto.AutoWithdrawPreviewStatus, AutoWithdrawPreviewStatus>,
 } as const;
 
@@ -153,9 +151,13 @@ export type AutoWithdrawRunReason =
     | "conversion_failed"
     | (string & {});
 
-/** Why a step was skipped or failed. Unknown future reasons pass through as strings. */
+/** Why a step was skipped or failed. Open string vocabulary; unknown future reasons pass through as strings. */
 export type AutoWithdrawStepReason =
     | "below_minimum"
+    /** Available balance was not above the destination's `keepAtLeast` when the payout was calculated. */
+    | "below_reserve"
+    /** Less was available when the payout was made than when it was calculated, so nothing was paid. */
+    | "insufficient_balance"
     | "price_unavailable"
     | "rule_superseded"
     | "destination_not_whitelisted"
@@ -170,22 +172,30 @@ export type AutoWithdrawStepReason =
     | "gateway_capacity_insufficient"
     /** The environment does not allow withdrawals; the funds stay on the account. */
     | "withdrawals_disabled"
+    /** The rule was authorized in an earlier rule format; nothing was paid. */
+    | "mandate_format_outdated"
     | "withdrawal_released"
     | "withdrawal_failed"
     | (string & {});
 
 /**
- * Why an asset a payout-asset rule converts was not, or would not be, converted; its balance stays
+ * Why an asset a conversion rule lists was not, or would not be, converted; its balance stays
  * on the account. A run can also report `conversion_refused`, `rule_superseded` or
- * `policy_denied` (the rule's author lost the swap permission). Unknown future reasons pass
- * through as strings.
+ * `policy_denied` (the rule's author lost the swap permission). Open string vocabulary; unknown
+ * future reasons pass through as strings.
  */
 export type AutoWithdrawConversionSkipReason =
     | "route_unsupported"
     | "below_minimum"
     | "above_maximum"
+    | "source_below_reserve"
+    | "source_cap_zero"
+    | "dust"
     | "conversion_unavailable"
     | "price_unavailable"
+    | "conversion_not_planned"
+    | "source_cap_exceeded"
+    | "reserve_input_mismatch"
     | "conversion_refused"
     | "rule_superseded"
     | "policy_denied"
@@ -193,16 +203,18 @@ export type AutoWithdrawConversionSkipReason =
 
 /**
  * Why part or all of an asset's balance would stay on the account in a previewed run. On a
- * payout-asset rule, `converts` means the asset is converted instead (see `conversion`), and a
- * conversion skip reason means it would stay unconverted. Unknown future reasons pass through as
- * strings.
+ * rule with a conversion, `converts` means the asset is converted instead (see `conversion`), and a
+ * conversion skip reason means it would stay unconverted. Open string vocabulary; unknown future
+ * reasons pass through as strings.
  */
 export type AutoWithdrawHoldReason =
+    | "below_reserve"
     | "below_minimum"
     | "price_unavailable"
     | "no_destination"
     | "destination_cooling_down"
     | "above_max"
+    | "keep_at_least"
     | "dust"
     | "converts"
     | "supply_missing"

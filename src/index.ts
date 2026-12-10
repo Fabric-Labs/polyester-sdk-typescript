@@ -44,6 +44,7 @@ export {
     parseChangelogArtworkDocument,
     parseChangelogArtworkSeed,
 } from "./services/changelog/artwork.js";
+export { OCO_LEG_MAX_CHILD_ORDERS } from "./services/triggers/oco.js";
 export {
     POV_MAX_DURATION_MS,
     POV_MAX_PARTICIPATION_RATE_BPS,

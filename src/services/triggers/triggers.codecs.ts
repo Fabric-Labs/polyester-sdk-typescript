@@ -183,6 +183,7 @@ export const TRIGGER_FAILURE_REASON_LABEL_VALUES = [
     "trigger_stopping",
     "pov_rate_invalid",
     "pov_duration_invalid",
+    "leg_child_limit",
     "missing_reason_code",
     "internal_error",
 ] as const;
@@ -401,6 +402,7 @@ export const TriggerFailureReasonCodec = {
         [Proto.TriggerFailureReason.TRIGGER_STOPPING]: "trigger_stopping",
         [Proto.TriggerFailureReason.POV_RATE_INVALID]: "pov_rate_invalid",
         [Proto.TriggerFailureReason.POV_DURATION_INVALID]: "pov_duration_invalid",
+        [Proto.TriggerFailureReason.LEG_CHILD_LIMIT]: "leg_child_limit",
         [Proto.TriggerFailureReason.MISSING_REASON_CODE]: "missing_reason_code",
         [Proto.TriggerFailureReason.INTERNAL_ERROR]: "internal_error",
     } satisfies ProtoToOutput<Proto.TriggerFailureReason, TriggerFailureReasonLabelValue>,

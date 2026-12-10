@@ -13,18 +13,23 @@ import { parse } from "../../shared/validation.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import { type SubaccountResolver, resolveAccountScopedInput } from "../subaccount-resolver.js";
 import {
-    AutoWithdrawPreviewSchema,
     AutoWithdrawRuleSchema,
     AutoWithdrawScopedInputSchema,
+    DeleteAutoWithdrawRuleInputSchema,
+    GetAutoWithdrawRuleInputSchema,
+    ListAutoWithdrawRulesResultSchema,
     ListAutoWithdrawRunsInputSchema,
     ListAutoWithdrawRunsResultSchema,
+    PreviewAutoWithdrawRunsResultSchema,
     SetAutoWithdrawRuleEnabledInputSchema,
     SetAutoWithdrawRuleInputSchema,
-    type AutoWithdrawPreview,
     type AutoWithdrawRule,
     type AutoWithdrawScopedInput,
+    type DeleteAutoWithdrawRuleInput,
+    type GetAutoWithdrawRuleInput,
     type ListAutoWithdrawRunsInput,
     type ListAutoWithdrawRunsResult,
+    type PreviewAutoWithdrawRunsResult,
     type SetAutoWithdrawRuleEnabledInput,
     type SetAutoWithdrawRuleInput,
 } from "./auto-withdraw.schemas.js";
@@ -55,12 +60,13 @@ function rethrowVersionConflict(err: unknown): never {
 }
 
 /**
- * Manages the scheduled auto-withdraw rule of the root account or a subaccount: each asset's
- * balance is paid on an hourly, daily, weekly, biweekly or monthly UTC slot to destinations on
- * the account's external withdraw whitelist, in kind or, with a `payoutAssetId`, after the run
- * converts every other asset into that one through swaps from the account. API keys can read rules and runs;
- * changing a rule needs a session login with withdraw rights and a fresh single-use step-up
- * token (`stepUpToken`). A missing step-up throws `StepUpRequiredError` or
+ * Manages scheduled auto-withdraw rules of the root account or a subaccount: each rule pays
+ * balances out on an hourly, daily, weekly, biweekly or monthly UTC slot to destinations on
+ * the account's external withdraw whitelist, in kind or, with a `conversion`, after the run
+ * converts listed source assets into one payout asset through swaps from the account. API keys can
+ * read rules, runs and previews; creating, changing or resuming a rule needs a session login with
+ * withdraw rights and a fresh single-use step-up token (`stepUpToken`), while pausing or deleting
+ * needs no step-up. A missing step-up throws `StepUpRequiredError` or
  * `SessionElevationRequiredError`; check `isFreshStepUpRequiredError` before retrying with a new
  * token.
  */
@@ -73,30 +79,57 @@ export class AutoWithdrawService {
         this.#resolver = resolver;
     }
 
-    /** Returns the account's latest rule version, or null when the account never had a rule. */
-    async getRule(
+    /**
+     * Lists the latest version of each non-deleted rule of the account, oldest first. The list is
+     * complete and needs no pagination.
+     */
+    async listRules(
         input: AutoWithdrawScopedInput = {},
         options?: PolyesterRequestOptions,
-    ): Promise<AutoWithdrawRule | null> {
+    ): Promise<AutoWithdrawRule[]> {
         const request = parse(AutoWithdrawScopedInputSchema, this.resolveInput(input));
-        const response = await this.#client.getAutoWithdrawRule(
+        const response = await this.#client.listAutoWithdrawRules(
             removeUndefined(request),
             toConnectCallOptions(options),
         );
-        return response.rule ? parse(AutoWithdrawRuleSchema, response.rule) : null;
+        return parse(ListAutoWithdrawRulesResultSchema, response).rules;
     }
 
     /**
-     * Creates the account's rule, or replaces its latest version, and returns the new version.
-     * `expectedVersion` is 0 when the account has no rule yet, otherwise its latest version; a
-     * stale version throws `RevisionConflictError`. Requires a fresh `stepUpToken`, and with a
-     * `payoutAssetId` also the swap permission on the account (else `PermissionError`).
+     * Reads the latest version of one rule by `ruleId` (`awrl_…`). Throws
+     * `PreconditionFailedError` (`AUTO_WITHDRAW_RULE_DELETED`) for a deleted rule and
+     * `ResourceNotFoundError` (`AUTO_WITHDRAW_RULE_NOT_FOUND`) when no rule of the caller's
+     * accounts has this ID.
+     */
+    async getRule(
+        input: GetAutoWithdrawRuleInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<AutoWithdrawRule> {
+        const request = parse(GetAutoWithdrawRuleInputSchema, input);
+        const response = await this.#client.getAutoWithdrawRule(
+            request,
+            toConnectCallOptions(options),
+        );
+        return parse(AutoWithdrawRuleSchema, response.rule);
+    }
+
+    /**
+     * Creates a rule (when `ruleId` is omitted and `expectedVersion` is `0`) or replaces the
+     * latest version of one (`ruleId` set with its latest `expectedVersion`), returning the new
+     * version. A stale version throws `RevisionConflictError`; exceeding the account's rule limit
+     * throws `PreconditionFailedError` (`AUTO_WITHDRAW_RULE_LIMIT_REACHED`, with `detail.maxRules`).
+     * Requires a fresh `stepUpToken`, and with a `conversion` also the swap permission on the
+     * account (else `PermissionError`).
      */
     async setRule(
         input: SetAutoWithdrawRuleInput,
         options?: PolyesterMutationOptions,
     ): Promise<AutoWithdrawRule> {
-        const request = parse(SetAutoWithdrawRuleInputSchema, this.resolveInput(input));
+        const scopedInput =
+            input && input.ruleId !== undefined && input.account === undefined
+                ? input
+                : this.resolveInput(input);
+        const request = parse(SetAutoWithdrawRuleInputSchema, scopedInput);
         const response = await this.#client
             .setAutoWithdrawRule(removeUndefined(request), toConnectCallOptions(options))
             .catch(rethrowVersionConflict);
@@ -104,45 +137,63 @@ export class AutoWithdrawService {
     }
 
     /**
-     * Pauses (`enabled: false`) or resumes (`enabled: true`) the account's rule, keeping its
-     * schedule and destinations, and returns the latest version: a new one, or the current one
-     * unchanged when the rule is already in that state. Each change creates a version, so pass
-     * the latest `version` as `expectedVersion`; a stale one throws `RevisionConflictError`.
-     * Pausing needs no step-up. Resuming needs a fresh `stepUpToken`, checks every destination
-     * again like `setRule` (including the swap permission for a payout-asset rule), and clears a
-     * pause the rule set itself; a refused destination leaves the rule paused.
+     * Pauses (`enabled: false`) or resumes (`enabled: true`) a rule by `ruleId` (`awrl_…`),
+     * keeping its schedule and destinations, and returns the latest version: a new one, or the
+     * current one unchanged when the rule is already in that state. Each change creates a version,
+     * so pass the latest `version` as `expectedVersion`; a stale one throws
+     * `RevisionConflictError`. Pausing needs no step-up. Resuming needs a fresh `stepUpToken`,
+     * checks every destination again like `setRule` (including the swap permission for a
+     * conversion rule), and clears a pause the rule set itself; a refused destination leaves the
+     * rule paused.
      */
     async setRuleEnabled(
         input: SetAutoWithdrawRuleEnabledInput,
         options?: PolyesterMutationOptions,
     ): Promise<AutoWithdrawRule> {
-        const request = parse(SetAutoWithdrawRuleEnabledInputSchema, this.resolveInput(input));
+        const request = parse(SetAutoWithdrawRuleEnabledInputSchema, input);
         const response = await this.#client
-            .setAutoWithdrawRuleEnabled(removeUndefined(request), toConnectCallOptions(options))
+            .setAutoWithdrawRuleEnabled(request, toConnectCallOptions(options))
             .catch(rethrowVersionConflict);
         return parse(AutoWithdrawRuleSchema, response.rule);
     }
 
     /**
-     * Previews what the account's next run would pay, using the same planning as the run and
-     * the balances, prices and fees now. Readable by API keys with `read-auto-withdraw`. With a
-     * USD minimum, a failed price read throws a retryable error.
+     * Deletes a rule by `ruleId` (`awrl_…`). It stops paying at once: a run in progress pays
+     * nothing further. Requires a session login with withdraw rights on the account and no
+     * step-up. A stale `expectedVersion` throws `RevisionConflictError`; a deleted rule's ID keeps
+     * naming its runs and account activity.
      */
-    async previewRun(
-        input: AutoWithdrawScopedInput = {},
-        options?: PolyesterRequestOptions,
-    ): Promise<AutoWithdrawPreview> {
-        const request = parse(AutoWithdrawScopedInputSchema, this.resolveInput(input));
-        const response = await this.#client.previewAutoWithdrawRun(
-            removeUndefined(request),
-            toConnectCallOptions(options),
-        );
-        return parse(AutoWithdrawPreviewSchema, response);
+    async deleteRule(
+        input: DeleteAutoWithdrawRuleInput,
+        options?: PolyesterMutationOptions,
+    ): Promise<void> {
+        const request = parse(DeleteAutoWithdrawRuleInputSchema, input);
+        await this.#client
+            .deleteAutoWithdrawRule(request, toConnectCallOptions(options))
+            .catch(rethrowVersionConflict);
     }
 
     /**
-     * Lists the account's runs with their payouts, newest first. Pass the previous
-     * `nextPageToken` as `pageToken` to continue; an empty `nextPageToken` means no more runs.
+     * Previews the next run of each non-deleted rule of the account from its balances now, using
+     * the same planning as the run. Readable by API keys with `read-auto-withdraw`. With a USD
+     * minimum on any rule, a failed price read throws a retryable error.
+     */
+    async previewRuns(
+        input: AutoWithdrawScopedInput = {},
+        options?: PolyesterRequestOptions,
+    ): Promise<PreviewAutoWithdrawRunsResult> {
+        const request = parse(AutoWithdrawScopedInputSchema, this.resolveInput(input));
+        const response = await this.#client.previewAutoWithdrawRuns(
+            removeUndefined(request),
+            toConnectCallOptions(options),
+        );
+        return parse(PreviewAutoWithdrawRunsResultSchema, response);
+    }
+
+    /**
+     * Lists the account's runs with their payouts, newest first, of every rule or of one
+     * (`ruleId`, including deleted rules). Pass the previous `nextPageToken` as `pageToken` to
+     * continue; an empty `nextPageToken` means no more runs.
      */
     async listRuns(
         input: ListAutoWithdrawRunsInput = {},

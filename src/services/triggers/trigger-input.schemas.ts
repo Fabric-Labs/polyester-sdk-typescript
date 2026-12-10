@@ -659,7 +659,9 @@ export function createCreateOcoInputSchema(scales: SdkScales) {
 /**
  * An OCO over a quantity the account already holds: a take-profit and a stop-loss that share one
  * reserved `qty` of `side` and cancel each other. A sell protects held base, a buy spends held
- * quote. Each leg exits at market (`market_ioc`) or with a resting `limit_gtc`. The server
+ * quote. Each leg exits at market (`market_ioc`) or with a resting `limit_gtc`, and places at most
+ * 4 child orders (`OCO_LEG_MAX_CHILD_ORDERS`; if quantity remains after the fourth ends, that leg
+ * ends failed with `leg_child_limit` while the other leg keeps protecting the rest). The server
  * refuses `decrement` self-trade prevention on an OCO.
  * `clientListId` (1 to 36 letters, digits, `.`, `_`, `:`, `/` or `-`, like `clientOrderId`) is
  * the idempotency key and is generated when omitted: pass your
