@@ -18,6 +18,7 @@ import {
     accountScopeToSubaccountId,
 } from "../../shared/account-scope.js";
 import { E18_SCALE, scaledToDecimalOutput } from "../../shared/decimal-surface.js";
+import { PROTOBUF_UINT64_MAX } from "../../shared/wire-bounds.js";
 import { TransferSideKindCodec } from "./transfers.codecs.js";
 
 const WireTimestampInputSchema = v.union([
@@ -90,14 +91,30 @@ export const LedgerTransferSchema = v.pipe(
 
 export type LedgerTransfer = v.InferOutput<typeof LedgerTransferSchema>;
 
+const OptionalMicrosInputSchema = v.optional(
+    v.pipe(v.bigint(), v.minValue(0n), v.maxValue(PROTOBUF_UINT64_MAX)),
+);
+
 export const ListTransfersInputSchema = v.pipe(
     v.strictObject({
         ...AccountScopeInputEntries,
         ledger: v.optional(v.number(), 0),
         limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(1000))),
         reversed: v.optional(v.boolean(), false),
+        /** Inclusive lower bound in milliseconds. Use `timestampMinUs` for exact microsecond edges. */
         timestampMin: OptionalTimestampMsToUsInputSchema,
+        /** Inclusive upper bound in milliseconds. Use `timestampMaxUs` for exact microsecond edges. */
         timestampMax: OptionalTimestampMsToUsInputSchema,
+        /**
+         * Inclusive lower bound in microseconds, sent unchanged. Omit or `0n` for 7 days before the
+         * upper bound. Use it instead of `timestampMin`.
+         */
+        timestampMinUs: OptionalMicrosInputSchema,
+        /**
+         * Inclusive upper bound in microseconds, sent unchanged. Omit for now; an explicit `0n`
+         * returns an empty page. Use it instead of `timestampMax`.
+         */
+        timestampMaxUs: OptionalMicrosInputSchema,
         transferCode: v.optional(
             v.pipe(
                 v.picklist(TRANSFER_CODE_VALUES),
@@ -106,12 +123,22 @@ export const ListTransfersInputSchema = v.pipe(
         ),
         pageToken: v.optional(v.pipe(v.string(), v.trim()), ""),
     }),
-    v.transform(({ account, timestampMin, timestampMax, ...input }) => ({
-        ...input,
-        tsMinUs: timestampMin,
-        tsMaxUs: timestampMax,
-        subaccountId: accountScopeToSubaccountId(account),
-    })),
+    v.check(
+        (input) => input.timestampMin === undefined || input.timestampMinUs === undefined,
+        "Provide either timestampMin or timestampMinUs, not both.",
+    ),
+    v.check(
+        (input) => input.timestampMax === undefined || input.timestampMaxUs === undefined,
+        "Provide either timestampMax or timestampMaxUs, not both.",
+    ),
+    v.transform(
+        ({ account, timestampMin, timestampMax, timestampMinUs, timestampMaxUs, ...input }) => ({
+            ...input,
+            tsMinUs: timestampMinUs ?? timestampMin,
+            tsMaxUs: timestampMaxUs ?? timestampMax,
+            subaccountId: accountScopeToSubaccountId(account),
+        }),
+    ),
 );
 
 export type ListTransfersInput = v.InferInput<typeof ListTransfersInputSchema>;
