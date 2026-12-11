@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tradews/v1/trade_ws.proto.
  */
 export const file_tradews_v1_trade_ws: GenFile = /*@__PURE__*/
-  fileDesc("Chl0cmFkZXdzL3YxL3RyYWRlX3dzLnByb3RvEgp0cmFkZXdzLnYxIu8FCgtDbGllbnRGcmFtZRILCgNzZXEYASABKAQSFgoOY29ycmVsYXRpb25faWQYAiABKAkSFAoMdGltZXN0YW1wX21zGAMgASgDEhYKDnJlY3Zfd2luZG93X21zGAQgASgNEicKBHBpbmcYCiABKAsyFy50cmFkZXdzLnYxLlBpbmdSZXF1ZXN0SAASNQoMY3JlYXRlX29yZGVyGAsgASgLMh0ub3JkZXJzLnYxLkNyZWF0ZU9yZGVyUmVxdWVzdEgAEjUKDGNhbmNlbF9vcmRlchgMIAEoCzIdLm9yZGVycy52MS5DYW5jZWxPcmRlclJlcXVlc3RIABI1Cgxtb2RpZnlfb3JkZXIYDSABKAsyHS5vcmRlcnMudjEuTW9kaWZ5T3JkZXJSZXF1ZXN0SAASPgoRY2FuY2VsX2FsbF9vcmRlcnMYDiABKAsyIS5vcmRlcnMudjEuQ2FuY2VsQWxsT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NyZWF0ZV9vcmRlcnMYDyABKAsyIy5vcmRlcnMudjEuQmF0Y2hDcmVhdGVPcmRlcnNSZXF1ZXN0SAASRAoUYmF0Y2hfcmVwbGFjZV9vcmRlcnMYECABKAsyJC5vcmRlcnMudjEuQmF0Y2hSZXBsYWNlT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NhbmNlbF9vcmRlcnMYESABKAsyIy5vcmRlcnMudjEuQmF0Y2hDYW5jZWxPcmRlcnNSZXF1ZXN0SAASPAoQY2FuY2VsX2FsbF9hZnRlchgSIAEoCzIgLm9yZGVycy52MS5DYW5jZWxBbGxBZnRlclJlcXVlc3RIABIzCgpjcmVhdGVfb2NvGBMgASgLMh0udHJpZ2dlcnMudjEuQ3JlYXRlT2NvUmVxdWVzdEgAEjMKCmNhbmNlbF9vY28YFCABKAsyHS50cmlnZ2Vycy52MS5DYW5jZWxPY29SZXF1ZXN0SABCCQoHcGF5bG9hZCIeCgtQaW5nUmVxdWVzdBIPCgdwYXlsb2FkGAEgASgMIqQCCgtTZXJ2ZXJGcmFtZRILCgNzZXEYASABKAQSFgoOY29ycmVsYXRpb25faWQYAiABKAkSKAoEcG9uZxgKIAEoCzIYLnRyYWRld3MudjEuUG9uZ1Jlc3BvbnNlSAASJgoDYWNrGAsgASgLMhcudHJhZGV3cy52MS5BY2tSZXNwb25zZUgAEisKBnJlamVjdBgMIAEoCzIZLnRyYWRld3MudjEuQ29tbWFuZFJlamVjdEgAEjAKCG92ZXJsb2FkGA0gASgLMhwudHJhZGV3cy52MS5PdmVybG9hZFJlc3BvbnNlSAASNAoIdGVybWluYWwYDiABKAsyIC50cmFkZXdzLnYxLlRlcm1pbmFsU2Vzc2lvbkV2ZW50SABCCQoHcGF5bG9hZCIfCgxQb25nUmVzcG9uc2USDwoHcGF5bG9hZBgBIAEoDCL8BAoLQWNrUmVzcG9uc2USNgoMY3JlYXRlX29yZGVyGAEgASgLMh4ub3JkZXJzLnYxLkNyZWF0ZU9yZGVyUmVzcG9uc2VIABI2CgxjYW5jZWxfb3JkZXIYAiABKAsyHi5vcmRlcnMudjEuQ2FuY2VsT3JkZXJSZXNwb25zZUgAEjYKDG1vZGlmeV9vcmRlchgDIAEoCzIeLm9yZGVycy52MS5Nb2RpZnlPcmRlclJlc3BvbnNlSAASPwoRY2FuY2VsX2FsbF9vcmRlcnMYBCABKAsyIi5vcmRlcnMudjEuQ2FuY2VsQWxsT3JkZXJzUmVzcG9uc2VIABJDChNiYXRjaF9jcmVhdGVfb3JkZXJzGAUgASgLMiQub3JkZXJzLnYxLkJhdGNoQ3JlYXRlT3JkZXJzUmVzcG9uc2VIABJFChRiYXRjaF9yZXBsYWNlX29yZGVycxgGIAEoCzIlLm9yZGVycy52MS5CYXRjaFJlcGxhY2VPcmRlcnNSZXNwb25zZUgAEkMKE2JhdGNoX2NhbmNlbF9vcmRlcnMYByABKAsyJC5vcmRlcnMudjEuQmF0Y2hDYW5jZWxPcmRlcnNSZXNwb25zZUgAEj0KEGNhbmNlbF9hbGxfYWZ0ZXIYCCABKAsyIS5vcmRlcnMudjEuQ2FuY2VsQWxsQWZ0ZXJSZXNwb25zZUgAEjQKCmNyZWF0ZV9vY28YCSABKAsyHi50cmlnZ2Vycy52MS5DcmVhdGVPY29SZXNwb25zZUgAEjQKCmNhbmNlbF9vY28YCiABKAsyHi50cmlnZ2Vycy52MS5DYW5jZWxPY29SZXNwb25zZUgAQggKBnJlc3VsdCJUCg1Db21tYW5kUmVqZWN0EgwKBGNvZGUYASABKAkSDgoGZGV0YWlsGAIgASgJEiUKBWVycm9yGAMgASgLMhYub3JkZXJzLnYxLkVycm9yRGV0YWlsIjAKEE92ZXJsb2FkUmVzcG9uc2USDAoEY29kZRgBIAEoCRIOCgZkZXRhaWwYAiABKAkiNAoUVGVybWluYWxTZXNzaW9uRXZlbnQSDAoEY29kZRgBIAEoCRIOCgZkZXRhaWwYAiABKAlCQlpAZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi90cmFkZXdzL3YxO3RyYWRld3N2MWIGcHJvdG8z", [file_orders_v1_orders, file_triggers_v1_triggers]);
+  fileDesc("Chl0cmFkZXdzL3YxL3RyYWRlX3dzLnByb3RvEgp0cmFkZXdzLnYxIu8FCgtDbGllbnRGcmFtZRILCgNzZXEYASABKAQSFgoOY29ycmVsYXRpb25faWQYAiABKAkSFAoMdGltZXN0YW1wX21zGAMgASgDEhYKDnJlY3Zfd2luZG93X21zGAQgASgNEicKBHBpbmcYCiABKAsyFy50cmFkZXdzLnYxLlBpbmdSZXF1ZXN0SAASNQoMY3JlYXRlX29yZGVyGAsgASgLMh0ub3JkZXJzLnYxLkNyZWF0ZU9yZGVyUmVxdWVzdEgAEjUKDGNhbmNlbF9vcmRlchgMIAEoCzIdLm9yZGVycy52MS5DYW5jZWxPcmRlclJlcXVlc3RIABI1Cgxtb2RpZnlfb3JkZXIYDSABKAsyHS5vcmRlcnMudjEuTW9kaWZ5T3JkZXJSZXF1ZXN0SAASPgoRY2FuY2VsX2FsbF9vcmRlcnMYDiABKAsyIS5vcmRlcnMudjEuQ2FuY2VsQWxsT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NyZWF0ZV9vcmRlcnMYDyABKAsyIy5vcmRlcnMudjEuQmF0Y2hDcmVhdGVPcmRlcnNSZXF1ZXN0SAASRAoUYmF0Y2hfcmVwbGFjZV9vcmRlcnMYECABKAsyJC5vcmRlcnMudjEuQmF0Y2hSZXBsYWNlT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NhbmNlbF9vcmRlcnMYESABKAsyIy5vcmRlcnMudjEuQmF0Y2hDYW5jZWxPcmRlcnNSZXF1ZXN0SAASPAoQY2FuY2VsX2FsbF9hZnRlchgSIAEoCzIgLm9yZGVycy52MS5DYW5jZWxBbGxBZnRlclJlcXVlc3RIABIzCgpjcmVhdGVfb2NvGBMgASgLMh0udHJpZ2dlcnMudjEuQ3JlYXRlT2NvUmVxdWVzdEgAEjMKCmNhbmNlbF9vY28YFCABKAsyHS50cmlnZ2Vycy52MS5DYW5jZWxPY29SZXF1ZXN0SABCCQoHcGF5bG9hZCIeCgtQaW5nUmVxdWVzdBIPCgdwYXlsb2FkGAEgASgMIqQCCgtTZXJ2ZXJGcmFtZRILCgNzZXEYASABKAQSFgoOY29ycmVsYXRpb25faWQYAiABKAkSKAoEcG9uZxgKIAEoCzIYLnRyYWRld3MudjEuUG9uZ1Jlc3BvbnNlSAASJgoDYWNrGAsgASgLMhcudHJhZGV3cy52MS5BY2tSZXNwb25zZUgAEisKBnJlamVjdBgMIAEoCzIZLnRyYWRld3MudjEuQ29tbWFuZFJlamVjdEgAEjAKCG92ZXJsb2FkGA0gASgLMhwudHJhZGV3cy52MS5PdmVybG9hZFJlc3BvbnNlSAASNAoIdGVybWluYWwYDiABKAsyIC50cmFkZXdzLnYxLlRlcm1pbmFsU2Vzc2lvbkV2ZW50SABCCQoHcGF5bG9hZCIfCgxQb25nUmVzcG9uc2USDwoHcGF5bG9hZBgBIAEoDCL8BAoLQWNrUmVzcG9uc2USNgoMY3JlYXRlX29yZGVyGAEgASgLMh4ub3JkZXJzLnYxLkNyZWF0ZU9yZGVyUmVzcG9uc2VIABI2CgxjYW5jZWxfb3JkZXIYAiABKAsyHi5vcmRlcnMudjEuQ2FuY2VsT3JkZXJSZXNwb25zZUgAEjYKDG1vZGlmeV9vcmRlchgDIAEoCzIeLm9yZGVycy52MS5Nb2RpZnlPcmRlclJlc3BvbnNlSAASPwoRY2FuY2VsX2FsbF9vcmRlcnMYBCABKAsyIi5vcmRlcnMudjEuQ2FuY2VsQWxsT3JkZXJzUmVzcG9uc2VIABJDChNiYXRjaF9jcmVhdGVfb3JkZXJzGAUgASgLMiQub3JkZXJzLnYxLkJhdGNoQ3JlYXRlT3JkZXJzUmVzcG9uc2VIABJFChRiYXRjaF9yZXBsYWNlX29yZGVycxgGIAEoCzIlLm9yZGVycy52MS5CYXRjaFJlcGxhY2VPcmRlcnNSZXNwb25zZUgAEkMKE2JhdGNoX2NhbmNlbF9vcmRlcnMYByABKAsyJC5vcmRlcnMudjEuQmF0Y2hDYW5jZWxPcmRlcnNSZXNwb25zZUgAEj0KEGNhbmNlbF9hbGxfYWZ0ZXIYCCABKAsyIS5vcmRlcnMudjEuQ2FuY2VsQWxsQWZ0ZXJSZXNwb25zZUgAEjQKCmNyZWF0ZV9vY28YCSABKAsyHi50cmlnZ2Vycy52MS5DcmVhdGVPY29SZXNwb25zZUgAEjQKCmNhbmNlbF9vY28YCiABKAsyHi50cmlnZ2Vycy52MS5DYW5jZWxPY29SZXNwb25zZUgAQggKBnJlc3VsdCJjCg1Db21tYW5kUmVqZWN0EgwKBGNvZGUYASABKAkSDgoGZGV0YWlsGAIgASgJEiUKBWVycm9yGAMgASgLMhYub3JkZXJzLnYxLkVycm9yRGV0YWlsEg0KBXRzX25zGAQgASgDIjAKEE92ZXJsb2FkUmVzcG9uc2USDAoEY29kZRgBIAEoCRIOCgZkZXRhaWwYAiABKAkiNAoUVGVybWluYWxTZXNzaW9uRXZlbnQSDAoEY29kZRgBIAEoCRIOCgZkZXRhaWwYAiABKAlCQlpAZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi90cmFkZXdzL3YxO3RyYWRld3N2MWIGcHJvdG8z", [file_orders_v1_orders, file_triggers_v1_triggers]);
 
 /**
  * ClientFrame is the protobuf write-websocket envelope. Its payloads reuse the
@@ -39,13 +39,45 @@ export type ClientFrame = Message<"tradews.v1.ClientFrame"> & {
 
   /**
    * Optional client time the command was sent, in milliseconds since the Unix
-   * epoch. When set, the command is processed only until timestamp_ms plus
-   * recv_window_ms: a command that arrives, or waits to be sent on for
-   * admission, past then is rejected with REQUEST_DEADLINE_EXCEEDED and
-   * changes nothing, but it has taken its seq, so the next command uses the
-   * next seq. A timestamp more than 1 second ahead of the server clock is
-   * rejected with BAD_REQUEST, without taking the seq. Zero sets no
-   * deadline. Ping ignores it.
+   * epoch. The command's deadline is timestamp_ms plus recv_window_ms plus 1,
+   * and three rules apply to it. Each rejection changes nothing, and the
+   * command has taken its seq, so the next command uses the next seq.
+   * 1. REQUEST_DEADLINE_EXCEEDED: the command is processed only while the
+   *    clock that judges it reads before its deadline: the server clock when
+   *    it arrives and when it is sent on, then the exchange clock reading its
+   *    record carries. So it is processed through the millisecond
+   *    timestamp_ms plus recv_window_ms and rejected from the next one. No
+   *    retry of this deadline can pass: send a new command with a fresh
+   *    timestamp_ms.
+   * 2. REQUEST_TIMESTAMP_AHEAD at arrival: the command is rejected when
+   *    timestamp_ms is more than 1000 ms ahead of the server clock, whatever
+   *    recv_window_ms is. CommandReject.ts_ns is that clock's reading. With
+   *    now_ms that reading in whole milliseconds, rounded down, the command
+   *    was rejected because timestamp_ms minus now_ms is over 1000.
+   * 3. REQUEST_TIMESTAMP_AHEAD when recorded: the command is rejected when
+   *    its deadline is more than 61001 ms ahead of the exchange clock reading
+   *    its record would carry. CommandReject.ts_ns is that reading: the
+   *    command was rejected because its deadline minus now_ms is over 61001.
+   *    This clock and the server clock can read a few milliseconds apart, so
+   *    a command stamped close to 1000 ms ahead with a 60000 ms window can
+   *    pass rule 2 and be rejected here.
+   * A REQUEST_TIMESTAMP_AHEAD rejection does not say which of rules 2 and 3
+   * decided, and one computation serves both. Under either rule timestamp_ms
+   * minus now_ms is over 1000, and the same command passes the check that
+   * rejected it once that clock reads timestamp_ms minus 1000 or later:
+   * timestamp_ms minus 1000 minus now_ms milliseconds after the rejection.
+   * If an earlier attempt of the command has an unknown outcome, send it
+   * again with the same timestamp_ms and recv_window_ms, never a later
+   * deadline. Otherwise send the same command again, or a new command
+   * stamped with a clock corrected against system.v1.SystemService.GetTime.
+   * Never correct a clock with ts_ns: under rule 3 it is not the clock
+   * GetTime reads.
+   * Zero names no timestamp: the command then gets the deadline of one
+   * stamped at its arrival, to the millisecond, with a 5000 ms window, which
+   * bounds how long it can wait and gives no retry guarantee. Rule 2 does not
+   * apply to it, and rule 3 can reject it only while the exchange's own
+   * clocks read almost a minute apart: send it again. Ping ignores
+   * timestamp_ms.
    *
    * @generated from field: int64 timestamp_ms = 3;
    */
@@ -442,6 +474,15 @@ export type CommandReject = Message<"tradews.v1.CommandReject"> & {
    * @generated from field: orders.v1.ErrorDetail error = 3;
    */
   error?: ErrorDetail | undefined;
+
+  /**
+   * Rejection time in nanoseconds since the Unix epoch (UTC). For
+   * REQUEST_TIMESTAMP_AHEAD it is the clock reading that decided the
+   * rejection, as ClientFrame.timestamp_ms describes.
+   *
+   * @generated from field: int64 ts_ns = 4;
+   */
+  tsNs: bigint;
 };
 
 /**

@@ -1690,7 +1690,7 @@ export const GetOrderResponseSchema: GenMessage<GetOrderResponse> = /*@__PURE__*
 
 /**
  * GetBatchReplaceStatusRequest retrieves one accepted batch by server identity.
- * A batch's status is retained for 60 seconds from its acceptance, the same
+ * A batch's status is retained for 90 seconds from its acceptance, the same
  * time-limited window in which an identical retry replays its admission. It
  * is readable as soon as BatchReplaceOrders returns; each item's execution
  * phase then advances asynchronously. UNAVAILABLE means the status cannot be
@@ -1732,7 +1732,7 @@ export const GetBatchReplaceStatusRequestSchema: GenMessage<GetBatchReplaceStatu
  * GetModifyOrderResultRequest retrieves one modification by the request_id
  * ModifyOrder was sent with. A modification's final result is retained for 5
  * minutes after its answer; an identical ModifyOrder retry replays it only
- * during the first 60 seconds of that. It is readable as soon as ModifyOrder
+ * during the first 90 seconds of that. It is readable as soon as ModifyOrder
  * returns, including when it returned ORDER_MODIFY_OUTCOME_UNKNOWN.
  * UNAVAILABLE means the result cannot be established yet: retry the same
  * request. NOT_FOUND means the account has no modification in flight and no
@@ -1741,7 +1741,7 @@ export const GetBatchReplaceStatusRequestSchema: GenMessage<GetBatchReplaceStatu
  * NOT_FOUND never proves that a modification was rejected. After the window,
  * reconcile the order itself, and never send a modification again because
  * its result is not found. Use a fresh request_id for each distinct
- * modification. A request_id used again after its 60 second replay names
+ * modification. A request_id used again after its 90 second replay names
  * the newest modification accepted under it; a reuse rejected before it was
  * accepted leaves no result, so the read still returns the earlier answer.
  * On reuse, compare the result's ts_ns with when the modification was sent.
@@ -2497,7 +2497,7 @@ export const OrdersReadService: GenService<{
    * most 31 days; a GetOrder execution cursor does not continue it.
    * Recent accepted orders may wait briefly for read availability; retry UNAVAILABLE with the same lookup key.
    * The successor of a BatchReplaceOrders item refused when it applied reads
-   * REJECTED with the refusal's code, at version 1, for 60 seconds from the
+   * REJECTED with the refusal's code, at version 1, for 90 seconds from the
    * batch's acceptance: its order ID, batch_request_id, the batch's admission
    * as its created time, and its own lineage at generation 1. It has no
    * terminal time: the refusal's own time is its BatchReplaceItemReject's
@@ -2506,7 +2506,7 @@ export const OrdersReadService: GenService<{
    * prevention mode and fee asset are unset, and its price and quantities read
    * 0 as placeholders. The client takes its terms from the batch it sent.
    * When the item named a new client order ID, a read by that ID returns the
-   * same order for the same 60 seconds, with client_order_id set to it; a
+   * same order for the same 90 seconds, with client_order_id set to it; a
    * read by its order ID leaves client_order_id unset. A cancel by that ID
    * answers ERROR_CODE_ORDER_ALREADY_TERMINAL.
    * After that window it is not found: see BatchReplaceOrdersRequest.
@@ -2521,7 +2521,7 @@ export const OrdersReadService: GenService<{
   },
   /**
    * Retrieve the execution status of one accepted batch replacement, retained
-   * for 60 seconds from its acceptance. Retry UNAVAILABLE with the same
+   * for 90 seconds from its acceptance. Retry UNAVAILABLE with the same
    * request; NOT_FOUND means no retained batch, never a rejected replacement.
    * Costs one unit of the account's trading read limit.
    *

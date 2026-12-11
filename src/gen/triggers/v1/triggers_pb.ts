@@ -719,10 +719,10 @@ export type TriggerIntent = Message<"triggers.v1.TriggerIntent"> & {
 
   /**
    * Client-provided trigger ID for idempotency, unique per sub-account, pair
-   * and trigger type. While the trigger is active and for 60 seconds after it
+   * and trigger type. While the trigger is active and for 90 seconds after it
    * reaches a terminal status, retrying the create with the identical intent
    * returns the same trigger, and a different intent with the same ID returns
-   * CONFLICT_DUPLICATE_CLIENT_TRIGGER_ID. After those 60 seconds the ID is
+   * CONFLICT_DUPLICATE_CLIENT_TRIGGER_ID. After those 90 seconds the ID is
    * free: a create that uses it is a new intent and creates a new trigger. To
    * learn the outcome of an earlier create after that window, find it with
    * the ListTriggers client_trigger_id filter instead of retrying the create.
@@ -992,7 +992,7 @@ export type OcoIntent = Message<"triggers.v1.OcoIntent"> & {
 
   /**
    * Client-provided OCO ID for idempotency, unique per sub-account and pair
-   * among OCOs. While the OCO is active and for 60 seconds after both legs
+   * among OCOs. While the OCO is active and for 90 seconds after both legs
    * ended, retrying the create with the identical intent returns the same
    * OCO, and a different intent with the same ID returns
    * CONFLICT_DUPLICATE_CLIENT_TRIGGER_ID. 1 to 36 ASCII characters using
@@ -1322,7 +1322,7 @@ export type ListTriggersRequest = Message<"triggers.v1.ListTriggersRequest"> & {
    * client_trigger_id, running or ended. Use it to find a trigger whose
    * create failed with TRIGGER_CREATE_OUTCOME_UNKNOWN. An ID is unique per
    * sub-account, pair and trigger type only while its trigger is active and
-   * for 60 seconds after it ends; then a new create can use it again. So the
+   * for 90 seconds after it ends; then a new create can use it again. So the
    * filter can match several triggers, newest first: add symbol_id and
    * trigger_type to keep one ID's scope. The newest of them is the latest
    * create with the ID, not necessarily the create being resolved, which may
@@ -2036,7 +2036,7 @@ export const CancelAllTriggersResponse_StatusSchema: GenEnum<CancelAllTriggersRe
  * Supported for stop-loss, take-profit and trailing-stop triggers; a running
  * ladder, TWAP or POV supports only cancel and answers
  * TRIGGER_NOT_MODIFIABLE. A trigger of any type that has ended answers
- * TRIGGER_STATUS_INVALID for at least 60 s after it ends; after that it may
+ * TRIGGER_STATUS_INVALID for at least 90 s after it ends; after that it may
  * answer TRIGGER_NOT_FOUND.
  *
  * @generated from message triggers.v1.ModifyTriggerRequest
@@ -2232,7 +2232,7 @@ export const ModifyTriggerResponseSchema: GenMessage<ModifyTriggerResponse> = /*
  * stop-loss, take-profit and trailing-stop triggers; a running ladder, TWAP
  * or POV supports only cancel and answers TRIGGER_NOT_MODIFIABLE. A trigger
  * of any type that has ended answers TRIGGER_STATUS_INVALID for at least
- * 60 s after it ends; after that it may answer TRIGGER_NOT_FOUND.
+ * 90 s after it ends; after that it may answer TRIGGER_NOT_FOUND.
  *
  * @generated from message triggers.v1.PauseTriggerRequest
  */
@@ -2308,7 +2308,7 @@ export const PauseTriggerResponseSchema: GenMessage<PauseTriggerResponse> = /*@_
  * stop-loss, take-profit and trailing-stop triggers; a running ladder, TWAP
  * or POV supports only cancel and answers TRIGGER_NOT_MODIFIABLE. A trigger
  * of any type that has ended answers TRIGGER_STATUS_INVALID for at least
- * 60 s after it ends; after that it may answer TRIGGER_NOT_FOUND.
+ * 90 s after it ends; after that it may answer TRIGGER_NOT_FOUND.
  *
  * @generated from message triggers.v1.ResumeTriggerRequest
  */
@@ -4394,7 +4394,7 @@ export const TriggersService: GenService<{
    * `include_triggers`; without it, armed stops and running TWAPs and POVs
    * can still place orders after either.
    * A trigger that has ended (completed, canceled or failed) answers a
-   * cancel with ERROR_CODE_TRIGGER_STATUS_INVALID for at least 60 s after it
+   * cancel with ERROR_CODE_TRIGGER_STATUS_INVALID for at least 90 s after it
    * ends, including a repeat of a cancel that succeeded and a cancel retried
    * after a timeout: treat it as already done, and read the trigger to see
    * how it ended. After that it may answer ERROR_CODE_TRIGGER_NOT_FOUND
