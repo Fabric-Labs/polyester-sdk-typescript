@@ -319,6 +319,37 @@ describe("ListTransfersInputSchema", () => {
         });
     });
 
+    it("passes microsecond bounds through unchanged and rejects mixing them with millisecond bounds", () => {
+        // Consecutive 31-day windows: each ends one microsecond before the next starts.
+        const start = 1_700_000_000_123_456n;
+        const end = start + 31n * 24n * 3_600_000_000n;
+        expect(
+            v.parse(ListTransfersInputSchema, { timestampMinUs: start, timestampMaxUs: end - 1n }),
+        ).toMatchObject({ tsMinUs: start, tsMaxUs: end - 1n });
+        expect(v.parse(ListTransfersInputSchema, { timestampMinUs: 0n })).toMatchObject({
+            tsMinUs: 0n,
+            tsMaxUs: undefined,
+        });
+        expect(
+            v.parse(ListTransfersInputSchema, { timestampMin: 1, timestampMaxUs: 0n }),
+        ).toMatchObject({ tsMinUs: 1_000n, tsMaxUs: 0n });
+        expect(
+            v.parse(ListTransfersInputSchema, { timestampMaxUs: 18_446_744_073_709_551_615n })
+                .tsMaxUs,
+        ).toBe(18_446_744_073_709_551_615n);
+
+        expect(() =>
+            v.parse(ListTransfersInputSchema, { timestampMin: 1, timestampMinUs: 1n }),
+        ).toThrow("Provide either timestampMin or timestampMinUs, not both.");
+        expect(() =>
+            v.parse(ListTransfersInputSchema, { timestampMax: 1, timestampMaxUs: 1n }),
+        ).toThrow("Provide either timestampMax or timestampMaxUs, not both.");
+        for (const bad of [-1n, 18_446_744_073_709_551_616n, 1 as never, "1" as never]) {
+            expect(() => v.parse(ListTransfersInputSchema, { timestampMinUs: bad })).toThrow();
+            expect(() => v.parse(ListTransfersInputSchema, { timestampMaxUs: bad })).toThrow();
+        }
+    });
+
     it("treats explicit main account scope as main account", () => {
         const input = v.parse(ListTransfersInputSchema, {
             account: "main",

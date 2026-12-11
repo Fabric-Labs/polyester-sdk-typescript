@@ -155,6 +155,16 @@ describe("TransfersService", () => {
             json: 0n,
             jsonHasKey: true,
         });
+        await expect(sent({ timestampMaxUs: 0n })).resolves.toEqual({
+            binary: 0n,
+            json: 0n,
+            jsonHasKey: true,
+        });
+        await expect(sent({ timestampMaxUs: 1_700_000_001_123_456n })).resolves.toEqual({
+            binary: 1_700_000_001_123_456n,
+            json: 1_700_000_001_123_456n,
+            jsonHasKey: true,
+        });
     });
 
     it("lists transfers when input is omitted or undefined and validates null", async () => {
