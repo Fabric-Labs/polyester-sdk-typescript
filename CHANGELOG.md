@@ -1,5 +1,112 @@
 # @polyester/sdk
 
+## 0.38.0
+
+Targets Polyester backend 0.94.6
+
+### Minor Changes
+
+- `client.assistant` renames pegged-limit preview `offsetTicks` to `offsetIncrements` (breaking), adds `submitUiToolResult`, `uiTools`/`clientSessionId`/`assistantMayOpen` on `sendMessage`, `ui_tool_requested`/`ui_tool_resolved`/`choices_offered` run events, `choices` on `AssistantMessage`, `uiToolStatus` on assistant error details, and expanded approval previews (POV, iceberg `displayQuantity`, market `maxSlippage`, attached-exit `triggerPriceSource`/trailing-stop slippage, `cancel_orders` `triggers`/`clientOrderId`, `order_change` attached exits/`behavior`, and `swap` TWAP). ([#307](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/307))
+
+- `client.autoWithdraw` moves to rule-addressed CRUD (`listRules`, `getRule({ ruleId })`, `setRule`, `setRuleEnabled({ ruleId, ... })`, `deleteRule`, and `previewRuns` replacing `previewRun`), introduces the open `payout` union (`sweep` with `target` and `keepAtLeast`) and explicit `conversion.sources` with presence-preserving `keepAtLeast`/`maxPerRun` caps, adds `runId`/`ruleId` on runs and `sellAmount` on preview conversions, and maps `AUTO_WITHDRAW_RULE_LIMIT_REACHED` (`detail.maxRules`) to `PreconditionFailedError` (breaking). ([#312](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/312))
+
+- `client.lifecycle.listFlows` and `listAccountFlows` replace single `flowKind`/`flowState` filters with `flowKinds`/`flowStates` arrays (breaking), and `LifecycleFlowSummary` and `LifecycleFlowTxMatch` expose optional decimal `zipperRequestId` (preserving `"0"`). ([#307](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/307))
+
+- Rename `StaticPeg` input field `offsetTicks` to `offsetIncrements` on `client.orders` (breaking). ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+- Emit and accept canonical kind-prefixed public IDs (`acc_…`, `ord_…`, `trg_…`, `ol_…`, `bat_…`, `xfr_…`, `cnv_…`, `swp_…`, `pol_…`, `inv_…`, `stg_…`, `prop_…`, `bt_…`, `bot_…`, `lst_…`, `ret_…`, `conv_…`, `msg_…`, `run_…`, `apr_…`, `mem_…`, `img_…`, `setup_…`, etc.) natively across all typed SDK outputs, inputs, error details, and realtime private channels, and export the kind-aware public ID codec helpers (`publicIdPrefixes`, `formatPublicId`, `formatDecimalPublicId`, `parsePublicId`, `parseAnyPublicId`, `isPublicId`, `parseRoutePublicId`, and their types) from `@polyester/sdk`. ([#303](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/303))
+
+  Breaking: SDK inputs, `switchAccount`/`hydrateAuthState`, and private subscriptions now strictly require canonical non-zero kind-prefixed IDs and reject bare base58 IDs, wrong-kind prefixes, leading `1`s, zero (`<prefix>_1`), and out-of-range values with `ValidationError`. Bumped `POLYESTER_SESSION_COOKIE_NAME` to `polyester_session_5` so legacy pre-upgrade bare-ID display cookies are cleanly ignored while keeping auth tokens intact. Finished-text backend IDs (`flow_…`, `ak_…`, `dq_…`, `twb_…`, `dcl_…`, EVM addresses, `clientOrderId`, `clientTriggerId`, `matchId`, `requestId`, etc.) remain unchanged. Also log a one-time warning in `enumLabel` when unknown nonzero protobuf enum values fall back to `"unspecified"`.
+- `client.strategies.resumeBot` now requires `expectedPauseId` (mapping `BOT_PAUSE_ID_MISMATCH` to `RevisionConflictError`) and `client.strategies.listBotLogs` removes `deployedAgain` (breaking). Also exposes `Bot.pauseId`, `Bot.attention`, `callSeq` on bot decisions and errors, `StrategyReference.botMarkets`, `BacktestReport.dataGapsLeftOut`, and explanation film `bars`, `steps[].sizing`, `watch.sizingStepId`, and `film_failed`/`settings_unsupported` absent reasons. ([#311](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/311))
+
+- `client.strategies` adds `resumeBot`, accepts `settings` on `explain` (returning `effectiveSettings`, `requiredFunding`, and `SettingField.spend`), exposes `settings` and `initialBalances` on backtests, `requiredFunding` on deploy proposals and `FUNDING_BELOW_SPEND` error details, `version` on `getBot` alongside `formatBotUpdate`, `StrategyBotUpdate`, and `isStrategyBotNewer`, adds `order_update_unreadable`/`start_failed` pause reasons and `resume-strategy-bots` policy action, and removes the obsolete `failures_in_a_row`, `places_limit_orders`, `places_triggers`, and `NOTHING_TO_RETURN` enum values (breaking). ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+### Patch Changes
+
+- Treat Connect `ABORTED` (HTTP 409) replies carrying a backend error detail—whether its error code is recognised or newer than this SDK build—as definite, non-retryable `PreconditionFailedError` refusals rather than retryable `TransientError`s, keeping only contract-retryable `claims` `CONFLICT` and unstructured `ABORTED` replies transient. ([#308](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/308))
+
+- Account activity decodes guard-signer, withdraw/internal-transfer whitelist, auto-withdraw rule, and bridge-deposit entity kinds, actions (`added`, `exported`), system reasons (`chain_confirmed`, `auto_withdraw_rule_paused`), and detail payloads. ([#307](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/307))
+
+- Account activity decodes the `strategy_bot_stopped` system reason and auth error details include `AUTH_STRATEGY_BOT_SUBACCOUNT_KEY_REFUSED`. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- Account and sub-account activity adds the `"deposit_destination"` entity kind and detail payload (`funding`/`trading`), plus `ruleId` and `name` on `"auto_withdraw_rule"` details. ([#312](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/312))
+
+- `AutoWithdrawConversion` exposes `waitReason` (such as `"open_swap_limit"`) separately from terminal `skipReason`. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- `ChangelogPostSummary` and `ChangelogPost` expose optional release banner `artwork` (`ChangelogPostArtwork`) alongside `parseChangelogArtworkDocument` and `parseChangelogArtworkSeed` helpers. ([#301](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/301))
+
+- `ConnectedAppClient` exposes `clientIdHost`, `AppConnectionRequest` exposes `redirectLoopback`, and `ConnectedApp` exposes `redirectHost` and `redirectLoopback` for self-describing and loopback OAuth apps. ([#301](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/301))
+
+- `client.dustConversion.quote` accepts optional `sourceAssetIds` (up to 20 distinct asset IDs), `DustAssetEligibility` decodes `"no_balance"`, and `DUST_NOT_ELIGIBLE` errors expose per-asset `dustNotEligible` details (`sources` and `payoutRoundsToZero`) on `detail`. ([#307](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/307))
+
+- Add `client.integrators` (`@polyester/sdk/services/integrators`) wrapping `IntegratorRegistrationService` and `IntegratorApprovalService` for integrator registration profiles and per-account fee approvals, together with `integrators.v1.IntegratorErrorDetail` decoding, the `integrator_fee` transfer code, and the `read-integrator-fee-approvals` policy action. ([#311](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/311))
+
+- `client.internalTransfers.hashBatchRequest` and the standalone `computeInternalTransferBatchRequestHash` export compute the SHA-256 create-request fingerprint (omitted leg accounts default to the main account in the standalone helper), `getBatch` and `abandonBatch` accept `expectedRequestHash`, key-based batch reads expose `requestHash`, and `BATCH_REQUEST_HASH_MISMATCH` maps to a non-retryable `PreconditionFailedError`. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- `TransferCodeValue` and `client.transfers` decode and filter by the fifteen `lending_*` transfer codes. ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+- Add `client.lending` (`@polyester/sdk/services/lending`) wrapping `LendingReadService`, `LendingSettingsService`, and `LendingExplorerService` for public lending pool reads, authenticated per-account margin and auto-lend settings, and emergency-fund/loss/holding/liquidation explorer queries, along with `liq_`/`lls_`/`lot_` public ID prefixes and `lending.v1.ErrorDetail` mapping. ([#311](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/311))
+
+- `client.notifications` adds the `"auto_withdraw"` category, four `auto_withdraw_*` notification types, the `"auto_withdraw"` detail payload (`awrl_…`/`awr_…` IDs and `AutoWithdrawFundsLocation`), and the `stop_bot`, `resume_bot`, `return_bot_funds`, and `claim_daily_reward` Telegram approval actions. ([#307](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/307))
+
+- `client.notifications` adds the `"bots"` category, `bot_orders_refused`, `bot_orders_resumed`, and `bot_paused` notification types, and the `"bot"` detail payload. ([#312](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/312))
+
+- `TelegramApprovalAction` decodes `"cancel_swap"`. ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+- Document that `orders.getDetails()` can throw a retryable `ServiceUnavailableError` right after an accepted create, before the new order is readable: retry with the same `orderId` or `clientOrderId`, and treat only `null` as not found. `orders.listOpen()` and `orders.listHistory()` document the same error while an order's current state is briefly unavailable. Behavior is unchanged. ([#304](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/304))
+
+- `client.orders` and `client.trades` add `integratorFee` on order intents (disallowed alongside `risk`) and `integratorId`/`integratorFee` on `UserTrade`, omit `MarketIoc.clientRefPriceTicks` when `clientRefPrice` is omitted, decode optional `Order.stpReducedQty`, allow repeated `clientOrderId` values in `batchCreate` for per-item server evaluation, and map `TRIGGER_WRITE_VERSION_MISMATCH` to `RevisionConflictError`. ([#311](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/311))
+
+- `client.orders.getModifyOrderResult` reads an in-flight or answered modification outcome by `requestId`, `listOpen` and `listHistory` accept a `lineageId` filter, and `modify` and `batchReplace` accept an empty `newClientOrderId` as omission. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- `Order.origin.triggerType` decodes `"pov"`, order error details include the POV validation codes, and new client order IDs on `create`, `modify`, and `batchReplace` reject the reserved `trg:` prefix while lookup, cancel, and target keys continue accepting trigger-assigned `trg:` IDs. ([#301](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/301))
+
+- An order or trigger write whose deadline lies too far ahead of the exchange clock (`REQUEST_TIMESTAMP_AHEAD`) throws a retryable `TimestampSkewError` instead of `PreconditionFailedError`, with `detail.deadlineHorizon` carrying the clock reading, deadline, and limit in milliseconds. ([#315](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/315))
+
+- `Order.origin` decodes `"swap"` scope and public `swapId` (`swp_…`). ([#307](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/307))
+
+- Adds the `TRAILING_LIMIT_PRICE_BUY_ONLY` order error code, returned when a maximum price is set on a trailing stop that sells. ([#315](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/315))
+
+- Document the backend's longer retry windows on `client.orders` and `client.triggers`: client order and trigger IDs stay reserved, and `modify` and `batchReplace` results replay, for 90 seconds (up from 60), and a `batchCreate` `requestId` replays for 90 seconds of the first attempt (down from 15 minutes). Behavior is unchanged. ([#315](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/315))
+
+- `client.profitAndLoss.getTradingStatistics` accepts an explicit UTC `range` in addition to `window`, and daily PnL and trading statistics expose completed-sell counts, win rate, best/worst trade PnL, `sharpeDays`, `closedTradesAsOf`, `coverageStartTime`, and the closed-trade notices. ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+- `ProfitAndLossNotice` decodes `"sharpe_zero_variance"` when a period has zero return variance (`sharpe` is `null`), and `listDaily` documents that days after the current UTC day are omitted. ([#307](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/307))
+
+- `PolicyAction` adds `read-lending`, `manage-lending-settings`, and `enable-margin`, and `SubaccountPermission` adds `read_lending`, `manage_lending_settings`, and `enable_margin`. ([#315](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/315))
+
+- Use `acc_`-prefixed account IDs in private realtime channel names (Centrifuge and private order/swap WebSocket subscribe tokens) and normalize bare account IDs for `accounts.resolve` `id`/`public_id` hints so callers passing bare base58 IDs work seamlessly with devnet 0.94.2. If you pass raw channel names directly to `realtime.subscribe` or `connectProtoChannel`, use the full `acc_…` ID because bare channel IDs are now rejected by the server. ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+- Keep the private order and swap streams' stale marker across a reconnect or resubscribe until the stream shows the view current again (`Available`, or a `Ready` with no `Unavailable` before it), instead of clearing it as soon as the server acknowledges the subscription. A consumer that joins during the handshake now receives the cached rows with their stale marker. ([#309](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/309))
+
+- Private order WebSocket streams scope `stale.orderIds` strictly to `ORDER_UNAVAILABLE` (marking the whole view stale for other reasons) and keep `stale` ordered before `ready` on late-consumer catch-up. ([#307](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/307))
+
+- Realtime token requests honor `Retry-After` on HTTP 503 responses, and the private order WebSocket retries close code 1013 with jittered backoff of at least 1 second. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- Cancel pending realtime connection and subscription token requests when a private stream unsubscribes or `realtime.disconnect()` / `disconnectPrivate()` runs before the request starts. ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+- `client.statementExports.create` accepts `format` (`"csv"` or `"pdf"`, rejecting `"pdf"` client-side unless `type` is `"account_statement"`) and `reportingCurrency`, and `StatementExport` exposes both fields. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- Add `client.statementExports.getHistory`, `startMs`/`endMs` filters and `chain.lifecycle.v1.ErrorDetail` on `client.lifecycle`, `SwapOrder.orderUnavailable` and `minSliceAmount`/`routeMinimumAmountOut` swap error details, `TriggerEventType` `"exit_modified"`, enriched notification details (`funds_location_unconfirmed`, approval outcomes/amounts, broker allowlist `currentState`, `telegramLink`, `adminKeyAction`), `"copied"` and policy/destination activity updates, auto-withdraw supply hold reasons, and error mappings for `AUTH_STEP_UP_PROOF_CONSUMED` and `BATCH_OUTCOME_UNAVAILABLE`. ([#311](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/311))
+
+- `client.strategies` adds `addBotFunds`, `getBotFundingChange` (`fch_…`), `getLatestBotFundingChange`, `listBotFundingChanges`, and explanation films (`getFilm`, `getTemplateFilm`, `getCommunityFilm`), and exposes `Bot.funding.added`, `Strategy.scenarios`/`StrategyRevision.scenarios`, and `StrategyTemplate.versionId`. ([#307](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/307))
+
+- `client.strategies` adds `getLatestBotFundsReturn` to read a bot's latest return by `botId`, exposes `sparkline` on community backtests, and decodes `unconfirmed_trigger` and `replaced_order_untracked`. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- Add `strategies.subscribeBot({ botId, subaccountId, onEvent })` for live bot updates from `private:strategies:bot:{subaccountId}:proto`. It emits a `getBot` snapshot on every (re)subscribe, then only updates at a higher version per bot, and passes through updates for a later bot on the same subaccount. Updates carry no log lines: re-read `listBotLogs` after each one. ([#304](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/304))
+
+- `Swap` exposes `purpose` (`user`, `yield_routing`, `emergency_fund_disposal`) and TWAP `jitterEnabled`, and `client.swap.subscribe` / `realtime.connectPrivateSwaps` stream live swaps over the private WebSocket `SWAPS` channel. ([#301](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/301))
+
+- `client.swap.listOrders` pages through a swap's orders newest first, `Swap` exposes decimal `version` and `ordersTruncated` alongside the standalone `isSwapNewer` export, and `OPEN_SWAP_LIMIT` (with `maxOpenSwaps` on `detail`) maps to a non-retryable `PreconditionFailedError`. ([#298](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/298))
+
+- `client.tradingWithdraws.createToFundingBatch` and `prepareToFundingBatch` accept up to 100 legs (up from 10). ([#302](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/302))
+
+- `client.transfers.list` accepts `timestampMinUs` and `timestampMaxUs`: inclusive microsecond bounds as `bigint`, sent unchanged, so consecutive history windows can end one microsecond before the next starts. Each one replaces its millisecond counterpart, and passing both for the same edge throws. ([#313](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/313))
+
+- Adds `leg_child_limit` to `TriggerFailureReason` (with `OCO_LEG_MAX_CHILD_ORDERS = 4` and `LEG_CHILD_LIMIT` on order error details) and adds `share_basis_unknown` and `share_too_small` to `StrategyBotRefusalCode`. ([#312](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/312))
+
+- `client.triggers.create` supports percent-of-volume (`pov`) triggers with participation rate (`100`–`5000` bps) and duration (`60000`–`86400000` ms) validation, `Trigger` decodes POV configuration, 128-bit `eligibleVolume`, and POV terminal reasons alongside `povParticipation` and `POV_*` bounds constants, and standalone `sell` trailing stops cap `trailingDistance` bps at `9999`. ([#301](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/301))
+
 ## 0.37.0
 
 Targets Polyester backend 0.93.12
