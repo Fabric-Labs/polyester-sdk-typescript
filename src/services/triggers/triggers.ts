@@ -131,7 +131,7 @@ export class TriggersService {
      * To recover from an `OutcomeUnknownError`, pass your own unique `clientTriggerId` and keep it
      * before the first call: an omitted one is generated per call and never returned, so a retry
      * would create a second trigger. With it, retry the identical create (same account) within
-     * 60 s, which returns the trigger it created, or find it with `list({ clientTriggerId })`.
+     * 90 s, which returns the trigger it created, or find it with `list({ clientTriggerId })`.
      */
     async create(
         input: CreateTriggerInput,
@@ -224,7 +224,7 @@ export class TriggersService {
     /**
      * Cancels an active trigger by id in the resolved account scope and returns the trigger id, resulting status, and server timestamp.
      * A trigger that has ended, including one a previous cancel already canceled, throws with code
-     * `TRIGGER_STATUS_INVALID` for at least 60 s, and `TRIGGER_NOT_FOUND` after that: treat either as done.
+     * `TRIGGER_STATUS_INVALID` for at least 90 s, and `TRIGGER_NOT_FOUND` after that: treat either as done.
      */
     async cancel(
         input: CancelTriggerInput,

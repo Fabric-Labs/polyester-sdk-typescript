@@ -166,8 +166,6 @@ export type AutoWithdrawStepReason =
     | "route_suspended"
     /** The destination route's Zipper `supplyStatus` is `missing` or `stale`; the funds stay for a later run. */
     | "supply_unavailable"
-    /** Withdrawals are paused for scheduled maintenance; the funds stay for a later run. */
-    | "withdrawals_paused"
     | "authority_revoked"
     | "gateway_capacity_insufficient"
     /** The environment does not allow withdrawals; the funds stay on the account. */

@@ -43,6 +43,28 @@ export const OrderErrorDetailSchema = v.pipe(
          */
         levelIndex: v.optional(v.number()),
         priceBandLimitTicks: v.optional(v.bigint()),
+        /**
+         * With `REQUEST_TIMESTAMP_AHEAD`: the exchange clock reading that decided, the request's
+         * deadline (timestamp plus receive window plus 1), and how far ahead of that clock a
+         * deadline may lie, all in milliseconds. The same request is accepted
+         * `deadlineMs - serverTimeMs - maxDeadlineAheadMs` ms after the refusal. `serverTimeMs` is
+         * not the clock `system.getTime` reads, so never correct a clock with it. Absent for every
+         * other error.
+         */
+        deadlineHorizon: v.optional(
+            v.pipe(
+                v.object({
+                    serverTimeMs: v.bigint(),
+                    deadlineMs: v.bigint(),
+                    maxDeadlineAheadMs: v.number(),
+                }),
+                v.transform(({ serverTimeMs, deadlineMs, maxDeadlineAheadMs }) => ({
+                    serverTimeMs: Number(serverTimeMs),
+                    deadlineMs: Number(deadlineMs),
+                    maxDeadlineAheadMs,
+                })),
+            ),
+        ),
     }),
     v.transform(({ priceBandLimitTicks, ...detail }) => ({
         ...detail,

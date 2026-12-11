@@ -809,9 +809,7 @@ export type AutoWithdrawStep = Message<"chain.withdraw.v1.AutoWithdrawStep"> & {
    * its withdrawal_status SUSPENDED in the deposit and withdraw config shows;
    * the funds stay for a later run), supply_unavailable (the destination
    * route's supply_status in the deposit and withdraw config is MISSING or
-   * STALE; the funds stay for a later run), withdrawals_paused
-   * (withdrawals are paused for scheduled maintenance; the funds stay for a
-   * later run), authority_revoked, gateway_capacity_insufficient (the funds
+   * STALE; the funds stay for a later run), authority_revoked, gateway_capacity_insufficient (the funds
    * stay for a later run), withdrawals_disabled (the environment does not
    * allow withdrawals; the funds stay on the account),
    * mandate_format_outdated (the rule was authorized in an earlier rule

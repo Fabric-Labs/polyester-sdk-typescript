@@ -271,7 +271,7 @@ export class OrdersService {
     }
 
     /**
-     * Places 1–20 spot orders in one best-effort request. Results preserve item order and report admission as accepted or rejected; accepted orders still require lifecycle reconciliation. requestId is the idempotency boundary for the ordered batch and is generated when omitted; supply and reuse it when an ambiguous batch may be retried. Reusing the account-scoped requestId with the same payload within 15 minutes returns each decided item's original result and result time and retries items still unresolved, never admitting an item twice; a different payload during that window returns CONFLICT_IDEMPOTENCY_KEY_REUSE. A batch in which no item counted against the rate limit (every item was rate limited, or rejected before reaching admission) keeps no result, so a repeat of it is evaluated as a new request. After 15 minutes the ID is free and a repeat can place its orders again, so read the items back instead of repeating an older batch. Per-item clientOrderId values are optional correlation identifiers and must be unique when supplied.
+     * Places 1–20 spot orders in one best-effort request. Results preserve item order and report admission as accepted or rejected; accepted orders still require lifecycle reconciliation. requestId is the idempotency boundary for the ordered batch and is generated when omitted; supply and reuse it when an ambiguous batch may be retried. Reusing the account-scoped requestId with the same payload within 90 seconds of the first attempt returns each decided item's original result and result time and retries items still unresolved, never admitting an item twice; a different payload during that window returns CONFLICT_IDEMPOTENCY_KEY_REUSE. A batch in which no item counted against the rate limit (every item was rate limited, or rejected before reaching admission) keeps no result, so a repeat of it is evaluated as a new request. After 90 seconds the ID is free and a repeat can place its orders again (except an item whose clientOrderId is still in use, refused with CONFLICT_DUPLICATE_CLIENT_ORDER_ID), so read the items back instead of repeating an older batch. Per-item clientOrderId values are optional correlation identifiers and must be unique when supplied.
      */
     async batchCreate(
         input: BatchCreateOrdersInput,
@@ -366,8 +366,8 @@ export class OrdersService {
     /**
      * Reads where one `modify` stands and its final recorded outcome by the `requestId` it was
      * sent with, retained for 5 minutes after its answer (including after
-     * `ORDER_MODIFY_OUTCOME_UNKNOWN`). Identical `modify` retries only replay during the first 60
-     * seconds of that window: after 60 seconds, a reused `requestId` can execute a new
+     * `ORDER_MODIFY_OUTCOME_UNKNOWN`). Identical `modify` retries only replay during the first 90
+     * seconds of that window: after 90 seconds, a reused `requestId` can execute a new
      * modification, while a reuse rejected before acceptance leaves no result so this read still
      * returns the earlier answer (compare `result.tsNs` with when the modification was sent). Retry
      * `ServiceUnavailableError` with the same request; `ResourceNotFoundError` means no
@@ -397,7 +397,7 @@ export class OrdersService {
      *
      * An item refused for its value (a price off the pair's tick size, or an invalid attached-risk price, distance or slippage) is rejected alone in `results`, with its `code` and an `error` whose violations name the item's own fields without its index (for example `new_price_ticks`), read against the request item at its `itemIndex`; the other items are processed. Resend only the corrected rejected items under a fresh `requestId`. A malformed batch still throws as a whole.
      *
-     * The receipt answers admission, before each admitted item's change completes. Until then, the next change of the same order is rejected with the retryable item `code` `ORDER_MODIFY_IN_PROGRESS`, or `ORDER_PLACEMENT_PENDING` when it names the returned `replacementOrderId`. Resend only those items, in a new batch under a fresh `requestId`, after a short jittered backoff (for example 50 ms doubling to 1 s). A batch that admitted at least one item replays its admission result under its `requestId` for 60 seconds, whereas a batch in which every item was rejected retains no result and a repeat (or another payload under the same key) is evaluated as a new request; admitted items must never be resent, and a batch whose outcome you did not receive is reconciled under its own `requestId`, never resent under a new one.
+     * The receipt answers admission, before each admitted item's change completes. Until then, the next change of the same order is rejected with the retryable item `code` `ORDER_MODIFY_IN_PROGRESS`, or `ORDER_PLACEMENT_PENDING` when it names the returned `replacementOrderId`. Resend only those items, in a new batch under a fresh `requestId`, after a short jittered backoff (for example 50 ms doubling to 1 s). A batch that admitted at least one item replays its admission result under its `requestId` for 90 seconds, whereas a batch in which every item was rejected retains no result and a repeat (or another payload under the same key) is evaluated as a new request; admitted items must never be resent, and a batch whose outcome you did not receive is reconciled under its own `requestId`, never resent under a new one.
      *
      * An admitted item can still be refused when it applies, and one not applied 2 seconds after
      * admission is refused with `MODIFY_APPLY_EXPIRED`; either way it changed nothing. For 60
@@ -429,7 +429,7 @@ export class OrdersService {
 
     /**
      * Reads the admission and each item's current execution phase for an accepted batch
-     * replacement. Status is retained for 60 seconds from acceptance and is readable as soon as
+     * replacement. Status is retained for 90 seconds from acceptance and is readable as soon as
      * `batchReplace` returns. A `ServiceUnavailableError` means the status is not established
      * yet: retry the same request within the window. A `ResourceNotFoundError` means no batch is
      * retained under this ID (none was accepted, the batch admitted no item, or the window ended),

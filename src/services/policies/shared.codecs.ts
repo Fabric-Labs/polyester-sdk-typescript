@@ -19,6 +19,9 @@ export const PRODUCT_POLICY_ACTION_LABELS = [
     "convert-dust",
     "read-funding-flows",
     "read-pnl",
+    "read-lending",
+    "manage-lending-settings",
+    "enable-margin",
 ] as const;
 
 /**
@@ -147,6 +150,9 @@ export const PolicyActionCodec = {
         [Proto.PolicyAction.RETURN_STRATEGY_BOT_FUNDS]: "return-strategy-bot-funds",
         [Proto.PolicyAction.RESUME_STRATEGY_BOTS]: "resume-strategy-bots",
         [Proto.PolicyAction.READ_INTEGRATOR_FEE_APPROVALS]: "read-integrator-fee-approvals",
+        [Proto.PolicyAction.READ_LENDING]: "read-lending",
+        [Proto.PolicyAction.MANAGE_LENDING_SETTINGS]: "manage-lending-settings",
+        [Proto.PolicyAction.ENABLE_MARGIN]: "enable-margin",
     } satisfies ProtoToOutput<Proto.PolicyAction, PolicyActionLabel>,
     inputToProto: {
         "trade-spot": Proto.PolicyAction.TRADE_SPOT,
@@ -199,6 +205,9 @@ export const PolicyActionCodec = {
         "return-strategy-bot-funds": Proto.PolicyAction.RETURN_STRATEGY_BOT_FUNDS,
         "resume-strategy-bots": Proto.PolicyAction.RESUME_STRATEGY_BOTS,
         "read-integrator-fee-approvals": Proto.PolicyAction.READ_INTEGRATOR_FEE_APPROVALS,
+        "read-lending": Proto.PolicyAction.READ_LENDING,
+        "manage-lending-settings": Proto.PolicyAction.MANAGE_LENDING_SETTINGS,
+        "enable-margin": Proto.PolicyAction.ENABLE_MARGIN,
     } satisfies Record<PolicyActionLabel, Proto.PolicyAction>,
 } as const;
 

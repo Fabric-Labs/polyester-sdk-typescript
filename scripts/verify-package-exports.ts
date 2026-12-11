@@ -951,6 +951,16 @@ async function verifyServiceInference(): Promise<void> {
     expectType<PolyesterErrorDetail>(swapSliceDetail);
     expectType<import("@polyester/sdk").TransferCodeValue>("integrator_fee");
     expectType<import("@polyester/sdk").PolicyAction>("read-integrator-fee-approvals");
+    expectType<import("@polyester/sdk").PolicyAction>("manage-lending-settings");
+    expectType<import("@polyester/sdk").SubaccountPermission>("enable_margin");
+    const timestampAheadDetail: Extract<PolyesterErrorDetail, { service: "orders" }> = {
+        service: "orders",
+        code: "REQUEST_TIMESTAMP_AHEAD",
+        violations: [],
+        causeCode: undefined,
+        deadlineHorizon: { serverTimeMs: 1, deadlineMs: 61_003, maxDeadlineAheadMs: 61_001 },
+    };
+    expectType<PolyesterErrorDetail>(timestampAheadDetail);
     const profitAndLoss = await client.profitAndLoss.get({
         window: "days_7",
     } satisfies import("@polyester/sdk").GetProfitAndLossInput);

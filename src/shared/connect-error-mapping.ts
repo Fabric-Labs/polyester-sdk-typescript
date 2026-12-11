@@ -410,15 +410,6 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
             options,
         );
     }
-    // Scheduled maintenance pause can last up to two hours; never auto-retry as transient unavailable.
-    if (detail?.service === "withdraw" && detail.code === "WITHDRAWALS_PAUSED") {
-        return new PreconditionFailedError(
-            withFallback(
-                "Withdrawals from Trading are paused for scheduled maintenance. Retry once maintenance ends.",
-            ),
-            options,
-        );
-    }
     // Arrives as ResourceExhausted, which would otherwise map to a retryable RateLimitError;
     // it clears only when an existing auto-withdraw rule is deleted.
     if (detail?.service === "withdraw" && detail.code === "AUTO_WITHDRAW_RULE_LIMIT_REACHED") {
@@ -540,6 +531,17 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
     if (detail?.service === "orders" && detail.code === "REQUEST_DEADLINE_EXCEEDED") {
         return new RequestDeadlineExceededError(
             withFallback("Request receive window ended before admission; nothing changed."),
+            options,
+        );
+    }
+
+    // Arrives as FailedPrecondition, but nothing executed and the cause is a signing clock ahead
+    // of the exchange, so it is retryable like TIMESTAMP_SKEW: a retry signs again.
+    if (detail?.service === "orders" && detail.code === "REQUEST_TIMESTAMP_AHEAD") {
+        return new TimestampSkewError(
+            withFallback(
+                "Request deadline is too far ahead of the exchange clock; nothing changed.",
+            ),
             options,
         );
     }

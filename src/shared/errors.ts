@@ -219,7 +219,9 @@ export class RateLimitError extends TransientError {
  * The API-key signature timestamp fell outside the backend's skew window, e.g.
  * because the request waited too long in the runtime's fetch queue during a
  * large concurrent burst, or the local clock drifted. Retrying the call signs
- * it again with a fresh timestamp; bound concurrency if it recurs.
+ * it again with a fresh timestamp; bound concurrency if it recurs. An order or trigger write
+ * whose deadline lies too far ahead of the exchange clock (detail code `REQUEST_TIMESTAMP_AHEAD`,
+ * with `detail.deadlineHorizon`) maps here too: nothing executed.
  */
 export class TimestampSkewError extends TransientError {
     override readonly code: string = "TIMESTAMP_SKEW";
