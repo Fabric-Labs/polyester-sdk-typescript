@@ -4,7 +4,7 @@
     "gen": "src/gen"
   },
   "protoRepo": "Fabric-Labs/polyester-proto",
-  "publicDescriptorSha256": "4b13d9981d2777076cd58c46354e0802a5937402f01cc6bf52802e04cb00ed8d",
+  "publicDescriptorSha256": "9e0cfcf7eac414fb374b7ce6f0db3bccd3448997474a39118b88313415ac74e1",
   "schemaVersion": 1,
   "sdk": "typescript"
 }
