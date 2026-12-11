@@ -340,18 +340,21 @@ export const AuthErrorDetailSchema: GenMessage<AuthErrorDetail> = /*@__PURE__*/
   messageDesc(file_auth_v1_auth, 6);
 
 /**
- * TimestampWindow is the window in which the server accepts the timestamp of
- * a request signed with an API key: from server_time_ms minus recv_window_ms
- * to server_time_ms plus max_future_ms, both inclusive. Compare
- * server_time_ms with the clock that signed the request to correct its
- * offset.
+ * TimestampWindow is the window in which the server accepts a request's
+ * X-API-TIMESTAMP, which a request signed with an API key always sends and a
+ * request with a session token may send: from server_time_ms minus
+ * recv_window_ms to server_time_ms plus max_future_ms, both inclusive. Compare
+ * server_time_ms with the clock that set the timestamp to correct its offset.
  *
  * @generated from message auth.v1.TimestampWindow
  */
 export type TimestampWindow = Message<"auth.v1.TimestampWindow"> & {
   /**
-   * Server time when the request was refused, in milliseconds since the Unix
-   * epoch (UTC).
+   * The server clock reading the timestamp was checked against, in
+   * milliseconds since the Unix epoch (UTC), rounded down: the reading that
+   * decided the refusal, not the time the answer was written. A signed
+   * trading WebSocket login is checked a second time when its single-use
+   * nonce is recorded; when that check refuses it, this is its reading.
    *
    * @generated from field: int64 server_time_ms = 1;
    */
@@ -790,13 +793,20 @@ export enum AuthErrorCode {
   AUTH_SIGNATURE_INVALID = 48,
 
   /**
-   * The API key request timestamp is malformed, more than 1 second ahead of the server
-   * clock, or older than the request's receive window (X-API-RECV-WINDOW, 5 seconds when
-   * omitted) when the request arrived. The request was not processed. The detail's
-   * timestamp_window carries the server time and the window the timestamp was checked
-   * against; the REST problem carries the same as its timestampWindow member. Sync the
-   * clock, for example with the server time from GET /v1/time or this refusal, then sign
-   * the request again with a fresh timestamp. The REST problem code is TIMESTAMP_SKEW.
+   * The request timestamp (X-API-TIMESTAMP) is malformed, more than 1 second ahead of
+   * the server clock, or older than the request's receive window (X-API-RECV-WINDOW, 5
+   * seconds when omitted) when the request arrived. A request signed with an API key always
+   * sends the timestamp; a request with a session token may send it to set a deadline. The
+   * request was not processed, and the credential is still valid. The detail's
+   * timestamp_window carries the clock reading and the window the timestamp was checked
+   * against; the REST problem carries the same as its timestampWindow member. The rule is
+   * exact in its fields: a timestamp is accepted from server_time_ms minus recv_window_ms
+   * to server_time_ms plus max_future_ms, both inclusive, and a well-formed timestamp was
+   * refused because it lies outside that. Sync the clock, for example with the server time
+   * from GET /v1/time or this refusal, then send the request again with a fresh timestamp,
+   * signed again for an API key: a timestamp equal to server_time_ms is accepted until
+   * recv_window_ms later. A client that set the timestamp as a deadline treats the request
+   * as expired instead. The REST problem code is TIMESTAMP_SKEW, with HTTP 401.
    *
    * @generated from enum value: AUTH_TIMESTAMP_SKEW = 49;
    */
@@ -852,9 +862,10 @@ export enum AuthErrorCode {
   AUTH_WALLET_ALREADY_LINKED = 55,
 
   /**
-   * The API key request's X-API-RECV-WINDOW header is not a single whole number of
-   * milliseconds from 1 to 60000. The request was not processed. The REST problem code is
-   * RECV_WINDOW_INVALID.
+   * The request's X-API-RECV-WINDOW header is not a single whole number of milliseconds
+   * from 1 to 60000, or a request with a session token sent it without X-API-TIMESTAMP.
+   * The request was not processed, and the credential is still valid. The REST problem
+   * code is RECV_WINDOW_INVALID, with HTTP 401.
    *
    * @generated from enum value: AUTH_RECV_WINDOW_INVALID = 56;
    */

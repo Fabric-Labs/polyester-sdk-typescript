@@ -523,7 +523,7 @@ export const ListTriggersInputSchema = v.pipe(
         clientListId: v.optional(ClientListIdInputSchema),
         /**
          * The triggers created with this `clientTriggerId`, running or ended, newest first: how to
-         * find a create that threw `OutcomeUnknownError`. An ID is reusable 60 s after its trigger
+         * find a create that threw `OutcomeUnknownError`. An ID is reusable 90 s after its trigger
          * ends, so it can match several; add `symbolId` and `triggerType` to keep one ID's scope.
          * An OCO's legs have none: filter them by `clientListId`.
          */

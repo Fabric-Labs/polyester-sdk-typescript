@@ -48,6 +48,28 @@ describe("OrderErrorDetailSchema", () => {
         ).toEqual({ code: "PRICE_BAND_VIOLATION", violations: [], priceBandLimit: "1837.5" });
     });
 
+    it("reads a timestamp-ahead refusal's deadline horizon in milliseconds", () => {
+        expect(
+            v.parse(OrderErrorDetailSchema, {
+                code: ProtoWrite.ErrorCode.REQUEST_TIMESTAMP_AHEAD,
+                violations: [],
+                deadlineHorizon: {
+                    serverTimeMs: 1_700_000_000_000n,
+                    deadlineMs: 1_700_000_061_005n,
+                    maxDeadlineAheadMs: 61_001,
+                },
+            }),
+        ).toEqual({
+            code: "REQUEST_TIMESTAMP_AHEAD",
+            violations: [],
+            deadlineHorizon: {
+                serverTimeMs: 1_700_000_000_000,
+                deadlineMs: 1_700_000_061_005,
+                maxDeadlineAheadMs: 61_001,
+            },
+        });
+    });
+
     it("preserves exact structured rate-limit guidance", () => {
         expect(
             v.parse(OrderErrorDetailSchema, {

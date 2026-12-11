@@ -2610,9 +2610,7 @@ export type PayoutStep = Message<"swap.quickswap.v1.PayoutStep"> & {
    * for a later run), route_suspended (withdrawals to the destination's
    * network were suspended; the balance stays for a later run),
    * supply_unavailable (the destination route's zToken supply was not known
-   * or not current; the balance stays for a later run), withdrawals_paused
-   * (withdrawals were paused for scheduled maintenance; the balance stays
-   * for a later run), destination_invalid, authority_revoked,
+   * or not current; the balance stays for a later run), destination_invalid, authority_revoked,
    * withdrawal_refused,
    * gateway_capacity_insufficient, withdrawal_released (the withdrawal was
    * released before it was sent; nothing left the vault) or
@@ -5115,9 +5113,8 @@ export enum PayoutStatus {
    * valued an asset), destination_cooling_down (the destination was added
    * to the vault's external withdraw whitelist less than 24 hours ago),
    * route_suspended (withdrawals to the destination's network were
-   * suspended), supply_unavailable (the destination route's zToken supply
-   * was not known or not current) or withdrawals_paused (withdrawals were
-   * paused for scheduled maintenance). Each
+   * suspended) or supply_unavailable (the destination route's zToken supply
+   * was not known or not current). Each
    * step carries the balance evaluated, its value and the minimum it was
    * held to.
    *

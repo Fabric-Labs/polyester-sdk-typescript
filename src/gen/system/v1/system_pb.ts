@@ -581,13 +581,15 @@ export const SystemService: GenService<{
     output: typeof GetVersionResponseSchema;
   },
   /**
-   * Get the server time in milliseconds since the Unix epoch. A request signed
-   * with an API key is accepted only while its X-API-TIMESTAMP is at most 1000
-   * ms ahead of the server time and at most its receive window behind it: the
-   * X-API-RECV-WINDOW header, from 1 to 60000 ms, or 5000 ms when omitted.
-   * Otherwise it is refused unprocessed with TIMESTAMP_SKEW, which carries the
-   * server time and the window too. Clients measure their clock's offset from
-   * this time, allowing for half the round trip. Answers are never cached.
+   * Get the server time in milliseconds since the Unix epoch. A request's
+   * X-API-TIMESTAMP, which a request signed with an API key always sends and a
+   * request with a session token may send to set a deadline, is accepted only
+   * while it is at most 1000 ms ahead of the server time and at most its
+   * receive window behind it: the X-API-RECV-WINDOW header, from 1 to 60000 ms,
+   * or 5000 ms when omitted. Otherwise the request is refused unprocessed with
+   * TIMESTAMP_SKEW, which carries the server time and the window too. Clients
+   * measure their clock's offset from this time, allowing for half the round
+   * trip. Answers are never cached.
    *
    * @generated from rpc system.v1.SystemService.GetTime
    */

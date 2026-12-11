@@ -810,6 +810,37 @@ describe("connectErrorToPolyesterError", () => {
         });
     });
 
+    it("maps a deadline too far ahead of the exchange clock to a retryable re-sign error", () => {
+        // Arrives as FailedPrecondition, but nothing executed: a re-signed retry is safe.
+        const raw = new ConnectError("ahead", Code.FailedPrecondition, undefined, [
+            {
+                desc: OrderErrorDetailSchema,
+                value: create(OrderErrorDetailSchema, {
+                    code: OrderErrorCode.REQUEST_TIMESTAMP_AHEAD,
+                    deadlineHorizon: {
+                        serverTimeMs: 1_700_000_000_000n,
+                        deadlineMs: 1_700_000_061_005n,
+                        maxDeadlineAheadMs: 61_001,
+                    },
+                }),
+            },
+        ]);
+        const mapped = connectErrorToPolyesterError(raw);
+
+        expect(mapped).toBeInstanceOf(TimestampSkewError);
+        expect(mapped).not.toBeInstanceOf(PreconditionFailedError);
+        expect(mapped.retryable).toBe(true);
+        expect(mapped.detail).toMatchObject({
+            service: "orders",
+            code: "REQUEST_TIMESTAMP_AHEAD",
+            deadlineHorizon: {
+                serverTimeMs: 1_700_000_000_000,
+                deadlineMs: 1_700_000_061_005,
+                maxDeadlineAheadMs: 61_001,
+            },
+        });
+    });
+
     it("maps exhausted per-key replay capacity to a retryable rate limit without a wait hint", () => {
         const mapped = connectErrorToPolyesterError(
             authDetailError(
@@ -1571,19 +1602,6 @@ describe("error mapping through transports", () => {
         );
         expect(triggerWriteMismatch).toBeInstanceOf(RevisionConflictError);
         expect(triggerWriteMismatch.retryable).toBe(false);
-
-        const withdrawalsPaused = connectErrorToPolyesterError(
-            new ConnectError("paused", Code.Unavailable, undefined, [
-                {
-                    desc: WithdrawErrorDetailSchema,
-                    value: create(WithdrawErrorDetailSchema, {
-                        code: WithdrawErrorCode.WITHDRAWALS_PAUSED,
-                    }),
-                },
-            ]),
-        );
-        expect(withdrawalsPaused).toBeInstanceOf(PreconditionFailedError);
-        expect(withdrawalsPaused.retryable).toBe(false);
 
         const batchUnavailable = connectErrorToPolyesterError(
             new ConnectError("unavailable", Code.Unavailable, undefined, [
