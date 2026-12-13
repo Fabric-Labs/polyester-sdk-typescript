@@ -253,7 +253,7 @@ export class OrdersService {
     }
 
     /**
-     * Places a spot order with an explicit market-IOC, limit-GTC, limit-GTD, limit-IOC, or limit-FOK execution policy and optional attached risk controls. Size it by `qty`, a BUY IOC by `maxQuoteDebit`, or a SELL IOC by `quoteProceeds`, the quote it stops at before fees. A GTC or GTD limit can show only `execution.displayQty` at a time (iceberg), and `peg` takes a limit price from the best bid or ask at entry, capped or floored by `execution.price`. clientOrderId is an account-scoped correlation, lookup, and cancellation identifier. Reuse while retained returns CONFLICT_DUPLICATE_CLIENT_ORDER_ID, including after rejection or completion; it does not replay the earlier result. After an ambiguous timeout, reconcile through get using clientOrderId; an immediate lookup miss does not prove admission failed. Without clientOrderId, the outcome may remain unknown.
+     * Places a spot order with an explicit market-IOC, limit-GTC, limit-GTD, limit-IOC, or limit-FOK execution policy and optional attached risk controls. Size it by `qty`, a BUY IOC by `maxQuoteDebit`, or a SELL IOC by `quoteProceeds`, the quote it stops at before fees. A GTC or GTD limit can show only `execution.displayQty` at a time (iceberg), and `peg` takes a limit price from the best bid or ask at entry, capped or floored by `execution.price`. clientOrderId is an account-scoped correlation, lookup, and cancellation identifier. An order reserves its clientOrderId while open and for at least 90 seconds after it ends. Reuse while reserved returns CONFLICT_DUPLICATE_CLIENT_ORDER_ID, including after rejection or completion; it does not replay the earlier result. After an ambiguous timeout, call `getDetails({ clientOrderId })`. An immediate lookup miss does not prove admission failed. Without clientOrderId, the outcome may remain unknown.
      */
     async create(
         input: NewOrderInput,
@@ -321,7 +321,7 @@ export class OrdersService {
     }
 
     /**
-     * Cancels 1–50 explicit orders in one best-effort request. Results preserve item order and acknowledge cancellation admission rather than final order state. Supply a stable requestId when an ambiguous batch may be retried.
+     * Cancels 1–50 explicit orders in one best-effort request. Results preserve item order and acknowledge cancellation admission rather than final order state. Supply a stable requestId when an ambiguous batch may be retried. Retry with the same items and requestId within 2 minutes.
      */
     async batchCancel(
         input: BatchCancelOrdersInput,
@@ -397,13 +397,13 @@ export class OrdersService {
      *
      * An item refused for its value (a price off the pair's tick size, or an invalid attached-risk price, distance or slippage) is rejected alone in `results`, with its `code` and an `error` whose violations name the item's own fields without its index (for example `new_price_ticks`), read against the request item at its `itemIndex`; the other items are processed. Resend only the corrected rejected items under a fresh `requestId`. A malformed batch still throws as a whole.
      *
-     * The receipt answers admission, before each admitted item's change completes. Until then, the next change of the same order is rejected with the retryable item `code` `ORDER_MODIFY_IN_PROGRESS`, or `ORDER_PLACEMENT_PENDING` when it names the returned `replacementOrderId`. Resend only those items, in a new batch under a fresh `requestId`, after a short jittered backoff (for example 50 ms doubling to 1 s). A batch that admitted at least one item replays its admission result under its `requestId` for 90 seconds, whereas a batch in which every item was rejected retains no result and a repeat (or another payload under the same key) is evaluated as a new request; admitted items must never be resent, and a batch whose outcome you did not receive is reconciled under its own `requestId`, never resent under a new one.
+     * The receipt answers admission, before each admitted item's change completes. Until then, the next change of the same order is rejected with the retryable item `code` `ORDER_MODIFY_IN_PROGRESS`, or `ORDER_PLACEMENT_PENDING` when it names the returned `replacementOrderId`. Resend only those items, in a new batch under a fresh `requestId`, after a short jittered backoff (for example 50 ms doubling to 1 s). A batch that admitted at least one item replays its admission result under its `requestId` for 90 seconds from acceptance, whereas a batch in which every item was rejected retains no result and a repeat (or another payload under the same key) is evaluated as a new request; admitted items must never be resent, and a batch whose outcome you did not receive is reconciled under its own `requestId`, never resent under a new one.
      *
      * An admitted item can still be refused when it applies, and one not applied 2 seconds after
-     * admission is refused with `MODIFY_APPLY_EXPIRED`; either way it changed nothing. For 60
-     * seconds, `getDetails` of a refused replacement's `replacementOrderId` (or its new
-     * `clientOrderId`, if one was named) reads `rejected` with `symbolId` 0 and `"0"` placeholder
-     * terms: take its terms from the batch sent.
+     * admission is refused with `MODIFY_APPLY_EXPIRED`. Either way it changed nothing. For 90
+     * seconds from batch acceptance, `getDetails` of a refused replacement's `replacementOrderId`
+     * (or its new `clientOrderId`, if one was named) reads `rejected` with `symbolId` 0 and
+     * `"0"` placeholder terms. Take its terms from the batch sent.
      */
     async batchReplace(
         input: BatchReplaceOrdersInput,
