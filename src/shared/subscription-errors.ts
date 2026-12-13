@@ -57,7 +57,11 @@ export function deliverBatch<T>(
         try {
             deliver(event);
         } catch (error) {
-            onError?.(publicationHandlerErrorContext(channel, error));
+            try {
+                onError?.(publicationHandlerErrorContext(channel, error));
+            } catch {
+                // An error observer cannot interrupt the rest of the batch.
+            }
         }
     }
 }

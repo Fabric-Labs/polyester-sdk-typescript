@@ -23,7 +23,7 @@ import type { BaseSubscribeInput } from "../../shared/types.js";
 import {
     createCatalogRefreshQueue,
     hasKnownSymbol,
-    withCatalogRefresh,
+    readyCatalogRead,
     type SdkScales,
 } from "../../shared/decimal-surface.js";
 import { deliverBatch } from "../../shared/subscription-errors.js";
@@ -194,7 +194,7 @@ export class OrdersService {
         input: v.InferInput<typeof OpenOrdersInputSchema> = {},
         options?: PolyesterRequestOptions,
     ): Promise<{ orders: Order[]; nextPageToken: string }> {
-        const callOptions = await readyCallOptions(this.#scales, options);
+        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
         const resolved = resolveAccountScopedInput(input, this.#resolver);
         const validatedInput = parse(OpenOrdersInputSchema, resolved);
         const res = await this.#readClient.getOpenOrders(
@@ -202,9 +202,7 @@ export class OrdersService {
             callOptions,
         );
         return {
-            orders: await withCatalogRefresh(this.#scales, () =>
-                res.orders.map((order) => formatOrder(this.#scales, order)),
-            ),
+            orders: await read(() => res.orders.map((order) => formatOrder(this.#scales, order))),
             nextPageToken: res.nextPageToken,
         };
     }
@@ -216,7 +214,7 @@ export class OrdersService {
         input: v.InferInput<typeof OrderHistoryInputSchema> = {},
         options?: PolyesterRequestOptions,
     ): Promise<{ orders: Order[]; nextPageToken: string }> {
-        const callOptions = await readyCallOptions(this.#scales, options);
+        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
         const resolved = resolveAccountScopedInput(input, this.#resolver);
         const validatedInput = parse(OrderHistoryInputSchema, resolved);
         const res = await this.#readClient.getOrderHistory(
@@ -224,9 +222,7 @@ export class OrdersService {
             callOptions,
         );
         return {
-            orders: await withCatalogRefresh(this.#scales, () =>
-                res.orders.map((order) => formatOrder(this.#scales, order)),
-            ),
+            orders: await read(() => res.orders.map((order) => formatOrder(this.#scales, order))),
             nextPageToken: res.nextPageToken,
         };
     }
@@ -513,7 +509,7 @@ export class OrdersService {
         input: v.InferInput<typeof GetOrderDetailsInputSchema>,
         options?: PolyesterRequestOptions,
     ): Promise<OrderDetails | null> {
-        const callOptions = await readyCallOptions(this.#scales, options);
+        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
         const resolved = resolveAccountScopedInput(input, this.#resolver);
         const validatedInput = parse(GetOrderDetailsInputSchema, resolved);
         let res: ProtoRead.GetOrderResponse;
@@ -526,7 +522,7 @@ export class OrdersService {
             throw error;
         }
         if (!res.order) return null;
-        return withCatalogRefresh(this.#scales, () => parse(this.#orderDetailsSchema, res));
+        return read(() => parse(this.#orderDetailsSchema, res));
     }
 
     /**
@@ -562,6 +558,9 @@ export class OrdersService {
                             : event.type === "unit" && missesCatalog(event.unit.orders),
                         () => handle(event),
                     ),
+                onDropped: () => {
+                    open = false;
+                },
                 // Queued too, so onClose never precedes the stream health it ends.
                 onConnected: () => queue(false, () => input.onOpen?.()),
                 onDisconnected: () => queue(false, () => input.onClose?.()),
@@ -573,6 +572,7 @@ export class OrdersService {
                     onEvent: handlers.onPublication,
                     onConnected: handlers.onConnected,
                     onDisconnected: handlers.onDisconnected,
+                    onDropped: handlers.onDropped,
                     onError: handlers.onError,
                 }),
         );

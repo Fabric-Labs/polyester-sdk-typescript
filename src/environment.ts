@@ -391,3 +391,46 @@ export const POLYESTER_TESTNET_ENVIRONMENT = createPolyesterEnvironment({
         tradingGatewayAddress: "0x20ef1BCeE69D73Ce1649E688dAA9A7AcF441f0EE",
     },
 });
+
+/** Beta chain deployment. Supply the exchange endpoints separately from the chain RPC. */
+export function createPolyesterBetaEnvironment(
+    endpoints: Pick<CreatePolyesterEnvironmentParams, "apiUrl" | "websocketUrl">,
+): PolyesterEnvironment {
+    const rpcUrl = "https://rpc.polyester.trade";
+    return createPolyesterEnvironment({
+        name: "polyester-beta",
+        apiUrl: endpoints.apiUrl,
+        websocketUrl: endpoints.websocketUrl,
+        rpcUrl,
+        chain: {
+            id: 888170,
+            name: "Polyester Chain Beta",
+            nativeCurrency: { name: "P", symbol: "P", decimals: 18 },
+            rpcUrls: { default: { http: [rpcUrl], webSocket: ["wss://rpc-ws.polyester.trade"] } },
+            blockExplorers: {
+                default: { name: "Polyester Scan", url: "https://scan.polyester.trade" },
+            },
+            contracts: {
+                multicall3: {
+                    address: "0x8705e6341073263dc29d730abCfFA4a7CDf4B6C0",
+                    blockCreated: 28922,
+                },
+            },
+        },
+        accountAbstraction: {
+            bundlerUrl: "https://bundler.polyester.trade",
+            paymasterUrl: "https://paymaster.polyester.trade",
+            entryPoint: { address: "0x8DB358d5d1D52A16B411BAca506EBC9E9cAF390a", version: "0.7" },
+            safe: {
+                version: "1.4.1",
+                safeModuleSetupAddress: "0xed3b02fd1fEfCfecF4b6f7654438985b4d200026",
+                safe4337ModuleAddress: "0xc759EF42C7faFfDf34138038970dAEBe6762ABc3",
+                safeProxyFactoryAddress: "0x9fA4f8D656c01bc6431588772E991f8dc4Ab8F13",
+                safeSingletonAddress: "0x84d34556aCb9BABe1144d5904443fE170cDa0010",
+                multiSendAddress: "0x60754781F9D4C80EB0F131fC831C2DC722311356",
+                multiSendCallOnlyAddress: "0x3004aAfbd2A14aA3A4120Bc9A005b107B9C3cC0f",
+            },
+        },
+        contracts: { tradingGatewayAddress: "0xCC63bf05678aeA98560EEF6b5A140055E11af017" },
+    });
+}

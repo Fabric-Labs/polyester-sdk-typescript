@@ -15,6 +15,7 @@ import {
 import {
     realtimeClientStub,
     rejectingUnaryTransport,
+    unaryTransport,
     unaryTransportByMethod,
     unaryTransportSequence,
 } from "../../testing/service-harness.js";
@@ -2697,4 +2698,44 @@ describe("StrategiesService", () => {
             expect(res.bot.attention?.latest?.exchangeCode).toBeNull();
         }
     });
+});
+
+it("keeps a successor while reconnecting before the original bot snapshot returns", async () => {
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    const transport = unaryTransport(async (_, index) => {
+        if (!index) await pending;
+        return create(Proto.GetBotResponseSchema, {
+            bot: { botId: 12n, subaccountId: 5n },
+            version: index ? 9n : 8n,
+        });
+    });
+    const realtime = realtimeClientStub();
+    const service = new StrategiesService(
+        { authApi: transport.transport, publicApi: transport.transport },
+        realtime.realtime,
+    );
+    const seen: unknown[] = [];
+    service.subscribeBot({
+        botId: formatPublicId("bot", 12n),
+        subaccountId: formatPublicId("account", 5n),
+        onEvent: (e) => seen.push([e.kind, e.bot.botId, e.version]),
+    });
+    const params = realtime.params!;
+    params.onConnected?.();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    params.onPublication(
+        create(Proto.BotUpdateSchema, { bot: { botId: 13n, subaccountId: 5n }, version: 1n }),
+    );
+    params.onDisconnected?.();
+    params.onConnected?.();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    release();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(seen).toEqual([
+        ["snapshot", formatPublicId("bot", 12n), "9"],
+        ["update", formatPublicId("bot", 13n), "1"],
+    ]);
 });

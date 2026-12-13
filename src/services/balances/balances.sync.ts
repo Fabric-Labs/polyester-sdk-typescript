@@ -170,6 +170,7 @@ export function createBalanceSync(params: BalanceSyncParams) {
         const transfers = pendingTransfers;
         pending = new Map();
         pendingTransfers = [];
+        transfers.sort((a, b) => compareUnsignedIntegerStrings(a.tsNs, b.tsNs));
         emit("trading", transfers);
     }
 

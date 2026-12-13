@@ -502,3 +502,43 @@ describe("TradesService", () => {
         expect(onEvent).toHaveBeenCalledWith(expect.objectContaining({ sideLabel: "unspecified" }));
     });
 });
+
+it("orders close and reopen behind a catalog miss", async () => {
+    const scales = testScales();
+    const original = scales.baseQty;
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    scales.baseQty = () => {
+        throw new Error("missing pair");
+    };
+    scales.refreshAfterMiss = async () => {
+        await pending;
+        scales.baseQty = original;
+    };
+    const realtime = realtimeClientStub();
+    const service = new TradesService(
+        { authApi: unaryTransport({}).transport },
+        realtime.realtime,
+        undefined,
+        scales,
+    );
+    const seen: string[] = [];
+    service.subscribe({
+        accountId: formatPublicId("account", 1n),
+        onOpen: () => seen.push("open"),
+        onEvent: () => seen.push("event"),
+        onClose: () => seen.push("close"),
+    });
+    const params = realtime.params!;
+    params.onConnected?.();
+    params.onPublication(create(ProtoRead.UserTradeBatchSchema, { events: [userTrade] }));
+    params.onDisconnected?.();
+    params.onConnected?.();
+    await flushAsync();
+    expect(seen).toEqual(["open"]);
+    release();
+    await flushAsync();
+    expect(seen).toEqual(["open", "event", "close", "open"]);
+});

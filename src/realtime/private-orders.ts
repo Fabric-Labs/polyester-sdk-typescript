@@ -82,6 +82,7 @@ export interface ConnectPrivateOrdersParams {
     onConnected?: () => void;
     /** Called when the connection carrying the subscription drops. */
     onDisconnected?: () => void;
+    onDropped?: () => void;
     onError?: (ctx: SdkSubscriptionErrorContext) => void;
 }
 
@@ -93,6 +94,7 @@ export interface ConnectPrivateSwapsParams {
     onConnected?: () => void;
     /** Called when the connection carrying the subscription drops. */
     onDisconnected?: () => void;
+    onDropped?: () => void;
     onError?: (ctx: SdkSubscriptionErrorContext) => void;
 }
 
@@ -110,6 +112,7 @@ interface BaseConsumerParams {
     accountId: string;
     onConnected?: () => void;
     onDisconnected?: () => void;
+    onDropped?: () => void;
     onError?: (ctx: SdkSubscriptionErrorContext) => void;
 }
 
@@ -351,15 +354,21 @@ export class PrivateOrderStream {
         return (s.consumers as Set<Consumer>).has(c);
     }
 
-    /** Closes the connection and drops every subscription without callbacks. */
+    /** Explicit disposal is distinct from a close that can reconnect. */
     disconnect(): void {
+        const drops: Array<() => void> = [];
         for (const s of this.#subs.values()) {
             this.#clearRetry(s);
+            for (const c of s.consumers) {
+                if (c.params.onDropped)
+                    drops.push(() => this.#call(s.channel, c, () => c.params.onDropped?.()));
+            }
             // A consumer that disconnects mid-delivery stops deliveries to the rest.
             s.consumers.clear();
         }
         this.#subs.clear();
         this.#shutdown();
+        for (const drop of drops) drop();
     }
 
     /** Accounts with at least one consumer. */

@@ -1,3 +1,4 @@
+import { cancelCountsMatch } from "../shared.js";
 import * as ProtoWrite from "../../gen/orders/v1/orders_pb.js";
 import { create } from "@bufbuild/protobuf";
 import * as v from "valibot";
@@ -512,7 +513,7 @@ export const BatchCancelOrdersResultSchema = v.pipe(
         tsNs: v.bigint(),
     }),
     v.check(
-        (response) => response.acceptedCount + response.rejectedCount === response.results.length,
+        (response) => cancelCountsMatch(response),
         "Batch cancel result counts do not match the returned results.",
     ),
     v.transform(({ tsNs, ...response }) => ({

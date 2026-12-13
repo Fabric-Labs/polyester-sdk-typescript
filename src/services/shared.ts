@@ -41,3 +41,20 @@ export const BpsStringOrNumberInputSchema = v.strictObject({
 export const NoneInputSchema = v.strictObject({
     kind: v.literal("none"),
 });
+
+/** Batch cancel counts describe the individual outcomes, including partial success. */
+export function cancelCountsMatch({
+    results,
+    acceptedCount,
+    rejectedCount,
+}: {
+    results: readonly { status: string }[];
+    acceptedCount: number;
+    rejectedCount: number;
+}): boolean {
+    return (
+        results.filter((item) => item.status === "accepted").length === acceptedCount &&
+        results.filter((item) => item.status === "rejected").length === rejectedCount &&
+        acceptedCount + rejectedCount === results.length
+    );
+}

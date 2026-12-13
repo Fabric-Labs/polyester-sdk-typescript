@@ -1,3 +1,4 @@
+import { cancelCountsMatch } from "../shared.js";
 import * as v from "valibot";
 import {
     BigIntStringSchema,
@@ -124,7 +125,7 @@ export const BatchCancelTriggersResultSchema = v.pipe(
         tsNs: v.bigint(),
     }),
     v.check(
-        (response) => response.acceptedCount + response.rejectedCount === response.results.length,
+        (response) => cancelCountsMatch(response),
         "Batch cancel result counts do not match the returned results.",
     ),
     v.transform(({ tsNs, ...response }) => ({

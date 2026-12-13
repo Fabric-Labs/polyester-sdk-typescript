@@ -138,6 +138,7 @@ interface SharedSubscription {
     subscriptionEpoch: number;
     publicationHandlers: Set<PublicationHandler>;
     subscribedHandlers: Set<(epoch: number) => void>;
+    dropHandlers: Set<() => void>;
     unsubscribedHandlers: Set<() => void>;
     errorHandlers: Set<ErrorHandler>;
 }
@@ -580,12 +581,16 @@ export class RealtimeClient implements PolyesterRealtime {
 
         sub.on("publication", (ctx: PublicationContext) => {
             if (shared.sub !== sub || shared.attachmentEpoch !== attachmentEpoch) return;
-            for (const handler of shared.publicationHandlers) handler(ctx.data);
+            for (const handler of Array.from(shared.publicationHandlers)) {
+                if (shared.publicationHandlers.has(handler)) handler(ctx.data);
+            }
         });
         sub.on("subscribed", () => {
             if (shared.sub !== sub || shared.attachmentEpoch !== attachmentEpoch) return;
             const subscriptionEpoch = ++shared.subscriptionEpoch;
-            for (const handler of shared.subscribedHandlers) handler(subscriptionEpoch);
+            for (const handler of Array.from(shared.subscribedHandlers)) {
+                if (shared.subscribedHandlers.has(handler)) handler(subscriptionEpoch);
+            }
         });
         sub.on("unsubscribed", (ctx) => {
             if (shared.sub !== sub || shared.attachmentEpoch !== attachmentEpoch) return;
@@ -631,6 +636,7 @@ export class RealtimeClient implements PolyesterRealtime {
             subscriptionEpoch: 0,
             publicationHandlers: new Set(),
             subscribedHandlers: new Set(),
+            dropHandlers: new Set(),
             unsubscribedHandlers: new Set(),
             errorHandlers: new Set(),
         };
@@ -704,7 +710,13 @@ export class RealtimeClient implements PolyesterRealtime {
     }
 
     /** Forgets a dropped channel's consumers, so an error delivery in progress skips them. */
-    #dropConsumers(shared: SharedSubscription): void {
+    #dropConsumers(shared: SharedSubscription, notify?: Array<() => void>): void {
+        if (notify) {
+            for (const drop of shared.dropHandlers) {
+                notify.push(() => this.#callConsumerHandler(shared.channel, "drop_handler", drop));
+            }
+        }
+        shared.dropHandlers.clear();
         shared.publicationHandlers.clear();
         shared.subscribedHandlers.clear();
         shared.unsubscribedHandlers.clear();
@@ -786,12 +798,13 @@ export class RealtimeClient implements PolyesterRealtime {
     #disconnectCentrifuge(): void {
         const publicClient = this.#publicClient;
         const privateClient = this.#privateClient;
+        const drops: Array<() => void> = [];
 
         for (const shared of [...this.#sharedSubs.values(), ...this.#pendingTeardowns.values()]) {
             shared.sub = null;
             shared.client = null;
             shared.attachmentEpoch++;
-            this.#dropConsumers(shared);
+            this.#dropConsumers(shared, drops);
         }
         this.#pendingTeardowns.clear();
         this.#sharedSubs.clear();
@@ -811,11 +824,14 @@ export class RealtimeClient implements PolyesterRealtime {
         } catch {
             // noop
         }
+        // The old channels must be gone before a drop observer can resubscribe.
+        for (const drop of drops) drop();
     }
 
     #disconnectPrivate(): void {
         this.#disconnectPrivateOrders();
         const privateClient = this.#privateClient;
+        const drops: Array<() => void> = [];
         this.#privateClient = null;
         if (privateClient) this.#setConnection("private", DISCONNECTED);
 
@@ -823,13 +839,13 @@ export class RealtimeClient implements PolyesterRealtime {
             if (this.#channelKind(channel) !== "private") continue;
             this.#sharedSubs.delete(channel);
             this.#teardownSubscription(shared);
-            this.#dropConsumers(shared);
+            this.#dropConsumers(shared, drops);
         }
         for (const [channel, shared] of this.#pendingTeardowns) {
             if (this.#channelKind(channel) !== "private") continue;
             this.#pendingTeardowns.delete(channel);
             this.#teardownSubscription(shared);
-            this.#dropConsumers(shared);
+            this.#dropConsumers(shared, drops);
         }
         this.#wakeRetryWaiters();
 
@@ -838,6 +854,8 @@ export class RealtimeClient implements PolyesterRealtime {
         } catch {
             // noop
         }
+        // The old channels must be gone before a drop observer can resubscribe.
+        for (const drop of drops) drop();
     }
 
     /** Reports a missing-auth error on the next microtask unless the caller unsubscribes first. */
@@ -887,6 +905,9 @@ export class RealtimeClient implements PolyesterRealtime {
               }
             : undefined;
         const onPub: PublicationHandler = (data) => {
+            // A second synchronous publication can beat a late joiner's queued open.
+            if (shared.sub?.state === "subscribed") onSubscribed?.(shared.subscriptionEpoch);
+            if (closed) return;
             this.#callConsumerHandler(
                 channel,
                 "publication_handler",
@@ -919,6 +940,12 @@ export class RealtimeClient implements PolyesterRealtime {
               }
             : undefined;
 
+        const onDrop = () => {
+            if (closed) return;
+            closed = true;
+            handlers.onDropped?.();
+        };
+        shared.dropHandlers.add(onDrop);
         shared.publicationHandlers.add(onPub);
 
         if (onSubscribed) shared.subscribedHandlers.add(onSubscribed);
@@ -957,6 +984,7 @@ export class RealtimeClient implements PolyesterRealtime {
             if (closed) return;
             closed = true;
 
+            shared.dropHandlers.delete(onDrop);
             shared.publicationHandlers.delete(onPub);
             if (onSubscribed) shared.subscribedHandlers.delete(onSubscribed);
             if (onUnsubscribed) shared.unsubscribedHandlers.delete(onUnsubscribed);
@@ -1004,6 +1032,7 @@ export class RealtimeClient implements PolyesterRealtime {
             },
             onSubscribed: params.onConnected,
             onUnsubscribed: params.onDisconnected,
+            onDropped: params.onDropped,
             onError: params.onError,
         });
     }
@@ -1039,6 +1068,7 @@ export class RealtimeClient implements PolyesterRealtime {
             },
             onSubscribed: params.onConnected,
             onUnsubscribed: params.onDisconnected,
+            onDropped: params.onDropped,
             onError: params.onError,
         });
     }
@@ -1184,8 +1214,9 @@ export class RealtimeClient implements PolyesterRealtime {
 
     /** Calls `listener` with the current {@link connection} after it changes, in a microtask; a status replaced before then is skipped. Returns an unsubscribe function. */
     onConnectionChange(listener: (connection: RealtimeConnection) => void): () => void {
-        this.#connectionListeners.add(listener);
-        return () => this.#connectionListeners.delete(listener);
+        const registration = (connection: RealtimeConnection) => listener(connection);
+        this.#connectionListeners.add(registration);
+        return () => this.#connectionListeners.delete(registration);
     }
 
     get activeChannels(): number {

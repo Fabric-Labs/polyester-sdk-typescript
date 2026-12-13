@@ -75,6 +75,7 @@ export type {
 
 export {
     POLYESTER_DEVNET_ENVIRONMENT,
+    createPolyesterBetaEnvironment,
     POLYESTER_TESTNET_ENVIRONMENT,
     createPolyesterEnvironment,
 } from "./environment.js";

@@ -1342,6 +1342,17 @@ describe("PrivateOrderStream", () => {
         expect(handlers.onDisconnected).toHaveBeenCalledOnce();
     });
 
+    it("signals a permanent drop separately from a reconnect", async () => {
+        const { stream } = setup();
+        const onDropped = vi.fn(),
+            onDisconnected = vi.fn();
+        stream.connect({ accountId: ACCOUNT, onEvent: vi.fn(), onDropped, onDisconnected });
+        await confirm();
+        stream.disconnect();
+        expect(onDropped).toHaveBeenCalledOnce();
+        expect(onDisconnected).not.toHaveBeenCalled();
+    });
+
     it("delivers nothing more once a consumer disconnects the stream mid-delivery", async () => {
         const { stream, handlers } = setup();
         const ws = await confirm();

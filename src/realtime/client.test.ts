@@ -1040,6 +1040,48 @@ describe("RealtimeClient", () => {
         client.disconnect();
     });
 
+    it("waits until the next status after the same listener registers again", async () => {
+        const client = createPublicRealtimeClient();
+        const listener = vi.fn();
+        let stop: () => void;
+        client.onConnectionChange(({ public: status }) => {
+            if (status.state !== "connecting") return;
+            stop();
+            stop = client.onConnectionChange(listener);
+        });
+        stop = client.onConnectionChange(listener);
+        client.subscribe("public:test", { onPublication: vi.fn() });
+        await waitForAsyncTokens();
+        expect(listener).not.toHaveBeenCalled();
+        firstInstance().emit("state", { newState: "connected", oldState: "connecting" });
+        await waitForAsyncTokens();
+        expect(listener).toHaveBeenCalledOnce();
+        client.disconnect();
+    });
+
+    it("opens a reentrant subscriber before its first subsequent publication", async () => {
+        const client = createPublicRealtimeClient();
+        const seen: string[] = [];
+        client.subscribe<number>("public:test", {
+            onPublication: (value) => {
+                if (value === 1)
+                    client.subscribe<number>("public:test", {
+                        onSubscribed: () => seen.push("open"),
+                        onPublication: (n) => seen.push(String(n)),
+                        onDropped: () => seen.push("drop"),
+                    });
+            },
+        });
+        await waitForAsyncTokens();
+        firstSubscription().emit("subscribed");
+        firstSubscription().emit("publication", { data: 1 });
+        firstSubscription().emit("publication", { data: 2 });
+        await waitForAsyncTokens();
+        expect(seen).toEqual(["open", "2"]);
+        client.disconnect();
+        expect(seen).toEqual(["open", "2", "drop"]);
+    });
+
     it("lets a connection listener disconnect, and later listeners see only the current status", async () => {
         const client = createPublicRealtimeClient();
         client.onConnectionChange(({ public: status }) => {

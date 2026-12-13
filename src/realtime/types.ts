@@ -6,6 +6,8 @@ export interface SubscribeHandlers<T> {
     onPublication: (data: T) => void;
     onSubscribed?: () => void;
     onUnsubscribed?: () => void;
+    /** Explicit disconnect permanently discarded this subscription. */
+    onDropped?: () => void;
     /** Observes subscription failures. Missing authentication throws when omitted. */
     onError?: (ctx: SdkSubscriptionErrorContext) => void;
 }
@@ -16,6 +18,8 @@ export interface ConnectChannelParams<T extends DescMessage> {
     onPublication: (data: MessageShape<T>) => void;
     onConnected?: () => void;
     onDisconnected?: () => void;
+    /** Explicit disconnect permanently discarded this subscription. */
+    onDropped?: () => void;
     /** Observes subscription failures. Missing authentication throws when omitted. */
     onError?: (ctx: SdkSubscriptionErrorContext) => void;
 }

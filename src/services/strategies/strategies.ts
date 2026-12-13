@@ -674,6 +674,8 @@ export class StrategiesService {
             readPublication: (update) => [formatBotUpdate(update)],
             // Lossless: an update supersedes every earlier one of its bot.
             bufferPublicationKey: (update) => update.bot.botId,
+            // A snapshot for the original bot cannot recover a successor.
+            retainOnReconnect: (update) => update.bot.botId !== botId,
             applySnapshot: (details, buffered) => {
                 const held = delivered.get(details.bot.botId);
                 if (

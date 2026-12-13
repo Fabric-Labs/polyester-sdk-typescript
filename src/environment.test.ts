@@ -3,6 +3,7 @@ import {
     createPolyesterEnvironment,
     parsePolyesterEnvironment,
     POLYESTER_DEVNET_ENVIRONMENT,
+    createPolyesterBetaEnvironment,
     POLYESTER_TESTNET_ENVIRONMENT,
 } from "./environment.js";
 import { ConfigurationError } from "./shared/errors.js";
@@ -210,4 +211,19 @@ describe("parsePolyesterEnvironment", () => {
             }),
         ).toThrow("environment.fingerprint must match the environment configuration.");
     });
+});
+
+it("uses the beta deployment with caller-supplied exchange endpoints", () => {
+    const beta = createPolyesterBetaEnvironment(baseParams);
+    expect(beta.name).toBe("polyester-beta");
+    expect(beta.apiUrl).toBe("https://api.example.test");
+    expect(beta.websocketUrl).toBe("wss://api.example.test");
+    expect(beta.chain.id).toBe(888170);
+    expect(beta.chain.rpcUrls.default.webSocket).toEqual(["wss://rpc-ws.polyester.trade"]);
+    expect(beta.chain.contracts?.multicall3?.blockCreated).toBe(28922);
+    expect(beta.accountAbstraction.entryPoint.address).toBe(
+        "0x8DB358d5d1D52A16B411BAca506EBC9E9cAF390a",
+    );
+    expect(beta.contracts.tradingGatewayAddress).toBe("0xCC63bf05678aeA98560EEF6b5A140055E11af017");
+    expect(parsePolyesterEnvironment(beta)).toEqual(beta);
 });

@@ -166,3 +166,19 @@ describe("createBalanceSync", () => {
         expect(fatal.errors).toHaveLength(1);
     });
 });
+
+it("orders a completed step by nanoseconds across updates without losing ties", async () => {
+    const { sync, events } = setup(snapshot("E", "10"));
+    sync.connected();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const step = (seq: number, complete: boolean, ...times: string[]) =>
+        sync.update({
+            ...trading("E", seq, "1", complete),
+            transfers: times.map((tsNs) => ({ tsNs })),
+        } as LedgerBalanceUpdate);
+    step(11, false, "1500", "1600");
+    expect(events).toHaveLength(1);
+    step(12, true, "999", "1500");
+    expect(events.at(-1)?.transfers.map((t) => t.tsNs)).toEqual(["999", "1500", "1500", "1600"]);
+    sync.dispose();
+});

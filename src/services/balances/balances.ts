@@ -198,9 +198,8 @@ export class BalancesService {
             },
             onSnapshotError: (error) => report("snapshot", error),
         });
-        // Logout drops the channel without `onDisconnected` but marks the socket `disconnected`
-        // (a reconnect only passes through `connecting`). Watch for that only while subscribed,
-        // so a channel logout dropped keeps no listener; `onConnected` watches again on a restart.
+        // A terminal socket failure can precede channel teardown. Stop the sync as soon as
+        // it disconnects and watch again if the subscription restarts.
         let unwatch: (() => void) | undefined;
         const stopWatching = () => {
             unwatch?.();
@@ -226,6 +225,10 @@ export class BalancesService {
                 });
                 sync.connected();
                 input.onOpen?.();
+            },
+            onDropped: () => {
+                stopWatching();
+                sync.dispose();
             },
             onDisconnected: () => {
                 stopWatching();

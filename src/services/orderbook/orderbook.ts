@@ -7,12 +7,12 @@ import {
     type SnapshotThenStreamSubscription,
 } from "../../realtime/snapshot-then-stream.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
-import { readyCallOptions, type PolyesterRequestOptions } from "../../shared/request-options.js";
+import type { PolyesterRequestOptions } from "../../shared/request-options.js";
 import {
     createCatalogRefreshQueue,
-    decimalInputToScaled,
+    positiveDecimalInputToScaled,
     hasKnownSymbol,
-    withCatalogRefresh,
+    readyCatalogRead,
     type SdkScales,
 } from "../../shared/decimal-surface.js";
 import { tsObjToMs } from "../../utils/time.js";
@@ -73,14 +73,14 @@ export class OrderbookService {
         options?: PolyesterRequestOptions,
     ): Promise<OrderbookData> {
         const validated = parse(GetOrderbookInputSchema, input);
-        const callOptions = await readyCallOptions(this.#scales, options);
+        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
         const res = await this.#client.getOrderBook(
             { symbolId: validated.symbolId, depth: DepthTierCodec.inputToProto[validated.depth] },
             callOptions,
         );
         // Servers that predate the served tier leave it unset; they served the requested one.
         const served = DepthTierCodec.protoToOutput[res.depth];
-        return withCatalogRefresh(this.#scales, () =>
+        return read(() =>
             parse(createOrderbookDataSchema(this.#scales, validated.symbolId), {
                 symbolId: res.symbolId,
                 depth: typeof served === "number" ? served : validated.depth,
@@ -106,7 +106,7 @@ export class OrderbookService {
      *
      * `depth` above 500 throws ValidationError, since only REST serves 1000 and 5000; other depths ride the smallest published channel depth that covers it (see ORDERBOOK_WS_DEPTHS); levels are sliced back to the requested depth locally.
      *
-     * A refetched snapshot from an older `bookEpoch` than the book's is discarded and retried.
+     * Snapshots behind the applied (epoch, sequence) are discarded and retried. After a reset restarts the sequence, `bookEpoch` is empty until a snapshot establishes it again.
      *
      * Refetching is driven by reconnect events only. A feed that stays subscribed but stops publishing is indistinguishable from a quiet market, so it does not trigger onError or a refetch. Callers that must detect a stalled book need their own idle watchdog plus a REST refetch.
      */
@@ -129,6 +129,9 @@ export class OrderbookService {
         let asksMap: BookSide = new Map();
         let currentBookSeq = 0n;
         let currentBookEpoch = 0n;
+        // Deltas carry no epoch. Retain the last comparable position across a restart.
+        let epochKnown = false;
+        let epochSequence = 0n;
         let currentTs: number | undefined;
         let hasBook = false;
         // set when a delta does not chain onto the book; only the next reset recovers it.
@@ -199,7 +202,7 @@ export class OrderbookService {
                     symbolId,
                     depth,
                     bookSeq: currentBookSeq.toString(),
-                    bookEpoch: currentBookEpoch.toString(),
+                    bookEpoch: epochKnown ? currentBookEpoch.toString() : "",
                     available: true,
                     bids: sideToUIBucketed(bidsMap, "bids", depth, bucketTicks),
                     asks: sideToUIBucketed(asksMap, "asks", depth, bucketTicks),
@@ -211,16 +214,11 @@ export class OrderbookService {
         }
 
         function setBucket(bucket: string | null | undefined): void {
-            if (!bucket) {
-                bucketTicks = null;
-            } else {
-                try {
-                    bucketTicks = decimalInputToScaled("bucket", bucket, scales.price());
-                } catch {
-                    bucketTicks = null;
-                }
-            }
-            if (stream?.isReady() && hasBook) emit();
+            bucketTicks =
+                bucket == null || bucket === ""
+                    ? null
+                    : positiveDecimalInputToScaled("bucket", bucket, scales.price());
+            if (stream?.isReady() && hasBook && !awaitingReset) emit();
         }
 
         async function inputServiceFetch(): Promise<Proto.GetOrderBookResponse> {
@@ -241,6 +239,11 @@ export class OrderbookService {
                     `Order book snapshot for symbol ${symbolId} is from an older epoch`,
                 );
             }
+            if (res.bookEpoch === currentBookEpoch && res.bookSeq < epochSequence) {
+                throw new ServiceUnavailableError(
+                    `Order book snapshot for symbol ${symbolId} is behind the applied sequence`,
+                );
+            }
             if (!hasKnownSymbol(scales, symbolId)) {
                 await scales.refreshAfterMiss?.();
             }
@@ -257,6 +260,7 @@ export class OrderbookService {
                 // a buffered reset from before the snapshot must not rewind a newer snapshot;
                 // a live reset always replaces the book, even after an epoch restart lowers bookSeq.
                 if (fromBuffer && delta.bookSeqEnd <= currentBookSeq) return;
+                if (delta.bookSeqEnd < currentBookSeq) epochKnown = false;
                 bidsMap.clear();
                 asksMap.clear();
                 awaitingReset = false;
@@ -273,6 +277,7 @@ export class OrderbookService {
             applySideDelta(asksMap, delta.asks);
 
             currentBookSeq = delta.bookSeqEnd;
+            if (epochKnown) epochSequence = currentBookSeq;
             currentTs = tsObjToMs(delta.ts);
             emit();
         }
@@ -298,6 +303,7 @@ export class OrderbookService {
                 bidsMap.clear();
                 asksMap.clear();
                 currentBookSeq = 0n;
+                epochKnown = false;
                 currentTs = undefined;
                 hasBook = false;
                 awaitingReset = true;
@@ -311,6 +317,8 @@ export class OrderbookService {
                 asksMap = levelsToMap(snapshot.asks);
                 currentBookSeq = snapshot.bookSeq;
                 currentBookEpoch = snapshot.bookEpoch;
+                epochKnown = true;
+                epochSequence = currentBookSeq;
                 currentTs = tsObjToMs(snapshot.ts);
                 hasBook = true;
                 awaitingReset = false;

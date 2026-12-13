@@ -7,7 +7,7 @@ import type { PolyesterRealtime } from "../../realtime/types.js";
 import { connectReadyGatedProtoChannel } from "../../realtime/ready-gated-subscription.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
 import { readyCallOptions, type PolyesterRequestOptions } from "../../shared/request-options.js";
-import type { SdkScales } from "../../shared/decimal-surface.js";
+import { withCatalogRefresh, type SdkScales } from "../../shared/decimal-surface.js";
 import type { PublicApiTransports } from "../../shared/transports.js";
 import {
     type CandleColumnar,
@@ -155,7 +155,10 @@ export class CandlesService {
         return connectReadyGatedProtoChannel(this.#realtime, {
             channel,
             schema: Proto.CandlePointSchema,
-            ready: () => this.#scales.ready(),
+            ready: async () => {
+                await scales.ready();
+                await withCatalogRefresh(scales, () => scales.marketDataVolume(params.symbolId));
+            },
             onPublication: (data) => {
                 input.onEvent(formatCandleRow(scales, data, params.symbolId, protoTimeframe));
             },
