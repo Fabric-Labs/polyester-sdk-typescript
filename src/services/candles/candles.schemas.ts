@@ -2,6 +2,7 @@ import { SymbolIdInputSchema } from "../shared.js";
 import * as v from "valibot";
 import type * as ProtoMarketData from "../../gen/marketdata/v1/marketdata_pb.js";
 import type { DecodedEnum } from "../../utils/types.js";
+import { ValidationError } from "../../shared/errors.js";
 import { OptionalTimestampSecondsInputSchema } from "../../shared/schemas.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
 import { scaledToDecimalOutput, type SdkScales } from "../../shared/decimal-surface.js";
@@ -117,7 +118,11 @@ export const CandlePointSchema = v.object({
     isClosed: v.optional(v.boolean(), false),
 });
 
-const CandleColumnarRawSchema = v.object({
+function aligned(timestamps: bigint[], ...columns: unknown[][]): boolean {
+    return columns.every((column) => column.length === timestamps.length);
+}
+
+const CandleColumns = v.object({
     symbolId: v.number(),
     timeframe: v.pipe(
         v.number(),
@@ -140,6 +145,30 @@ const CandleColumnarRawSchema = v.object({
     nextPageToken: v.optional(v.string(), ""),
 });
 
+const CandleColumnarRawSchema = v.pipe(
+    CandleColumns,
+    v.check(
+        (d) =>
+            aligned(d.tsSec, d.open, d.high, d.low, d.close, d.volume) &&
+            // Older responses can omit these repeated fields, decoded as empty arrays.
+            (!d.quoteVolume.length || d.quoteVolume.length === d.tsSec.length) &&
+            (!d.isClosed.length || d.isClosed.length === d.tsSec.length),
+        "Candle columns must match the length of tsSec",
+    ),
+    v.check(
+        (d) =>
+            aligned(
+                d.referenceTsSec,
+                d.referenceOpen,
+                d.referenceHigh,
+                d.referenceLow,
+                d.referenceClose,
+                d.referenceVolume,
+            ),
+        "Reference candle columns must match the length of referenceTsSec",
+    ),
+);
+
 function scaledArrayToDecimal(values: bigint[], scale: number): string[] {
     return values.map((value) => scaledToDecimalOutput(value, scale));
 }
@@ -151,7 +180,7 @@ export function createCandleColumnarSchema(scales: SdkScales) {
             const priceScale = scales.price();
             const referencePriceScale = scales.referencePrice(d.symbolId);
             const volumeScale = scales.marketDataVolume(d.symbolId);
-            const referenceTsSec = d.referenceTsSec ?? [];
+            const referenceTsSec = d.referenceTsSec;
             const hasReference = referenceTsSec.length > 0;
             return {
                 symbolId: d.symbolId,
@@ -169,11 +198,11 @@ export function createCandleColumnarSchema(scales: SdkScales) {
                 reference: hasReference
                     ? {
                           time: referenceTsSec.map((t) => Number(t)),
-                          open: scaledArrayToDecimal(d.referenceOpen ?? [], referencePriceScale),
-                          high: scaledArrayToDecimal(d.referenceHigh ?? [], referencePriceScale),
-                          low: scaledArrayToDecimal(d.referenceLow ?? [], referencePriceScale),
-                          close: scaledArrayToDecimal(d.referenceClose ?? [], referencePriceScale),
-                          volume: scaledArrayToDecimal(d.referenceVolume ?? [], volumeScale),
+                          open: scaledArrayToDecimal(d.referenceOpen, referencePriceScale),
+                          high: scaledArrayToDecimal(d.referenceHigh, referencePriceScale),
+                          low: scaledArrayToDecimal(d.referenceLow, referencePriceScale),
+                          close: scaledArrayToDecimal(d.referenceClose, referencePriceScale),
+                          volume: scaledArrayToDecimal(d.referenceVolume, volumeScale),
                       }
                     : null,
             };
@@ -188,7 +217,7 @@ export function createCandleColumnarIntSchema(scales: SdkScales) {
             const priceScale = scales.price();
             const referencePriceScale = scales.referencePrice(d.symbolId);
             const volumeScale = scales.marketDataVolume(d.symbolId);
-            const referenceTsSec = d.referenceTsSec ?? [];
+            const referenceTsSec = d.referenceTsSec;
             return {
                 symbolId: d.symbolId,
                 timeframe: d.timeframe,
@@ -206,20 +235,11 @@ export function createCandleColumnarIntSchema(scales: SdkScales) {
                     referenceTsSec.length > 0
                         ? {
                               tsSec: referenceTsSec.map((t) => Number(t)),
-                              open: scaledArrayToDecimal(
-                                  d.referenceOpen ?? [],
-                                  referencePriceScale,
-                              ),
-                              high: scaledArrayToDecimal(
-                                  d.referenceHigh ?? [],
-                                  referencePriceScale,
-                              ),
-                              low: scaledArrayToDecimal(d.referenceLow ?? [], referencePriceScale),
-                              close: scaledArrayToDecimal(
-                                  d.referenceClose ?? [],
-                                  referencePriceScale,
-                              ),
-                              volume: scaledArrayToDecimal(d.referenceVolume ?? [], volumeScale),
+                              open: scaledArrayToDecimal(d.referenceOpen, referencePriceScale),
+                              high: scaledArrayToDecimal(d.referenceHigh, referencePriceScale),
+                              low: scaledArrayToDecimal(d.referenceLow, referencePriceScale),
+                              close: scaledArrayToDecimal(d.referenceClose, referencePriceScale),
+                              volume: scaledArrayToDecimal(d.referenceVolume, volumeScale),
                           }
                         : null,
             };
@@ -319,6 +339,9 @@ export function formatIndexPriceCandles(
     scales: SdkScales,
     r: ProtoMarketData.GetIndexPriceCandlesResponse,
 ) {
+    if (!aligned(r.tsSec, r.open, r.high, r.low, r.close, r.source)) {
+        throw new ValidationError("Index price candle columns must match the length of tsSec");
+    }
     const scale = scales.referencePrice(r.symbolId);
     return {
         symbolId: r.symbolId,

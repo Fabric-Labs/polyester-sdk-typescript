@@ -225,6 +225,80 @@ describe("CandlesService", () => {
         );
     });
 
+    describe.each(["listColumnar", "listColumnarInts"] as const)("%s", (method) => {
+        const input = { symbolId: 101, timeframe: "1h", includeReference: true } as const;
+        const columns = {
+            symbolId: 101,
+            timeframe: Proto.Timeframe.HOUR_1,
+            tsSec: [100n, 200n, 300n],
+            open: [1n, 2n, 3n],
+            high: [1n, 2n, 3n],
+            low: [1n, 2n, 3n],
+            close: [1n, 2n, 3n],
+            volume: [1n, 2n, 3n],
+            quoteVolume: ["1", "2", "3"],
+            isClosed: [true, true, false],
+            referenceTsSec: [90n],
+            referenceOpen: [1n],
+            referenceHigh: [1n],
+            referenceLow: [1n],
+            referenceClose: [1n],
+            referenceVolume: [1n],
+        };
+
+        function read(overrides: Partial<typeof columns>) {
+            const response = create(Proto.GetCandlesColumnsResponseSchema, {
+                ...columns,
+                ...overrides,
+            });
+            const service = new CandlesService(
+                { publicApi: unaryTransport(response).transport },
+                realtimeClientStub().realtime,
+                testScales(),
+            );
+            return service[method](input);
+        }
+
+        it("allows independent reference timestamps and empty legacy columns", async () => {
+            await expect(read({ quoteVolume: [], isClosed: [] })).resolves.toMatchObject({
+                close: ["0.000000001", "0.000000002", "0.000000003"],
+                reference: { close: ["0.000000001"] },
+            });
+        });
+
+        it.each([
+            { close: [1n] },
+            { volume: [1n, 2n, 3n, 4n] },
+            { quoteVolume: ["1"] },
+            { isClosed: [true] },
+            { referenceClose: [1n, 2n, 3n] },
+            { referenceVolume: [] },
+            { referenceTsSec: [] },
+        ])("rejects misaligned columns %o", async (overrides) => {
+            await expect(read(overrides)).rejects.toBeInstanceOf(ValidationError);
+        });
+    });
+
+    it("rejects index price candles missing their source column", async () => {
+        const response = create(Proto.GetIndexPriceCandlesResponseSchema, {
+            symbolId: 101,
+            timeframe: Proto.Timeframe.HOUR_1,
+            tsSec: [100n],
+            open: [1n],
+            high: [1n],
+            low: [1n],
+            close: [1n],
+        });
+        const service = new CandlesService(
+            { publicApi: unaryTransport(response).transport },
+            realtimeClientStub().realtime,
+            testScales(),
+        );
+        await expect(
+            service.listIndexPrice({ symbolId: 101, timeframe: "1h" }),
+        ).rejects.toBeInstanceOf(ValidationError);
+    });
+
     it("parses decimal columnar responses and preserves optional reference series", async () => {
         const transport = unaryTransport({
             symbolId: 101,
