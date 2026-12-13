@@ -10,11 +10,11 @@ import { deliverBatch } from "../../shared/subscription-errors.js";
 import { requireCanonicalPublicId } from "../../utils/public-id.js";
 import { connectReadyGatedProtoChannel } from "../../realtime/ready-gated-subscription.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
-import { readyCallOptions, type PolyesterRequestOptions } from "../../shared/request-options.js";
+import type { PolyesterRequestOptions } from "../../shared/request-options.js";
 import {
     createCatalogRefreshQueue,
     hasKnownSymbol,
-    withCatalogRefresh,
+    readyCatalogRead,
     type SdkScales,
 } from "../../shared/decimal-surface.js";
 import type { AuthApiTransports } from "../../shared/transports.js";
@@ -59,12 +59,12 @@ export class TradesService {
         input: GetUserTradesInput = {},
         options?: PolyesterRequestOptions,
     ): Promise<{ trades: Trade[]; transfers: OrderTransfer[]; nextPageToken: string }> {
-        const callOptions = await readyCallOptions(this.#scales, options);
+        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
         const resolved = resolveAccountScopedInput(input, this.#resolver);
         const validatedInput = parse(GetUserTradesInputSchema, resolved);
         const res = await this.#client.getUserTrades(removeUndefined(validatedInput), callOptions);
         return {
-            trades: await withCatalogRefresh(this.#scales, () =>
+            trades: await read(() =>
                 res.trades.map((trade) => formatUserTrade(this.#scales, trade)),
             ),
             transfers: parse(v.array(createOrderTransferSchema()), res.transfers ?? []),
@@ -98,8 +98,11 @@ export class TradesService {
                             input.onError,
                         ),
                 ),
-            onConnected: () => input.onOpen?.(),
-            onDisconnected: () => input.onClose?.(),
+            onConnected: () => queue(false, () => input.onOpen?.()),
+            onDisconnected: () => queue(false, () => input.onClose?.()),
+            onDropped: () => {
+                open = false;
+            },
             onError: input.onError,
         });
         return () => {

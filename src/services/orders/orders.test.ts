@@ -1965,3 +1965,31 @@ describe("OrdersService", () => {
         expect(onClose).toHaveBeenCalledOnce();
     });
 });
+
+it("cancels queued order lifecycle callbacks on private disconnect", async () => {
+    const { scales } = scalesListingPairOnRefresh();
+    const realtime = realtimeClientStub();
+    const service = new OrdersService(
+        { authApi: unaryTransportByMethod({}).transport },
+        realtime.realtime,
+        undefined,
+        scales,
+    );
+    const callback = vi.fn();
+    service.subscribe({
+        accountId: formatPublicId("account", 42n),
+        onEvent: callback,
+        onReady: callback,
+        onOpen: callback,
+        onStale: callback,
+    });
+    const params = realtime.privateOrdersParams!;
+    await flushAsync();
+    params.onEvent({ type: "snapshot", orders: [protoOrder({ symbolId: 999 })] });
+    params.onConnected?.();
+    params.onEvent({ type: "ready" });
+    params.onEvent({ type: "stale", stale: true });
+    params.onDropped?.();
+    await flushAsync();
+    expect(callback).not.toHaveBeenCalled();
+});

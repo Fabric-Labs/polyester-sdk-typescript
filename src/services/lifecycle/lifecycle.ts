@@ -128,8 +128,8 @@ export class LifecycleService {
 
     /**
      * Fetches one lifecycle flow by its public flow id and returns summary, factual steps,
-     * timeline, and live-state detail when available. Finds only flows a chain transaction
-     * started; the account reads its other flows with `getAccountFlow`.
+     * timeline, and live-state detail when available. Includes ledger-settled flows
+     * without a chain transaction, such as internal transfers.
      */
     async getFlow(
         input: GetLifecycleFlowInput,

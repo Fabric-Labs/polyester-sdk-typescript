@@ -1079,3 +1079,69 @@ describe("TriggersService", () => {
         });
     });
 });
+
+it.each([
+    Proto.BatchCancelTriggersResultItem_Status.ACCEPTED,
+    Proto.BatchCancelTriggersResultItem_Status.REJECTED,
+])("rejects inverted batch cancel counts for status %i", async (status) => {
+    const acceptedCount = status === Proto.BatchCancelTriggersResultItem_Status.ACCEPTED ? 0 : 1;
+    const transport = unaryTransportByMethod({
+        batchCancelTriggers: {
+            results: [
+                { status, triggerId: 71n, code: acceptedCount ? "TRIGGER_STATUS_INVALID" : "" },
+            ],
+            acceptedCount,
+            rejectedCount: 1 - acceptedCount,
+            tsNs: 1n,
+        },
+    });
+    const service = new TriggersService(
+        { authApi: transport.transport },
+        realtimeClientStub().realtime,
+        undefined,
+        testScales(),
+    );
+    await expect(
+        service.batchCancel({ triggerIds: [formatPublicId("trigger", 71n)] }),
+    ).rejects.toThrow(/counts/);
+});
+
+it("orders close and reopen behind a catalog miss", async () => {
+    const scales = testScales();
+    const original = scales.baseQty;
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    scales.baseQty = () => {
+        throw new Error("missing pair");
+    };
+    scales.refreshAfterMiss = async () => {
+        await pending;
+        scales.baseQty = original;
+    };
+    const realtime = realtimeClientStub();
+    const service = new TriggersService(
+        { authApi: unaryTransportByMethod({}).transport },
+        realtime.realtime,
+        undefined,
+        scales,
+    );
+    const seen: string[] = [];
+    service.subscribe({
+        accountId: formatPublicId("account", 1n),
+        onOpen: () => seen.push("open"),
+        onEvent: () => seen.push("event"),
+        onClose: () => seen.push("close"),
+    });
+    const params = realtime.params!;
+    params.onConnected?.();
+    params.onPublication(trigger());
+    params.onDisconnected?.();
+    params.onConnected?.();
+    await flushAsync();
+    expect(seen).toEqual(["open"]);
+    release();
+    await flushAsync();
+    expect(seen).toEqual(["open", "event", "close", "open"]);
+});

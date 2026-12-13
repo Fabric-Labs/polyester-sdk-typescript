@@ -13,11 +13,12 @@ type ReadyGatedParams<T> = {
     onPublication: (data: T) => void;
     onConnected?: () => void;
     onDisconnected?: () => void;
+    onDropped?: () => void;
     onError?: ConnectChannelParams<DescMessage>["onError"];
 };
 
 type GatedHandlers<T> = Required<
-    Pick<ReadyGatedParams<T>, "onPublication" | "onConnected" | "onDisconnected">
+    Pick<ReadyGatedParams<T>, "onPublication" | "onConnected" | "onDisconnected" | "onDropped">
 > &
     Pick<ReadyGatedParams<T>, "onError">;
 
@@ -87,11 +88,16 @@ export function connectReadyGated<T>(
         unsubscribeRealtime = connect({
             onPublication: (data) => gate.run(() => params.onPublication(data)),
             onConnected: () => {
-                if (state === "active") params.onConnected?.();
+                gate.run(() => params.onConnected?.());
             },
             onDisconnected: () => {
                 if (state === "terminal") notifyTerminalClose();
-                else if (state === "active") params.onDisconnected?.();
+                else if (state === "active") gate.run(() => params.onDisconnected?.());
+            },
+            onDropped: () => {
+                state = "disposed";
+                gate.close();
+                params.onDropped?.();
             },
             onError: params.onError,
         });

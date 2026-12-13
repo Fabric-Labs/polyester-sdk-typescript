@@ -109,3 +109,21 @@ describe("connectReadyGatedProtoChannel", () => {
         expect(onPublication).not.toHaveBeenCalled();
     });
 });
+
+it.each(["drop", "unsubscribe"])("stops a ready-gate flush on %s", async (mode) => {
+    const realtime = realtimeClientStub();
+    const ready = deferred();
+    const onPublication = vi.fn(() => stop());
+    const stop = connectReadyGatedProtoChannel(realtime.realtime, {
+        channel: "test",
+        schema: Proto.OrderSchema,
+        ready: () => ready.promise,
+        onPublication,
+    });
+    realtime.params?.onPublication(create(Proto.OrderSchema));
+    realtime.params?.onPublication(create(Proto.OrderSchema));
+    if (mode === "drop") realtime.params?.onDropped?.();
+    ready.resolve?.();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(onPublication).toHaveBeenCalledTimes(mode === "drop" ? 0 : 1);
+});

@@ -55,7 +55,7 @@ function testScales() {
 }
 
 async function flushMicrotasks(): Promise<void> {
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 16; i++) {
         await Promise.resolve();
     }
 }
@@ -697,3 +697,38 @@ describe("CandlesService", () => {
         expect(onError.mock.calls[0]?.[0].error.message).toMatch(/999/);
     });
 });
+
+it.each(["subscribe", "subscribeInts"] as const)(
+    "%s checks quiet markets before opening",
+    async (method) => {
+        for (const symbolId of [101, 999]) {
+            const realtime = realtimeClientStub();
+            const scales = testScales();
+            const refresh = vi.fn(async () => {});
+            scales.refreshAfterMiss = refresh;
+            const service = new CandlesService(
+                { publicApi: unaryTransport({}).transport },
+                realtime.realtime,
+                scales,
+            );
+            const onOpen = vi.fn(),
+                onError = vi.fn();
+            const stop = service[method]({
+                symbolId,
+                timeframe: "1m",
+                onEvent: vi.fn(),
+                onOpen,
+                onError,
+            });
+            realtime.params?.onConnected?.();
+            await flushMicrotasks();
+            expect(onOpen).toHaveBeenCalledTimes(symbolId === 101 ? 1 : 0);
+            expect(refresh).toHaveBeenCalledTimes(symbolId === 101 ? 0 : 1);
+            if (symbolId === 999) {
+                expect(onError.mock.calls[0]?.[0].error).toBeInstanceOf(CatalogLookupError);
+                expect(realtime.unsubscribe).toHaveBeenCalledOnce();
+            } else expect(onError).not.toHaveBeenCalled();
+            stop();
+        }
+    },
+);

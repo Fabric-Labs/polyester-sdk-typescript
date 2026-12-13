@@ -240,7 +240,7 @@ describe("snapshotThenStream", () => {
         }
     });
 
-    it("stops retrying the snapshot once realtime.disconnect() closed the socket", async () => {
+    it.each(["socket", "drop"])("stops retrying the snapshot after %s teardown", async (mode) => {
         vi.useFakeTimers();
         try {
             const realtime = realtimeClientStub();
@@ -262,8 +262,9 @@ describe("snapshotThenStream", () => {
             await vi.advanceTimersByTimeAsync(0);
             expect(fetchSnapshot).toHaveBeenCalledOnce();
 
-            // disconnect() drops the channel's handlers without calling onDisconnected.
-            Object.assign(realtime.realtime.connection.public, { state: "disconnected" });
+            // Another channel may already have reopened the socket before the retry.
+            if (mode === "drop") realtime.params?.onDropped?.();
+            else Object.assign(realtime.realtime.connection.public, { state: "disconnected" });
             await vi.advanceTimersByTimeAsync(100);
             expect(fetchSnapshot).toHaveBeenCalledOnce();
         } finally {

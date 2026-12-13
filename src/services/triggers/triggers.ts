@@ -13,6 +13,7 @@ import {
 import {
     createCatalogRefreshQueue,
     hasKnownSymbol,
+    readyCatalogRead,
     withCatalogRefresh,
     type SdkScales,
 } from "../../shared/decimal-surface.js";
@@ -183,14 +184,14 @@ export class TriggersService {
      * Fetches one trigger by id in the resolved account scope and returns null when the backend response contains no trigger.
      */
     async get(input: GetTriggerInput, options?: PolyesterRequestOptions): Promise<Trigger | null> {
-        const callOptions = await readyCallOptions(this.#scales, options);
+        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
         const resolved = resolveAccountScopedInput(input, this.#resolver);
         const validated = parse(GetTriggerInputSchema, resolved);
         const res = await this.#client.getTrigger(removeUndefined(validated), callOptions);
 
         const trigger = res.trigger;
         if (!trigger) return null;
-        return withCatalogRefresh(this.#scales, () => parse(this.#triggerSchema, trigger));
+        return read(() => parse(this.#triggerSchema, trigger));
     }
 
     /**
@@ -209,14 +210,12 @@ export class TriggersService {
         input: ListTriggersInput = {},
         options?: PolyesterRequestOptions,
     ): Promise<ListTriggersResult> {
-        const callOptions = await readyCallOptions(this.#scales, options);
+        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
         const resolved = resolveAccountScopedInput(input, this.#resolver);
         const validated = parse(ListTriggersInputSchema, resolved);
         const res = await this.#client.listTriggers(removeUndefined(validated), callOptions);
         return {
-            triggers: await withCatalogRefresh(this.#scales, () =>
-                parse(v.array(this.#triggerSchema), res.triggers),
-            ),
+            triggers: await read(() => parse(v.array(this.#triggerSchema), res.triggers)),
             nextPageToken: res.nextPageToken,
         };
     }
@@ -385,8 +384,11 @@ export class TriggersService {
                 queue(!hasKnownSymbol(this.#scales, data.symbolId), () =>
                     input.onEvent(parse(this.#triggerSchema, data)),
                 ),
-            onConnected: () => input.onOpen?.(),
-            onDisconnected: () => input.onClose?.(),
+            onConnected: () => queue(false, () => input.onOpen?.()),
+            onDisconnected: () => queue(false, () => input.onClose?.()),
+            onDropped: () => {
+                open = false;
+            },
             onError: input.onError,
         });
         return () => {

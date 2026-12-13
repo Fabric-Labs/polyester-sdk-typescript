@@ -518,6 +518,9 @@ describe("OrderbookService", () => {
             }),
         );
 
+        subscription.setBucket("1");
+        subscription.setBucket(null);
+        expect(onEvent).toHaveBeenCalledOnce();
         delta(0n, 13n, {
             reset: true,
             bids: [{ priceTicks: 98_000_000_000n, qtyScaled: 100_000_000n }],
@@ -681,12 +684,15 @@ describe("OrderbookService", () => {
         subscription.unsubscribe();
     });
 
-    it("discards a refetched snapshot from an older epoch and retries", async () => {
+    it.each([
+        { epoch: 4n, seq: 50n },
+        { epoch: 5n, seq: 9n },
+    ])("rejects stale reconnect snapshot %o and retries", async ({ epoch, seq }) => {
         vi.useFakeTimers();
         const realtime = realtimeClientStub();
         const snapshots = [
             { bookEpoch: 5n, bookSeq: 9n, price: 100_000_000_000n },
-            { bookEpoch: 4n, bookSeq: 50n, price: 90_000_000_000n },
+            { bookEpoch: epoch, bookSeq: seq, price: 90_000_000_000n },
             { bookEpoch: 6n, bookSeq: 1n, price: 101_000_000_000n },
         ];
         const transport = bookTransport((_call, index) => {
@@ -715,11 +721,19 @@ describe("OrderbookService", () => {
             expect.objectContaining({ bookEpoch: "5", bookSeq: "9" }),
         );
 
+        realtime.params?.onPublication(
+            create(Proto.OrderBookDeltaSchema, {
+                symbolId: 101,
+                bookSeqStart: 9n,
+                bookSeqEnd: 10n,
+            }),
+        );
+        expect(onEvent).toHaveBeenCalledTimes(2);
         realtime.params?.onDisconnected?.();
         realtime.params?.onConnected?.();
         await flushMicrotasks();
 
-        expect(onEvent).toHaveBeenCalledOnce();
+        expect(onEvent).toHaveBeenCalledTimes(2);
         expect(onError).toHaveBeenLastCalledWith(
             expect.objectContaining({ error: expect.any(ServiceUnavailableError) }),
         );
@@ -727,7 +741,7 @@ describe("OrderbookService", () => {
         await vi.advanceTimersByTimeAsync(1_000);
         await flushMicrotasks();
 
-        expect(onEvent).toHaveBeenCalledTimes(2);
+        expect(onEvent).toHaveBeenCalledTimes(3);
         expect(onEvent).toHaveBeenLastCalledWith(
             expect.objectContaining({
                 bookEpoch: "6",
@@ -946,10 +960,12 @@ describe("OrderbookService", () => {
         expect(onEvent).toHaveBeenCalledTimes(3);
         expect(onEvent.mock.calls[1]?.[0]).toMatchObject({
             bookSeq: "1",
+            bookEpoch: "",
             bids: [expect.objectContaining({ price: "105", qty: "2" })],
         });
         expect(onEvent.mock.calls[2]?.[0]).toMatchObject({
             bookSeq: "2",
+            bookEpoch: "",
             bids: [
                 expect.objectContaining({ price: "106", qty: "3" }),
                 expect.objectContaining({ price: "105", qty: "2" }),
@@ -1095,6 +1111,83 @@ describe("OrderbookService", () => {
         subscription.setBucket("1");
         expect(onEvent).toHaveBeenCalledTimes(1);
         subscription.unsubscribe();
+    });
+
+    it("rejects invalid buckets without changing the last valid grouping", async () => {
+        const realtime = realtimeClientStub();
+        const transport = bookTransport({
+            symbolId: 101,
+            available: true,
+            bookSeq: 1n,
+            bids: [
+                { priceTicks: 100_400_000_000n, qtyScaled: 1n },
+                { priceTicks: 100_100_000_000n, qtyScaled: 1n },
+            ],
+        });
+        const service = new OrderbookService(
+            { publicApi: transport.transport },
+            realtime.realtime,
+            testScales(),
+        );
+        const onEvent = vi.fn();
+        const invalid = ["abc", "0", "-5", "0.0000000001"];
+        for (const bucket of invalid)
+            expect(() => service.createSubscription({ symbolId: 101, bucket, onEvent })).toThrow(
+                ValidationError,
+            );
+        expect(realtime.connectProtoChannel).not.toHaveBeenCalled();
+        const sub = service.createSubscription({ symbolId: 101, bucket: "10", onEvent });
+        realtime.params?.onConnected?.();
+        await flushMicrotasks();
+        for (const bucket of invalid) expect(() => sub.setBucket(bucket)).toThrow(ValidationError);
+        expect(onEvent).toHaveBeenCalledOnce();
+        realtime.params?.onPublication(
+            create(Proto.OrderBookDeltaSchema, { symbolId: 101, bookSeqStart: 1n, bookSeqEnd: 2n }),
+        );
+        expect(onEvent.mock.calls.at(-1)?.[0].bids).toHaveLength(1);
+        sub.setBucket("");
+        expect(onEvent.mock.calls.at(-1)?.[0].bids).toHaveLength(2);
+        sub.unsubscribe();
+    });
+
+    it.each(["abort", "timeout"])("honors %s during a shared post-RPC refresh", async (mode) => {
+        vi.useFakeTimers();
+        let catalog = createTestCatalog({ assets: [BTC, USDT], pairs: [] });
+        let release!: () => void;
+        const pending = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+        const refresh = vi.fn(async () => {
+            await pending;
+            catalog = createTestCatalog({ assets: [BTC, USDT], pairs: [BTC_USDT] });
+            return catalog.snapshot();
+        });
+        catalog.refresh = refresh;
+        const service = new OrderbookService(
+            {
+                publicApi: bookTransport({
+                    symbolId: 101,
+                    available: true,
+                    bids: [{ priceTicks: 1n, qtyScaled: 1n }],
+                }).transport,
+            },
+            realtimeClientStub().realtime,
+            createCatalogSdkScales(() => catalog),
+        );
+        const controller = new AbortController();
+        const result = service
+            .get({ symbolId: 101 }, { signal: controller.signal, timeoutMs: 100 })
+            .catch((e: unknown) => e);
+        const other = service.get({ symbolId: 101 });
+        await vi.advanceTimersByTimeAsync(60);
+        expect(refresh).toHaveBeenCalledOnce();
+        if (mode === "abort") controller.abort();
+        else await vi.advanceTimersByTimeAsync(40);
+        expect(await result).toMatchObject({
+            name: mode === "abort" ? "AbortError" : "TimeoutError",
+        });
+        release();
+        await expect(other).resolves.toMatchObject({ symbolId: 101 });
     });
 
     it("refreshes the catalog on miss for newly listed pairs in get() and subscribe()", async () => {

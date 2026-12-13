@@ -8,6 +8,8 @@
  * scale after trailing zeros are removed. Scaled integers must not escape
  * through any service input or output.
  */
+import { readyCallOptions, type PolyesterRequestOptions } from "./request-options.js";
+import { TimeoutError } from "./errors.js";
 import {
     scaledToDecimal,
     tryDecimalToScaled,
@@ -68,13 +70,31 @@ export const CATALOG_MISS_REFRESH_INTERVAL_MS = 30_000;
 /** Longest a lookup miss waits for its catalog refresh before it fails with the current catalog. */
 export const CATALOG_MISS_REFRESH_TIMEOUT_MS = 10_000;
 
+/** Keep the original deadline across catalog readiness, the RPC and any lookup miss. */
+export async function readyCatalogRead(scales: SdkScales, options?: PolyesterRequestOptions) {
+    const deadline = options?.timeoutMs === undefined ? undefined : Date.now() + options.timeoutMs;
+    const callOptions = await readyCallOptions(scales, options);
+    return {
+        callOptions,
+        read: <T>(parse: () => T) =>
+            withCatalogRefresh(scales, parse, { deadline, signal: callOptions?.signal }),
+    };
+}
+
 /** Runs `read`; on a catalog miss, refreshes the catalog and runs it once more, so a second miss throws. */
-export async function withCatalogRefresh<T>(scales: SdkScales, read: () => T): Promise<T> {
+export async function withCatalogRefresh<T>(
+    scales: SdkScales,
+    read: () => T,
+    { deadline, signal }: { deadline?: number; signal?: AbortSignal } = {},
+): Promise<T> {
     try {
         return read();
     } catch (error) {
-        if (!(error instanceof CatalogLookupError) || !scales.refreshAfterMiss) throw error;
-        await scales.refreshAfterMiss();
+        const refresh = scales.refreshAfterMiss;
+        if (!(error instanceof CatalogLookupError) || !refresh) throw error;
+        const timeoutMs = deadline === undefined ? undefined : deadline - Date.now();
+        if (timeoutMs !== undefined && timeoutMs <= 0) throw new TimeoutError("Request timed out.");
+        await readyCallOptions({ ready: () => refresh.call(scales) }, { signal, timeoutMs });
         return read();
     }
 }
@@ -103,6 +123,7 @@ export function createCatalogRefreshQueue(
 ): (missesCatalog: boolean, handle: () => void) => void {
     let tail: Promise<void> | undefined;
     return (missesCatalog, handle) => {
+        if (!isOpen()) return;
         const wait = tail ?? (missesCatalog ? scales.refreshAfterMiss?.() : undefined);
         if (!wait) return handle();
         const next = wait.then(() => {
@@ -347,7 +368,10 @@ export function createReadyGate(
             () => {
                 if (state !== "pending") return;
                 state = "open";
-                for (const deliver of queue.splice(0)) deliverIsolated(deliver);
+                for (const deliver of queue.splice(0)) {
+                    if (state !== "open") break;
+                    deliverIsolated(deliver);
+                }
             },
             (error) => {
                 if (state !== "pending") return;

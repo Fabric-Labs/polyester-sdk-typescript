@@ -20,6 +20,7 @@ export interface SnapshotThenStreamInput<TSchema extends DescMessage, TSnapshot,
     channel: string;
     schema: TSchema;
     maxBufferedPublications?: number;
+    retainOnReconnect?: (publication: TPublication) => boolean;
     bufferPublicationKey?: (publication: TPublication) => PropertyKey;
     /** Exponential backoff from `delayMs`, capped at `maxDelayMs`; never retries a non-retryable PolyesterError. */
     snapshotRetry?: {
@@ -153,7 +154,7 @@ export function snapshotThenStream<TSchema extends DescMessage, TSnapshot, TPubl
         retryAttempts++;
         retryTimer = setTimeout(() => {
             retryTimer = null;
-            // realtime.disconnect() drops handlers without onDisconnected; stop once the socket is gone.
+            // Avoid retrying on a terminally disconnected transport.
             const kind = params.channel.startsWith("private:") ? "private" : "public";
             if (params.realtime.connection[kind].state === "disconnected") return;
             refreshSnapshot(false);
@@ -169,8 +170,9 @@ export function snapshotThenStream<TSchema extends DescMessage, TSnapshot, TPubl
         ready = false;
 
         Promise.resolve()
-            .then(() => params.fetchSnapshot())
-            .then((snapshot) => {
+            .then(async () => {
+                if (disposed || generation !== refreshGeneration) return;
+                const snapshot = await params.fetchSnapshot();
                 if (disposed || generation !== refreshGeneration) return;
 
                 const buffered = takePendingPublications();
@@ -211,7 +213,9 @@ export function snapshotThenStream<TSchema extends DescMessage, TSnapshot, TPubl
         },
         onConnected: () => {
             if (disposed) return;
-            pendingPublications = [];
+            pendingPublications = params.retainOnReconnect
+                ? pendingPublications.filter(params.retainOnReconnect)
+                : [];
             refreshSnapshot();
             params.onOpen?.();
         },
@@ -220,17 +224,23 @@ export function snapshotThenStream<TSchema extends DescMessage, TSnapshot, TPubl
             clearRetryTimer();
             refreshGeneration++;
             ready = false;
-            pendingPublications = [];
+            if (!params.retainOnReconnect) pendingPublications = [];
             params.onClose?.();
         },
+        onDropped: dispose,
         onError: params.onError,
     });
 
-    function unsubscribe(): void {
+    function dispose(): void {
         disposed = true;
+        ready = false;
         clearRetryTimer();
         refreshGeneration++;
         pendingPublications = [];
+    }
+
+    function unsubscribe(): void {
+        dispose();
         try {
             unsubscribeRealtime();
         } catch {
