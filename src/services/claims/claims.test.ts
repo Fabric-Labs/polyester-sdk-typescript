@@ -11,15 +11,13 @@ describe("ClaimsService", () => {
             state: Proto.DailyClaimState.CLAIM_AVAILABLE,
             resetAt: { seconds: 1_700_000_000n, nanos: 0 },
             rewards: [],
-            claimId: "",
         });
         const service = new ClaimsService({ authApi: authApi.transport });
         const signal = new AbortController().signal;
 
-        await expect(service.getDailyClaimStatus({ signal })).resolves.toMatchObject({
-            state: "available",
-            resetAt: 1_700_000_000_000,
-        });
+        const status = await service.getDailyClaimStatus({ signal });
+        expect(status).toMatchObject({ state: "available", resetAt: 1_700_000_000_000 });
+        expect(status.claimId).toBeUndefined();
 
         expect(authApi.lastCall()?.message).toEqual({});
         expect(authApi.lastCall()?.signal).toBe(signal);

@@ -117,7 +117,8 @@ export class SwapService {
      * Creates the swap for `idempotencyKey` and starts executing it, after re-pricing: it is
      * created only while the quote is unexpired and `minAmountOut` is achievable. The result is
      * usually still `executing`; follow it with `get`. Keys starting `aw:` are refused
-     * (`ValidationError`): they are reserved for auto-withdraw conversions.
+     * (`ValidationError` with `IDEMPOTENCY_KEY_RESERVED`): they are reserved for auto-withdraw
+     * conversions.
      *
      * Idempotent per caller and key: an unknown outcome (`TimeoutError`, `ServiceUnavailableError`,
      * `NetworkError`, all `retryable`) is settled by calling `create` again with the same input,

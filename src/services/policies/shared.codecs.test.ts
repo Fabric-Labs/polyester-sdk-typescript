@@ -65,6 +65,8 @@ const policyActionCases = [
     [Proto.PolicyAction.READ_LENDING, "read-lending"],
     [Proto.PolicyAction.MANAGE_LENDING_SETTINGS, "manage-lending-settings"],
     [Proto.PolicyAction.ENABLE_MARGIN, "enable-margin"],
+    [Proto.PolicyAction.LENDING_SUPPLY, "lending-supply"],
+    [Proto.PolicyAction.LENDING_WITHDRAW, "lending-withdraw"],
 ] as const;
 
 describe("PolicyMarketScopeCodec", () => {

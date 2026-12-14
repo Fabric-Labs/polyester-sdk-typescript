@@ -1,7 +1,13 @@
 export type {
+    AutoWithdrawCheck,
+    AutoWithdrawCheckAsset,
+    AutoWithdrawCheckRead,
     AutoWithdrawConversion,
     AutoWithdrawConversionSource,
     AutoWithdrawConversionSourceInput,
+    AutoWithdrawFixedDestination,
+    AutoWithdrawFixedDestinationInput,
+    AutoWithdrawFixedPayout,
     AutoWithdrawPause,
     AutoWithdrawPayout,
     AutoWithdrawPayoutInput,
@@ -23,6 +29,9 @@ export type {
     AutoWithdrawTargetInput,
     DeleteAutoWithdrawRuleInput,
     GetAutoWithdrawRuleInput,
+    GetAutoWithdrawRunInput,
+    ListAutoWithdrawChecksInput,
+    ListAutoWithdrawChecksResult,
     ListAutoWithdrawRunsInput,
     ListAutoWithdrawRunsResult,
     PreviewAutoWithdrawRunsResult,
@@ -31,6 +40,8 @@ export type {
 } from "./auto-withdraw.schemas.js";
 export type {
     AutoWithdrawCadence,
+    AutoWithdrawCheckOutcome,
+    AutoWithdrawCheckReason,
     AutoWithdrawConversionSkipReason,
     AutoWithdrawConversionWaitReason,
     AutoWithdrawHoldReason,

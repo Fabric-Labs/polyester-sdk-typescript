@@ -259,7 +259,8 @@ export type ListDustBalancesResult = v.InferOutput<typeof ListDustBalancesResult
 
 export const DustConversionQuoteSchema = v.pipe(
     v.object({
-        quoteId: v.string(),
+        // The wire omits it when nothing converts; kept as "" so the output shape is unchanged.
+        quoteId: v.optional(v.string(), ""),
         expiresAt: OptionalTimestampMsSchema,
         targetAssetId: v.number(),
         feeBps: v.number(),

@@ -43,6 +43,9 @@ export class TransfersService {
 
     /**
      * Returns ledger transfers for the resolved account scope with limit, direction, timestamp, code, ledger, and page-token filters.
+     * Without a lower time bound the pages lead through the whole transfer history. Follow
+     * `nextPageToken` until it comes back empty: a page can hold fewer rows than `limit`, or none,
+     * and still be followed by another.
      */
     async list(
         input: ListTransfersInput = {},

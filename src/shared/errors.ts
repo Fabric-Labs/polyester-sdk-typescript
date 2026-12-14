@@ -28,7 +28,8 @@ import type { RateLimitDetail } from "./rate-limit.schemas.js";
  * │   ├── RequestTooLargeError       REQUEST_TOO_LARGE           false
  * │   ├── NotImplementedError        NOT_IMPLEMENTED             false
  * │   ├── AlreadyExistsError         ALREADY_EXISTS              false
- * │   │   └── UserOperationAlreadyKnownError USER_OPERATION_ALREADY_KNOWN
+ * │   │   ├── UserOperationAlreadyKnownError USER_OPERATION_ALREADY_KNOWN
+ * │   │   └── PriceAlertAlreadyExistsError   ALERT_ALREADY_EXISTS
  * │   ├── PermissionError            PERMISSION_DENIED           false
  * │   ├── AuthenticationError        UNAUTHENTICATED             false
  * │   ├── PreconditionFailedError    PRECONDITION_FAILED         false
@@ -88,6 +89,7 @@ export type PolyesterErrorCode =
     | "NOT_IMPLEMENTED"
     | "ALREADY_EXISTS"
     | "USER_OPERATION_ALREADY_KNOWN"
+    | "ALERT_ALREADY_EXISTS"
     | "USER_OPERATION_SEND_TIMEOUT"
     | "OUTCOME_UNKNOWN"
     | "USER_OPERATION_NOT_EXECUTED"
@@ -374,6 +376,29 @@ export class AlreadyExistsError extends RequestError {
     constructor(message: string, options?: PolyesterErrorOptions) {
         super(message, options);
         this.name = "AlreadyExistsError";
+    }
+}
+
+export interface PriceAlertAlreadyExistsErrorOptions extends PolyesterErrorOptions {
+    /** The caller's other active alert the request matches. */
+    existingAlertId?: string;
+}
+
+/**
+ * The caller already has an active price alert with the same market, direction, price source
+ * and price, so `priceAlerts.create` created nothing, or `priceAlerts.update` changed nothing.
+ * `existingAlertId` (`alr_…`) is that other alert: keep it, change it, or cancel one of the two.
+ * Distinct from a reused idempotency key, which stays a plain {@link AlreadyExistsError}.
+ */
+export class PriceAlertAlreadyExistsError extends AlreadyExistsError {
+    override readonly code: string = "ALERT_ALREADY_EXISTS";
+    /** The caller's other active alert the request matches, when the backend named it. */
+    readonly existingAlertId: string | undefined;
+
+    constructor(message: string, options?: PriceAlertAlreadyExistsErrorOptions) {
+        super(message, options);
+        this.name = "PriceAlertAlreadyExistsError";
+        this.existingAlertId = options?.existingAlertId;
     }
 }
 

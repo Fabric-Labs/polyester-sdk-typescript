@@ -146,6 +146,7 @@ export {
     PolicyScopeMismatchError,
     PolyesterError,
     PreconditionFailedError,
+    PriceAlertAlreadyExistsError,
     RateLimitError,
     RealtimeError,
     RequestDeadlineExceededError,
@@ -174,6 +175,7 @@ export type {
     PolyesterErrorOptions,
     RateLimitErrorOptions,
     ClaimOutcomeUnknownErrorOptions,
+    PriceAlertAlreadyExistsErrorOptions,
     RealtimeErrorOptions,
     MfaVerificationFailureReason,
 } from "./shared/errors.js";

@@ -21,17 +21,21 @@ import {
     U128Schema,
 } from "../../shared/schemas.js";
 import { PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
+import { msToTimestamp } from "../../utils/timestamp.js";
 import { formatNullablePublicId } from "../../utils/public-id.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import type { DecodedEnum } from "../../utils/types.js";
 import { fromU128, toU128 } from "../../utils/u128.js";
+import { AutoWithdrawFundsLocationCodec } from "../notifications/notifications.codecs.js";
 import { PositiveUint32InputSchema } from "../shared.js";
 import { SwapReasonCodec, SwapStatusCodec } from "../swap/swap.codecs.js";
 import { SwapExecutionSchema, SwapLegSchema } from "../swap/swap.schemas.js";
 import { AUTO_WITHDRAW_CONVERSION_TWAP_DEFAULT_DURATION_MS } from "./auto-withdraw.constants.js";
 import {
+    AUTO_WITHDRAW_CHECK_OUTCOME_VALUES,
     AUTO_WITHDRAW_WEEKDAY_VALUES,
     AutoWithdrawCadenceCodec,
+    AutoWithdrawCheckOutcomeCodec,
     AutoWithdrawConversionWaitReasonCodec,
     AutoWithdrawPreviewStatusCodec,
     AutoWithdrawRunStateCodec,
@@ -39,6 +43,7 @@ import {
     AutoWithdrawWeekdayCodec,
     type AutoWithdrawConversionSkipReason,
     type AutoWithdrawHoldReason,
+    type AutoWithdrawCheckReason,
     type AutoWithdrawPauseReason,
     type AutoWithdrawRunReason,
     type AutoWithdrawStepReason,
@@ -222,9 +227,50 @@ const AutoWithdrawSweepPayoutInputSchema = v.pipe(
     })),
 );
 
-/** How the rule's payouts are sized. Currently supports `"sweep"`; future releases may add modes. */
+/** Pays the destination exactly `amount` of its asset (a positive decimal); the network fee comes on top. */
+const AutoWithdrawFixedDestinationInputSchema = v.pipe(
+    v.strictObject({
+        target: AutoWithdrawTargetInputSchema,
+        amount: v.string(),
+    }),
+    v.transform(({ target, amount }) => {
+        const amountE18 = decimalInputToE18("amount", amount);
+        if (amountE18 === 0n) throw new ValidationError(`amount must be greater than 0: ${amount}`);
+        return { target, amountE18: toU128(amountE18) };
+    }),
+);
+
+export type AutoWithdrawFixedDestinationInput = v.InferInput<
+    typeof AutoWithdrawFixedDestinationInputSchema
+>;
+
+const AutoWithdrawFixedPayoutInputSchema = v.pipe(
+    v.strictObject({
+        type: v.literal("fixed"),
+        destinations: v.pipe(
+            v.array(AutoWithdrawFixedDestinationInputSchema),
+            v.minLength(1, "At least one destination is required."),
+            v.maxLength(32, "At most 32 destinations are allowed."),
+            v.check(
+                (destinations) =>
+                    new Set(destinations.map((d) => d.target.assetId)).size === destinations.length,
+                "At most one destination per asset is allowed.",
+            ),
+        ),
+    }),
+    v.transform(({ destinations }) => ({
+        case: "fixed" as const,
+        value: { destinations },
+    })),
+);
+
+/**
+ * How the rule's payouts are sized: `"sweep"` pays the balance above what is kept, `"fixed"` pays
+ * each destination a fixed amount in kind (a fixed rule takes no `conversion`).
+ */
 export const AutoWithdrawPayoutInputSchema = v.variant("type", [
     AutoWithdrawSweepPayoutInputSchema,
+    AutoWithdrawFixedPayoutInputSchema,
 ]);
 
 export type AutoWithdrawPayoutInput = v.InferInput<typeof AutoWithdrawPayoutInputSchema>;
@@ -377,6 +423,61 @@ export const ListAutoWithdrawRunsInputSchema = v.pipe(
 
 export type ListAutoWithdrawRunsInput = v.InferInput<typeof ListAutoWithdrawRunsInputSchema>;
 
+export const GetAutoWithdrawRunInputSchema = v.pipe(
+    v.strictObject({
+        ...AccountScopeInputEntries,
+        /** Public run ID (`awr_…`). */
+        runId: publicIdInputSchema("autoWithdrawRun", "runId"),
+    }),
+    v.transform(({ account, runId }) => ({
+        subaccountId: accountScopeToSubaccountId(account),
+        runId,
+    })),
+);
+
+export type GetAutoWithdrawRunInput = v.InferInput<typeof GetAutoWithdrawRunInputSchema>;
+
+const CheckTimeInputSchema = v.pipe(
+    v.number(),
+    v.integer(),
+    v.minValue(0),
+    v.maxValue(Number.MAX_SAFE_INTEGER),
+    v.transform(msToTimestamp),
+);
+
+/** `limit` is 0 through 100; 0 or omitted uses the server default of 20. */
+export const ListAutoWithdrawChecksInputSchema = v.pipe(
+    v.strictObject({
+        ...AccountScopeInputEntries,
+        /** Public rule ID (`awrl_…`), including a deleted rule; omit for every rule. */
+        ruleId: optionalPublicIdInputSchema("autoWithdrawRule", "ruleId"),
+        /** Only checks of rule versions that pay or convert this asset. */
+        assetId: v.optional(PositiveUint32InputSchema),
+        /** Only these outcomes; omit for every outcome. */
+        outcomes: v.optional(
+            v.pipe(
+                v.array(v.picklist(AUTO_WITHDRAW_CHECK_OUTCOME_VALUES)),
+                v.transform((outcomes) =>
+                    outcomes.map((outcome) => AutoWithdrawCheckOutcomeCodec.inputToProto[outcome]),
+                ),
+            ),
+        ),
+        /** Inclusive slot bound, epoch ms; defaults to the start of coverage. */
+        startTime: v.optional(CheckTimeInputSchema),
+        /** Exclusive slot bound, epoch ms; defaults to now. */
+        endTime: v.optional(CheckTimeInputSchema),
+        limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(100)), 0),
+        /** Previous `nextPageToken`; keep the scope, filters and time bounds across pages. */
+        pageToken: v.optional(v.pipe(v.string(), v.trim()), ""),
+    }),
+    v.transform(({ account, ...input }) => ({
+        ...input,
+        subaccountId: accountScopeToSubaccountId(account) ?? 0n,
+    })),
+);
+
+export type ListAutoWithdrawChecksInput = v.InferInput<typeof ListAutoWithdrawChecksInputSchema>;
+
 type ScheduleShape<Weekday> =
     | { cadence: "hourly"; minuteOfHour: number }
     | { cadence: "daily"; minuteOfDay: number }
@@ -484,11 +585,41 @@ const AutoWithdrawSweepPayoutSchema = v.pipe(
 
 export type AutoWithdrawSweepPayout = v.InferOutput<typeof AutoWithdrawSweepPayoutSchema>;
 
+const AutoWithdrawFixedDestinationSchema = v.pipe(
+    v.object({
+        target: AutoWithdrawTargetSchema,
+        amountE18: v.optional(U128Schema),
+        networkFeeE18: v.optional(U128Schema),
+    }),
+    v.transform(({ target, amountE18, networkFeeE18 }) => ({
+        target,
+        /** Net amount the destination receives, as a decimal string. */
+        amount: e18ToDecimal(amountE18),
+        /** Current network fee the account pays on top; null when unavailable. */
+        networkFee: optionalE18ToDecimal(networkFeeE18),
+    })),
+);
+
+/** One fixed destination of a rule: it receives `amount`, and the account pays `networkFee` on top. */
+export type AutoWithdrawFixedDestination = v.InferOutput<typeof AutoWithdrawFixedDestinationSchema>;
+
+const AutoWithdrawFixedPayoutSchema = v.pipe(
+    v.object({
+        destinations: v.optional(v.array(AutoWithdrawFixedDestinationSchema), []),
+    }),
+    v.transform(({ destinations }) => ({ type: "fixed" as const, destinations })),
+);
+
+export type AutoWithdrawFixedPayout = v.InferOutput<typeof AutoWithdrawFixedPayoutSchema>;
+
 /**
  * How a rule's payouts are sized. Treat this union as open: a payout mode added in a future
  * release decodes as `{ type: "unspecified" }`.
  */
-export type AutoWithdrawPayout = AutoWithdrawSweepPayout | { type: "unspecified" };
+export type AutoWithdrawPayout =
+    | AutoWithdrawSweepPayout
+    | AutoWithdrawFixedPayout
+    | { type: "unspecified" };
 
 const AutoWithdrawPayoutSchema = v.pipe(
     v.object({
@@ -498,6 +629,9 @@ const AutoWithdrawPayoutSchema = v.pipe(
     v.transform((payout): AutoWithdrawPayout => {
         if (payout.case === "sweep" && payout.value !== undefined) {
             return v.parse(AutoWithdrawSweepPayoutSchema, payout.value);
+        }
+        if (payout.case === "fixed" && payout.value !== undefined) {
+            return v.parse(AutoWithdrawFixedPayoutSchema, payout.value);
         }
         return { type: "unspecified" };
     }),
@@ -562,10 +696,13 @@ export const AutoWithdrawRuleSchema = v.pipe(
         conversion: v.optional(AutoWithdrawRuleConversionSchema),
         pause: v.optional(AutoWithdrawPauseSchema),
         createdAt: TimestampMsSchema,
+        updatedAt: OptionalTimestampMsSchema,
         createdByAccountId: v.optional(publicIdOrEmptySchema("account"), 0n),
     }),
-    v.transform(({ schedule, payout, conversion, pause, ...rule }) => ({
+    v.transform(({ schedule, payout, conversion, pause, createdAt, updatedAt, ...rule }) => ({
         ...rule,
+        createdAt,
+        updatedAt: updatedAt ?? createdAt,
         schedule: schedule ?? ({ cadence: "unspecified" } as AutoWithdrawSchedule),
         payout: payout ?? ({ type: "unspecified" } as AutoWithdrawPayout),
         conversion: conversion ?? null,
@@ -576,7 +713,9 @@ export const AutoWithdrawRuleSchema = v.pipe(
 /**
  * One version of an account's auto-withdraw rule. `ruleId` is the public rule ID (`awrl_…`);
  * `subaccountId` is the public subaccount ID, `""` for the root account; `createdByAccountId` is
- * the public account ID of whoever created the version. Times are epoch milliseconds. A paused
+ * the public account ID of whoever created the version. Times are epoch milliseconds: `createdAt`
+ * is when the rule was first created (the same on every version) and `updatedAt` when the current
+ * version was created. A paused
  * version (`enabled: false`) keeps its schedule and destinations. `pause` is set when the rule
  * paused itself; resuming it or setting a new version clears it. The rule runs only while
  * `enabled` is true and `pause` is null. `conversion` is null on a rule that pays in kind.
@@ -600,6 +739,8 @@ const AutoWithdrawStepSchema = v.pipe(
         reason: reasonSchema<AutoWithdrawStepReason>(),
         intentId: v.optional(v.string(), ""),
         txHash: v.optional(v.string(), ""),
+        fixedAmountE18: v.optional(U128Schema),
+        fundsLocation: v.optional(v.number(), 0),
     }),
     v.transform(
         ({
@@ -610,6 +751,8 @@ const AutoWithdrawStepSchema = v.pipe(
             destinationChainId,
             intentId,
             txHash,
+            fixedAmountE18,
+            fundsLocation,
             ...step
         }) => ({
             ...step,
@@ -625,12 +768,20 @@ const AutoWithdrawStepSchema = v.pipe(
             networkFee: optionalE18ToDecimal(networkFeeE18),
             intentId: intentId || null,
             txHash: txHash || null,
+            /** Requested net amount of a fixed step, as a decimal string; null for a sweep. */
+            fixedAmount: optionalE18ToDecimal(fixedAmountE18),
+            /** Where a failed step's funds are; null unless `state` is `"failed"`. */
+            fundsLocation:
+                fundsLocation === 0
+                    ? null
+                    : enumLabel(AutoWithdrawFundsLocationCodec.protoToOutput, fundsLocation),
         }),
     ),
 );
 
 /**
  * One asset's payout in a run. `available`, `amount` and `valueUsd` are decimal strings;
+ * `amount` is the gross debit (for a fixed step, `fixedAmount` plus its fee);
  * `valueUsd` is the USD value of the payable amount when the run started (checked against the
  * rule's `minUsdValue`), or null when the rule has no USD minimum or no price was available.
  * `networkFee` is the fee charged on the withdrawal: once completed it was taken out of `amount`;
@@ -642,6 +793,7 @@ export type AutoWithdrawStep = v.InferOutput<typeof AutoWithdrawStepSchema>;
 const AutoWithdrawConversionSchema = v.pipe(
     v.object({
         sourceAssetId: v.number(),
+        payoutAssetId: v.optional(v.number(), 0),
         amountE18: v.optional(U128Schema),
         swapId: v.optional(v.bigint(), 0n),
         execution: SwapExecutionSchema,
@@ -657,6 +809,8 @@ const AutoWithdrawConversionSchema = v.pipe(
     }),
     v.transform((c) => ({
         sourceAssetId: c.sourceAssetId,
+        /** Asset the conversion converts into, which `receivedAmount` is in. */
+        payoutAssetId: c.payoutAssetId,
         amount: e18ToDecimal(c.amountE18),
         swapId: formatNullablePublicId("swap", c.swapId),
         execution: c.execution ?? null,
@@ -691,6 +845,7 @@ const AutoWithdrawRunSchema = v.pipe(
         ruleId: v.optional(publicIdOrEmptySchema("autoWithdrawRule"), 0n),
         runSeq: BigIntStringSchema,
         ruleVersion: v.number(),
+        ruleName: v.optional(v.string(), ""),
         scheduledFor: TimestampMsSchema,
         state: enumLabelSchema(AutoWithdrawRunStateCodec.protoToOutput),
         reason: reasonSchema<AutoWithdrawRunReason>(),
@@ -704,7 +859,8 @@ const AutoWithdrawRunSchema = v.pipe(
 
 /**
  * One scheduled run. `runId` (`awr_…`) identifies the run and `ruleId` (`awrl_…`) identifies its
- * rule (even after deletion). Times are epoch milliseconds; `finishedAt` is null while in
+ * rule (even after deletion); `ruleName` is the rule's label on `ruleVersion` (empty for none), which a
+ * later rename or deletion never changes. Times are epoch milliseconds; `finishedAt` is null while in
  * progress. `conversions` lists a conversion rule's conversions by `sourceAssetId`; empty in kind.
  */
 export type AutoWithdrawRun = v.InferOutput<typeof AutoWithdrawRunSchema>;
@@ -854,3 +1010,135 @@ export const PreviewAutoWithdrawRunsResultSchema = v.object({
 export type PreviewAutoWithdrawRunsResult = v.InferOutput<
     typeof PreviewAutoWithdrawRunsResultSchema
 >;
+
+/** An exact 10^18-scaled decimal integer string; empty means the comparison did not apply. */
+const CheckE18Schema = v.pipe(
+    v.optional(v.pipe(v.string(), v.regex(/^\d*$/u)), ""),
+    v.transform((value) => (value === "" ? null : scaledToDecimalOutput(BigInt(value), E18_SCALE))),
+);
+
+const AutoWithdrawCheckAssetSchema = v.pipe(
+    v.object({
+        assetId: v.number(),
+        availableE18: CheckE18Schema,
+        keepAtLeastE18: CheckE18Schema,
+        candidateE18: CheckE18Schema,
+        minimumE18: CheckE18Schema,
+        feeE18: CheckE18Schema,
+        requiredGrossE18: CheckE18Schema,
+        holdReason: reasonSchema<AutoWithdrawHoldReason>(),
+        valueUsdE18: CheckE18Schema,
+        thresholdUsdE18: CheckE18Schema,
+    }),
+    v.transform((a) => ({
+        assetId: a.assetId,
+        available: a.availableE18,
+        keepAtLeast: a.keepAtLeastE18,
+        /** Candidate payout before minimums. */
+        candidate: a.candidateE18,
+        minimum: a.minimumE18,
+        /** Fee on top of a fixed payout. */
+        fee: a.feeE18,
+        /** Fixed payout plus its fee. */
+        requiredGross: a.requiredGrossE18,
+        holdReason: a.holdReason,
+        valueUsd: a.valueUsdE18,
+        /** Minimum USD value applied. */
+        thresholdUsd: a.thresholdUsdE18,
+    })),
+);
+
+/**
+ * One destination's decision inputs at a check. Amounts are decimal strings, null when the
+ * comparison did not apply.
+ */
+export type AutoWithdrawCheckAsset = v.InferOutput<typeof AutoWithdrawCheckAssetSchema>;
+
+const AutoWithdrawCheckReadSchema = v.pipe(
+    v.object({
+        tradingEpoch: BigIntStringSchema,
+        tradingSequence: BigIntStringSchema,
+        readAt: OptionalTimestampMsSchema,
+    }),
+    v.transform(({ readAt, ...read }) => ({ ...read, readAt: readAt ?? null })),
+);
+
+/** The Trading balance observation a check used: epoch and sequence as decimal strings, `readAt` epoch ms. */
+export type AutoWithdrawCheckRead = v.InferOutput<typeof AutoWithdrawCheckReadSchema>;
+
+const AutoWithdrawCheckSchema = v.pipe(
+    v.object({
+        ruleId: v.optional(publicIdOrEmptySchema("autoWithdrawRule"), 0n),
+        ruleVersion: v.number(),
+        firstSlot: OptionalTimestampMsSchema,
+        lastSlot: OptionalTimestampMsSchema,
+        slotCount: v.number(),
+        outcome: enumLabelSchema(AutoWithdrawCheckOutcomeCodec.protoToOutput),
+        reason: reasonSchema<AutoWithdrawCheckReason>(),
+        runId: v.optional(v.bigint(), 0n),
+        blockingRunId: v.optional(v.bigint(), 0n),
+        destinations: v.optional(v.array(AutoWithdrawCheckAssetSchema), []),
+        aggregateUsdE18: CheckE18Schema,
+        aggregateThresholdUsdE18: CheckE18Schema,
+        firstCheckedAt: OptionalTimestampMsSchema,
+        lastCheckedAt: OptionalTimestampMsSchema,
+        firstRead: v.optional(AutoWithdrawCheckReadSchema),
+        lastRead: v.optional(AutoWithdrawCheckReadSchema),
+    }),
+    v.transform((c) => ({
+        ruleId: c.ruleId,
+        ruleVersion: c.ruleVersion,
+        firstSlot: c.firstSlot ?? null,
+        lastSlot: c.lastSlot ?? null,
+        slotCount: c.slotCount,
+        outcome: c.outcome,
+        reason: c.reason,
+        /** Run this check started (`awr_…`); null when none. */
+        runId: formatNullablePublicId("autoWithdrawRun", c.runId),
+        /** Earlier run that deferred this slot (`awr_…`); null when none. */
+        blockingRunId: formatNullablePublicId("autoWithdrawRun", c.blockingRunId),
+        destinations: c.destinations,
+        /** Aggregate conversion value in USD; null when not applicable. */
+        aggregateUsd: c.aggregateUsdE18,
+        aggregateThresholdUsd: c.aggregateThresholdUsdE18,
+        firstCheckedAt: c.firstCheckedAt ?? null,
+        lastCheckedAt: c.lastCheckedAt ?? null,
+        firstRead: c.firstRead ?? null,
+        lastRead: c.lastRead ?? null,
+    })),
+);
+
+/**
+ * One scheduled slot, or consecutive identical hourly outcomes on one UTC day (`slotCount` slots
+ * from `firstSlot` to `lastSlot`, inclusive). `destinations` holds a no-payout check's decision
+ * inputs, ordered by asset. A `deferred` row can acquire its decision later, so a new traversal can
+ * see it change. Times are epoch milliseconds.
+ */
+export type AutoWithdrawCheck = v.InferOutput<typeof AutoWithdrawCheckSchema>;
+
+export const ListAutoWithdrawChecksResultSchema = v.pipe(
+    v.object({
+        checks: v.optional(v.array(AutoWithdrawCheckSchema), []),
+        nextPageToken: v.optional(v.string(), ""),
+        coverageStart: OptionalTimestampMsSchema,
+        windowStart: OptionalTimestampMsSchema,
+        windowEnd: OptionalTimestampMsSchema,
+    }),
+    v.transform(({ coverageStart, windowStart, windowEnd, ...page }) => ({
+        ...page,
+        /** Earliest covered slot in scope; null until capture starts. */
+        coverageStart: coverageStart ?? null,
+        /** Resolved inclusive start of this traversal. */
+        windowStart: windowStart ?? null,
+        /** Resolved exclusive end of this traversal. */
+        windowEnd: windowEnd ?? null,
+    })),
+);
+
+/**
+ * One page of checks, newest slot first. An empty `nextPageToken` means no more; keep the scope,
+ * filters and time bounds when passing it back.
+ */
+export type ListAutoWithdrawChecksResult = v.InferOutput<typeof ListAutoWithdrawChecksResultSchema>;
+
+export const GetAutoWithdrawRunResultSchema = v.object({ run: AutoWithdrawRunSchema });

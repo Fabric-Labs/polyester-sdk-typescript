@@ -3,7 +3,10 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { describe, expect, it } from "vitest";
 import * as Alerts from "../../gen/alerts/v1/price_alerts_pb.js";
 import * as Proto from "../../gen/notifications/v1/notifications_pb.js";
+import * as LendingExplorerProto from "../../gen/lending/v1/lending_explorer_pb.js";
+import * as LendingProto from "../../gen/lending/v1/lending_pb.js";
 import * as OrdersProto from "../../gen/orders/v1/orders_pb.js";
+import { AutoWithdrawFundsLocation } from "../../gen/polyester/type/v1/auto_withdraw_funds_location_pb.js";
 import * as StrategiesProto from "../../gen/strategies/v1/strategies_pb.js";
 import * as QuickSwapBrokerProto from "../../gen/swap/quickswap/v1/quickswap_broker_pb.js";
 import { createErrorMappingTransport } from "../../shared/connect-error-mapping.js";
@@ -418,9 +421,9 @@ describe("NotificationsService", () => {
                             destinationAddress: "0xAbCd000000000000000000000000000000000001",
                             txHash: "0xtxhash",
                             fundsLocation:
-                                Proto.AutoWithdrawFundsLocation
-                                    .FUNDS_SETTLED_OUTSIDE_POLYESTER_CHAIN,
+                                AutoWithdrawFundsLocation.FUNDS_SETTLED_OUTSIDE_POLYESTER_CHAIN,
                             reason: "",
+                            ruleName: "Weekly payout",
                             occurredAt: ts(1_700_000_200),
                         },
                     },
@@ -442,7 +445,7 @@ describe("NotificationsService", () => {
                             destinationChainId: 1n,
                             destinationAddress: "0xAbCd000000000000000000000000000000000001",
                             txHash: "",
-                            fundsLocation: Proto.AutoWithdrawFundsLocation.FUNDS_ON_ACCOUNT,
+                            fundsLocation: AutoWithdrawFundsLocation.FUNDS_ON_ACCOUNT,
                             reason: "destination_removed",
                             occurredAt: ts(1_700_000_300),
                         },
@@ -474,6 +477,7 @@ describe("NotificationsService", () => {
                 txHash: "0xtxhash",
                 fundsLocation: "funds_settled_outside_polyester_chain",
                 reason: "",
+                ruleName: "Weekly payout",
                 occurredAt: 1_700_000_200_000,
             },
         });
@@ -536,8 +540,7 @@ describe("NotificationsService", () => {
                     detail: {
                         case: "autoWithdraw",
                         value: {
-                            fundsLocation:
-                                Proto.AutoWithdrawFundsLocation.FUNDS_LOCATION_UNCONFIRMED,
+                            fundsLocation: AutoWithdrawFundsLocation.FUNDS_LOCATION_UNCONFIRMED,
                             reason: "conversion_failed",
                         },
                     },
@@ -810,5 +813,151 @@ describe("NotificationsService", () => {
                 pausedAt: 1_700_000_300_000,
             },
         });
+    });
+
+    it("filters by lending category and decodes lending notices and bot call failures", async () => {
+        const base = {
+            notificationId: 951n,
+            title: "Notice",
+            text: "Summary",
+            createdAt: ts(1_700_000_000),
+        };
+        const { transport, service } = serviceWith({
+            notifications: [
+                create(Proto.NotificationSchema, {
+                    ...base,
+                    type: Proto.NotificationType.MARGIN_RESTRICTED,
+                    category: Proto.NotificationCategory.LENDING,
+                    detail: {
+                        case: "marginRestricted",
+                        value: { tradingAccountId: 7n, restrictedAt: ts(1_700_000_010) },
+                    },
+                }),
+                create(Proto.NotificationSchema, {
+                    ...base,
+                    type: Proto.NotificationType.LIQUIDATION_STARTED,
+                    category: Proto.NotificationCategory.LENDING,
+                    detail: {
+                        case: "liquidationStarted",
+                        value: {
+                            tradingAccountId: 7n,
+                            receiptId: 33n,
+                            startedAt: ts(1_700_000_020),
+                            healthFactor: "0.98",
+                        },
+                    },
+                }),
+                create(Proto.NotificationSchema, {
+                    ...base,
+                    type: Proto.NotificationType.LIQUIDATION_ENDED,
+                    category: Proto.NotificationCategory.LENDING,
+                    detail: {
+                        case: "liquidationEnded",
+                        value: {
+                            tradingAccountId: 7n,
+                            receiptId: 33n,
+                            endedAt: ts(1_700_000_030),
+                            endReason: LendingExplorerProto.LiquidationEndReason.TARGET_MET,
+                        },
+                    },
+                }),
+                create(Proto.NotificationSchema, {
+                    ...base,
+                    type: Proto.NotificationType.LENDING_POOL_COVERING,
+                    category: Proto.NotificationCategory.LENDING,
+                    detail: {
+                        case: "lendingPoolCovering",
+                        value: {
+                            assetId: 2,
+                            poolKind: LendingProto.PoolKind.REGULAR,
+                            startedAt: ts(1_700_000_040),
+                            pendingLossE18: { hi: 0n, lo: 2_500_000_000_000_000_000n },
+                        },
+                    },
+                }),
+                create(Proto.NotificationSchema, {
+                    ...base,
+                    type: Proto.NotificationType.BOT_CALLS_FAILING,
+                    category: Proto.NotificationCategory.BOTS,
+                    detail: {
+                        case: "bot",
+                        value: {
+                            botId: 41n,
+                            callFailures: {
+                                failedCalls: 3,
+                                since: ts(1_700_000_050),
+                                firstHandler: "on_candle",
+                                latestError: "ZeroDivisionError",
+                            },
+                        },
+                    },
+                }),
+            ],
+            nextPageToken: "",
+        });
+
+        const page = await service.list({ categories: ["lending"] });
+        expect(transport.lastCall()?.message).toMatchObject({
+            categories: [Proto.NotificationCategory.LENDING],
+        });
+        expect(page.notifications.map((n) => [n.type, n.category, n.detail])).toEqual([
+            [
+                "margin_restricted",
+                "lending",
+                {
+                    type: "margin_restricted",
+                    tradingAccountId: formatPublicId("account", 7n),
+                    restrictedAt: 1_700_000_010_000,
+                    worstCaseHealthFactor: null,
+                },
+            ],
+            [
+                "liquidation_started",
+                "lending",
+                {
+                    type: "liquidation_started",
+                    tradingAccountId: formatPublicId("account", 7n),
+                    receiptId: formatPublicId("liquidationReceipt", 33n),
+                    startedAt: 1_700_000_020_000,
+                    healthFactor: "0.98",
+                },
+            ],
+            [
+                "liquidation_ended",
+                "lending",
+                {
+                    type: "liquidation_ended",
+                    tradingAccountId: formatPublicId("account", 7n),
+                    receiptId: formatPublicId("liquidationReceipt", 33n),
+                    endedAt: 1_700_000_030_000,
+                    endReason: "target_met",
+                },
+            ],
+            [
+                "lending_pool_covering",
+                "lending",
+                {
+                    type: "lending_pool_covering",
+                    assetId: 2,
+                    poolKind: "regular",
+                    startedAt: 1_700_000_040_000,
+                    pendingLoss: "2.5",
+                },
+            ],
+            [
+                "bot_calls_failing",
+                "bots",
+                expect.objectContaining({
+                    type: "bot",
+                    callFailures: {
+                        failedCalls: 3,
+                        since: 1_700_000_050_000,
+                        firstHandler: "on_candle",
+                        recoveredAt: null,
+                        latestError: "ZeroDivisionError",
+                    },
+                }),
+            ],
+        ]);
     });
 });

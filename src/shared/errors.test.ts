@@ -186,6 +186,7 @@ describe("error hierarchy", () => {
             NOT_IMPLEMENTED: true,
             ALREADY_EXISTS: true,
             USER_OPERATION_ALREADY_KNOWN: true,
+            ALERT_ALREADY_EXISTS: true,
             USER_OPERATION_SEND_TIMEOUT: true,
             OUTCOME_UNKNOWN: true,
             USER_OPERATION_NOT_EXECUTED: true,
@@ -1057,6 +1058,21 @@ describe("connectErrorToPolyesterError", () => {
         expect(connectErrorToPolyesterError(rateLimited)).toBeInstanceOf(RateLimitError);
         expect(connectErrorToPolyesterError(unavailable)).toBeInstanceOf(ServiceUnavailableError);
         expect(isRetryableError(unavailable)).toBe(true);
+    });
+
+    it("maps a withdraw ACCOUNT_LIQUIDATING to a non-retryable PreconditionFailedError", () => {
+        const mapped = connectErrorToPolyesterError(
+            new ConnectError("", Code.Unavailable, undefined, [
+                {
+                    desc: WithdrawErrorDetailSchema,
+                    value: create(WithdrawErrorDetailSchema, {
+                        code: WithdrawErrorCode.ACCOUNT_LIQUIDATING,
+                    }),
+                },
+            ]),
+        );
+        expect(mapped).toBeInstanceOf(PreconditionFailedError);
+        expect(mapped.retryable).toBe(false);
     });
 
     it("maps a QuickSwap deposit address destination to a non-retryable ValidationError", () => {

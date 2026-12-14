@@ -45,8 +45,11 @@ export class PriceAlertsService {
      * price (`PRICE_SOURCE_UNSUPPORTED`), the active-alert limit is reached, or the `telegram`
      * channel is asked for without a linked Telegram account (`TELEGRAM_NOT_LINKED`) or where
      * Telegram delivery is not available (`TELEGRAM_UNAVAILABLE`), and a retryable
-     * `ServiceUnavailableError` when the market has no current price yet. API keys need
-     * `manage-price-alerts`.
+     * `ServiceUnavailableError` when the market has no current price yet (nothing was created).
+     * An active alert with the same market, direction, price source and price throws
+     * `PriceAlertAlreadyExistsError` naming it in `existingAlertId`. `OutcomeUnknownError`
+     * (`SERVICE_UNAVAILABLE`) means the alert may have been created: resend with the same
+     * `idempotencyKey`, or `list` the alerts. API keys need `manage-price-alerts`.
      */
     async create(
         input: CreatePriceAlertInput,
@@ -78,8 +81,11 @@ export class PriceAlertsService {
      * direction or price records a new reference price. Updating a triggered alert sets it
      * again, even with no field given. A stale `expectedRevision` throws
      * `RevisionConflictError`; a canceled alert, or an alert left with the `telegram` channel
-     * when Telegram is not linked or not available, throws `PreconditionFailedError`. API keys need
-     * `manage-price-alerts`.
+     * when Telegram is not linked or not available, throws `PreconditionFailedError`. An update
+     * that would match another active alert's market, direction, price source and price changes
+     * nothing and throws `PriceAlertAlreadyExistsError` naming that alert in `existingAlertId`.
+     * `OutcomeUnknownError` (`SERVICE_UNAVAILABLE`) means the update may have been applied: resend
+     * with the same `idempotencyKey`, or `list` the alerts. API keys need `manage-price-alerts`.
      */
     async update(
         input: UpdatePriceAlertInput,

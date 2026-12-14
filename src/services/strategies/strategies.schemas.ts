@@ -571,6 +571,44 @@ const moneyList = (list: Proto.Money[]): StrategyMoney[] =>
 const window = (w: Proto.TimeWindow | undefined) =>
     w ? { startTime: ms(w.startTime), endTime: ms(w.endTime) } : null;
 
+/**
+ * Closed candles the bot's indicators need against the history the live bot sees; counted when
+ * read, so compare `readyAt` with the current time rather than caching a "ready" flag.
+ */
+function priceHistory(h: Proto.PriceHistory | undefined) {
+    if (!h) return null;
+    return {
+        /** Each candle series an indicator reads, sorted by market, then timeframe. */
+        series: h.series.map((s) => ({
+            market: s.market,
+            /** e.g. `1d`, as manifests write it. */
+            timeframe: s.timeframe,
+            barsNeeded: s.barsNeeded,
+            /** Counted up to `barsNeeded`; an estimate on a recently listed market. */
+            barsAvailable: s.barsAvailable,
+            /** When the series has `barsNeeded` closed candles; null when it already has them. */
+            readyAt: ms(s.readyAt),
+        })),
+        /** When every indicator has a value; null when no series is short. */
+        readyAt: ms(h.readyAt),
+    };
+}
+/** The price history a bot's indicators need, against what the live bot sees. */
+export type StrategyPriceHistory = NonNullable<ReturnType<typeof priceHistory>>;
+
+/** One failed call of a bot's code. */
+function formatBotError(e: Proto.BotError) {
+    return {
+        time: ms(e.time),
+        event: e.event,
+        message: e.message,
+        /** Unique, increasing call sequence number (uint64 decimal string; gaps are normal). */
+        callSeq: (e.callSeq ?? 0n).toString(),
+    };
+}
+/** One failed call of a bot's code: when, the handler it woke, and what failed. */
+export type StrategyBotError = ReturnType<typeof formatBotError>;
+
 export function formatStrategyReference(r: Proto.GetStrategyReferenceResponse) {
     return {
         runtimeVersion: r.runtimeVersion,
@@ -628,6 +666,8 @@ export function formatStrategyTemplate(t: Proto.StrategyTemplate) {
         moneyCard: moneyCard(t.moneyCard),
         /** Version ID of the template's current code and manifest. */
         versionId: t.versionId,
+        /** History the template's bot needs at its default settings; null when not reported. */
+        priceHistory: priceHistory(t.priceHistory),
     };
 }
 export type StrategyTemplate = ReturnType<typeof formatStrategyTemplate>;
@@ -1038,6 +1078,13 @@ function report(r: Proto.BacktestReport | undefined) {
         /** Count of data gaps omitted beyond the first 1,024 in `dataGaps`. */
         dataGapsLeftOut: r.dataGapsLeftOut ?? 0,
         warnings: r.warnings,
+        /**
+         * Calls of the bot's code that failed over the whole window (uint64 decimal string). A
+         * result with failed calls may not show what the bot was meant to do.
+         */
+        failedCalls: r.failedCalls.toString(),
+        /** The first failed call; null when none failed or no detail was kept. */
+        firstFailedCall: r.firstFailedCall ? formatBotError(r.firstFailedCall) : null,
     };
 }
 
@@ -1089,6 +1136,13 @@ function backtestSummary(b: Proto.BacktestSummary | undefined) {
         metrics: metrics(b.metrics),
         heldBackMetrics: metrics(b.heldBackMetrics),
         attempts: b.attempts,
+        /**
+         * Calls of the bot's code that failed (uint64 decimal string); a `done` backtest ran
+         * without errors only when it is `"0"`. Always `"0"` unless `done`.
+         */
+        failedCalls: b.failedCalls.toString(),
+        /** The first failed call; can be null while `failedCalls` is above 0. */
+        firstFailedCall: b.firstFailedCall ? formatBotError(b.firstFailedCall) : null,
     };
 }
 
@@ -1158,6 +1212,12 @@ function deployProposalSummary(s: Proto.DeployProposalSummary | undefined) {
         ),
         /** Least quote funding the proposal's settings need, fees included; null when no setting is a spend. */
         requiredFunding: money(s.requiredFunding),
+        /**
+         * History the bot needs with these settings, as of when the proposal was recorded; null
+         * when it couldn't be determined. A `readyAt` still ahead means some indicators warm up
+         * after the deploy; it never refuses the deploy.
+         */
+        priceHistory: priceHistory(s.priceHistory),
     };
 }
 
@@ -1278,6 +1338,22 @@ export function formatBot(b: Proto.Bot) {
                   since: ms(b.attention.since),
               }
             : null,
+        /**
+         * Set while calls of the bot's code keep failing; null once every failing handler ran
+         * without error again. It never changes `status`: the bot keeps running. Show
+         * `first.message`, with `failingHandlers` as the handlers to fix.
+         */
+        callFailures: b.callFailures
+            ? {
+                  /** Calls failed since the first of them: at least 1. */
+                  failedCalls: b.callFailures.failedCalls,
+                  since: ms(b.callFailures.since),
+                  first: b.callFailures.first ? formatBotError(b.callFailures.first) : null,
+                  latest: b.callFailures.latest ? formatBotError(b.callFailures.latest) : null,
+                  /** Handlers whose latest call failed, e.g. `on_candle`, in first-failure order. */
+                  failingHandlers: b.callFailures.failingHandlers,
+              }
+            : null,
         versionId: b.versionId,
         /** The strategy and revision it runs; null without a linked strategy. */
         strategy: strategyRef(b.strategyId, b.revision),
@@ -1324,6 +1400,8 @@ export function formatBot(b: Proto.Bot) {
 export type StrategyBot = ReturnType<typeof formatBot>;
 export type StrategyBotAttention = NonNullable<StrategyBot["attention"]>;
 export type StrategyBotRefusal = NonNullable<StrategyBotAttention["latest"]>;
+/** Set while calls of a bot's code keep failing. */
+export type StrategyBotCallFailures = NonNullable<StrategyBot["callFailures"]>;
 
 export function formatStopBotResult(r: Proto.StopBotResponse) {
     if (!r.bot) throw new Error("StopBot response is missing its bot");
@@ -1372,14 +1450,7 @@ const formatBotDecisions = (decisions: readonly Proto.BotDecision[]) =>
         callSeq: (d.callSeq ?? 0n).toString(),
     }));
 
-const formatBotErrors = (errors: readonly Proto.BotError[]) =>
-    errors.map((e) => ({
-        time: ms(e.time),
-        event: e.event,
-        message: e.message,
-        /** Unique, increasing call sequence number (uint64 decimal string; gaps are normal). */
-        callSeq: (e.callSeq ?? 0n).toString(),
-    }));
+const formatBotErrors = (errors: readonly Proto.BotError[]) => errors.map(formatBotError);
 
 export function formatBotDetails(r: Proto.GetBotResponse) {
     if (!r.bot) throw new Error("GetBot response is missing its bot");

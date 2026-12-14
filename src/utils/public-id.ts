@@ -51,6 +51,7 @@ export const publicIdPrefixes = {
     liquidationReceipt: "liq",
     lendingLoss: "lls",
     fundLot: "lot",
+    lendingRequest: "lrq",
 } as const;
 
 export type PublicIdKind = keyof typeof publicIdPrefixes;

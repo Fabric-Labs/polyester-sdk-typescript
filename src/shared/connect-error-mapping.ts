@@ -29,6 +29,7 @@ import {
     PolyesterError,
     type PolyesterErrorOptions,
     PreconditionFailedError,
+    PriceAlertAlreadyExistsError,
     RateLimitError,
     RequestDeadlineExceededError,
     RequestTooLargeError,
@@ -306,6 +307,14 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
         );
     }
 
+    // Shares AlreadyExists with IDEMPOTENCY_CONFLICT; mapped on its own so callers get the other alert.
+    if (detail?.service === "alerts" && detail.code === "ALERT_ALREADY_EXISTS") {
+        return new PriceAlertAlreadyExistsError(
+            withFallback("An active price alert with the same condition already exists."),
+            { ...options, existingAlertId: detail.existingAlertId },
+        );
+    }
+
     // Arrives as Aborted, which would otherwise map to a retryable TransientError.
     if (detail?.service === "alerts" && detail.code === "REVISION_CONFLICT") {
         return new RevisionConflictError(
@@ -398,6 +407,13 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
             options,
         );
     }
+    // Arrives as FailedPrecondition; detail.currentPositionRevision carries the current revision.
+    if (detail?.service === "lending" && detail.code === "POSITION_CHANGED") {
+        return new RevisionConflictError(
+            withFallback("Lending position changed since the expected revision."),
+            options,
+        );
+    }
     if (detail?.service === "lending" && detail.code === "SETTINGS_CHANGE_PENDING") {
         return new PreconditionFailedError(
             withFallback("A previous lending settings change is still being applied."),
@@ -415,6 +431,15 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
     if (detail?.service === "withdraw" && detail.code === "AUTO_WITHDRAW_RULE_LIMIT_REACHED") {
         return new PreconditionFailedError(
             withFallback("The account already holds the maximum number of auto-withdraw rules."),
+            options,
+        );
+    }
+    // Not transient whatever its transport code: nothing moves until the liquidation ends.
+    if (detail?.service === "withdraw" && detail.code === "ACCOUNT_LIQUIDATING") {
+        return new PreconditionFailedError(
+            withFallback(
+                "The account is being liquidated, so no collateral can leave it. Retry once the liquidation has ended.",
+            ),
             options,
         );
     }
@@ -520,6 +545,17 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
         );
     }
 
+    // Arrives as Unavailable, which would otherwise read as retryable: only the identical request
+    // (same requestId, terms and notAfter) or a read of it is safe.
+    if (detail?.service === "lending" && detail.code === "OUTCOME_UNKNOWN") {
+        return new OutcomeUnknownError(
+            withFallback(
+                "Lending request outcome unknown; resend the identical request or read it with getRequest.",
+            ),
+            options,
+        );
+    }
+
     // Arrives as Unavailable; mapped on its own so callers get the claim ID.
     if (detail?.service === "claims" && detail.code === "CLAIM_OUTCOME_UNKNOWN") {
         return new ClaimOutcomeUnknownError(
@@ -560,7 +596,9 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
             detail?.service === "withdraw" ||
             detail?.service === "internal_transfer" ||
             detail?.service === "claims") &&
-            detail.code === "RATE_LIMIT_EXCEEDED")
+            detail.code === "RATE_LIMIT_EXCEEDED") ||
+        (detail?.service === "lending" &&
+            (detail.code === "RATE_LIMIT_EXCEEDED" || detail.code === "SYSTEM_RATE_LIMITED"))
     ) {
         return new RateLimitError(withFallback("Rate limit exceeded."), {
             ...options,
@@ -772,12 +810,29 @@ const UNKNOWN_OUTCOME_ON_TIMEOUT = new Set([
     "triggers.v1.TriggersService.CancelOco",
     "triggers.v1.TriggersService.PauseTrigger",
     "triggers.v1.TriggersService.ResumeTrigger",
+    // A caller resending without its own requestId would send a new request; see lending.supply.
+    "lending.v1.LendingService.Supply",
+    "lending.v1.LendingService.Withdraw",
 ]);
 
 function withUnknownWriteOutcome(
     method: { name: string; parent: { typeName: string } },
     err: unknown,
 ): unknown {
+    // A price alert create or update answered SERVICE_UNAVAILABLE may have been applied; a
+    // ListAlerts call changed nothing, and CancelAlert is idempotent, so both stay retryable.
+    if (
+        err instanceof ServiceUnavailableError &&
+        err.detail?.service === "alerts" &&
+        err.detail.code === "SERVICE_UNAVAILABLE" &&
+        method.parent.typeName === "alerts.v1.PriceAlertService" &&
+        (method.name === "CreateAlert" || method.name === "UpdateAlert")
+    ) {
+        return new OutcomeUnknownError(
+            "Outcome unknown; the alert change may have been applied. Resend it with the same idempotencyKey, or list the alerts before retrying.",
+            { cause: err, detail: err.detail, status: err.status },
+        );
+    }
     const isTimeout = err instanceof TimeoutError;
     const isAmbiguousGatewayError =
         err instanceof ServiceUnavailableError &&

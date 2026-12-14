@@ -36,6 +36,7 @@ import { DustConversionService } from "./gen/transfer/v1/dust_conversion_pb.js";
 import { StatementExportService } from "./gen/ledger/read/v1/statement_export_pb.js";
 import { LendingExplorerService } from "./gen/lending/v1/lending_explorer_pb.js";
 import { LendingReadService } from "./gen/lending/v1/lending_read_pb.js";
+import { LendingService } from "./gen/lending/v1/lending_service_pb.js";
 import { LendingSettingsService } from "./gen/lending/v1/lending_settings_pb.js";
 import { HeatmapService } from "./gen/marketdata/v1/heatmap_pb.js";
 import { MarketDataService } from "./gen/marketdata/v1/marketdata_pb.js";
@@ -86,6 +87,7 @@ export const WIRED_SERVICE_DESCRIPTORS: readonly DescService[] = [
     LedgerReadService,
     LendingExplorerService,
     LendingReadService,
+    LendingService,
     LendingSettingsService,
     LifecycleReadService,
     MarketDataService,

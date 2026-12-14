@@ -48,6 +48,8 @@ export const SUBACCOUNT_PERMISSION_VALUES = [
     "read_lending",
     "manage_lending_settings",
     "enable_margin",
+    "lending_supply",
+    "lending_withdraw",
 ] as const;
 export type SubaccountPermissionValue = (typeof SUBACCOUNT_PERMISSION_VALUES)[number];
 
@@ -232,6 +234,8 @@ export const SubaccountPermissionCodec = {
         [Proto.SubaccountPermission.READ_LENDING]: "read_lending",
         [Proto.SubaccountPermission.MANAGE_LENDING_SETTINGS]: "manage_lending_settings",
         [Proto.SubaccountPermission.ENABLE_MARGIN]: "enable_margin",
+        [Proto.SubaccountPermission.LENDING_SUPPLY]: "lending_supply",
+        [Proto.SubaccountPermission.LENDING_WITHDRAW]: "lending_withdraw",
     } satisfies ProtoToOutput<Proto.SubaccountPermission, SubaccountPermissionValue>,
 } as const;
 

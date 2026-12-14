@@ -1,9 +1,9 @@
 import type { MessageInitShape } from "@bufbuild/protobuf";
 import * as v from "valibot";
-import * as LendingProto from "../../gen/lending/v1/lending_pb.js";
 import type * as LendingReadProto from "../../gen/lending/v1/lending_read_pb.js";
 import type * as LendingSettingsProto from "../../gen/lending/v1/lending_settings_pb.js";
 import type * as LendingExplorerProto from "../../gen/lending/v1/lending_explorer_pb.js";
+import type * as LendingServiceProto from "../../gen/lending/v1/lending_service_pb.js";
 import {
     AccountScopeInputEntries,
     accountScopeToSubaccountId,
@@ -11,12 +11,14 @@ import {
 import {
     decimalInputToE18,
     E18_SCALE,
+    positiveDecimalInputToE18,
     scaledToDecimalOutput,
 } from "../../shared/decimal-surface.js";
 import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import {
     BigIntStringSchema,
     bigintStringInputSchema,
+    OptionalBigIntStringSchema,
     OptionalTimestampMsSchema,
     optionalPublicIdSchema,
     publicIdInputSchema,
@@ -24,31 +26,25 @@ import {
     U128Schema,
 } from "../../shared/schemas.js";
 import { PROTOBUF_TIMESTAMP_MAX_MS, PROTOBUF_UINT64_MAX } from "../../shared/wire-bounds.js";
+import { createMutationRequestId } from "../../shared/request-id.js";
 import { buildProtoPatch, defineProtoPatchFields } from "../../utils/proto-patch.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import { fromU128, toU128 } from "../../utils/u128.js";
 import {
     CutKindCodec,
-    FILL_SIDE_VALUES,
-    FillSideCodec,
-    FUND_ENTRY_KIND_VALUES,
-    FUND_OWNER_VALUES,
-    FundEntryKindCodec,
-    FundOwnerCodec,
+    LENDING_COMMAND_VALUES,
+    LendingCommandCodec,
+    LendingRequestAnswerCodec,
+    LendingRequestResultCodec,
+    LendingUnresolvedReasonCodec,
     LIQUIDATION_END_REASON_VALUES,
-    LIQUIDATION_STEP_KIND_VALUES,
-    LIQUIDATION_STEP_OUTCOME_VALUES,
-    LiquidationEndReasonCodec,
-    LiquidationStepKindCodec,
-    LiquidationStepOutcomeCodec,
-    LOT_STATE_VALUES,
     LossBearerCodec,
     LossStatusCodec,
-    LotStateCodec,
     OPEN_ORDER_PRIORITY_VALUES,
     OpenOrderPriorityCodec,
     POOL_KIND_VALUES,
     PoolKindCodec,
+    PoolRefusalCodec,
     PoolStatusCodec,
     RATE_INTERVAL_VALUES,
     RateIntervalCodec,
@@ -81,21 +77,6 @@ const LendingAssetIdInputSchema = v.pipe(
         `assetId must be an integer between 1 and ${LENDING_MAX_ASSET_ID}.`,
     ),
 );
-
-function optionalAssetIdFilterSchema(fieldName: string) {
-    return v.optional(
-        v.pipe(
-            v.number(),
-            v.integer(),
-            v.minValue(0, `${fieldName} must be an integer between 0 and ${LENDING_MAX_ASSET_ID}.`),
-            v.maxValue(
-                LENDING_MAX_ASSET_ID,
-                `${fieldName} must be an integer between 0 and ${LENDING_MAX_ASSET_ID}.`,
-            ),
-        ),
-        0,
-    );
-}
 
 const LendingPageTokenInputSchema = v.optional(
     v.pipe(
@@ -130,27 +111,6 @@ const RateIntervalInputSchema = v.pipe(
 const OpenOrderPriorityInputSchema = v.pipe(
     v.picklist(OPEN_ORDER_PRIORITY_VALUES),
     v.transform((priority) => OpenOrderPriorityCodec.inputToProto[priority]),
-);
-
-const OptionalFundOwnerInputSchema = v.optional(
-    v.pipe(
-        v.picklist(FUND_OWNER_VALUES),
-        v.transform((owner) => FundOwnerCodec.inputToProto[owner]),
-    ),
-);
-
-const OptionalFundEntryKindInputSchema = v.optional(
-    v.pipe(
-        v.picklist(FUND_ENTRY_KIND_VALUES),
-        v.transform((kind) => FundEntryKindCodec.inputToProto[kind]),
-    ),
-);
-
-const OptionalLotStateInputSchema = v.optional(
-    v.pipe(
-        v.picklist(LOT_STATE_VALUES),
-        v.transform((state) => LotStateCodec.inputToProto[state]),
-    ),
 );
 
 /**
@@ -188,15 +148,6 @@ const OptionalU128DecimalNullSchema = v.pipe(
     v.optional(U128Schema, undefined),
     v.transform((value) =>
         value === undefined ? null : scaledToDecimalOutput(fromU128(value), E18_SCALE),
-    ),
-);
-
-const OptionalPoolKindClaimSchema = v.pipe(
-    v.number(),
-    v.transform((value) =>
-        value === LendingProto.PoolKind.POOL_KIND_UNSPECIFIED
-            ? null
-            : enumLabel(PoolKindCodec.protoToOutput, value),
     ),
 );
 
@@ -316,6 +267,7 @@ export const LendingPoolSchema = v.pipe(
         utilizationPercent: v.string(),
         borrowAprPercent: v.string(),
         lenderApyPercent: v.string(),
+        lenderRatio: v.string(),
         supplyCapE18: U128DecimalSchema,
         borrowCapE18: U128DecimalSchema,
         supplyHeadroomE18: U128DecimalSchema,
@@ -341,6 +293,11 @@ export const LendingPoolSchema = v.pipe(
         utilizationPercent: p.utilizationPercent,
         borrowAprPercent: p.borrowAprPercent,
         lenderApyPercent: p.lenderApyPercent,
+        /**
+         * Approximate asset value of one supply share, as a decimal string (asset atoms per share,
+         * up to 27 decimal places, rounded down). For estimating a position's live value only.
+         */
+        lenderRatio: p.lenderRatio,
         supplyCap: p.supplyCapE18,
         borrowCap: p.borrowCapE18,
         supplyHeadroom: p.supplyHeadroomE18,
@@ -623,48 +580,6 @@ const ExplorerLimitInputSchema = v.optional(
     0,
 );
 
-export const ListEmergencyFundEntriesInputSchema = v.pipe(
-    v.strictObject({
-        /** Asset ID of the pool (1 to 2^29 - 1). */
-        assetId: LendingAssetIdInputSchema,
-        /** Pool kind. */
-        poolKind: PoolKindInputSchema,
-        /** Filter to one entry kind; omit for every kind. */
-        kind: OptionalFundEntryKindInputSchema,
-        /** Filter to one backstop owner; omit for both. */
-        owner: OptionalFundOwnerInputSchema,
-        /** Only entries committed at or after this epoch ms. */
-        startTime: v.optional(LendingTimestampMsInputSchema),
-        /** Only entries committed before this epoch ms; must be after `startTime` when both are set. */
-        endTime: v.optional(LendingTimestampMsInputSchema),
-        /** Maximum number of entries to return (0 or omitted uses 100; max 500). */
-        limit: ExplorerLimitInputSchema,
-        /** Opaque keyset cursor from a previous `nextPageToken`; omit for the first page. */
-        pageToken: LendingPageTokenInputSchema,
-    }),
-    v.check(
-        ({ startTime, endTime }) =>
-            startTime === undefined || endTime === undefined || endTime > startTime,
-        "endTime must be after startTime.",
-    ),
-    v.transform(
-        ({ kind, owner, startTime, endTime, ...rest }) =>
-            ({
-                ...rest,
-                ...(kind !== undefined ? { kind } : {}),
-                ...(owner !== undefined ? { owner } : {}),
-                ...(startTime !== undefined ? { startTime: msToTimestamp(startTime) } : {}),
-                ...(endTime !== undefined ? { endTime: msToTimestamp(endTime) } : {}),
-            }) satisfies MessageInitShape<
-                typeof LendingExplorerProto.ListEmergencyFundEntriesRequestSchema
-            >,
-    ),
-);
-
-export type ListEmergencyFundEntriesInput = v.InferInput<
-    typeof ListEmergencyFundEntriesInputSchema
->;
-
 export const ListPoolLossesInputSchema = v.pipe(
     v.strictObject({
         /** Asset ID of the pool (1 to 2^29 - 1). */
@@ -698,93 +613,6 @@ export const GetPoolLossInputSchema = v.pipe(
 );
 
 export type GetPoolLossInput = v.InferInput<typeof GetPoolLossInputSchema>;
-
-export const ListFundHoldingsInputSchema = v.pipe(
-    v.strictObject({
-        /** Filter to holdings from this debt asset's pool (1 to 2^29 - 1, or 0/omit for all). */
-        debtAssetId: optionalAssetIdFilterSchema("debtAssetId"),
-        /** Filter to one owner; omit for both. */
-        owner: OptionalFundOwnerInputSchema,
-        /** Filter to one lot state; omit for every state. */
-        state: OptionalLotStateInputSchema,
-        /** Maximum number of holdings to return (0 or omitted uses 100; max 500). */
-        limit: ExplorerLimitInputSchema,
-        /** Opaque keyset cursor from a previous `nextPageToken`; omit for the first page. */
-        pageToken: LendingPageTokenInputSchema,
-    }),
-    v.transform(
-        ({ owner, state, ...rest }) =>
-            ({
-                ...rest,
-                ...(owner !== undefined ? { owner } : {}),
-                ...(state !== undefined ? { state } : {}),
-            }) satisfies MessageInitShape<
-                typeof LendingExplorerProto.ListFundHoldingsRequestSchema
-            >,
-    ),
-);
-
-export type ListFundHoldingsInput = v.InferInput<typeof ListFundHoldingsInputSchema>;
-
-export const GetFundLotInputSchema = v.pipe(
-    v.strictObject({
-        /** Public fund lot ID (`lot_…`). */
-        lotId: publicIdInputSchema("fundLot", "lotId"),
-    }),
-    v.transform(
-        (input) =>
-            input satisfies MessageInitShape<typeof LendingExplorerProto.GetFundLotRequestSchema>,
-    ),
-);
-
-export type GetFundLotInput = v.InferInput<typeof GetFundLotInputSchema>;
-
-export const ListLiquidationReceiptsInputSchema = v.pipe(
-    v.strictObject({
-        /** Filter to liquidations where this asset was collateral or debt (1 to 2^29 - 1, or 0/omit for all). */
-        assetId: optionalAssetIdFilterSchema("assetId"),
-        /** Only liquidations that ended at or after this epoch ms. */
-        startTime: v.optional(LendingTimestampMsInputSchema),
-        /** Only liquidations that ended before this epoch ms; must be after `startTime` when both are set. */
-        endTime: v.optional(LendingTimestampMsInputSchema),
-        /** Maximum number of receipts to return (0 or omitted uses 100; max 500). */
-        limit: ExplorerLimitInputSchema,
-        /** Opaque keyset cursor from a previous `nextPageToken`; omit for the first page. */
-        pageToken: LendingPageTokenInputSchema,
-    }),
-    v.check(
-        ({ startTime, endTime }) =>
-            startTime === undefined || endTime === undefined || endTime > startTime,
-        "endTime must be after startTime.",
-    ),
-    v.transform(
-        ({ startTime, endTime, ...rest }) =>
-            ({
-                ...rest,
-                ...(startTime !== undefined ? { startTime: msToTimestamp(startTime) } : {}),
-                ...(endTime !== undefined ? { endTime: msToTimestamp(endTime) } : {}),
-            }) satisfies MessageInitShape<
-                typeof LendingExplorerProto.ListLiquidationReceiptsRequestSchema
-            >,
-    ),
-);
-
-export type ListLiquidationReceiptsInput = v.InferInput<typeof ListLiquidationReceiptsInputSchema>;
-
-export const GetLiquidationReceiptInputSchema = v.pipe(
-    v.strictObject({
-        /** Public liquidation receipt ID (`liq_…`). */
-        receiptId: publicIdInputSchema("liquidationReceipt", "receiptId"),
-    }),
-    v.transform(
-        (input) =>
-            input satisfies MessageInitShape<
-                typeof LendingExplorerProto.GetLiquidationReceiptRequestSchema
-            >,
-    ),
-);
-
-export type GetLiquidationReceiptInput = v.InferInput<typeof GetLiquidationReceiptInputSchema>;
 
 export const EmergencyFundSchema = v.pipe(
     v.object({
@@ -837,42 +665,6 @@ export const EmergencyFundSummarySchema = v.pipe(
 );
 
 export type EmergencyFundSummary = v.InferOutput<typeof EmergencyFundSummarySchema>;
-
-export const FundEntrySchema = v.pipe(
-    v.object({
-        assetId: v.number(),
-        poolKind: enumLabelSchema(PoolKindCodec.protoToOutput),
-        kind: enumLabelSchema(FundEntryKindCodec.protoToOutput),
-        owner: enumLabelSchema(FundOwnerCodec.protoToOutput),
-        amountE18: U128DecimalSchema,
-        balanceAfterE18: U128DecimalSchema,
-        committedAt: OptionalTimestampMsSchema,
-        receiptId: optionalPublicIdSchema("liquidationReceipt"),
-        lossId: optionalPublicIdSchema("lendingLoss"),
-        lotId: optionalPublicIdSchema("fundLot"),
-    }),
-    v.transform((entry) => ({
-        assetId: entry.assetId,
-        poolKind: entry.poolKind,
-        kind: entry.kind,
-        owner: entry.owner,
-        amount: entry.amountE18,
-        balanceAfter: entry.balanceAfterE18,
-        committedAt: entry.committedAt ?? null,
-        receiptId: entry.receiptId ?? null,
-        lossId: entry.lossId ?? null,
-        lotId: entry.lotId ?? null,
-    })),
-);
-
-export type FundEntry = v.InferOutput<typeof FundEntrySchema>;
-
-export const EmergencyFundEntriesPageSchema = v.object({
-    entries: v.optional(v.array(FundEntrySchema), []),
-    nextPageToken: v.optional(v.string(), ""),
-});
-
-export type EmergencyFundEntriesPage = v.InferOutput<typeof EmergencyFundEntriesPageSchema>;
 
 export const LossDeclarationSchema = v.pipe(
     v.object({
@@ -957,356 +749,403 @@ export const PoolLossesPageSchema = v.object({
 
 export type PoolLossesPage = v.InferOutput<typeof PoolLossesPageSchema>;
 
-export const LotContentSchema = v.pipe(
-    v.object({
-        assetId: v.number(),
-        claimPoolKind: OptionalPoolKindClaimSchema,
-        amountE18: U128DecimalSchema,
-    }),
-    v.transform((content) => ({
-        assetId: content.assetId,
-        /** Pool kind when the holding is a claim on a pool; null when holding the asset itself. */
-        claimPoolKind: content.claimPoolKind,
-        amount: content.amountE18,
-    })),
+// ---------------------------------------------------------------------------
+// Lending requests and positions (LendingReadService, authenticated)
+// ---------------------------------------------------------------------------
+
+/** Default `notAfter` for supply, withdraw and cancel: 10 minutes after sending. */
+export const LENDING_DEFAULT_NOT_AFTER_MS = 10 * 60 * 1000;
+
+const LendingCommandInputSchema = v.pipe(
+    v.picklist(LENDING_COMMAND_VALUES),
+    v.transform((command) => LendingCommandCodec.inputToProto[command]),
 );
 
-export type LotContent = v.InferOutput<typeof LotContentSchema>;
-
-export const FundLotSchema = v.pipe(
-    v.object({
-        lotId: publicIdSchema("fundLot"),
-        owner: enumLabelSchema(FundOwnerCodec.protoToOutput),
-        debtAssetId: v.number(),
-        openedAt: OptionalTimestampMsSchema,
-        receiptId: publicIdSchema("liquidationReceipt"),
-        content: v.optional(LotContentSchema),
-        considerationE18: U128DecimalSchema,
-        recoveredE18: U128DecimalSchema,
-        parentLotId: optionalPublicIdSchema("fundLot"),
-        state: enumLabelSchema(LotStateCodec.protoToOutput),
-    }),
-    v.transform((lot) => ({
-        lotId: lot.lotId,
-        owner: lot.owner,
-        debtAssetId: lot.debtAssetId,
-        openedAt: lot.openedAt ?? null,
-        receiptId: lot.receiptId,
-        content: lot.content ?? null,
-        consideration: lot.considerationE18,
-        recovered: lot.recoveredE18,
-        parentLotId: lot.parentLotId ?? null,
-        state: lot.state,
-    })),
+/** Client request ID: required text, since proto3 sends `""` as unset. */
+const LendingClientRequestIdInputSchema = v.pipe(
+    v.string(),
+    v.minLength(1, "requestId must not be empty."),
 );
 
-export type FundLot = v.InferOutput<typeof FundLotSchema>;
-
-export const FundHoldingsPageSchema = v.object({
-    lots: v.optional(v.array(FundLotSchema), []),
-    nextPageToken: v.optional(v.string(), ""),
-});
-
-export type FundHoldingsPage = v.InferOutput<typeof FundHoldingsPageSchema>;
-
-export const TriggerPriceSchema = v.pipe(
-    v.object({
-        assetId: v.number(),
-        indexPriceUsdE18: U128DecimalSchema,
-        priceTime: OptionalTimestampMsSchema,
-    }),
-    v.transform((p) => ({
-        assetId: p.assetId,
-        indexPriceUsd: p.indexPriceUsdE18,
-        priceTime: p.priceTime ?? null,
-    })),
+const LendingPositionRevisionInputSchema = v.pipe(
+    bigintStringInputSchema("expectedPositionRevision"),
+    v.maxValue(PROTOBUF_UINT64_MAX, "expectedPositionRevision exceeds the uint64 range."),
 );
 
-export type TriggerPrice = v.InferOutput<typeof TriggerPriceSchema>;
-
-export const LiquidationTriggerSchema = v.pipe(
-    v.object({
-        healthFactor: v.string(),
-        collateralValueUsdE18: U128DecimalSchema,
-        debtValueUsdE18: U128DecimalSchema,
-        prices: v.optional(v.array(TriggerPriceSchema), []),
-    }),
-    v.transform((t) => ({
-        healthFactor: t.healthFactor,
-        collateralValueUsd: t.collateralValueUsdE18,
-        debtValueUsd: t.debtValueUsdE18,
-        prices: t.prices,
-    })),
+const LendingAmountInputSchema = v.pipe(
+    v.string(),
+    v.transform((value) => toU128(positiveDecimalInputToE18("amount", value))),
 );
 
-export type LiquidationTrigger = v.InferOutput<typeof LiquidationTriggerSchema>;
-
-export const LiquidationFillSchema = v.pipe(
-    v.object({
-        price: v.string(),
-        quantityE18: U128DecimalSchema,
-        filledAt: OptionalTimestampMsSchema,
-    }),
-    v.transform((f) => ({
-        price: f.price,
-        quantity: f.quantityE18,
-        filledAt: f.filledAt ?? null,
-    })),
+const LendingNotAfterInputSchema = v.optional(
+    LendingTimestampMsInputSchema,
+    () => Date.now() + LENDING_DEFAULT_NOT_AFTER_MS,
 );
 
-export type LiquidationFill = v.InferOutput<typeof LiquidationFillSchema>;
-
-export const SaleLegSchema = v.object({
-    legNumber: v.number(),
-    symbolId: v.number(),
-    side: enumLabelSchema(FillSideCodec.protoToOutput),
-    outcome: enumLabelSchema(LiquidationStepOutcomeCodec.protoToOutput),
-    fills: v.optional(v.array(LiquidationFillSchema), []),
-});
-
-export type SaleLeg = v.InferOutput<typeof SaleLegSchema>;
-
-export const LiquidationSaleSchema = v.pipe(
-    v.object({
-        soldAssetId: v.number(),
-        quantityE18: U128DecimalSchema,
-        soldE18: U128DecimalSchema,
-        debtAssetId: v.number(),
-        proceedsFloorE18: U128DecimalSchema,
-        proceedsE18: U128DecimalSchema,
-        retainedAssetId: v.number(),
-        retainedE18: U128DecimalSchema,
-        legs: v.optional(v.array(SaleLegSchema), []),
+export const LendingRequestTermsInputSchema = v.pipe(
+    v.strictObject({
+        /** Asset ID of the pool (1 to 2^29 - 1). */
+        assetId: LendingAssetIdInputSchema,
+        /** Pool kind. */
+        poolKind: PoolKindInputSchema,
+        /** The command the request carried. */
+        command: LendingCommandInputSchema,
+        /** Amount as sent, a decimal string in units of the asset; omit for a withdrawal of everything. */
+        amount: v.optional(LendingAmountInputSchema),
+        /** `true` for a withdrawal of everything the position held free. */
+        all: v.optional(v.literal(true)),
+        /** The request's `notAfter` as sent, epoch ms. */
+        notAfter: LendingTimestampMsInputSchema,
+        /** The withdrawal's `expectedPositionRevision` as sent, if any. */
+        expectedPositionRevision: v.optional(LendingPositionRevisionInputSchema),
     }),
-    v.transform((s) => ({
-        soldAssetId: s.soldAssetId,
-        quantity: s.quantityE18,
-        sold: s.soldE18,
-        debtAssetId: s.debtAssetId,
-        proceedsFloor: s.proceedsFloorE18,
-        proceeds: s.proceedsE18,
-        retainedAssetId: s.retainedAssetId,
-        retained: s.retainedE18,
-        legs: s.legs,
-    })),
+    v.transform(
+        ({ amount, all, notAfter, expectedPositionRevision, ...rest }) =>
+            ({
+                ...rest,
+                ...(amount !== undefined ? { amountE18: amount } : {}),
+                all: all ?? false,
+                notAfter: msToTimestamp(notAfter),
+                ...(expectedPositionRevision !== undefined ? { expectedPositionRevision } : {}),
+            }) satisfies MessageInitShape<typeof LendingReadProto.LendingRequestTermsSchema>,
+    ),
 );
 
-export type LiquidationSale = v.InferOutput<typeof LiquidationSaleSchema>;
+export type LendingRequestTermsInput = v.InferInput<typeof LendingRequestTermsInputSchema>;
 
-export const CollateralPullSchema = v.pipe(
+export const GetLendingRequestInputSchema = v.pipe(
+    v.strictObject({
+        ...AccountScopeInputEntries,
+        /** Public ID (`lrq_…`) from the command's answer: exact within the account. */
+        lendingRequestId: v.optional(publicIdInputSchema("lendingRequest", "lendingRequestId")),
+        /** The client `requestId`, for a request whose answer was lost. */
+        requestId: v.optional(LendingClientRequestIdInputSchema),
+        /**
+         * With `requestId`: the terms the request was sent with, `notAfter` included. Needed to tell
+         * it from another request under the same `requestId`; `no_effect` is answered only with them.
+         */
+        terms: v.optional(LendingRequestTermsInputSchema),
+    }),
+    v.check(
+        ({ lendingRequestId, requestId }) =>
+            (lendingRequestId === undefined) !== (requestId === undefined),
+        "Provide exactly one of lendingRequestId and requestId.",
+    ),
+    v.check(
+        ({ lendingRequestId, terms }) => lendingRequestId === undefined || terms === undefined,
+        "terms are only used with requestId.",
+    ),
+    v.transform(({ account, lendingRequestId, requestId, terms }) => {
+        const subaccountId = accountScopeToSubaccountId(account);
+        return {
+            ...(subaccountId !== undefined ? { subaccountId } : {}),
+            target:
+                lendingRequestId !== undefined
+                    ? { case: "lendingRequestId" as const, value: lendingRequestId }
+                    : { case: "requestId" as const, value: requestId as string },
+            ...(terms !== undefined ? { terms } : {}),
+        } satisfies MessageInitShape<typeof LendingReadProto.GetLendingRequestRequestSchema>;
+    }),
+);
+
+export type GetLendingRequestInput = v.InferInput<typeof GetLendingRequestInputSchema>;
+
+export const ListLendingRequestsInputSchema = v.pipe(
+    v.strictObject({
+        ...AccountScopeInputEntries,
+        /** Maximum number of requests to return (omit for 50; max 200). */
+        limit: v.optional(
+            v.pipe(
+                v.number(),
+                v.integer(),
+                v.minValue(1, "limit must be between 1 and 200."),
+                v.maxValue(200, "limit must be between 1 and 200."),
+            ),
+        ),
+        /** Opaque keyset cursor from a previous `nextPageToken`; omit for the first page. */
+        pageToken: LendingPageTokenInputSchema,
+    }),
+    v.transform(({ account, limit, pageToken }) => {
+        const subaccountId = accountScopeToSubaccountId(account);
+        return {
+            ...(subaccountId !== undefined ? { subaccountId } : {}),
+            ...(limit !== undefined ? { limit } : {}),
+            pageToken,
+        } satisfies MessageInitShape<typeof LendingReadProto.ListLendingRequestsRequestSchema>;
+    }),
+);
+
+export type ListLendingRequestsInput = v.InferInput<typeof ListLendingRequestsInputSchema>;
+
+export const ListLendingPositionsInputSchema = v.pipe(
+    v.strictObject({
+        ...AccountScopeInputEntries,
+    }),
+    v.transform(
+        ({
+            account,
+        }): MessageInitShape<typeof LendingReadProto.ListLendingPositionsRequestSchema> => {
+            const subaccountId = accountScopeToSubaccountId(account);
+            return subaccountId !== undefined ? { subaccountId } : {};
+        },
+    ),
+);
+
+export type ListLendingPositionsInput = v.InferInput<typeof ListLendingPositionsInputSchema>;
+
+/** Maps an enum that is unset (0) to null, otherwise to its label. */
+function optionalEnumLabelSchema<TOutput>(mapping: Readonly<Partial<Record<number, TOutput>>>) {
+    return v.pipe(
+        v.number(),
+        v.transform((value) => (value === 0 ? null : enumLabel(mapping, value))),
+    );
+}
+
+export const LendingRequestTermsSchema = v.pipe(
     v.object({
         assetId: v.number(),
         poolKind: enumLabelSchema(PoolKindCodec.protoToOutput),
-        requestedE18: U128DecimalSchema,
-        receivedE18: U128DecimalSchema,
+        command: enumLabelSchema(LendingCommandCodec.protoToOutput),
+        amountE18: OptionalU128DecimalNullSchema,
+        all: v.boolean(),
+        notAfter: OptionalTimestampMsSchema,
+        expectedPositionRevision: OptionalBigIntStringSchema,
+    }),
+    v.transform((t) => ({
+        assetId: t.assetId,
+        poolKind: t.poolKind,
+        command: t.command,
+        /** Amount as sent, a decimal string; null for a withdrawal of everything. */
+        amount: t.amountE18 ?? null,
+        all: t.all,
+        notAfter: t.notAfter ?? null,
+        /** The withdrawal's expected position revision as a uint64 decimal string; null when none. */
+        expectedPositionRevision: t.expectedPositionRevision ?? null,
+    })),
+);
+
+export type LendingRequestTerms = v.InferOutput<typeof LendingRequestTermsSchema>;
+
+export const LendingRequestSchema = v.pipe(
+    v.object({
+        lendingRequestId: publicIdSchema("lendingRequest"),
+        terms: v.optional(LendingRequestTermsSchema),
+        admittedAt: OptionalTimestampMsSchema,
+        result: enumLabelSchema(LendingRequestResultCodec.protoToOutput),
+        settledE18: OptionalU128DecimalNullSchema,
+        poolRefusal: optionalEnumLabelSchema(PoolRefusalCodec.protoToOutput),
+        coveredUntil: OptionalTimestampMsSchema,
+        withdrawalQueue: v.optional(v.object({ withdrawalsAhead: OptionalBigIntStringSchema })),
+    }),
+    v.transform((r) => ({
+        /** Public request ID (`lrq_…`), unique within its account only. */
+        lendingRequestId: r.lendingRequestId,
+        terms: r.terms ?? null,
+        admittedAt: r.admittedAt ?? null,
+        /**
+         * `pending` and `queued` are not finished. `pool_refused` is final: nothing moved, so the
+         * intent may be sent again under a new `requestId`.
+         */
+        result: r.result,
+        /** What the request has booked (supply) or paid (withdrawal) so far, as a decimal; null when none. */
+        settled: r.settledE18 ?? null,
+        /**
+         * Why the pool refused, with `result: "pool_refused"`; null otherwise. `"unspecified"` is a
+         * refusal this SDK cannot name: `result` alone decides that the request is over.
+         */
+        poolRefusal: r.poolRefusal,
+        /** Time up to which every cancel of this withdrawal is in the result, epoch ms; null when unknown. */
+        coveredUntil: r.coveredUntil ?? null,
+        /** Present while the withdrawal waits in the pool's queue; null otherwise. */
+        withdrawalQueue: r.withdrawalQueue
+            ? {
+                  /** Withdrawals ahead when read, a uint64 decimal string (`"0"` is first); null when unknown. */
+                  withdrawalsAhead: r.withdrawalQueue.withdrawalsAhead ?? null,
+              }
+            : null,
+    })),
+);
+
+export type LendingRequest = v.InferOutput<typeof LendingRequestSchema>;
+
+export const LendingRequestLookupSchema = v.pipe(
+    v.object({
+        answer: enumLabelSchema(LendingRequestAnswerCodec.protoToOutput),
+        request: v.optional(LendingRequestSchema),
+        unresolvedReason: optionalEnumLabelSchema(LendingUnresolvedReasonCodec.protoToOutput),
+        admissions: v.optional(v.array(publicIdSchema("lendingRequest")), []),
+    }),
+    v.transform((lookup) => ({
+        /**
+         * `admitted`: `request` holds it. `no_effect`: never taken, send the intent again as a new
+         * request. `unresolved`: not proved yet, so never send the intent under a new `requestId`.
+         */
+        answer: lookup.answer,
+        request: lookup.request ?? null,
+        /** Why the answer is `unresolved`; null otherwise. */
+        unresolvedReason: lookup.unresolvedReason,
+        /** With `request_id_reused`: every request taken under the `requestId` (`lrq_…`), oldest first. */
+        admissions: lookup.admissions,
+    })),
+);
+
+export type LendingRequestLookup = v.InferOutput<typeof LendingRequestLookupSchema>;
+
+export const LendingRequestsPageSchema = v.object({
+    requests: v.optional(v.array(LendingRequestSchema), []),
+    nextPageToken: v.optional(v.string(), ""),
+});
+
+export type LendingRequestsPage = v.InferOutput<typeof LendingRequestsPageSchema>;
+
+export const LendingPositionSchema = v.pipe(
+    v.object({
+        assetId: v.number(),
+        poolKind: enumLabelSchema(PoolKindCodec.protoToOutput),
+        shares: v.optional(U128Schema, { hi: 0n, lo: 0n }),
+        valueE18: U128DecimalSchema,
+        principalE18: U128DecimalSchema,
+        interestE18: U128DecimalSchema,
+        position: v.optional(PoolRecordPositionSchema),
     }),
     v.transform((p) => ({
         assetId: p.assetId,
         poolKind: p.poolKind,
-        requested: p.requestedE18,
-        received: p.receivedE18,
+        /** Supply shares held, a decimal string of whole shares. */
+        shares: fromU128(p.shares).toString(),
+        /** What the shares can claim, less any loss share: `principal` plus `interest`. */
+        value: p.valueE18,
+        /** Supplied and not withdrawn. */
+        principal: p.principalE18,
+        interest: p.interestE18,
+        /** Pool record position every figure was read at; null when absent. */
+        position: p.position ?? null,
     })),
 );
 
-export type CollateralPull = v.InferOutput<typeof CollateralPullSchema>;
+export type LendingPosition = v.InferOutput<typeof LendingPositionSchema>;
 
-export const WithdrawalCancelSchema = v.object({
-    assetId: v.number(),
-    poolKind: enumLabelSchema(PoolKindCodec.protoToOutput),
+export const ListLendingPositionsResultSchema = v.object({
+    positions: v.optional(v.array(LendingPositionSchema), []),
 });
 
-export type WithdrawalCancel = v.InferOutput<typeof WithdrawalCancelSchema>;
+// ---------------------------------------------------------------------------
+// LendingService (supply, withdraw, cancel) inputs & outputs
+// ---------------------------------------------------------------------------
 
-export const ClaimSaleSchema = v.pipe(
-    v.object({
-        claimAssetId: v.number(),
-        claimPoolKind: enumLabelSchema(PoolKindCodec.protoToOutput),
-        claimAmountE18: U128DecimalSchema,
-        debtAssetId: v.number(),
-        priceE18: U128DecimalSchema,
-        buyer: enumLabelSchema(FundOwnerCodec.protoToOutput),
-        inKind: v.boolean(),
-        lotId: optionalPublicIdSchema("fundLot"),
-    }),
-    v.transform((c) => ({
-        claimAssetId: c.claimAssetId,
-        claimPoolKind: c.claimPoolKind,
-        claimAmount: c.claimAmountE18,
-        debtAssetId: c.debtAssetId,
-        price: c.priceE18,
-        buyer: c.buyer,
-        inKind: c.inKind,
-        lotId: c.lotId ?? null,
-    })),
-);
-
-export type ClaimSale = v.InferOutput<typeof ClaimSaleSchema>;
-
-export const TakeoverItemSchema = v.pipe(
-    v.object({
-        content: v.optional(LotContentSchema),
-        inKind: v.boolean(),
-        lotId: optionalPublicIdSchema("fundLot"),
-    }),
-    v.transform((item) => ({
-        content: item.content ?? null,
-        inKind: item.inKind,
-        lotId: item.lotId ?? null,
-    })),
-);
-
-export type TakeoverItem = v.InferOutput<typeof TakeoverItemSchema>;
-
-export const TakeoverSchema = v.pipe(
-    v.object({
-        buyer: enumLabelSchema(FundOwnerCodec.protoToOutput),
-        debtAssetId: v.number(),
-        paidE18: U128DecimalSchema,
-        items: v.optional(v.array(TakeoverItemSchema), []),
-    }),
-    v.transform((t) => ({
-        buyer: t.buyer,
-        debtAssetId: t.debtAssetId,
-        paid: t.paidE18,
-        items: t.items,
-    })),
-);
-
-export type Takeover = v.InferOutput<typeof TakeoverSchema>;
-
-export const RepaySchema = v.pipe(
-    v.object({
-        assetId: v.number(),
-        poolKind: enumLabelSchema(PoolKindCodec.protoToOutput),
-        amountE18: U128DecimalSchema,
-    }),
-    v.transform((r) => ({
-        assetId: r.assetId,
-        poolKind: r.poolKind,
-        amount: r.amountE18,
-    })),
-);
-
-export type Repay = v.InferOutput<typeof RepaySchema>;
-
-export const LiquidationStepSchema = v.pipe(
-    v.object({
-        stepNumber: v.number(),
-        kind: enumLabelSchema(LiquidationStepKindCodec.protoToOutput),
-        outcome: enumLabelSchema(LiquidationStepOutcomeCodec.protoToOutput),
-        endedAt: OptionalTimestampMsSchema,
-        ordersCancelledCount: v.number(),
-        sale: v.optional(LiquidationSaleSchema),
-        pull: v.optional(CollateralPullSchema),
-        withdrawalCancel: v.optional(WithdrawalCancelSchema),
-        claimSale: v.optional(ClaimSaleSchema),
-        takeover: v.optional(TakeoverSchema),
-        repay: v.optional(RepaySchema),
-    }),
-    v.transform((step) => ({
-        stepNumber: step.stepNumber,
-        kind: step.kind,
-        outcome: step.outcome,
-        endedAt: step.endedAt ?? null,
-        ordersCancelledCount: step.ordersCancelledCount,
-        sale: step.sale ?? null,
-        pull: step.pull ?? null,
-        withdrawalCancel: step.withdrawalCancel ?? null,
-        claimSale: step.claimSale ?? null,
-        takeover: step.takeover ?? null,
-        repay: step.repay ?? null,
-    })),
-);
-
-export type LiquidationStep = v.InferOutput<typeof LiquidationStepSchema>;
-
-export const LiquidationPenaltySchema = v.pipe(
-    v.object({
-        assetId: v.number(),
-        totalE18: U128DecimalSchema,
-        liquidatorPartE18: U128DecimalSchema,
-        fundPartE18: U128DecimalSchema,
-    }),
-    v.transform((p) => ({
-        assetId: p.assetId,
-        total: p.totalE18,
-        liquidatorPart: p.liquidatorPartE18,
-        fundPart: p.fundPartE18,
-    })),
-);
-
-export type LiquidationPenalty = v.InferOutput<typeof LiquidationPenaltySchema>;
-
-export const BadDebtShareSchema = v.pipe(
-    v.object({
-        bearer: enumLabelSchema(LossBearerCodec.protoToOutput),
-        amountE18: U128DecimalSchema,
-    }),
-    v.transform((s) => ({
-        bearer: s.bearer,
-        amount: s.amountE18,
-    })),
-);
-
-export type BadDebtShare = v.InferOutput<typeof BadDebtShareSchema>;
-
-export const BadDebtSchema = v.pipe(
-    v.object({
-        assetId: v.number(),
-        amountE18: U128DecimalSchema,
-        absorbed: v.optional(v.array(BadDebtShareSchema), []),
-        lossId: optionalPublicIdSchema("lendingLoss"),
-    }),
-    v.transform((b) => ({
-        assetId: b.assetId,
-        amount: b.amountE18,
-        absorbed: b.absorbed,
-        /** Pool loss joined (`lls_…`); null when the pool's spread absorbed the bad debt directly. */
-        lossId: b.lossId ?? null,
-    })),
-);
-
-export type BadDebt = v.InferOutput<typeof BadDebtSchema>;
-
-export const LiquidationReceiptSchema = v.pipe(
-    v.object({
-        receiptId: publicIdSchema("liquidationReceipt"),
-        startedAt: OptionalTimestampMsSchema,
-        endedAt: OptionalTimestampMsSchema,
-        endReason: enumLabelSchema(LiquidationEndReasonCodec.protoToOutput),
-        trigger: v.optional(LiquidationTriggerSchema),
-        steps: v.optional(v.array(LiquidationStepSchema), []),
-        penalty: v.optional(LiquidationPenaltySchema),
-        remainingEquityUsdE18: U128DecimalSchema,
-        healthFactorAfter: v.string(),
-        badDebt: v.optional(v.array(BadDebtSchema), []),
-    }),
-    v.transform((r) => ({
-        receiptId: r.receiptId,
-        startedAt: r.startedAt ?? null,
-        endedAt: r.endedAt ?? null,
-        endReason: r.endReason,
-        trigger: r.trigger ?? null,
-        steps: r.steps,
-        penalty: r.penalty ?? null,
-        remainingEquityUsd: r.remainingEquityUsdE18,
-        healthFactorAfter: r.healthFactorAfter,
-        badDebt: r.badDebt,
-    })),
-);
-
-export type LiquidationReceipt = v.InferOutput<typeof LiquidationReceiptSchema>;
-
-export const LiquidationReceiptsPageSchema = v.object({
-    receipts: v.optional(v.array(LiquidationReceiptSchema), []),
-    nextPageToken: v.optional(v.string(), ""),
-});
-
-export type LiquidationReceiptsPage = v.InferOutput<typeof LiquidationReceiptsPageSchema>;
-
-export {
-    FILL_SIDE_VALUES,
-    LIQUIDATION_END_REASON_VALUES,
-    LIQUIDATION_STEP_KIND_VALUES,
-    LIQUIDATION_STEP_OUTCOME_VALUES,
+const LendingCommandRetryEntries = {
+    /**
+     * Client ID of this request (1 to 64 characters); generated when omitted. Never reuse one for
+     * another request. To resend after an unknown outcome, pass the same `requestId` and
+     * `notAfter` with identical terms, so supply both yourself whenever you may resend.
+     */
+    requestId: v.optional(LendingClientRequestIdInputSchema),
+    /**
+     * Deadline, epoch ms, inclusive; at most 15 minutes after the request is taken. Defaults to
+     * 10 minutes after sending.
+     */
+    notAfter: LendingNotAfterInputSchema,
 };
+
+export const SupplyLendingInputSchema = v.pipe(
+    v.strictObject({
+        ...AccountScopeInputEntries,
+        /** Asset ID of the pool (1 to 2^29 - 1). */
+        assetId: LendingAssetIdInputSchema,
+        /** Pool kind. */
+        poolKind: PoolKindInputSchema,
+        /** Amount to supply from the free balance, a positive decimal string in units of the asset. */
+        amount: LendingAmountInputSchema,
+        ...LendingCommandRetryEntries,
+    }),
+    v.transform(({ account, amount, requestId, notAfter, ...rest }) => {
+        const subaccountId = accountScopeToSubaccountId(account);
+        return {
+            ...(subaccountId !== undefined ? { subaccountId } : {}),
+            ...rest,
+            amountE18: amount,
+            requestId: requestId ?? createMutationRequestId(),
+            notAfter: msToTimestamp(notAfter),
+        } satisfies MessageInitShape<typeof LendingServiceProto.SupplyRequestSchema>;
+    }),
+);
+
+export type SupplyLendingInput = v.InferInput<typeof SupplyLendingInputSchema>;
+
+export const WithdrawLendingInputSchema = v.pipe(
+    v.strictObject({
+        ...AccountScopeInputEntries,
+        /** Asset ID of the pool (1 to 2^29 - 1). */
+        assetId: LendingAssetIdInputSchema,
+        /** Pool kind. */
+        poolKind: PoolKindInputSchema,
+        /** Amount to withdraw, a positive decimal string in units of the asset. Exclusive with `all`. */
+        amount: v.optional(LendingAmountInputSchema),
+        /** `true` to withdraw everything the position holds free. Exclusive with `amount`. */
+        all: v.optional(v.literal(true)),
+        /**
+         * Withdraw only at this position revision, a uint64 decimal string; omit to withdraw at any.
+         * Today only a `POSITION_CHANGED` refusal (`detail.currentPositionRevision`) supplies one.
+         */
+        expectedPositionRevision: v.optional(LendingPositionRevisionInputSchema),
+        ...LendingCommandRetryEntries,
+    }),
+    v.check(
+        ({ amount, all }) => (amount === undefined) !== (all === undefined),
+        "Provide exactly one of amount and all.",
+    ),
+    v.transform(
+        ({ account, amount, all, requestId, notAfter, expectedPositionRevision, ...rest }) => {
+            const subaccountId = accountScopeToSubaccountId(account);
+            return {
+                ...(subaccountId !== undefined ? { subaccountId } : {}),
+                ...rest,
+                amount:
+                    amount !== undefined
+                        ? { case: "amountE18" as const, value: amount }
+                        : { case: "all" as const, value: all === true },
+                requestId: requestId ?? createMutationRequestId(),
+                notAfter: msToTimestamp(notAfter),
+                ...(expectedPositionRevision !== undefined ? { expectedPositionRevision } : {}),
+            } satisfies MessageInitShape<typeof LendingServiceProto.WithdrawRequestSchema>;
+        },
+    ),
+);
+
+export type WithdrawLendingInput = v.InferInput<typeof WithdrawLendingInputSchema>;
+
+export const CancelLendingWithdrawalInputSchema = v.pipe(
+    v.strictObject({
+        ...AccountScopeInputEntries,
+        /** Public ID (`lrq_…`) of the withdrawal, from `withdraw` or a request read. */
+        lendingRequestId: publicIdInputSchema("lendingRequest", "lendingRequestId"),
+        /** Deadline of this cancel, epoch ms; defaults to 10 minutes after sending. */
+        notAfter: LendingNotAfterInputSchema,
+    }),
+    v.transform(({ account, lendingRequestId, notAfter }) => {
+        const subaccountId = accountScopeToSubaccountId(account);
+        return {
+            ...(subaccountId !== undefined ? { subaccountId } : {}),
+            lendingRequestId,
+            notAfter: msToTimestamp(notAfter),
+        } satisfies MessageInitShape<typeof LendingServiceProto.CancelWithdrawalRequestSchema>;
+    }),
+);
+
+export type CancelLendingWithdrawalInput = v.InferInput<typeof CancelLendingWithdrawalInputSchema>;
+
+export const LendingCommandResultSchema = v.pipe(
+    v.object({
+        lendingRequestId: publicIdSchema("lendingRequest"),
+        admittedAt: OptionalTimestampMsSchema,
+    }),
+    v.transform((r) => ({
+        /** Public request ID (`lrq_…`): read the outcome with `getRequest`, naming the same account. */
+        lendingRequestId: r.lendingRequestId,
+        admittedAt: r.admittedAt ?? null,
+    })),
+);
+
+export type LendingCommandResult = v.InferOutput<typeof LendingCommandResultSchema>;
+
+export { LIQUIDATION_END_REASON_VALUES };

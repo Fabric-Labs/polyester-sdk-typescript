@@ -1,4 +1,5 @@
 import * as Proto from "../../gen/notifications/v1/notifications_pb.js";
+import { AutoWithdrawFundsLocation as FundsLocationProto } from "../../gen/polyester/type/v1/auto_withdraw_funds_location_pb.js";
 import * as QuickSwapBrokerProto from "../../gen/swap/quickswap/v1/quickswap_broker_pb.js";
 import type { InputToProto, ProtoToOutput } from "../../utils/types.js";
 
@@ -15,6 +16,12 @@ export const NOTIFICATION_TYPE_VALUES = [
     "bot_orders_refused",
     "bot_orders_resumed",
     "bot_paused",
+    "margin_restricted",
+    "liquidation_started",
+    "liquidation_ended",
+    "lending_pool_covering",
+    "bot_calls_failing",
+    "bot_calls_recovered",
 ] as const;
 /** What a notification reports; each type belongs to one category. */
 export type NotificationType = (typeof NOTIFICATION_TYPE_VALUES)[number];
@@ -24,12 +31,13 @@ export const NOTIFICATION_CATEGORY_VALUES = [
     "security",
     "auto_withdraw",
     "bots",
+    "lending",
 ] as const;
 /**
  * `alerts` holds alerts the caller set; `security` holds account security events;
  * `auto_withdraw` holds auto-withdraw payouts and rule pauses of the account, its sub-accounts,
  * and QuickSwap broker vaults whose payouts the caller manages; `bots` holds notices about the
- * caller's trading bots.
+ * caller's trading bots; `lending` holds lending pool, margin and liquidation notices.
  */
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORY_VALUES)[number];
 
@@ -136,6 +144,12 @@ export const NotificationTypeCodec = {
         [Proto.NotificationType.BOT_ORDERS_REFUSED]: "bot_orders_refused",
         [Proto.NotificationType.BOT_ORDERS_RESUMED]: "bot_orders_resumed",
         [Proto.NotificationType.BOT_PAUSED]: "bot_paused",
+        [Proto.NotificationType.MARGIN_RESTRICTED]: "margin_restricted",
+        [Proto.NotificationType.LIQUIDATION_STARTED]: "liquidation_started",
+        [Proto.NotificationType.LIQUIDATION_ENDED]: "liquidation_ended",
+        [Proto.NotificationType.LENDING_POOL_COVERING]: "lending_pool_covering",
+        [Proto.NotificationType.BOT_CALLS_FAILING]: "bot_calls_failing",
+        [Proto.NotificationType.BOT_CALLS_RECOVERED]: "bot_calls_recovered",
     } satisfies ProtoToOutput<Proto.NotificationType, NotificationType>,
 } as const;
 
@@ -145,6 +159,7 @@ export const NotificationCategoryCodec = {
         security: Proto.NotificationCategory.SECURITY,
         auto_withdraw: Proto.NotificationCategory.AUTO_WITHDRAW,
         bots: Proto.NotificationCategory.BOTS,
+        lending: Proto.NotificationCategory.LENDING,
     } satisfies InputToProto<NotificationCategory, Proto.NotificationCategory>,
     protoToOutput: {
         [Proto.NotificationCategory.CATEGORY_UNSPECIFIED]: "unspecified",
@@ -152,6 +167,7 @@ export const NotificationCategoryCodec = {
         [Proto.NotificationCategory.SECURITY]: "security",
         [Proto.NotificationCategory.AUTO_WITHDRAW]: "auto_withdraw",
         [Proto.NotificationCategory.BOTS]: "bots",
+        [Proto.NotificationCategory.LENDING]: "lending",
     } satisfies ProtoToOutput<Proto.NotificationCategory, NotificationCategory>,
 } as const;
 
@@ -214,14 +230,14 @@ export const BrokerAllowlistActionCodec = {
 
 export const AutoWithdrawFundsLocationCodec = {
     protoToOutput: {
-        [Proto.AutoWithdrawFundsLocation.FUNDS_LOCATION_UNSPECIFIED]: "unspecified",
-        [Proto.AutoWithdrawFundsLocation.FUNDS_ON_ACCOUNT]: "funds_on_account",
-        [Proto.AutoWithdrawFundsLocation.FUNDS_REFUNDED_TO_SMART_ACCOUNT_WALLET]:
+        [FundsLocationProto.FUNDS_LOCATION_UNSPECIFIED]: "unspecified",
+        [FundsLocationProto.FUNDS_ON_ACCOUNT]: "funds_on_account",
+        [FundsLocationProto.FUNDS_REFUNDED_TO_SMART_ACCOUNT_WALLET]:
             "funds_refunded_to_smart_account_wallet",
-        [Proto.AutoWithdrawFundsLocation.FUNDS_SETTLED_OUTSIDE_POLYESTER_CHAIN]:
+        [FundsLocationProto.FUNDS_SETTLED_OUTSIDE_POLYESTER_CHAIN]:
             "funds_settled_outside_polyester_chain",
-        [Proto.AutoWithdrawFundsLocation.FUNDS_LOCATION_UNCONFIRMED]: "funds_location_unconfirmed",
-    } satisfies ProtoToOutput<Proto.AutoWithdrawFundsLocation, AutoWithdrawFundsLocation>,
+        [FundsLocationProto.FUNDS_LOCATION_UNCONFIRMED]: "funds_location_unconfirmed",
+    } satisfies ProtoToOutput<FundsLocationProto, AutoWithdrawFundsLocation>,
 } as const;
 
 export const TelegramApprovalResultCodec = {

@@ -317,7 +317,7 @@ export class OrdersService {
     }
 
     /**
-     * Cancels 1–50 explicit orders in one best-effort request. Results preserve item order and acknowledge cancellation admission rather than final order state. Supply a stable requestId when an ambiguous batch may be retried. Retry with the same items and requestId within 2 minutes.
+     * Cancels 1–50 explicit orders in one best-effort request. Results preserve item order and acknowledge cancellation admission rather than final order state. Supply a stable requestId when an ambiguous batch may be retried. Retry with the same items and requestId within 90 seconds of the first attempt; after that the ID is free and a repeat is a new request, evaluated against the orders as they are then.
      */
     async batchCancel(
         input: BatchCancelOrdersInput,
