@@ -62,56 +62,6 @@ export const OpenOrderPriorityCodec = {
     } satisfies ProtoToOutput<LendingSettingsProto.OpenOrderPriority, OpenOrderPriority>,
 } as const;
 
-export const FUND_OWNER_VALUES = ["fund", "treasury"] as const;
-export type FundOwner = (typeof FUND_OWNER_VALUES)[number];
-export type FundOwnerOutput = DecodedEnum<FundOwner>;
-
-export const FundOwnerCodec = {
-    inputToProto: {
-        fund: LendingExplorerProto.FundOwner.FUND,
-        treasury: LendingExplorerProto.FundOwner.TREASURY,
-    } satisfies InputToProto<FundOwner, LendingExplorerProto.FundOwner>,
-    protoToOutput: {
-        [LendingExplorerProto.FundOwner.OWNER_UNSPECIFIED]: "unspecified",
-        [LendingExplorerProto.FundOwner.FUND]: "fund",
-        [LendingExplorerProto.FundOwner.TREASURY]: "treasury",
-    } satisfies ProtoToOutput<LendingExplorerProto.FundOwner, FundOwner>,
-} as const;
-
-export const FUND_ENTRY_KIND_VALUES = [
-    "spread_in",
-    "penalty_in",
-    "cover_out",
-    "purchase_out",
-    "disposal_proceeds_in",
-    "funding_in",
-    "release_out",
-] as const;
-export type FundEntryKind = (typeof FUND_ENTRY_KIND_VALUES)[number];
-export type FundEntryKindOutput = DecodedEnum<FundEntryKind>;
-
-export const FundEntryKindCodec = {
-    inputToProto: {
-        spread_in: LendingExplorerProto.FundEntryKind.SPREAD_IN,
-        penalty_in: LendingExplorerProto.FundEntryKind.PENALTY_IN,
-        cover_out: LendingExplorerProto.FundEntryKind.COVER_OUT,
-        purchase_out: LendingExplorerProto.FundEntryKind.PURCHASE_OUT,
-        disposal_proceeds_in: LendingExplorerProto.FundEntryKind.DISPOSAL_PROCEEDS_IN,
-        funding_in: LendingExplorerProto.FundEntryKind.FUNDING_IN,
-        release_out: LendingExplorerProto.FundEntryKind.RELEASE_OUT,
-    } satisfies InputToProto<FundEntryKind, LendingExplorerProto.FundEntryKind>,
-    protoToOutput: {
-        [LendingExplorerProto.FundEntryKind.ENTRY_KIND_UNSPECIFIED]: "unspecified",
-        [LendingExplorerProto.FundEntryKind.SPREAD_IN]: "spread_in",
-        [LendingExplorerProto.FundEntryKind.PENALTY_IN]: "penalty_in",
-        [LendingExplorerProto.FundEntryKind.COVER_OUT]: "cover_out",
-        [LendingExplorerProto.FundEntryKind.PURCHASE_OUT]: "purchase_out",
-        [LendingExplorerProto.FundEntryKind.DISPOSAL_PROCEEDS_IN]: "disposal_proceeds_in",
-        [LendingExplorerProto.FundEntryKind.FUNDING_IN]: "funding_in",
-        [LendingExplorerProto.FundEntryKind.RELEASE_OUT]: "release_out",
-    } satisfies ProtoToOutput<LendingExplorerProto.FundEntryKind, FundEntryKind>,
-} as const;
-
 export const LOSS_BEARER_VALUES = [
     "pool_spread",
     "emergency_fund",
@@ -156,24 +106,6 @@ export const CutKindCodec = {
     } satisfies ProtoToOutput<LendingExplorerProto.CutKind, CutKind>,
 } as const;
 
-export const LOT_STATE_VALUES = ["held", "disposing", "closed"] as const;
-export type LotState = (typeof LOT_STATE_VALUES)[number];
-export type LotStateOutput = DecodedEnum<LotState>;
-
-export const LotStateCodec = {
-    inputToProto: {
-        held: LendingExplorerProto.LotState.HELD,
-        disposing: LendingExplorerProto.LotState.DISPOSING,
-        closed: LendingExplorerProto.LotState.CLOSED,
-    } satisfies InputToProto<LotState, LendingExplorerProto.LotState>,
-    protoToOutput: {
-        [LendingExplorerProto.LotState.LOT_STATE_UNSPECIFIED]: "unspecified",
-        [LendingExplorerProto.LotState.HELD]: "held",
-        [LendingExplorerProto.LotState.DISPOSING]: "disposing",
-        [LendingExplorerProto.LotState.CLOSED]: "closed",
-    } satisfies ProtoToOutput<LendingExplorerProto.LotState, LotState>,
-} as const;
-
 export const LIQUIDATION_END_REASON_VALUES = [
     "target_met",
     "restored_by_user",
@@ -193,62 +125,116 @@ export const LiquidationEndReasonCodec = {
     } satisfies ProtoToOutput<LendingExplorerProto.LiquidationEndReason, LiquidationEndReason>,
 } as const;
 
-export const LIQUIDATION_STEP_KIND_VALUES = [
-    "cancel_orders",
-    "sale",
-    "collateral_pull",
-    "withdrawal_cancel",
-    "claim_sale",
-    "takeover",
-    "repay",
-] as const;
-export type LiquidationStepKind = (typeof LIQUIDATION_STEP_KIND_VALUES)[number];
-export type LiquidationStepKindOutput = DecodedEnum<LiquidationStepKind>;
+export const LENDING_COMMAND_VALUES = ["supply", "withdraw"] as const;
+export type LendingCommand = (typeof LENDING_COMMAND_VALUES)[number];
+export type LendingCommandOutput = DecodedEnum<LendingCommand>;
 
-export const LiquidationStepKindCodec = {
+export const LendingCommandCodec = {
+    inputToProto: {
+        supply: LendingReadProto.LendingCommand.SUPPLY,
+        withdraw: LendingReadProto.LendingCommand.WITHDRAW,
+    } satisfies InputToProto<LendingCommand, LendingReadProto.LendingCommand>,
     protoToOutput: {
-        [LendingExplorerProto.LiquidationStepKind.STEP_KIND_UNSPECIFIED]: "unspecified",
-        [LendingExplorerProto.LiquidationStepKind.CANCEL_ORDERS]: "cancel_orders",
-        [LendingExplorerProto.LiquidationStepKind.SALE]: "sale",
-        [LendingExplorerProto.LiquidationStepKind.COLLATERAL_PULL]: "collateral_pull",
-        [LendingExplorerProto.LiquidationStepKind.WITHDRAWAL_CANCEL]: "withdrawal_cancel",
-        [LendingExplorerProto.LiquidationStepKind.CLAIM_SALE]: "claim_sale",
-        [LendingExplorerProto.LiquidationStepKind.TAKEOVER]: "takeover",
-        [LendingExplorerProto.LiquidationStepKind.REPAY]: "repay",
-    } satisfies ProtoToOutput<LendingExplorerProto.LiquidationStepKind, LiquidationStepKind>,
+        [LendingReadProto.LendingCommand.COMMAND_UNSPECIFIED]: "unspecified",
+        [LendingReadProto.LendingCommand.SUPPLY]: "supply",
+        [LendingReadProto.LendingCommand.WITHDRAW]: "withdraw",
+    } satisfies ProtoToOutput<LendingReadProto.LendingCommand, LendingCommand>,
 } as const;
 
-export const LIQUIDATION_STEP_OUTCOME_VALUES = [
-    "completed",
-    "partial",
-    "incomplete",
-    "unfilled",
-    "refused",
-    "already_served",
-] as const;
-export type LiquidationStepOutcome = (typeof LIQUIDATION_STEP_OUTCOME_VALUES)[number];
-export type LiquidationStepOutcomeOutput = DecodedEnum<LiquidationStepOutcome>;
+export const LENDING_REQUEST_ANSWER_VALUES = ["admitted", "no_effect", "unresolved"] as const;
+export type LendingRequestAnswer = (typeof LENDING_REQUEST_ANSWER_VALUES)[number];
+export type LendingRequestAnswerOutput = DecodedEnum<LendingRequestAnswer>;
 
-export const LiquidationStepOutcomeCodec = {
+export const LendingRequestAnswerCodec = {
     protoToOutput: {
-        [LendingExplorerProto.LiquidationStepOutcome.OUTCOME_UNSPECIFIED]: "unspecified",
-        [LendingExplorerProto.LiquidationStepOutcome.COMPLETED]: "completed",
-        [LendingExplorerProto.LiquidationStepOutcome.PARTIAL]: "partial",
-        [LendingExplorerProto.LiquidationStepOutcome.INCOMPLETE]: "incomplete",
-        [LendingExplorerProto.LiquidationStepOutcome.UNFILLED]: "unfilled",
-        [LendingExplorerProto.LiquidationStepOutcome.REFUSED]: "refused",
-        [LendingExplorerProto.LiquidationStepOutcome.ALREADY_SERVED]: "already_served",
-    } satisfies ProtoToOutput<LendingExplorerProto.LiquidationStepOutcome, LiquidationStepOutcome>,
+        [LendingReadProto.LendingRequestAnswer.ANSWER_UNSPECIFIED]: "unspecified",
+        [LendingReadProto.LendingRequestAnswer.ADMITTED]: "admitted",
+        [LendingReadProto.LendingRequestAnswer.NO_EFFECT]: "no_effect",
+        [LendingReadProto.LendingRequestAnswer.UNRESOLVED]: "unresolved",
+    } satisfies ProtoToOutput<LendingReadProto.LendingRequestAnswer, LendingRequestAnswer>,
 } as const;
 
-export const FILL_SIDE_VALUES = ["buy", "sell"] as const;
-export type FillSide = (typeof FILL_SIDE_VALUES)[number];
-export type FillSideOutput = DecodedEnum<FillSide>;
+export const LENDING_UNRESOLVED_REASON_VALUES = [
+    "deadline_not_passed",
+    "terms_required",
+    "evidence_pending",
+    "history_gap",
+    "window_not_proved",
+    "request_id_reused",
+] as const;
+export type LendingUnresolvedReason = (typeof LENDING_UNRESOLVED_REASON_VALUES)[number];
+export type LendingUnresolvedReasonOutput = DecodedEnum<LendingUnresolvedReason>;
 
-export const FillSideCodec = {
+export const LendingUnresolvedReasonCodec = {
     protoToOutput: {
-        [LendingExplorerProto.FillSide.FILL_SIDE_UNSPECIFIED]: "unspecified",
-        [LendingExplorerProto.FillSide.BUY]: "buy",
-        [LendingExplorerProto.FillSide.SELL]: "sell",
-    } satisfies ProtoToOutput<LendingExplorerProto.FillSide, FillSide>,
+        [LendingReadProto.UnresolvedReason.UNRESOLVED_REASON_UNSPECIFIED]: "unspecified",
+        [LendingReadProto.UnresolvedReason.DEADLINE_NOT_PASSED]: "deadline_not_passed",
+        [LendingReadProto.UnresolvedReason.TERMS_REQUIRED]: "terms_required",
+        [LendingReadProto.UnresolvedReason.EVIDENCE_PENDING]: "evidence_pending",
+        [LendingReadProto.UnresolvedReason.HISTORY_GAP]: "history_gap",
+        [LendingReadProto.UnresolvedReason.WINDOW_NOT_PROVED]: "window_not_proved",
+        [LendingReadProto.UnresolvedReason.REQUEST_ID_REUSED]: "request_id_reused",
+    } satisfies ProtoToOutput<LendingReadProto.UnresolvedReason, LendingUnresolvedReason>,
+} as const;
+
+export const LENDING_REQUEST_RESULT_VALUES = [
+    "pending",
+    "queued",
+    "done",
+    "cancelled",
+    "pool_refused",
+] as const;
+export type LendingRequestResult = (typeof LENDING_REQUEST_RESULT_VALUES)[number];
+export type LendingRequestResultOutput = DecodedEnum<LendingRequestResult>;
+
+export const LendingRequestResultCodec = {
+    protoToOutput: {
+        [LendingReadProto.LendingRequestResult.RESULT_UNSPECIFIED]: "unspecified",
+        [LendingReadProto.LendingRequestResult.PENDING]: "pending",
+        [LendingReadProto.LendingRequestResult.QUEUED]: "queued",
+        [LendingReadProto.LendingRequestResult.DONE]: "done",
+        [LendingReadProto.LendingRequestResult.CANCELLED]: "cancelled",
+        [LendingReadProto.LendingRequestResult.POOL_REFUSED]: "pool_refused",
+    } satisfies ProtoToOutput<LendingReadProto.LendingRequestResult, LendingRequestResult>,
+} as const;
+
+export const POOL_REFUSAL_VALUES = [
+    "supply_cap_reached",
+    "pool_covering",
+    "pool_not_enabled",
+    "amount_below_minimum",
+    "rounding_cost_too_high",
+    "pool_interval_budget_spent",
+    "supply_shares_limit",
+    "pool_busy",
+    "share_price_unavailable",
+    "supply_not_settled",
+    "withdrawal_pays_nothing",
+    "pool_changed",
+    "shares_reissued",
+    "not_taken_after_restart",
+    "pool_queue_full",
+] as const;
+export type PoolRefusal = (typeof POOL_REFUSAL_VALUES)[number];
+export type PoolRefusalOutput = DecodedEnum<PoolRefusal>;
+
+export const PoolRefusalCodec = {
+    protoToOutput: {
+        [LendingReadProto.PoolRefusal.POOL_REFUSAL_UNSPECIFIED]: "unspecified",
+        [LendingReadProto.PoolRefusal.SUPPLY_CAP_REACHED]: "supply_cap_reached",
+        [LendingReadProto.PoolRefusal.POOL_COVERING]: "pool_covering",
+        [LendingReadProto.PoolRefusal.POOL_NOT_ENABLED]: "pool_not_enabled",
+        [LendingReadProto.PoolRefusal.AMOUNT_BELOW_MINIMUM]: "amount_below_minimum",
+        [LendingReadProto.PoolRefusal.ROUNDING_COST_TOO_HIGH]: "rounding_cost_too_high",
+        [LendingReadProto.PoolRefusal.POOL_INTERVAL_BUDGET_SPENT]: "pool_interval_budget_spent",
+        [LendingReadProto.PoolRefusal.SUPPLY_SHARES_LIMIT]: "supply_shares_limit",
+        [LendingReadProto.PoolRefusal.POOL_BUSY]: "pool_busy",
+        [LendingReadProto.PoolRefusal.SHARE_PRICE_UNAVAILABLE]: "share_price_unavailable",
+        [LendingReadProto.PoolRefusal.SUPPLY_NOT_SETTLED]: "supply_not_settled",
+        [LendingReadProto.PoolRefusal.WITHDRAWAL_PAYS_NOTHING]: "withdrawal_pays_nothing",
+        [LendingReadProto.PoolRefusal.POOL_CHANGED]: "pool_changed",
+        [LendingReadProto.PoolRefusal.SHARES_REISSUED]: "shares_reissued",
+        [LendingReadProto.PoolRefusal.NOT_TAKEN_AFTER_RESTART]: "not_taken_after_restart",
+        [LendingReadProto.PoolRefusal.POOL_QUEUE_FULL]: "pool_queue_full",
+    } satisfies ProtoToOutput<LendingReadProto.PoolRefusal, PoolRefusal>,
 } as const;

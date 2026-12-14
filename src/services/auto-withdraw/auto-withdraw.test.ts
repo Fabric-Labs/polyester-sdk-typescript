@@ -3,6 +3,7 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { describe, expect, it } from "vitest";
 import { AuthErrorCode, AuthErrorDetailSchema } from "../../gen/auth/v1/auth_pb.js";
 import * as Proto from "../../gen/chain/withdraw/v1/auto_withdraw_pb.js";
+import { AutoWithdrawFundsLocation } from "../../gen/polyester/type/v1/auto_withdraw_funds_location_pb.js";
 import * as SwapProto from "../../gen/swap/v1/swap_pb.js";
 import { ErrorCode, ErrorDetailSchema } from "../../gen/chain/withdraw/v1/withdraw_pb.js";
 import { createErrorMappingTransport } from "../../shared/connect-error-mapping.js";
@@ -424,6 +425,7 @@ describe("AutoWithdrawService U128 decimal conversions and presence", () => {
                 twapDurationMs: 600_000,
             },
             createdAt: 1_700_000_000_000,
+            updatedAt: 1_700_000_000_000,
             createdByAccountId: formatPublicId("account", 77n),
             pause: {
                 assetId: 2,
@@ -437,7 +439,7 @@ describe("AutoWithdrawService U128 decimal conversions and presence", () => {
         const { service } = serviceWith({
             rule: rawRule({
                 schedule: { cadence: 99 },
-                payout: { case: "fixed", value: {} },
+                payout: { case: "future", value: {} } as never,
             }),
         });
         await expect(service.getRule({ ruleId: RULE_ID })).resolves.toMatchObject({
@@ -645,6 +647,7 @@ describe("AutoWithdrawService conversion", () => {
                 ],
                 skipReason: null,
                 waitReason: null,
+                payoutAssetId: 0,
             },
             {
                 sourceAssetId: 5,
@@ -660,6 +663,7 @@ describe("AutoWithdrawService conversion", () => {
                 legs: [],
                 skipReason: "source_cap_zero",
                 waitReason: null,
+                payoutAssetId: 0,
             },
             {
                 sourceAssetId: 6,
@@ -675,6 +679,7 @@ describe("AutoWithdrawService conversion", () => {
                 legs: [],
                 skipReason: null,
                 waitReason: "open_swap_limit",
+                payoutAssetId: 0,
             },
         ]);
     });
@@ -1076,6 +1081,8 @@ describe("AutoWithdrawService runs", () => {
                             reason: null,
                             intentId: "intent-1",
                             txHash: "0xdead",
+                            fixedAmount: null,
+                            fundsLocation: null,
                         },
                         {
                             assetId: 3,
@@ -1089,11 +1096,14 @@ describe("AutoWithdrawService runs", () => {
                             reason: "below_reserve",
                             intentId: null,
                             txHash: null,
+                            fixedAmount: null,
+                            fundsLocation: null,
                         },
                     ],
                     createdAt: 1_700_003_601_000,
                     finishedAt: 1_700_003_700_000,
                     conversions: [],
+                    ruleName: "",
                 },
                 {
                     runId: formatPublicId("autoWithdrawRun", 504n),
@@ -1107,6 +1117,7 @@ describe("AutoWithdrawService runs", () => {
                     createdAt: 1_700_000_001_000,
                     finishedAt: null,
                     conversions: [],
+                    ruleName: "",
                 },
             ],
             nextPageToken: "cursor-2",
@@ -1225,5 +1236,298 @@ describe("AutoWithdrawService previews", () => {
             previews: [],
             computedAt: 1_700_000_000_000,
         });
+    });
+});
+
+describe("AutoWithdrawService fixed payouts", () => {
+    const fixedTarget = { assetId: 2, destinationChainId: 8453, destinationAddress: "0xabc" };
+
+    it("encodes fixed destination amounts as exact 18-decimal U128 values", async () => {
+        const { transport, service } = serviceWith();
+        await service.setRule(
+            setInput({
+                payout: {
+                    type: "fixed",
+                    destinations: [
+                        { target: fixedTarget, amount: "250.5" },
+                        { target: { ...fixedTarget, assetId: 3 }, amount: "0.000000000000000001" },
+                    ],
+                },
+            }),
+        );
+        expect(transport.lastCall()?.message.payout).toEqual({
+            case: "fixed",
+            value: {
+                destinations: [
+                    {
+                        target: { ...fixedTarget, destinationChainId: 8453n },
+                        amountE18: toU128(250_500_000_000_000_000_000n),
+                    },
+                    {
+                        target: { ...fixedTarget, assetId: 3, destinationChainId: 8453n },
+                        amountE18: toU128(1n),
+                    },
+                ],
+            },
+        });
+    });
+
+    it.each([
+        ["a zero amount", [{ target: fixedTarget, amount: "0" }]],
+        ["no destinations", []],
+        [
+            "duplicate assets",
+            [
+                { target: fixedTarget, amount: "1" },
+                { target: fixedTarget, amount: "2" },
+            ],
+        ],
+    ])("rejects %s before sending", async (_name, destinations) => {
+        const { transport, service } = serviceWith();
+        await expect(
+            service.setRule(setInput({ payout: { type: "fixed", destinations } })),
+        ).rejects.toBeInstanceOf(ValidationError);
+        expect(transport.calls).toHaveLength(0);
+    });
+
+    it("decodes a fixed rule and a fixed step's amount and funds location", async () => {
+        const { service } = serviceWith({
+            rule: rawRule({
+                payout: {
+                    case: "fixed",
+                    value: {
+                        destinations: [
+                            {
+                                target: { ...fixedTarget, destinationChainId: 8453n },
+                                amountE18: toU128(250n * E18),
+                                networkFeeE18: toU128(E18 / 4n),
+                            },
+                            {
+                                target: { ...fixedTarget, assetId: 3, destinationChainId: 1n },
+                                amountE18: toU128(5n * E18),
+                            },
+                        ],
+                    },
+                },
+                updatedAt: ts(1_700_000_500),
+            }),
+        });
+        const rule = await service.getRule({ ruleId: RULE_ID });
+        expect(rule.payout).toEqual({
+            type: "fixed",
+            destinations: [
+                { target: fixedTarget, amount: "250", networkFee: "0.25" },
+                {
+                    target: { ...fixedTarget, assetId: 3, destinationChainId: 1 },
+                    amount: "5",
+                    networkFee: null,
+                },
+            ],
+        });
+        expect(rule.updatedAt).toBe(1_700_000_500_000);
+    });
+});
+
+describe("AutoWithdrawService run and check history", () => {
+    it("reads one run by ID with its rule name and fixed step", async () => {
+        const { transport, service } = serviceWith({
+            run: {
+                runId: 505n,
+                ruleId: 101n,
+                runSeq: 14n,
+                ruleVersion: 5,
+                ruleName: "Rent",
+                scheduledFor: ts(1_700_010_800),
+                state: Proto.AutoWithdrawRunState.RUN_FAILED,
+                reason: "",
+                steps: [
+                    {
+                        assetId: 2,
+                        destinationChainId: 8453n,
+                        destinationAddress: "0xabc",
+                        availableE18: toU128(1_000n * E18),
+                        amountE18: toU128(251n * E18),
+                        fixedAmountE18: toU128(250n * E18),
+                        state: Proto.AutoWithdrawStepState.STEP_FAILED,
+                        reason: "account_liquidating",
+                        intentId: "",
+                        txHash: "",
+                        fundsLocation: AutoWithdrawFundsLocation.FUNDS_ON_ACCOUNT,
+                    },
+                ],
+                createdAt: ts(1_700_010_801),
+            },
+        });
+
+        const run = await service.getRun({ account: "main", runId: RUN_ID });
+        expect(transport.lastCall()?.message).toEqual({ runId: 505n });
+        expect(run).toMatchObject({
+            runId: RUN_ID,
+            ruleId: RULE_ID,
+            ruleName: "Rent",
+            state: "failed",
+            steps: [
+                {
+                    amount: "251",
+                    fixedAmount: "250",
+                    reason: "account_liquidating",
+                    fundsLocation: "funds_on_account",
+                },
+            ],
+        });
+    });
+
+    it("rejects a run ID of another kind before sending", async () => {
+        const { transport, service } = serviceWith({ run: {} });
+        await expect(service.getRun({ runId: RULE_ID })).rejects.toBeInstanceOf(ValidationError);
+        expect(transport.calls).toHaveLength(0);
+    });
+
+    it("sends check filters and decodes a page of checks", async () => {
+        const { transport, service } = serviceWith(
+            create(Proto.ListAutoWithdrawChecksResponseSchema, {
+                checks: [
+                    {
+                        ruleId: 101n,
+                        ruleVersion: 3,
+                        firstSlot: ts(1_700_000_000),
+                        lastSlot: ts(1_700_007_200),
+                        slotCount: 3,
+                        outcome: Proto.AutoWithdrawCheckOutcome.NO_PAYOUT,
+                        reason: "below_minimum",
+                        destinations: [
+                            {
+                                assetId: 2,
+                                availableE18: (5n * E18).toString(),
+                                keepAtLeastE18: "0",
+                                candidateE18: (5n * E18).toString(),
+                                minimumE18: (10n * E18).toString(),
+                                holdReason: "below_minimum",
+                            },
+                        ],
+                        firstCheckedAt: ts(1_700_000_001),
+                        lastCheckedAt: ts(1_700_007_201),
+                        firstRead: {
+                            tradingEpoch: 7n,
+                            tradingSequence: 120n,
+                            readAt: ts(1_700_000_001),
+                        },
+                        lastRead: { tradingEpoch: 7n, tradingSequence: 180n },
+                    },
+                    {
+                        ruleId: 101n,
+                        ruleVersion: 3,
+                        firstSlot: ts(1_700_010_800),
+                        lastSlot: ts(1_700_010_800),
+                        slotCount: 1,
+                        outcome: Proto.AutoWithdrawCheckOutcome.DEFERRED,
+                        reason: "previous_run_active",
+                        blockingRunId: 504n,
+                    },
+                    {
+                        ruleId: 101n,
+                        ruleVersion: 3,
+                        slotCount: 1,
+                        outcome: Proto.AutoWithdrawCheckOutcome.RUN_STARTED,
+                        runId: 505n,
+                    },
+                ],
+                nextPageToken: "cursor-2",
+                coverageStart: ts(1_690_000_000),
+                windowStart: ts(1_699_000_000),
+                windowEnd: ts(1_700_100_000),
+            }),
+        );
+
+        const page = await service.listChecks({
+            account: "main",
+            ruleId: RULE_ID,
+            assetId: 2,
+            outcomes: ["no_payout", "deferred"],
+            startTime: 1_699_000_000_000,
+            endTime: 1_700_100_000_500,
+            limit: 50,
+            pageToken: " cursor-1 ",
+        });
+        expect(transport.lastCall()?.message).toEqual({
+            subaccountId: 0n,
+            ruleId: 101n,
+            assetId: 2,
+            outcomes: [
+                Proto.AutoWithdrawCheckOutcome.NO_PAYOUT,
+                Proto.AutoWithdrawCheckOutcome.DEFERRED,
+            ],
+            startTime: { seconds: 1_699_000_000n, nanos: 0 },
+            endTime: { seconds: 1_700_100_000n, nanos: 500_000_000 },
+            limit: 50,
+            pageToken: "cursor-1",
+        });
+        expect(page.nextPageToken).toBe("cursor-2");
+        expect(page.coverageStart).toBe(1_690_000_000_000);
+        expect(page.windowStart).toBe(1_699_000_000_000);
+        expect(page.windowEnd).toBe(1_700_100_000_000);
+        expect(page.checks[0]).toEqual({
+            ruleId: RULE_ID,
+            ruleVersion: 3,
+            firstSlot: 1_700_000_000_000,
+            lastSlot: 1_700_007_200_000,
+            slotCount: 3,
+            outcome: "no_payout",
+            reason: "below_minimum",
+            runId: null,
+            blockingRunId: null,
+            destinations: [
+                {
+                    assetId: 2,
+                    available: "5",
+                    keepAtLeast: "0",
+                    candidate: "5",
+                    minimum: "10",
+                    fee: null,
+                    requiredGross: null,
+                    holdReason: "below_minimum",
+                    valueUsd: null,
+                    thresholdUsd: null,
+                },
+            ],
+            aggregateUsd: null,
+            aggregateThresholdUsd: null,
+            firstCheckedAt: 1_700_000_001_000,
+            lastCheckedAt: 1_700_007_201_000,
+            firstRead: { tradingEpoch: "7", tradingSequence: "120", readAt: 1_700_000_001_000 },
+            lastRead: { tradingEpoch: "7", tradingSequence: "180", readAt: null },
+        });
+        expect(page.checks[1]).toMatchObject({
+            outcome: "deferred",
+            reason: "previous_run_active",
+            runId: null,
+            blockingRunId: formatPublicId("autoWithdrawRun", 504n),
+        });
+        expect(page.checks[2]).toMatchObject({
+            outcome: "run_started",
+            reason: null,
+            runId: RUN_ID,
+            firstSlot: null,
+            firstRead: null,
+        });
+    });
+
+    it("defaults check paging and rejects an out-of-range limit", async () => {
+        const { transport, service } = serviceWith(
+            create(Proto.ListAutoWithdrawChecksResponseSchema),
+        );
+        await expect(service.listChecks()).resolves.toEqual({
+            checks: [],
+            nextPageToken: "",
+            coverageStart: null,
+            windowStart: null,
+            windowEnd: null,
+        });
+        expect(transport.lastCall()?.message).toEqual({
+            subaccountId: 0n,
+            limit: 0,
+            pageToken: "",
+        });
+        await expect(service.listChecks({ limit: 101 })).rejects.toBeInstanceOf(ValidationError);
     });
 });

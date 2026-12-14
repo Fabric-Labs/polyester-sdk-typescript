@@ -64,7 +64,8 @@ export const DailyClaimStatusSchema = v.object({
     state: DailyClaimStateSchema,
     resetAt: OptionalTimestampMsSchema,
     rewards: v.optional(v.array(DailyClaimRewardSchema), []),
-    claimId: v.string(),
+    /** Today's claim; `undefined` until it is created, so while `state` is `available` or `unavailable`. */
+    claimId: v.optional(v.string()),
     campaign: v.optional(ClaimCampaignSchema),
     subaccountId: optionalPublicIdSchema("account"),
     payoutDelayReason: PayoutDelayReasonSchema,

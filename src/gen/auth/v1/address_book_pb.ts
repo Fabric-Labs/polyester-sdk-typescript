@@ -38,7 +38,8 @@ export type AccountScopeRef = Message<"auth.v1.AccountScopeRef"> & {
   rootAccountId: bigint;
 
   /**
-   * Subaccount for subaccount-scoped books. Empty for root account books.
+   * Subaccount for subaccount-scoped books.
+   * Set only when `scope_type` is `SCOPE_SUBACCOUNT`.
    *
    * @generated from field: fixed64 subaccount_id = 3;
    */

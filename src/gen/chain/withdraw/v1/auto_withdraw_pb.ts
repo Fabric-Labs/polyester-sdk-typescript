@@ -7,6 +7,8 @@ import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import { file_polyester_api_options } from "../../../polyester/api/options_pb.js";
+import type { AutoWithdrawFundsLocation } from "../../../polyester/type/v1/auto_withdraw_funds_location_pb.js";
+import { file_polyester_type_v1_auto_withdraw_funds_location } from "../../../polyester/type/v1/auto_withdraw_funds_location_pb.js";
 import type { U128 } from "../../../polyester/type/v1/u128_pb.js";
 import { file_polyester_type_v1_u128 } from "../../../polyester/type/v1/u128_pb.js";
 import type { Execution, SwapLeg, SwapReason, SwapStatus } from "../../../swap/v1/swap_pb.js";
@@ -17,7 +19,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file chain/withdraw/v1/auto_withdraw.proto.
  */
 export const file_chain_withdraw_v1_auto_withdraw: GenFile = /*@__PURE__*/
-  fileDesc("CiVjaGFpbi93aXRoZHJhdy92MS9hdXRvX3dpdGhkcmF3LnByb3RvEhFjaGFpbi53aXRoZHJhdy52MSLuAQoUQXV0b1dpdGhkcmF3U2NoZWR1bGUSOQoHY2FkZW5jZRgBIAEoDjImLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd0NhZGVuY2VCABI5Cgd3ZWVrZGF5GAIgASgOMiYuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3V2Vla2RheUIAEhcKDW1pbnV0ZV9vZl9kYXkYAyABKA1CABIYCg5taW51dGVfb2ZfaG91chgEIAEoDUIAEhYKDGRheV9vZl9tb250aBgFIAEoDUIAEhUKC2FuY2hvcl9kYXRlGAYgASgJQgAiZwoSQXV0b1dpdGhkcmF3VGFyZ2V0EhIKCGFzc2V0X2lkGAEgASgNQgASHgoUZGVzdGluYXRpb25fY2hhaW5faWQYAiABKARCABIdChNkZXN0aW5hdGlvbl9hZGRyZXNzGAMgASgJQgAioQIKHEF1dG9XaXRoZHJhd1N3ZWVwRGVzdGluYXRpb24SNwoGdGFyZ2V0GAEgASgLMiUuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3VGFyZ2V0QgASMQoObWluX2Ftb3VudF9lMTgYAiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4QgASMQoObWF4X2Ftb3VudF9lMTgYAyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4QgASMgoRa2VlcF9hdF9sZWFzdF9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei4KDW1pbl9mbG9vcl9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4IpYBChdBdXRvV2l0aGRyYXdTd2VlcFBheW91dBJHCgxkZXN0aW5hdGlvbnMYASADKAsyLy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdTd2VlcERlc3RpbmF0aW9uQgASMgoRbWluX3VzZF92YWx1ZV9lMTgYAiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4IpgBChxBdXRvV2l0aGRyYXdDb252ZXJzaW9uU291cmNlEhIKCGFzc2V0X2lkGAEgASgNQgASMgoRa2VlcF9hdF9sZWFzdF9lMTgYAiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjAKD21heF9wZXJfcnVuX2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgilwEKGkF1dG9XaXRoZHJhd1J1bGVDb252ZXJzaW9uEhkKD3BheW91dF9hc3NldF9pZBgBIAEoDUIAEkIKB3NvdXJjZXMYAiADKAsyLy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdDb252ZXJzaW9uU291cmNlQgASGgoQdHdhcF9kdXJhdGlvbl9tcxgDIAEoBEIAImQKEUF1dG9XaXRoZHJhd1BhdXNlEhAKCGFzc2V0X2lkGAEgASgNEg4KBnJlYXNvbhgCIAEoCRItCglwYXVzZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIrkDChBBdXRvV2l0aGRyYXdSdWxlEhEKB3J1bGVfaWQYASABKAZCABIXCg1zdWJhY2NvdW50X2lkGAIgASgGQgASDwoHdmVyc2lvbhgDIAEoDRIMCgRuYW1lGAQgASgJEg8KB2VuYWJsZWQYBSABKAgSOQoIc2NoZWR1bGUYBiABKAsyJy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdTY2hlZHVsZRI7CgVzd2VlcBgHIAEoCzIqLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1N3ZWVwUGF5b3V0SAASQQoKY29udmVyc2lvbhgJIAEoCzItLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1J1bGVDb252ZXJzaW9uEjMKBXBhdXNlGAogASgLMiQuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UGF1c2USLgoKY3JlYXRlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHwoVY3JlYXRlZF9ieV9hY2NvdW50X2lkGAwgASgGQgBCCAoGcGF5b3V0IjcKHExpc3RBdXRvV2l0aGRyYXdSdWxlc1JlcXVlc3QSFwoNc3ViYWNjb3VudF9pZBgBIAEoBkIAIlMKHUxpc3RBdXRvV2l0aGRyYXdSdWxlc1Jlc3BvbnNlEjIKBXJ1bGVzGAEgAygLMiMuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UnVsZSIvChpHZXRBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBIRCgdydWxlX2lkGAEgASgGQgAiUAobR2V0QXV0b1dpdGhkcmF3UnVsZVJlc3BvbnNlEjEKBHJ1bGUYASABKAsyIy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdWxlIrcCChpTZXRBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASEQoHcnVsZV9pZBgCIAEoBkIAEhgKEGV4cGVjdGVkX3ZlcnNpb24YAyABKA0SDAoEbmFtZRgEIAEoCRI7CghzY2hlZHVsZRgFIAEoCzInLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1NjaGVkdWxlQgASOwoFc3dlZXAYBiABKAsyKi5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdTd2VlcFBheW91dEgAEkEKCmNvbnZlcnNpb24YCCABKAsyLS5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdWxlQ29udmVyc2lvbkIICgZwYXlvdXQiUAobU2V0QXV0b1dpdGhkcmF3UnVsZVJlc3BvbnNlEjEKBHJ1bGUYASABKAsyIy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdWxlImMKIVNldEF1dG9XaXRoZHJhd1J1bGVFbmFibGVkUmVxdWVzdBIRCgdydWxlX2lkGAEgASgGQgASGgoQZXhwZWN0ZWRfdmVyc2lvbhgCIAEoDUIAEg8KB2VuYWJsZWQYAyABKAgiVwoiU2V0QXV0b1dpdGhkcmF3UnVsZUVuYWJsZWRSZXNwb25zZRIxCgRydWxlGAEgASgLMiMuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UnVsZSJOCh1EZWxldGVBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBIRCgdydWxlX2lkGAEgASgGQgASGgoQZXhwZWN0ZWRfdmVyc2lvbhgCIAEoDUIAIiAKHkRlbGV0ZUF1dG9XaXRoZHJhd1J1bGVSZXNwb25zZSKLAwoQQXV0b1dpdGhkcmF3U3RlcBIQCghhc3NldF9pZBgBIAEoDRIcChRkZXN0aW5hdGlvbl9jaGFpbl9pZBgCIAEoBBIbChNkZXN0aW5hdGlvbl9hZGRyZXNzGAMgASgJEi4KDWF2YWlsYWJsZV9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EisKCmFtb3VudF9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjcKBXN0YXRlGAYgASgOMiguY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3U3RlcFN0YXRlEg4KBnJlYXNvbhgHIAEoCRIRCglpbnRlbnRfaWQYCCABKAkSDwoHdHhfaGFzaBgJIAEoCRIuCg12YWx1ZV91c2RfZTE4GAogASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIwCg9uZXR3b3JrX2ZlZV9lMTgYCyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Iq0DCg9BdXRvV2l0aGRyYXdSdW4SDwoHcnVuX3NlcRgBIAEoBBIUCgxydWxlX3ZlcnNpb24YAiABKA0SMQoNc2NoZWR1bGVkX2ZvchgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNgoFc3RhdGUYBCABKA4yJy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdW5TdGF0ZRIOCgZyZWFzb24YBSABKAkSMgoFc3RlcHMYBiADKAsyIy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdTdGVwEi4KCmNyZWF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2ZpbmlzaGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI+Cgtjb252ZXJzaW9ucxgJIAMoCzIpLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd0NvbnZlcnNpb24SEAoGcnVuX2lkGAogASgGQgASEQoHcnVsZV9pZBgLIAEoBkIAIpcEChZBdXRvV2l0aGRyYXdDb252ZXJzaW9uEhcKD3NvdXJjZV9hc3NldF9pZBgBIAEoDRIrCgphbW91bnRfZTE4GAIgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIRCgdzd2FwX2lkGAMgASgGQgASJQoJZXhlY3V0aW9uGAQgASgLMhIuc3dhcC52MS5FeGVjdXRpb24SIwoGc3RhdHVzGAUgASgOMhMuc3dhcC52MS5Td2FwU3RhdHVzEiMKBnJlYXNvbhgGIAEoDjITLnN3YXAudjEuU3dhcFJlYXNvbhITCgtpc190ZXJtaW5hbBgHIAEoCBI0ChNleGVjdXRlZF9hbW91bnRfZTE4GAggASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIzChJ1bnNwZW50X2Ftb3VudF9lMTgYCSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjQKE3JlY2VpdmVkX2Ftb3VudF9lMTgYCiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Eh4KBGxlZ3MYCyADKAsyEC5zd2FwLnYxLlN3YXBMZWcSEwoLc2tpcF9yZWFzb24YDCABKAkSSAoLd2FpdF9yZWFzb24YDSABKA4yMy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdDb252ZXJzaW9uV2FpdFJlYXNvbiJwChtMaXN0QXV0b1dpdGhkcmF3UnVuc1JlcXVlc3QSFwoNc3ViYWNjb3VudF9pZBgBIAEoBkIAEg8KBWxpbWl0GAIgASgNQgASFAoKcGFnZV90b2tlbhgDIAEoCUIAEhEKB3J1bGVfaWQYBCABKAZCACJpChxMaXN0QXV0b1dpdGhkcmF3UnVuc1Jlc3BvbnNlEjAKBHJ1bnMYASADKAsyIi5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdW4SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIjkKHlByZXZpZXdBdXRvV2l0aGRyYXdSdW5zUmVxdWVzdBIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgAi/QQKGEF1dG9XaXRoZHJhd1ByZXZpZXdBc3NldBIQCghhc3NldF9pZBgBIAEoDRIcChRkZXN0aW5hdGlvbl9jaGFpbl9pZBgCIAEoBBIbChNkZXN0aW5hdGlvbl9hZGRyZXNzGAMgASgJEi4KDWF2YWlsYWJsZV9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EiwKC3BheWFibGVfZTE4GAUgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIuCg1oZWxkX2JhY2tfZTE4GAYgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBITCgtob2xkX3JlYXNvbhgHIAEoCRIsCgttaW5pbXVtX2UxOBgIIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLgoNdmFsdWVfdXNkX2UxOBgJIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLQoJcHJpY2VkX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCg9uZXR3b3JrX2ZlZV9lMTgYCyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjoKFm5ldHdvcmtfZmVlX3NhbXBsZWRfYXQYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDHBheWFibGVfZnJvbRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASRAoKY29udmVyc2lvbhgOIAEoCzIwLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1ByZXZpZXdDb252ZXJzaW9uIq8CCh1BdXRvV2l0aGRyYXdQcmV2aWV3Q29udmVyc2lvbhIXCg9wYXlvdXRfYXNzZXRfaWQYASABKA0SOAoXZXhwZWN0ZWRfYW1vdW50X291dF9lMTgYAiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjMKEm1pbl9hbW91bnRfb3V0X2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSGAoQcHJpY2VfaW1wYWN0X2JwcxgEIAEoDRIlCglleGVjdXRpb24YBSABKAsyEi5zd2FwLnYxLkV4ZWN1dGlvbhITCgtza2lwX3JlYXNvbhgGIAEoCRIwCg9zZWxsX2Ftb3VudF9lMTgYByABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4ItcCChdBdXRvV2l0aGRyYXdSdWxlUHJldmlldxIRCgdydWxlX2lkGAEgASgGQgASFAoMcnVsZV92ZXJzaW9uGAIgASgNEjwKBnN0YXR1cxgDIAEoDjIsLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1ByZXZpZXdTdGF0dXMSLwoLbmV4dF9ydW5fYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjMKBXBhdXNlGAUgASgLMiQuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UGF1c2USMgoRbWluX3VzZF92YWx1ZV9lMTgYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjsKBmFzc2V0cxgHIAMoCzIrLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1ByZXZpZXdBc3NldCKQAQofUHJldmlld0F1dG9XaXRoZHJhd1J1bnNSZXNwb25zZRI8CghwcmV2aWV3cxgBIAMoCzIqLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1J1bGVQcmV2aWV3Ei8KC2NvbXB1dGVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCpsChNBdXRvV2l0aGRyYXdDYWRlbmNlEhcKE0NBREVOQ0VfVU5TUEVDSUZJRUQQABIJCgVEQUlMWRABEgoKBldFRUtMWRACEgoKBkhPVVJMWRADEgwKCEJJV0VFS0xZEAQSCwoHTU9OVEhMWRAFKooBChNBdXRvV2l0aGRyYXdXZWVrZGF5EhcKE1dFRUtEQVlfVU5TUEVDSUZJRUQQABIKCgZNT05EQVkQARILCgdUVUVTREFZEAISDQoJV0VETkVTREFZEAMSDAoIVEhVUlNEQVkQBBIKCgZGUklEQVkQBRIMCghTQVRVUkRBWRAGEgoKBlNVTkRBWRAHKrQBChRBdXRvV2l0aGRyYXdSdW5TdGF0ZRIZChVSVU5fU1RBVEVfVU5TUEVDSUZJRUQQABIPCgtSVU5fUExBTk5FRBABEg4KClJVTl9QQVlJTkcQAhIRCg1SVU5fQ09NUExFVEVEEAMSGAoUUlVOX1BBUlRJQUxMWV9GQUlMRUQQBBIOCgpSVU5fRkFJTEVEEAUSDwoLUlVOX1NLSVBQRUQQBhISCg5SVU5fQ09OVkVSVElORxAHKqUBChVBdXRvV2l0aGRyYXdTdGVwU3RhdGUSGgoWU1RFUF9TVEFURV9VTlNQRUNJRklFRBAAEhAKDFNURVBfUEVORElORxABEhMKD1NURVBfU1VCTUlUVElORxACEhIKDlNURVBfU1VCTUlUVEVEEAMSEgoOU1RFUF9DT01QTEVURUQQBBIPCgtTVEVQX0ZBSUxFRBAFEhAKDFNURVBfU0tJUFBFRBAGKlQKIEF1dG9XaXRoZHJhd0NvbnZlcnNpb25XYWl0UmVhc29uEhsKF1dBSVRfUkVBU09OX1VOU1BFQ0lGSUVEEAASEwoPT1BFTl9TV0FQX0xJTUlUEAEqeQoZQXV0b1dpdGhkcmF3UHJldmlld1N0YXR1cxIeChpQUkVWSUVXX1NUQVRVU19VTlNQRUNJRklFRBAAEgwKCFdJTExfUEFZEAESDgoKUk9MTFNfT1ZFUhACEhIKDk5PX0RFU1RJTkFUSU9OEAMSCgoGUEFVU0VEEAQylAcKE0F1dG9XaXRoZHJhd1NlcnZpY2USdgoTU2V0QXV0b1dpdGhkcmF3UnVsZRItLmNoYWluLndpdGhkcmF3LnYxLlNldEF1dG9XaXRoZHJhd1J1bGVSZXF1ZXN0Gi4uY2hhaW4ud2l0aGRyYXcudjEuU2V0QXV0b1dpdGhkcmF3UnVsZVJlc3BvbnNlIgASiwEKGlNldEF1dG9XaXRoZHJhd1J1bGVFbmFibGVkEjQuY2hhaW4ud2l0aGRyYXcudjEuU2V0QXV0b1dpdGhkcmF3UnVsZUVuYWJsZWRSZXF1ZXN0GjUuY2hhaW4ud2l0aGRyYXcudjEuU2V0QXV0b1dpdGhkcmF3UnVsZUVuYWJsZWRSZXNwb25zZSIAEn8KFkRlbGV0ZUF1dG9XaXRoZHJhd1J1bGUSMC5jaGFpbi53aXRoZHJhdy52MS5EZWxldGVBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBoxLmNoYWluLndpdGhkcmF3LnYxLkRlbGV0ZUF1dG9XaXRoZHJhd1J1bGVSZXNwb25zZSIAEnwKFUxpc3RBdXRvV2l0aGRyYXdSdWxlcxIvLmNoYWluLndpdGhkcmF3LnYxLkxpc3RBdXRvV2l0aGRyYXdSdWxlc1JlcXVlc3QaMC5jaGFpbi53aXRoZHJhdy52MS5MaXN0QXV0b1dpdGhkcmF3UnVsZXNSZXNwb25zZSIAEnYKE0dldEF1dG9XaXRoZHJhd1J1bGUSLS5jaGFpbi53aXRoZHJhdy52MS5HZXRBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBouLmNoYWluLndpdGhkcmF3LnYxLkdldEF1dG9XaXRoZHJhd1J1bGVSZXNwb25zZSIAEnkKFExpc3RBdXRvV2l0aGRyYXdSdW5zEi4uY2hhaW4ud2l0aGRyYXcudjEuTGlzdEF1dG9XaXRoZHJhd1J1bnNSZXF1ZXN0Gi8uY2hhaW4ud2l0aGRyYXcudjEuTGlzdEF1dG9XaXRoZHJhd1J1bnNSZXNwb25zZSIAEoIBChdQcmV2aWV3QXV0b1dpdGhkcmF3UnVucxIxLmNoYWluLndpdGhkcmF3LnYxLlByZXZpZXdBdXRvV2l0aGRyYXdSdW5zUmVxdWVzdBoyLmNoYWluLndpdGhkcmF3LnYxLlByZXZpZXdBdXRvV2l0aGRyYXdSdW5zUmVzcG9uc2UiABoAQk9aTWdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vY2hhaW4vd2l0aGRyYXcvdjE7Y2hhaW53aXRoZHJhd3YxYgZwcm90bzM=", [file_google_protobuf_timestamp, file_polyester_api_options, file_polyester_type_v1_u128, file_swap_v1_swap]);
+  fileDesc("CiVjaGFpbi93aXRoZHJhdy92MS9hdXRvX3dpdGhkcmF3LnByb3RvEhFjaGFpbi53aXRoZHJhdy52MSLuAQoUQXV0b1dpdGhkcmF3U2NoZWR1bGUSOQoHY2FkZW5jZRgBIAEoDjImLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd0NhZGVuY2VCABI5Cgd3ZWVrZGF5GAIgASgOMiYuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3V2Vla2RheUIAEhcKDW1pbnV0ZV9vZl9kYXkYAyABKA1CABIYCg5taW51dGVfb2ZfaG91chgEIAEoDUIAEhYKDGRheV9vZl9tb250aBgFIAEoDUIAEhUKC2FuY2hvcl9kYXRlGAYgASgJQgAiZwoSQXV0b1dpdGhkcmF3VGFyZ2V0EhIKCGFzc2V0X2lkGAEgASgNQgASHgoUZGVzdGluYXRpb25fY2hhaW5faWQYAiABKARCABIdChNkZXN0aW5hdGlvbl9hZGRyZXNzGAMgASgJQgAioQIKHEF1dG9XaXRoZHJhd1N3ZWVwRGVzdGluYXRpb24SNwoGdGFyZ2V0GAEgASgLMiUuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3VGFyZ2V0QgASMQoObWluX2Ftb3VudF9lMTgYAiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4QgASMQoObWF4X2Ftb3VudF9lMTgYAyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4QgASMgoRa2VlcF9hdF9sZWFzdF9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei4KDW1pbl9mbG9vcl9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4IpYBChdBdXRvV2l0aGRyYXdTd2VlcFBheW91dBJHCgxkZXN0aW5hdGlvbnMYASADKAsyLy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdTd2VlcERlc3RpbmF0aW9uQgASMgoRbWluX3VzZF92YWx1ZV9lMTgYAiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4ImIKF0F1dG9XaXRoZHJhd0ZpeGVkUGF5b3V0EkcKDGRlc3RpbmF0aW9ucxgBIAMoCzIvLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd0ZpeGVkRGVzdGluYXRpb25CACK4AQocQXV0b1dpdGhkcmF3Rml4ZWREZXN0aW5hdGlvbhI3CgZ0YXJnZXQYASABKAsyJS5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdUYXJnZXRCABItCgphbW91bnRfZTE4GAIgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOEIAEjAKD25ldHdvcmtfZmVlX2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgimAEKHEF1dG9XaXRoZHJhd0NvbnZlcnNpb25Tb3VyY2USEgoIYXNzZXRfaWQYASABKA1CABIyChFrZWVwX2F0X2xlYXN0X2UxOBgCIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSMAoPbWF4X3Blcl9ydW5fZTE4GAMgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOCKXAQoaQXV0b1dpdGhkcmF3UnVsZUNvbnZlcnNpb24SGQoPcGF5b3V0X2Fzc2V0X2lkGAEgASgNQgASQgoHc291cmNlcxgCIAMoCzIvLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd0NvbnZlcnNpb25Tb3VyY2VCABIaChB0d2FwX2R1cmF0aW9uX21zGAMgASgEQgAiZAoRQXV0b1dpdGhkcmF3UGF1c2USEAoIYXNzZXRfaWQYASABKA0SDgoGcmVhc29uGAIgASgJEi0KCXBhdXNlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAipgQKEEF1dG9XaXRoZHJhd1J1bGUSEQoHcnVsZV9pZBgBIAEoBkIAEhcKDXN1YmFjY291bnRfaWQYAiABKAZCABIPCgd2ZXJzaW9uGAMgASgNEgwKBG5hbWUYBCABKAkSDwoHZW5hYmxlZBgFIAEoCBI5CghzY2hlZHVsZRgGIAEoCzInLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1NjaGVkdWxlEjsKBXN3ZWVwGAcgASgLMiouY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3U3dlZXBQYXlvdXRIABI7CgVmaXhlZBgIIAEoCzIqLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd0ZpeGVkUGF5b3V0SAASQQoKY29udmVyc2lvbhgJIAEoCzItLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1J1bGVDb252ZXJzaW9uEjMKBXBhdXNlGAogASgLMiQuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UGF1c2USLgoKY3JlYXRlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHwoVY3JlYXRlZF9ieV9hY2NvdW50X2lkGAwgASgGQgASLgoKdXBkYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCCAoGcGF5b3V0IjcKHExpc3RBdXRvV2l0aGRyYXdSdWxlc1JlcXVlc3QSFwoNc3ViYWNjb3VudF9pZBgBIAEoBkIAIlMKHUxpc3RBdXRvV2l0aGRyYXdSdWxlc1Jlc3BvbnNlEjIKBXJ1bGVzGAEgAygLMiMuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UnVsZSIvChpHZXRBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBIRCgdydWxlX2lkGAEgASgGQgAiUAobR2V0QXV0b1dpdGhkcmF3UnVsZVJlc3BvbnNlEjEKBHJ1bGUYASABKAsyIy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdWxlIvQCChpTZXRBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASEQoHcnVsZV9pZBgCIAEoBkIAEhgKEGV4cGVjdGVkX3ZlcnNpb24YAyABKA0SDAoEbmFtZRgEIAEoCRI7CghzY2hlZHVsZRgFIAEoCzInLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1NjaGVkdWxlQgASOwoFc3dlZXAYBiABKAsyKi5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdTd2VlcFBheW91dEgAEjsKBWZpeGVkGAcgASgLMiouY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3Rml4ZWRQYXlvdXRIABJBCgpjb252ZXJzaW9uGAggASgLMi0uY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UnVsZUNvbnZlcnNpb25CCAoGcGF5b3V0IlAKG1NldEF1dG9XaXRoZHJhd1J1bGVSZXNwb25zZRIxCgRydWxlGAEgASgLMiMuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UnVsZSJ2CiFTZXRBdXRvV2l0aGRyYXdSdWxlRW5hYmxlZFJlcXVlc3QSEQoHcnVsZV9pZBgBIAEoBkIAEhoKEGV4cGVjdGVkX3ZlcnNpb24YAiABKA1CABIWCgdlbmFibGVkGAMgASgIQgBIAIgBAUIKCghfZW5hYmxlZCJXCiJTZXRBdXRvV2l0aGRyYXdSdWxlRW5hYmxlZFJlc3BvbnNlEjEKBHJ1bGUYASABKAsyIy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdWxlIk4KHURlbGV0ZUF1dG9XaXRoZHJhd1J1bGVSZXF1ZXN0EhEKB3J1bGVfaWQYASABKAZCABIaChBleHBlY3RlZF92ZXJzaW9uGAIgASgNQgAiIAoeRGVsZXRlQXV0b1dpdGhkcmF3UnVsZVJlc3BvbnNlIoQEChBBdXRvV2l0aGRyYXdTdGVwEhAKCGFzc2V0X2lkGAEgASgNEhwKFGRlc3RpbmF0aW9uX2NoYWluX2lkGAIgASgEEhsKE2Rlc3RpbmF0aW9uX2FkZHJlc3MYAyABKAkSLgoNYXZhaWxhYmxlX2UxOBgEIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSKwoKYW1vdW50X2UxOBgFIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSNwoFc3RhdGUYBiABKA4yKC5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdTdGVwU3RhdGUSDgoGcmVhc29uGAcgASgJEhEKCWludGVudF9pZBgIIAEoCRIPCgd0eF9oYXNoGAkgASgJEi4KDXZhbHVlX3VzZF9lMTgYCiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjAKD25ldHdvcmtfZmVlX2UxOBgLIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSMQoQZml4ZWRfYW1vdW50X2UxOBgMIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSRAoOZnVuZHNfbG9jYXRpb24YDSABKA4yLC5wb2x5ZXN0ZXIudHlwZS52MS5BdXRvV2l0aGRyYXdGdW5kc0xvY2F0aW9uIsADCg9BdXRvV2l0aGRyYXdSdW4SDwoHcnVuX3NlcRgBIAEoBBIUCgxydWxlX3ZlcnNpb24YAiABKA0SMQoNc2NoZWR1bGVkX2ZvchgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNgoFc3RhdGUYBCABKA4yJy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdW5TdGF0ZRIOCgZyZWFzb24YBSABKAkSMgoFc3RlcHMYBiADKAsyIy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdTdGVwEi4KCmNyZWF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2ZpbmlzaGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI+Cgtjb252ZXJzaW9ucxgJIAMoCzIpLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd0NvbnZlcnNpb24SEAoGcnVuX2lkGAogASgGQgASEQoHcnVsZV9pZBgLIAEoBkIAEhEKCXJ1bGVfbmFtZRgMIAEoCSKwBAoWQXV0b1dpdGhkcmF3Q29udmVyc2lvbhIXCg9zb3VyY2VfYXNzZXRfaWQYASABKA0SKwoKYW1vdW50X2UxOBgCIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSEQoHc3dhcF9pZBgDIAEoBkIAEiUKCWV4ZWN1dGlvbhgEIAEoCzISLnN3YXAudjEuRXhlY3V0aW9uEiMKBnN0YXR1cxgFIAEoDjITLnN3YXAudjEuU3dhcFN0YXR1cxIjCgZyZWFzb24YBiABKA4yEy5zd2FwLnYxLlN3YXBSZWFzb24SEwoLaXNfdGVybWluYWwYByABKAgSNAoTZXhlY3V0ZWRfYW1vdW50X2UxOBgIIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSMwoSdW5zcGVudF9hbW91bnRfZTE4GAkgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI0ChNyZWNlaXZlZF9hbW91bnRfZTE4GAogASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIeCgRsZWdzGAsgAygLMhAuc3dhcC52MS5Td2FwTGVnEhMKC3NraXBfcmVhc29uGAwgASgJEkgKC3dhaXRfcmVhc29uGA0gASgOMjMuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3Q29udmVyc2lvbldhaXRSZWFzb24SFwoPcGF5b3V0X2Fzc2V0X2lkGA4gASgNIvwBChZBdXRvV2l0aGRyYXdDaGVja0Fzc2V0EhAKCGFzc2V0X2lkGAEgASgNEhUKDWF2YWlsYWJsZV9lMTgYAiABKAkSGQoRa2VlcF9hdF9sZWFzdF9lMTgYAyABKAkSFQoNY2FuZGlkYXRlX2UxOBgEIAEoCRITCgttaW5pbXVtX2UxOBgFIAEoCRIPCgdmZWVfZTE4GAYgASgJEhoKEnJlcXVpcmVkX2dyb3NzX2UxOBgHIAEoCRITCgtob2xkX3JlYXNvbhgIIAEoCRIVCg12YWx1ZV91c2RfZTE4GAkgASgJEhkKEXRocmVzaG9sZF91c2RfZTE4GAogASgJInUKFUF1dG9XaXRoZHJhd0NoZWNrUmVhZBIVCg10cmFkaW5nX2Vwb2NoGAEgASgEEhgKEHRyYWRpbmdfc2VxdWVuY2UYAiABKAQSKwoHcmVhZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAikQUKEUF1dG9XaXRoZHJhd0NoZWNrEhEKB3J1bGVfaWQYASABKAZCABIUCgxydWxlX3ZlcnNpb24YAiABKA0SLgoKZmlyc3Rfc2xvdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLQoJbGFzdF9zbG90GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpzbG90X2NvdW50GAUgASgNEjwKB291dGNvbWUYBiABKA4yKy5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdDaGVja091dGNvbWUSDgoGcmVhc29uGAcgASgJEhAKBnJ1bl9pZBgIIAEoBkIAEhkKD2Jsb2NraW5nX3J1bl9pZBgJIAEoBkIAEj8KDGRlc3RpbmF0aW9ucxgKIAMoCzIpLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd0NoZWNrQXNzZXQSGQoRYWdncmVnYXRlX3VzZF9lMTgYCyABKAkSIwobYWdncmVnYXRlX3RocmVzaG9sZF91c2RfZTE4GAwgASgJEjQKEGZpcnN0X2NoZWNrZWRfYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjMKD2xhc3RfY2hlY2tlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASPAoKZmlyc3RfcmVhZBgPIAEoCzIoLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd0NoZWNrUmVhZBI7CglsYXN0X3JlYWQYECABKAsyKC5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdDaGVja1JlYWQiwgIKHUxpc3RBdXRvV2l0aGRyYXdDaGVja3NSZXF1ZXN0EhcKDXN1YmFjY291bnRfaWQYASABKAZCABIWCgdydWxlX2lkGAIgASgGQgBIAIgBARIVCghhc3NldF9pZBgDIAEoDUgBiAEBEj0KCG91dGNvbWVzGAQgAygOMisuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3Q2hlY2tPdXRjb21lEi4KCnN0YXJ0X3RpbWUYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGVuZF90aW1lGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgVsaW1pdBgHIAEoDUIAEhIKCnBhZ2VfdG9rZW4YCCABKAlCCgoIX3J1bGVfaWRCCwoJX2Fzc2V0X2lkIoUCCh5MaXN0QXV0b1dpdGhkcmF3Q2hlY2tzUmVzcG9uc2USNAoGY2hlY2tzGAEgAygLMiQuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3Q2hlY2sSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJEjIKDmNvdmVyYWdlX3N0YXJ0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgx3aW5kb3dfc3RhcnQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCndpbmRvd19lbmQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkYKGUdldEF1dG9XaXRoZHJhd1J1blJlcXVlc3QSFwoNc3ViYWNjb3VudF9pZBgBIAEoBkIAEhAKBnJ1bl9pZBgCIAEoBkIAIk0KGkdldEF1dG9XaXRoZHJhd1J1blJlc3BvbnNlEi8KA3J1bhgBIAEoCzIiLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1J1biJwChtMaXN0QXV0b1dpdGhkcmF3UnVuc1JlcXVlc3QSFwoNc3ViYWNjb3VudF9pZBgBIAEoBkIAEg8KBWxpbWl0GAIgASgNQgASFAoKcGFnZV90b2tlbhgDIAEoCUIAEhEKB3J1bGVfaWQYBCABKAZCACJpChxMaXN0QXV0b1dpdGhkcmF3UnVuc1Jlc3BvbnNlEjAKBHJ1bnMYASADKAsyIi5jaGFpbi53aXRoZHJhdy52MS5BdXRvV2l0aGRyYXdSdW4SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIjkKHlByZXZpZXdBdXRvV2l0aGRyYXdSdW5zUmVxdWVzdBIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgAi/QQKGEF1dG9XaXRoZHJhd1ByZXZpZXdBc3NldBIQCghhc3NldF9pZBgBIAEoDRIcChRkZXN0aW5hdGlvbl9jaGFpbl9pZBgCIAEoBBIbChNkZXN0aW5hdGlvbl9hZGRyZXNzGAMgASgJEi4KDWF2YWlsYWJsZV9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EiwKC3BheWFibGVfZTE4GAUgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIuCg1oZWxkX2JhY2tfZTE4GAYgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBITCgtob2xkX3JlYXNvbhgHIAEoCRIsCgttaW5pbXVtX2UxOBgIIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLgoNdmFsdWVfdXNkX2UxOBgJIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLQoJcHJpY2VkX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCg9uZXR3b3JrX2ZlZV9lMTgYCyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjoKFm5ldHdvcmtfZmVlX3NhbXBsZWRfYXQYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDHBheWFibGVfZnJvbRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASRAoKY29udmVyc2lvbhgOIAEoCzIwLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1ByZXZpZXdDb252ZXJzaW9uIq8CCh1BdXRvV2l0aGRyYXdQcmV2aWV3Q29udmVyc2lvbhIXCg9wYXlvdXRfYXNzZXRfaWQYASABKA0SOAoXZXhwZWN0ZWRfYW1vdW50X291dF9lMTgYAiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjMKEm1pbl9hbW91bnRfb3V0X2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSGAoQcHJpY2VfaW1wYWN0X2JwcxgEIAEoDRIlCglleGVjdXRpb24YBSABKAsyEi5zd2FwLnYxLkV4ZWN1dGlvbhITCgtza2lwX3JlYXNvbhgGIAEoCRIwCg9zZWxsX2Ftb3VudF9lMTgYByABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4ItcCChdBdXRvV2l0aGRyYXdSdWxlUHJldmlldxIRCgdydWxlX2lkGAEgASgGQgASFAoMcnVsZV92ZXJzaW9uGAIgASgNEjwKBnN0YXR1cxgDIAEoDjIsLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1ByZXZpZXdTdGF0dXMSLwoLbmV4dF9ydW5fYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjMKBXBhdXNlGAUgASgLMiQuY2hhaW4ud2l0aGRyYXcudjEuQXV0b1dpdGhkcmF3UGF1c2USMgoRbWluX3VzZF92YWx1ZV9lMTgYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjsKBmFzc2V0cxgHIAMoCzIrLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1ByZXZpZXdBc3NldCKQAQofUHJldmlld0F1dG9XaXRoZHJhd1J1bnNSZXNwb25zZRI8CghwcmV2aWV3cxgBIAMoCzIqLmNoYWluLndpdGhkcmF3LnYxLkF1dG9XaXRoZHJhd1J1bGVQcmV2aWV3Ei8KC2NvbXB1dGVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCpsChNBdXRvV2l0aGRyYXdDYWRlbmNlEhcKE0NBREVOQ0VfVU5TUEVDSUZJRUQQABIJCgVEQUlMWRABEgoKBldFRUtMWRACEgoKBkhPVVJMWRADEgwKCEJJV0VFS0xZEAQSCwoHTU9OVEhMWRAFKooBChNBdXRvV2l0aGRyYXdXZWVrZGF5EhcKE1dFRUtEQVlfVU5TUEVDSUZJRUQQABIKCgZNT05EQVkQARILCgdUVUVTREFZEAISDQoJV0VETkVTREFZEAMSDAoIVEhVUlNEQVkQBBIKCgZGUklEQVkQBRIMCghTQVRVUkRBWRAGEgoKBlNVTkRBWRAHKrQBChRBdXRvV2l0aGRyYXdSdW5TdGF0ZRIZChVSVU5fU1RBVEVfVU5TUEVDSUZJRUQQABIPCgtSVU5fUExBTk5FRBABEg4KClJVTl9QQVlJTkcQAhIRCg1SVU5fQ09NUExFVEVEEAMSGAoUUlVOX1BBUlRJQUxMWV9GQUlMRUQQBBIOCgpSVU5fRkFJTEVEEAUSDwoLUlVOX1NLSVBQRUQQBhISCg5SVU5fQ09OVkVSVElORxAHKqUBChVBdXRvV2l0aGRyYXdTdGVwU3RhdGUSGgoWU1RFUF9TVEFURV9VTlNQRUNJRklFRBAAEhAKDFNURVBfUEVORElORxABEhMKD1NURVBfU1VCTUlUVElORxACEhIKDlNURVBfU1VCTUlUVEVEEAMSEgoOU1RFUF9DT01QTEVURUQQBBIPCgtTVEVQX0ZBSUxFRBAFEhAKDFNURVBfU0tJUFBFRBAGKlQKIEF1dG9XaXRoZHJhd0NvbnZlcnNpb25XYWl0UmVhc29uEhsKF1dBSVRfUkVBU09OX1VOU1BFQ0lGSUVEEAASEwoPT1BFTl9TV0FQX0xJTUlUEAEqcwoYQXV0b1dpdGhkcmF3Q2hlY2tPdXRjb21lEh0KGUNIRUNLX09VVENPTUVfVU5TUEVDSUZJRUQQABINCglOT19QQVlPVVQQARIPCgtSVU5fU1RBUlRFRBACEgwKCERFRkVSUkVEEAMSCgoGTUlTU0VEEAQqeQoZQXV0b1dpdGhkcmF3UHJldmlld1N0YXR1cxIeChpQUkVWSUVXX1NUQVRVU19VTlNQRUNJRklFRBAAEgwKCFdJTExfUEFZEAESDgoKUk9MTFNfT1ZFUhACEhIKDk5PX0RFU1RJTkFUSU9OEAMSCgoGUEFVU0VEEAQyigkKE0F1dG9XaXRoZHJhd1NlcnZpY2USdgoTU2V0QXV0b1dpdGhkcmF3UnVsZRItLmNoYWluLndpdGhkcmF3LnYxLlNldEF1dG9XaXRoZHJhd1J1bGVSZXF1ZXN0Gi4uY2hhaW4ud2l0aGRyYXcudjEuU2V0QXV0b1dpdGhkcmF3UnVsZVJlc3BvbnNlIgASiwEKGlNldEF1dG9XaXRoZHJhd1J1bGVFbmFibGVkEjQuY2hhaW4ud2l0aGRyYXcudjEuU2V0QXV0b1dpdGhkcmF3UnVsZUVuYWJsZWRSZXF1ZXN0GjUuY2hhaW4ud2l0aGRyYXcudjEuU2V0QXV0b1dpdGhkcmF3UnVsZUVuYWJsZWRSZXNwb25zZSIAEn8KFkRlbGV0ZUF1dG9XaXRoZHJhd1J1bGUSMC5jaGFpbi53aXRoZHJhdy52MS5EZWxldGVBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBoxLmNoYWluLndpdGhkcmF3LnYxLkRlbGV0ZUF1dG9XaXRoZHJhd1J1bGVSZXNwb25zZSIAEnwKFUxpc3RBdXRvV2l0aGRyYXdSdWxlcxIvLmNoYWluLndpdGhkcmF3LnYxLkxpc3RBdXRvV2l0aGRyYXdSdWxlc1JlcXVlc3QaMC5jaGFpbi53aXRoZHJhdy52MS5MaXN0QXV0b1dpdGhkcmF3UnVsZXNSZXNwb25zZSIAEnYKE0dldEF1dG9XaXRoZHJhd1J1bGUSLS5jaGFpbi53aXRoZHJhdy52MS5HZXRBdXRvV2l0aGRyYXdSdWxlUmVxdWVzdBouLmNoYWluLndpdGhkcmF3LnYxLkdldEF1dG9XaXRoZHJhd1J1bGVSZXNwb25zZSIAEnkKFExpc3RBdXRvV2l0aGRyYXdSdW5zEi4uY2hhaW4ud2l0aGRyYXcudjEuTGlzdEF1dG9XaXRoZHJhd1J1bnNSZXF1ZXN0Gi8uY2hhaW4ud2l0aGRyYXcudjEuTGlzdEF1dG9XaXRoZHJhd1J1bnNSZXNwb25zZSIAEn8KFkxpc3RBdXRvV2l0aGRyYXdDaGVja3MSMC5jaGFpbi53aXRoZHJhdy52MS5MaXN0QXV0b1dpdGhkcmF3Q2hlY2tzUmVxdWVzdBoxLmNoYWluLndpdGhkcmF3LnYxLkxpc3RBdXRvV2l0aGRyYXdDaGVja3NSZXNwb25zZSIAEnMKEkdldEF1dG9XaXRoZHJhd1J1bhIsLmNoYWluLndpdGhkcmF3LnYxLkdldEF1dG9XaXRoZHJhd1J1blJlcXVlc3QaLS5jaGFpbi53aXRoZHJhdy52MS5HZXRBdXRvV2l0aGRyYXdSdW5SZXNwb25zZSIAEoIBChdQcmV2aWV3QXV0b1dpdGhkcmF3UnVucxIxLmNoYWluLndpdGhkcmF3LnYxLlByZXZpZXdBdXRvV2l0aGRyYXdSdW5zUmVxdWVzdBoyLmNoYWluLndpdGhkcmF3LnYxLlByZXZpZXdBdXRvV2l0aGRyYXdSdW5zUmVzcG9uc2UiABoAQk9aTWdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vY2hhaW4vd2l0aGRyYXcvdjE7Y2hhaW53aXRoZHJhd3YxYgZwcm90bzM=", [file_google_protobuf_timestamp, file_polyester_api_options, file_polyester_type_v1_auto_withdraw_funds_location, file_polyester_type_v1_u128, file_swap_v1_swap]);
 
 /**
  * AutoWithdrawSchedule is a rule's UTC run slot. Only the fields of its
@@ -162,7 +164,7 @@ export type AutoWithdrawSweepDestination = Message<"chain.withdraw.v1.AutoWithdr
   keepAtLeastE18?: U128 | undefined;
 
   /**
-   * Returned in responses only; ignored in requests. The least amount one
+   * Returned in responses only. The least amount one
    * payout to this destination can pay now: the route's withdrawal minimum,
    * and more than its current network fee. It follows the network fee, so
    * it can change between reads. A run pays at least this floor and
@@ -219,6 +221,66 @@ export const AutoWithdrawSweepPayoutSchema: GenMessage<AutoWithdrawSweepPayout> 
   messageDesc(file_chain_withdraw_v1_auto_withdraw, 3);
 
 /**
+ * AutoWithdrawFixedPayout pays each destination its requested amount in kind.
+ *
+ * @generated from message chain.withdraw.v1.AutoWithdrawFixedPayout
+ */
+export type AutoWithdrawFixedPayout = Message<"chain.withdraw.v1.AutoWithdrawFixedPayout"> & {
+  /**
+   * One destination per asset, ordered by asset_id in responses.
+   *
+   * @generated from field: repeated chain.withdraw.v1.AutoWithdrawFixedDestination destinations = 1;
+   */
+  destinations: AutoWithdrawFixedDestination[];
+};
+
+/**
+ * Describes the message chain.withdraw.v1.AutoWithdrawFixedPayout.
+ * Use `create(AutoWithdrawFixedPayoutSchema)` to create a new message.
+ */
+export const AutoWithdrawFixedPayoutSchema: GenMessage<AutoWithdrawFixedPayout> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 4);
+
+/**
+ * AutoWithdrawFixedDestination requests a net amount in 18-decimal asset units.
+ *
+ * @generated from message chain.withdraw.v1.AutoWithdrawFixedDestination
+ */
+export type AutoWithdrawFixedDestination = Message<"chain.withdraw.v1.AutoWithdrawFixedDestination"> & {
+  /**
+   * Whitelisted destination of this asset.
+   *
+   * @generated from field: chain.withdraw.v1.AutoWithdrawTarget target = 1;
+   */
+  target?: AutoWithdrawTarget | undefined;
+
+  /**
+   * The recipient gets exactly this positive amount, never less. If the
+   * fee falls between signing and execution, the recipient can receive up
+   * to one network fee more. The account pays the fee on top. A balance
+   * that cannot cover the full amount and fee skips this payout.
+   *
+   * @generated from field: polyester.type.v1.U128 amount_e18 = 2;
+   */
+  amountE18?: U128 | undefined;
+
+  /**
+   * Output only. Current network fee added to the requested amount, in
+   * 18-decimal asset units. Unset when the fee is unavailable.
+   *
+   * @generated from field: polyester.type.v1.U128 network_fee_e18 = 3;
+   */
+  networkFeeE18?: U128 | undefined;
+};
+
+/**
+ * Describes the message chain.withdraw.v1.AutoWithdrawFixedDestination.
+ * Use `create(AutoWithdrawFixedDestinationSchema)` to create a new message.
+ */
+export const AutoWithdrawFixedDestinationSchema: GenMessage<AutoWithdrawFixedDestination> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 5);
+
+/**
  * AutoWithdrawConversionSource sets how much of one asset a run may sell.
  *
  * @generated from message chain.withdraw.v1.AutoWithdrawConversionSource
@@ -253,7 +315,7 @@ export type AutoWithdrawConversionSource = Message<"chain.withdraw.v1.AutoWithdr
  * Use `create(AutoWithdrawConversionSourceSchema)` to create a new message.
  */
 export const AutoWithdrawConversionSourceSchema: GenMessage<AutoWithdrawConversionSource> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 4);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 6);
 
 /**
  * AutoWithdrawRuleConversion converts the listed assets into one payout
@@ -297,7 +359,7 @@ export type AutoWithdrawRuleConversion = Message<"chain.withdraw.v1.AutoWithdraw
  * Use `create(AutoWithdrawRuleConversionSchema)` to create a new message.
  */
 export const AutoWithdrawRuleConversionSchema: GenMessage<AutoWithdrawRuleConversion> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 5);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 7);
 
 /**
  * AutoWithdrawPause reports why a rule stopped running on its own.
@@ -340,14 +402,14 @@ export type AutoWithdrawPause = Message<"chain.withdraw.v1.AutoWithdrawPause"> &
  * Use `create(AutoWithdrawPauseSchema)` to create a new message.
  */
 export const AutoWithdrawPauseSchema: GenMessage<AutoWithdrawPause> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 6);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 8);
 
 /**
  * AutoWithdrawRule is one version of one of an account's auto-withdraw
  * rules. Each change, pause or resume creates the rule's next version; only
  * the latest version runs, and a run in progress keeps the version it
  * started with but pays nothing further once that version is no longer the
- * latest. An account holds at most one rule.
+ * latest. An account holds up to eight live rules. Rules may pay the same asset.
  *
  * @generated from message chain.withdraw.v1.AutoWithdrawRule
  */
@@ -409,6 +471,14 @@ export type AutoWithdrawRule = Message<"chain.withdraw.v1.AutoWithdrawRule"> & {
      */
     value: AutoWithdrawSweepPayout;
     case: "sweep";
+  } | {
+    /**
+     * Pays each destination a fixed amount in kind.
+     *
+     * @generated from field: chain.withdraw.v1.AutoWithdrawFixedPayout fixed = 8;
+     */
+    value: AutoWithdrawFixedPayout;
+    case: "fixed";
   } | { case: undefined; value?: undefined };
 
   /**
@@ -428,7 +498,9 @@ export type AutoWithdrawRule = Message<"chain.withdraw.v1.AutoWithdrawRule"> & {
   pause?: AutoWithdrawPause | undefined;
 
   /**
-   * When this version was created.
+   * When the rule was first created: its original creation time, the same
+   * on every version. A change, pause or resume never moves it; updated_at
+   * is the time of the current version.
    *
    * @generated from field: google.protobuf.Timestamp created_at = 11;
    */
@@ -440,6 +512,14 @@ export type AutoWithdrawRule = Message<"chain.withdraw.v1.AutoWithdrawRule"> & {
    * @generated from field: fixed64 created_by_account_id = 12;
    */
   createdByAccountId: bigint;
+
+  /**
+   * When the current version was created: the rule's latest change, pause
+   * or resume. Equal to created_at on version 1.
+   *
+   * @generated from field: google.protobuf.Timestamp updated_at = 13;
+   */
+  updatedAt?: Timestamp | undefined;
 };
 
 /**
@@ -447,7 +527,7 @@ export type AutoWithdrawRule = Message<"chain.withdraw.v1.AutoWithdrawRule"> & {
  * Use `create(AutoWithdrawRuleSchema)` to create a new message.
  */
 export const AutoWithdrawRuleSchema: GenMessage<AutoWithdrawRule> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 7);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 9);
 
 /**
  * ListAutoWithdrawRulesRequest reads the rules of the root account or one
@@ -469,12 +549,12 @@ export type ListAutoWithdrawRulesRequest = Message<"chain.withdraw.v1.ListAutoWi
  * Use `create(ListAutoWithdrawRulesRequestSchema)` to create a new message.
  */
 export const ListAutoWithdrawRulesRequestSchema: GenMessage<ListAutoWithdrawRulesRequest> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 8);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 10);
 
 /**
  * ListAutoWithdrawRulesResponse returns the latest version of each rule of
  * the account that is not deleted, oldest rule first. The list is complete:
- * an account holds at most one rule.
+ * an account holds up to eight live rules.
  *
  * @generated from message chain.withdraw.v1.ListAutoWithdrawRulesResponse
  */
@@ -492,7 +572,7 @@ export type ListAutoWithdrawRulesResponse = Message<"chain.withdraw.v1.ListAutoW
  * Use `create(ListAutoWithdrawRulesResponseSchema)` to create a new message.
  */
 export const ListAutoWithdrawRulesResponseSchema: GenMessage<ListAutoWithdrawRulesResponse> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 9);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 11);
 
 /**
  * GetAutoWithdrawRuleRequest reads the latest version of one rule.
@@ -513,7 +593,7 @@ export type GetAutoWithdrawRuleRequest = Message<"chain.withdraw.v1.GetAutoWithd
  * Use `create(GetAutoWithdrawRuleRequestSchema)` to create a new message.
  */
 export const GetAutoWithdrawRuleRequestSchema: GenMessage<GetAutoWithdrawRuleRequest> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 10);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 12);
 
 /**
  * GetAutoWithdrawRuleResponse returns the rule's latest version.
@@ -534,7 +614,7 @@ export type GetAutoWithdrawRuleResponse = Message<"chain.withdraw.v1.GetAutoWith
  * Use `create(GetAutoWithdrawRuleResponseSchema)` to create a new message.
  */
 export const GetAutoWithdrawRuleResponseSchema: GenMessage<GetAutoWithdrawRuleResponse> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 11);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 13);
 
 /**
  * SetAutoWithdrawRuleRequest creates a rule, or replaces the latest version
@@ -569,7 +649,9 @@ export type SetAutoWithdrawRuleRequest = Message<"chain.withdraw.v1.SetAutoWithd
   expectedVersion: number;
 
   /**
-   * The rule's label, at most 64 printable characters; empty for none.
+   * The rule's label, up to 64 characters. A nonempty label needs a visible
+   * character and cannot start or end with whitespace or contain bidi controls.
+   * Join controls and variation selectors are allowed in visible text.
    *
    * @generated from field: string name = 4;
    */
@@ -583,7 +665,8 @@ export type SetAutoWithdrawRuleRequest = Message<"chain.withdraw.v1.SetAutoWithd
   schedule?: AutoWithdrawSchedule | undefined;
 
   /**
-   * How the rule's payouts are sized; exactly one is required.
+   * Exactly one payout mode is required. JSON containing both modes is
+   * refused. With binary protobuf, the last member on the wire wins.
    *
    * @generated from oneof chain.withdraw.v1.SetAutoWithdrawRuleRequest.payout
    */
@@ -595,6 +678,14 @@ export type SetAutoWithdrawRuleRequest = Message<"chain.withdraw.v1.SetAutoWithd
      */
     value: AutoWithdrawSweepPayout;
     case: "sweep";
+  } | {
+    /**
+     * Pays a fixed amount in kind. Omit conversion for this mode.
+     *
+     * @generated from field: chain.withdraw.v1.AutoWithdrawFixedPayout fixed = 7;
+     */
+    value: AutoWithdrawFixedPayout;
+    case: "fixed";
   } | { case: undefined; value?: undefined };
 
   /**
@@ -616,7 +707,7 @@ export type SetAutoWithdrawRuleRequest = Message<"chain.withdraw.v1.SetAutoWithd
  * Use `create(SetAutoWithdrawRuleRequestSchema)` to create a new message.
  */
 export const SetAutoWithdrawRuleRequestSchema: GenMessage<SetAutoWithdrawRuleRequest> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 12);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 14);
 
 /**
  * SetAutoWithdrawRuleResponse returns the new rule version.
@@ -637,7 +728,7 @@ export type SetAutoWithdrawRuleResponse = Message<"chain.withdraw.v1.SetAutoWith
  * Use `create(SetAutoWithdrawRuleResponseSchema)` to create a new message.
  */
 export const SetAutoWithdrawRuleResponseSchema: GenMessage<SetAutoWithdrawRuleResponse> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 13);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 15);
 
 /**
  * SetAutoWithdrawRuleEnabledRequest pauses or resumes one rule, keeping its
@@ -662,11 +753,11 @@ export type SetAutoWithdrawRuleEnabledRequest = Message<"chain.withdraw.v1.SetAu
   expectedVersion: number;
 
   /**
-   * false pauses the rule; true resumes it.
+   * Required. False pauses the rule; true resumes it.
    *
-   * @generated from field: bool enabled = 3;
+   * @generated from field: optional bool enabled = 3;
    */
-  enabled: boolean;
+  enabled?: boolean | undefined;
 };
 
 /**
@@ -674,7 +765,7 @@ export type SetAutoWithdrawRuleEnabledRequest = Message<"chain.withdraw.v1.SetAu
  * Use `create(SetAutoWithdrawRuleEnabledRequestSchema)` to create a new message.
  */
 export const SetAutoWithdrawRuleEnabledRequestSchema: GenMessage<SetAutoWithdrawRuleEnabledRequest> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 14);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 16);
 
 /**
  * SetAutoWithdrawRuleEnabledResponse returns the rule's latest version.
@@ -696,7 +787,7 @@ export type SetAutoWithdrawRuleEnabledResponse = Message<"chain.withdraw.v1.SetA
  * Use `create(SetAutoWithdrawRuleEnabledResponseSchema)` to create a new message.
  */
 export const SetAutoWithdrawRuleEnabledResponseSchema: GenMessage<SetAutoWithdrawRuleEnabledResponse> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 15);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 17);
 
 /**
  * DeleteAutoWithdrawRuleRequest deletes one rule.
@@ -725,7 +816,7 @@ export type DeleteAutoWithdrawRuleRequest = Message<"chain.withdraw.v1.DeleteAut
  * Use `create(DeleteAutoWithdrawRuleRequestSchema)` to create a new message.
  */
 export const DeleteAutoWithdrawRuleRequestSchema: GenMessage<DeleteAutoWithdrawRuleRequest> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 16);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 18);
 
 /**
  * DeleteAutoWithdrawRuleResponse confirms the deletion.
@@ -740,7 +831,7 @@ export type DeleteAutoWithdrawRuleResponse = Message<"chain.withdraw.v1.DeleteAu
  * Use `create(DeleteAutoWithdrawRuleResponseSchema)` to create a new message.
  */
 export const DeleteAutoWithdrawRuleResponseSchema: GenMessage<DeleteAutoWithdrawRuleResponse> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 17);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 19);
 
 /**
  * AutoWithdrawStep is one asset's payout in a run.
@@ -778,10 +869,9 @@ export type AutoWithdrawStep = Message<"chain.withdraw.v1.AutoWithdrawStep"> & {
   availableE18?: U128 | undefined;
 
   /**
-   * What the step pays, in 18-decimal asset units: the available balance
-   * above the destination's keep_at_least_e18 when the payout was
-   * calculated, up to the ceiling, rounded down to whole on-chain units.
-   * Zero when skipped. The remainder stays on the account.
+   * Gross debit in 18-decimal asset units. A fixed payout includes the
+   * requested amount and its fee. A sweep pays the balance above its
+   * keep_at_least_e18 up to its ceiling, rounded down to whole on-chain units.
    *
    * @generated from field: polyester.type.v1.U128 amount_e18 = 5;
    */
@@ -800,7 +890,9 @@ export type AutoWithdrawStep = Message<"chain.withdraw.v1.AutoWithdrawStep"> & {
    * destination's keep_at_least_e18 when the payout was calculated; the
    * funds stay), insufficient_balance (less was available when the payout
    * was made than when it was calculated, so nothing was paid; the next run
-   * calculates again), price_unavailable (the rule has a USD minimum and no
+   * calculates again), account_liquidating (the account was being liquidated
+   * when the payout was made, so nothing was paid; the rule keeps running and
+   * the next run calculates again), price_unavailable (the rule has a USD minimum and no
    * current price valued the asset; the funds stay for a later run),
    * rule_superseded, destination_not_whitelisted, destination_cooling_down
    * (a broker vault's destination added to its external withdraw whitelist
@@ -813,7 +905,8 @@ export type AutoWithdrawStep = Message<"chain.withdraw.v1.AutoWithdrawStep"> & {
    * stay for a later run), withdrawals_disabled (the environment does not
    * allow withdrawals; the funds stay on the account),
    * mandate_format_outdated (the rule was authorized in an earlier rule
-   * format; nothing was paid), withdrawal_released or withdrawal_failed;
+   * format; nothing was paid), converted_below_minimum, balance_no_longer_available,
+   * conversion_credit_pending, withdrawal_released or withdrawal_failed;
    * empty otherwise.
    *
    * @generated from field: string reason = 7;
@@ -860,6 +953,23 @@ export type AutoWithdrawStep = Message<"chain.withdraw.v1.AutoWithdrawStep"> & {
    * @generated from field: polyester.type.v1.U128 network_fee_e18 = 11;
    */
   networkFeeE18?: U128 | undefined;
+
+  /**
+   * Requested net amount of a fixed step, in 18-decimal asset units.
+   * Unset for a sweep.
+   *
+   * @generated from field: polyester.type.v1.U128 fixed_amount_e18 = 12;
+   */
+  fixedAmountE18?: U128 | undefined;
+
+  /**
+   * Where the funds of a failed step are, the location its
+   * AUTO_WITHDRAW_PAYOUT_FAILED notification reports; unset unless state is
+   * STEP_FAILED.
+   *
+   * @generated from field: polyester.type.v1.AutoWithdrawFundsLocation funds_location = 13;
+   */
+  fundsLocation: AutoWithdrawFundsLocation;
 };
 
 /**
@@ -867,7 +977,7 @@ export type AutoWithdrawStep = Message<"chain.withdraw.v1.AutoWithdrawStep"> & {
  * Use `create(AutoWithdrawStepSchema)` to create a new message.
  */
 export const AutoWithdrawStepSchema: GenMessage<AutoWithdrawStep> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 18);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 20);
 
 /**
  * AutoWithdrawRun is one scheduled run of one of an account's rules.
@@ -905,8 +1015,10 @@ export type AutoWithdrawRun = Message<"chain.withdraw.v1.AutoWithdrawRun"> & {
 
   /**
    * Machine-readable reason for a skipped run: nothing_to_pay,
-   * price_unavailable (an asset was not paid because no current price valued
-   * it) or rule_superseded; for a failed run that paid nothing because a
+   * price_unavailable, rule_superseded, converted_below_minimum (settled
+   * conversions yielded less than the minimum), balance_no_longer_available
+   * (the available balance fell below a payable amount) or
+   * conversion_credit_pending (the balance read had yet to include all credits); for a failed run that paid nothing because a
    * conversion failed, conversion_failed; empty otherwise.
    *
    * @generated from field: string reason = 5;
@@ -956,6 +1068,15 @@ export type AutoWithdrawRun = Message<"chain.withdraw.v1.AutoWithdrawRun"> & {
    * @generated from field: fixed64 rule_id = 11;
    */
   ruleId: bigint;
+
+  /**
+   * The rule's label on the version the run executes (rule_version); empty
+   * when that version had none. Renaming or deleting the rule later never
+   * changes it.
+   *
+   * @generated from field: string rule_name = 12;
+   */
+  ruleName: string;
 };
 
 /**
@@ -963,7 +1084,7 @@ export type AutoWithdrawRun = Message<"chain.withdraw.v1.AutoWithdrawRun"> & {
  * Use `create(AutoWithdrawRunSchema)` to create a new message.
  */
 export const AutoWithdrawRunSchema: GenMessage<AutoWithdrawRun> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 19);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 21);
 
 /**
  * AutoWithdrawConversion is one asset a run converts into its rule's payout
@@ -1067,6 +1188,15 @@ export type AutoWithdrawConversion = Message<"chain.withdraw.v1.AutoWithdrawConv
    * @generated from field: chain.withdraw.v1.AutoWithdrawConversionWaitReason wait_reason = 13;
    */
   waitReason: AutoWithdrawConversionWaitReason;
+
+  /**
+   * Ledger asset the conversion converts into, which received_amount_e18 is
+   * in: the payout asset of the rule version the run executes. Set on every
+   * conversion, one that was not converted too.
+   *
+   * @generated from field: uint32 payout_asset_id = 14;
+   */
+  payoutAssetId: number;
 };
 
 /**
@@ -1074,7 +1204,420 @@ export type AutoWithdrawConversion = Message<"chain.withdraw.v1.AutoWithdrawConv
  * Use `create(AutoWithdrawConversionSchema)` to create a new message.
  */
 export const AutoWithdrawConversionSchema: GenMessage<AutoWithdrawConversion> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 20);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 22);
+
+/**
+ * AutoWithdrawCheckAsset records one destination's decision inputs. Amounts are exact decimal integer strings scaled by 10^18. An empty optional amount means the comparison did not apply.
+ *
+ * @generated from message chain.withdraw.v1.AutoWithdrawCheckAsset
+ */
+export type AutoWithdrawCheckAsset = Message<"chain.withdraw.v1.AutoWithdrawCheckAsset"> & {
+  /**
+   * Ledger asset ID.
+   *
+   * @generated from field: uint32 asset_id = 1;
+   */
+  assetId: number;
+
+  /**
+   * Available asset amount.
+   *
+   * @generated from field: string available_e18 = 2;
+   */
+  availableE18: string;
+
+  /**
+   * Amount kept when calculating the payout.
+   *
+   * @generated from field: string keep_at_least_e18 = 3;
+   */
+  keepAtLeastE18: string;
+
+  /**
+   * Candidate payout before minimums.
+   *
+   * @generated from field: string candidate_e18 = 4;
+   */
+  candidateE18: string;
+
+  /**
+   * Effective asset minimum.
+   *
+   * @generated from field: string minimum_e18 = 5;
+   */
+  minimumE18: string;
+
+  /**
+   * Fee on top of a fixed payout, when applicable.
+   *
+   * @generated from field: string fee_e18 = 6;
+   */
+  feeE18: string;
+
+  /**
+   * Fixed payout plus its fee, when applicable.
+   *
+   * @generated from field: string required_gross_e18 = 7;
+   */
+  requiredGrossE18: string;
+
+  /**
+   * Why the destination held its balance.
+   *
+   * @generated from field: string hold_reason = 8;
+   */
+  holdReason: string;
+
+  /**
+   * Candidate value in USD.
+   *
+   * @generated from field: string value_usd_e18 = 9;
+   */
+  valueUsdE18: string;
+
+  /**
+   * Minimum USD value applied.
+   *
+   * @generated from field: string threshold_usd_e18 = 10;
+   */
+  thresholdUsdE18: string;
+};
+
+/**
+ * Describes the message chain.withdraw.v1.AutoWithdrawCheckAsset.
+ * Use `create(AutoWithdrawCheckAssetSchema)` to create a new message.
+ */
+export const AutoWithdrawCheckAssetSchema: GenMessage<AutoWithdrawCheckAsset> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 23);
+
+/**
+ * AutoWithdrawCheckRead identifies the balance observation used by a check.
+ *
+ * @generated from message chain.withdraw.v1.AutoWithdrawCheckRead
+ */
+export type AutoWithdrawCheckRead = Message<"chain.withdraw.v1.AutoWithdrawCheckRead"> & {
+  /**
+   * Trading balance epoch.
+   *
+   * @generated from field: uint64 trading_epoch = 1;
+   */
+  tradingEpoch: bigint;
+
+  /**
+   * Trading balance sequence within the epoch.
+   *
+   * @generated from field: uint64 trading_sequence = 2;
+   */
+  tradingSequence: bigint;
+
+  /**
+   * UTC time when the balance read returned.
+   *
+   * @generated from field: google.protobuf.Timestamp read_at = 3;
+   */
+  readAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message chain.withdraw.v1.AutoWithdrawCheckRead.
+ * Use `create(AutoWithdrawCheckReadSchema)` to create a new message.
+ */
+export const AutoWithdrawCheckReadSchema: GenMessage<AutoWithdrawCheckRead> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 24);
+
+/**
+ * AutoWithdrawCheck represents one scheduled slot or consecutive identical hourly outcomes on one UTC day.
+ *
+ * @generated from message chain.withdraw.v1.AutoWithdrawCheck
+ */
+export type AutoWithdrawCheck = Message<"chain.withdraw.v1.AutoWithdrawCheck"> & {
+  /**
+   * Public rule ID.
+   *
+   * @generated from field: fixed64 rule_id = 1;
+   */
+  ruleId: bigint;
+
+  /**
+   * Rule version evaluated or due.
+   *
+   * @generated from field: uint32 rule_version = 2;
+   */
+  ruleVersion: number;
+
+  /**
+   * First scheduled slot, inclusive.
+   *
+   * @generated from field: google.protobuf.Timestamp first_slot = 3;
+   */
+  firstSlot?: Timestamp | undefined;
+
+  /**
+   * Last scheduled slot, inclusive.
+   *
+   * @generated from field: google.protobuf.Timestamp last_slot = 4;
+   */
+  lastSlot?: Timestamp | undefined;
+
+  /**
+   * Number of slots represented.
+   *
+   * @generated from field: uint32 slot_count = 5;
+   */
+  slotCount: number;
+
+  /**
+   * Recorded outcome. A deferred slot can acquire its decision later.
+   *
+   * @generated from field: chain.withdraw.v1.AutoWithdrawCheckOutcome outcome = 6;
+   */
+  outcome: AutoWithdrawCheckOutcome;
+
+  /**
+   * Shared hold reason, mixed for differing reasons, or the attribution reason of a missed slot.
+   *
+   * @generated from field: string reason = 7;
+   */
+  reason: string;
+
+  /**
+   * Public ID of the run this check started, when present.
+   *
+   * @generated from field: fixed64 run_id = 8;
+   */
+  runId: bigint;
+
+  /**
+   * Public ID of the earlier run that deferred this slot, when present.
+   *
+   * @generated from field: fixed64 blocking_run_id = 9;
+   */
+  blockingRunId: bigint;
+
+  /**
+   * Decision inputs ordered by asset ID, present for a no-payout check.
+   *
+   * @generated from field: repeated chain.withdraw.v1.AutoWithdrawCheckAsset destinations = 10;
+   */
+  destinations: AutoWithdrawCheckAsset[];
+
+  /**
+   * Aggregate conversion value as an exact decimal string in 18-decimal USD units.
+   *
+   * @generated from field: string aggregate_usd_e18 = 11;
+   */
+  aggregateUsdE18: string;
+
+  /**
+   * Conversion minimum as an exact decimal string in 18-decimal USD units.
+   *
+   * @generated from field: string aggregate_threshold_usd_e18 = 12;
+   */
+  aggregateThresholdUsdE18: string;
+
+  /**
+   * Time of the first evaluation, when evaluated.
+   *
+   * @generated from field: google.protobuf.Timestamp first_checked_at = 13;
+   */
+  firstCheckedAt?: Timestamp | undefined;
+
+  /**
+   * Time of the last evaluation, when evaluated.
+   *
+   * @generated from field: google.protobuf.Timestamp last_checked_at = 14;
+   */
+  lastCheckedAt?: Timestamp | undefined;
+
+  /**
+   * Balance observation of the first no-payout check.
+   *
+   * @generated from field: chain.withdraw.v1.AutoWithdrawCheckRead first_read = 15;
+   */
+  firstRead?: AutoWithdrawCheckRead | undefined;
+
+  /**
+   * Balance observation of the last no-payout check.
+   *
+   * @generated from field: chain.withdraw.v1.AutoWithdrawCheckRead last_read = 16;
+   */
+  lastRead?: AutoWithdrawCheckRead | undefined;
+};
+
+/**
+ * Describes the message chain.withdraw.v1.AutoWithdrawCheck.
+ * Use `create(AutoWithdrawCheckSchema)` to create a new message.
+ */
+export const AutoWithdrawCheckSchema: GenMessage<AutoWithdrawCheck> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 25);
+
+/**
+ * ListAutoWithdrawChecksRequest selects check history for the caller's root or subaccount.
+ *
+ * @generated from message chain.withdraw.v1.ListAutoWithdrawChecksRequest
+ */
+export type ListAutoWithdrawChecksRequest = Message<"chain.withdraw.v1.ListAutoWithdrawChecksRequest"> & {
+  /**
+   * Public subaccount ID. Omit for the root account.
+   *
+   * @generated from field: fixed64 subaccount_id = 1;
+   */
+  subaccountId: bigint;
+
+  /**
+   * Public rule ID, including a deleted rule. Omit for all rules.
+   *
+   * @generated from field: optional fixed64 rule_id = 2;
+   */
+  ruleId?: bigint | undefined;
+
+  /**
+   * Match a payout or conversion asset of the rule version.
+   *
+   * @generated from field: optional uint32 asset_id = 3;
+   */
+  assetId?: number | undefined;
+
+  /**
+   * Set of outcomes. Omit for all outcomes.
+   *
+   * @generated from field: repeated chain.withdraw.v1.AutoWithdrawCheckOutcome outcomes = 4;
+   */
+  outcomes: AutoWithdrawCheckOutcome[];
+
+  /**
+   * Inclusive UTC slot bound. Defaults to the start of coverage and clamps to it.
+   *
+   * @generated from field: google.protobuf.Timestamp start_time = 5;
+   */
+  startTime?: Timestamp | undefined;
+
+  /**
+   * Exclusive UTC slot bound. Defaults to now. Future bounds are allowed.
+   *
+   * @generated from field: google.protobuf.Timestamp end_time = 6;
+   */
+  endTime?: Timestamp | undefined;
+
+  /**
+   * Maximum rows. Zero selects 20, maximum 100.
+   *
+   * @generated from field: uint32 limit = 7;
+   */
+  limit: number;
+
+  /**
+   * Exclusive opaque cursor. Keep the scope, filters and time bounds across pages.
+   *
+   * @generated from field: string page_token = 8;
+   */
+  pageToken: string;
+};
+
+/**
+ * Describes the message chain.withdraw.v1.ListAutoWithdrawChecksRequest.
+ * Use `create(ListAutoWithdrawChecksRequestSchema)` to create a new message.
+ */
+export const ListAutoWithdrawChecksRequestSchema: GenMessage<ListAutoWithdrawChecksRequest> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 26);
+
+/**
+ * ListAutoWithdrawChecksResponse returns whole rows with a slot in the resolved window.
+ *
+ * @generated from message chain.withdraw.v1.ListAutoWithdrawChecksResponse
+ */
+export type ListAutoWithdrawChecksResponse = Message<"chain.withdraw.v1.ListAutoWithdrawChecksResponse"> & {
+  /**
+   * Ordered by first slot descending, then rule creation order newest first.
+   *
+   * @generated from field: repeated chain.withdraw.v1.AutoWithdrawCheck checks = 1;
+   */
+  checks: AutoWithdrawCheck[];
+
+  /**
+   * Cursor for the next page. Empty at the end.
+   *
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+
+  /**
+   * Earliest covered slot in scope. Unset until capture starts.
+   *
+   * @generated from field: google.protobuf.Timestamp coverage_start = 3;
+   */
+  coverageStart?: Timestamp | undefined;
+
+  /**
+   * Resolved inclusive start for this traversal.
+   *
+   * @generated from field: google.protobuf.Timestamp window_start = 4;
+   */
+  windowStart?: Timestamp | undefined;
+
+  /**
+   * Resolved exclusive end for this traversal.
+   *
+   * @generated from field: google.protobuf.Timestamp window_end = 5;
+   */
+  windowEnd?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message chain.withdraw.v1.ListAutoWithdrawChecksResponse.
+ * Use `create(ListAutoWithdrawChecksResponseSchema)` to create a new message.
+ */
+export const ListAutoWithdrawChecksResponseSchema: GenMessage<ListAutoWithdrawChecksResponse> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 27);
+
+/**
+ * GetAutoWithdrawRunRequest selects a run by its public ID.
+ *
+ * @generated from message chain.withdraw.v1.GetAutoWithdrawRunRequest
+ */
+export type GetAutoWithdrawRunRequest = Message<"chain.withdraw.v1.GetAutoWithdrawRunRequest"> & {
+  /**
+   * Public subaccount ID. Omit for the root account.
+   *
+   * @generated from field: fixed64 subaccount_id = 1;
+   */
+  subaccountId: bigint;
+
+  /**
+   * Public auto-withdraw run ID.
+   *
+   * @generated from field: fixed64 run_id = 2;
+   */
+  runId: bigint;
+};
+
+/**
+ * Describes the message chain.withdraw.v1.GetAutoWithdrawRunRequest.
+ * Use `create(GetAutoWithdrawRunRequestSchema)` to create a new message.
+ */
+export const GetAutoWithdrawRunRequestSchema: GenMessage<GetAutoWithdrawRunRequest> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 28);
+
+/**
+ * GetAutoWithdrawRunResponse returns a single run.
+ *
+ * @generated from message chain.withdraw.v1.GetAutoWithdrawRunResponse
+ */
+export type GetAutoWithdrawRunResponse = Message<"chain.withdraw.v1.GetAutoWithdrawRunResponse"> & {
+  /**
+   * Run of the selected account.
+   *
+   * @generated from field: chain.withdraw.v1.AutoWithdrawRun run = 1;
+   */
+  run?: AutoWithdrawRun | undefined;
+};
+
+/**
+ * Describes the message chain.withdraw.v1.GetAutoWithdrawRunResponse.
+ * Use `create(GetAutoWithdrawRunResponseSchema)` to create a new message.
+ */
+export const GetAutoWithdrawRunResponseSchema: GenMessage<GetAutoWithdrawRunResponse> = /*@__PURE__*/
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 29);
 
 /**
  * ListAutoWithdrawRunsRequest pages through an account's runs, newest first.
@@ -1120,7 +1663,7 @@ export type ListAutoWithdrawRunsRequest = Message<"chain.withdraw.v1.ListAutoWit
  * Use `create(ListAutoWithdrawRunsRequestSchema)` to create a new message.
  */
 export const ListAutoWithdrawRunsRequestSchema: GenMessage<ListAutoWithdrawRunsRequest> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 21);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 30);
 
 /**
  * ListAutoWithdrawRunsResponse returns one page of runs, newest first.
@@ -1148,7 +1691,7 @@ export type ListAutoWithdrawRunsResponse = Message<"chain.withdraw.v1.ListAutoWi
  * Use `create(ListAutoWithdrawRunsResponseSchema)` to create a new message.
  */
 export const ListAutoWithdrawRunsResponseSchema: GenMessage<ListAutoWithdrawRunsResponse> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 22);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 31);
 
 /**
  * PreviewAutoWithdrawRunsRequest previews the next run of each rule of the
@@ -1170,7 +1713,7 @@ export type PreviewAutoWithdrawRunsRequest = Message<"chain.withdraw.v1.PreviewA
  * Use `create(PreviewAutoWithdrawRunsRequestSchema)` to create a new message.
  */
 export const PreviewAutoWithdrawRunsRequestSchema: GenMessage<PreviewAutoWithdrawRunsRequest> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 23);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 32);
 
 /**
  * AutoWithdrawPreviewAsset is what the next run would do with one asset,
@@ -1326,7 +1869,7 @@ export type AutoWithdrawPreviewAsset = Message<"chain.withdraw.v1.AutoWithdrawPr
  * Use `create(AutoWithdrawPreviewAssetSchema)` to create a new message.
  */
 export const AutoWithdrawPreviewAssetSchema: GenMessage<AutoWithdrawPreviewAsset> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 24);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 33);
 
 /**
  * AutoWithdrawPreviewConversion is the current quote for converting one
@@ -1397,7 +1940,7 @@ export type AutoWithdrawPreviewConversion = Message<"chain.withdraw.v1.AutoWithd
  * Use `create(AutoWithdrawPreviewConversionSchema)` to create a new message.
  */
 export const AutoWithdrawPreviewConversionSchema: GenMessage<AutoWithdrawPreviewConversion> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 25);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 34);
 
 /**
  * AutoWithdrawRulePreview previews the next run of one rule.
@@ -1464,7 +2007,7 @@ export type AutoWithdrawRulePreview = Message<"chain.withdraw.v1.AutoWithdrawRul
  * Use `create(AutoWithdrawRulePreviewSchema)` to create a new message.
  */
 export const AutoWithdrawRulePreviewSchema: GenMessage<AutoWithdrawRulePreview> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 26);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 35);
 
 /**
  * PreviewAutoWithdrawRunsResponse previews the next run of each rule.
@@ -1495,7 +2038,7 @@ export type PreviewAutoWithdrawRunsResponse = Message<"chain.withdraw.v1.Preview
  * Use `create(PreviewAutoWithdrawRunsResponseSchema)` to create a new message.
  */
 export const PreviewAutoWithdrawRunsResponseSchema: GenMessage<PreviewAutoWithdrawRunsResponse> = /*@__PURE__*/
-  messageDesc(file_chain_withdraw_v1_auto_withdraw, 27);
+  messageDesc(file_chain_withdraw_v1_auto_withdraw, 36);
 
 /**
  * AutoWithdrawCadence is how often an auto-withdraw rule runs. Every slot
@@ -1803,6 +2346,54 @@ export const AutoWithdrawConversionWaitReasonSchema: GenEnum<AutoWithdrawConvers
   enumDesc(file_chain_withdraw_v1_auto_withdraw, 4);
 
 /**
+ * AutoWithdrawCheckOutcome describes what happened at a scheduled slot.
+ *
+ * @generated from enum chain.withdraw.v1.AutoWithdrawCheckOutcome
+ */
+export enum AutoWithdrawCheckOutcome {
+  /**
+   * Unset. Rejected in filters.
+   *
+   * @generated from enum value: CHECK_OUTCOME_UNSPECIFIED = 0;
+   */
+  CHECK_OUTCOME_UNSPECIFIED = 0,
+
+  /**
+   * The check found nothing payable.
+   *
+   * @generated from enum value: NO_PAYOUT = 1;
+   */
+  NO_PAYOUT = 1,
+
+  /**
+   * The check started a run.
+   *
+   * @generated from enum value: RUN_STARTED = 2;
+   */
+  RUN_STARTED = 2,
+
+  /**
+   * An earlier run was open when the slot came due.
+   *
+   * @generated from enum value: DEFERRED = 3;
+   */
+  DEFERRED = 3,
+
+  /**
+   * The slot passed without a check.
+   *
+   * @generated from enum value: MISSED = 4;
+   */
+  MISSED = 4,
+}
+
+/**
+ * Describes the enum chain.withdraw.v1.AutoWithdrawCheckOutcome.
+ */
+export const AutoWithdrawCheckOutcomeSchema: GenEnum<AutoWithdrawCheckOutcome> = /*@__PURE__*/
+  enumDesc(file_chain_withdraw_v1_auto_withdraw, 5);
+
+/**
  * AutoWithdrawPreviewStatus is whether the next run would pay, judged from
  * the account's balances now.
  *
@@ -1855,14 +2446,15 @@ export enum AutoWithdrawPreviewStatus {
  * Describes the enum chain.withdraw.v1.AutoWithdrawPreviewStatus.
  */
 export const AutoWithdrawPreviewStatusSchema: GenEnum<AutoWithdrawPreviewStatus> = /*@__PURE__*/
-  enumDesc(file_chain_withdraw_v1_auto_withdraw, 5);
+  enumDesc(file_chain_withdraw_v1_auto_withdraw, 6);
 
 /**
  * AutoWithdrawService manages scheduled auto-withdraw rules for a root
  * account or subaccount. A rule pays balances out on an hourly, daily,
  * weekly, biweekly or monthly UTC slot, through the normal withdraw path,
  * only to destinations on the account's external withdraw whitelist. An
- * account holds at most one rule. Creating, changing or resuming a rule
+ * account holds up to eight live rules. Its runs execute one at a time.
+ * Creating, changing or resuming a rule
  * requires a person with withdraw rights and a fresh single-use MFA
  * step-up; pausing or deleting it requires such a person without a
  * step-up; API keys can read rules, runs and previews but never change
@@ -1879,10 +2471,11 @@ export const AutoWithdrawService: GenService<{
    * single-use step-up; every destination must be on the account's external
    * withdraw whitelist.
    *
-   * Without rule_id it creates a rule, at most once per step-up: a retry
-   * with the same step-up and the same content returns the rule it created.
-   * A second rule on the account answers AUTO_WITHDRAW_RULE_LIMIT_REACHED,
-   * with ErrorDetail.max_rules. With rule_id it writes the rule's next
+   * Without rule_id it creates a rule, at most once per step-up. A retry
+   * with the same step-up and content returns the rule while it exists.
+   * After the rule is deleted, the retry answers AUTH_STEP_UP_PROOF_CONSUMED.
+   * Creating a ninth live rule answers AUTO_WITHDRAW_RULE_LIMIT_REACHED,
+   * with ErrorDetail.max_rules = 8. With rule_id it writes the rule's next
    * version; a deleted rule answers AUTO_WITHDRAW_RULE_DELETED, and a stale
    * expected_version answers VERSION_CONFLICT.
    *
@@ -2003,6 +2596,27 @@ export const AutoWithdrawService: GenService<{
     methodKind: "unary";
     input: typeof ListAutoWithdrawRunsRequestSchema;
     output: typeof ListAutoWithdrawRunsResponseSchema;
+  },
+  /**
+   * List scheduled checks newest first, including retained balances, runs, deferrals and missed slots. API keys require READ_AUTO_WITHDRAW.
+   *
+   * @generated from rpc chain.withdraw.v1.AutoWithdrawService.ListAutoWithdrawChecks
+   */
+  listAutoWithdrawChecks: {
+    methodKind: "unary";
+    input: typeof ListAutoWithdrawChecksRequestSchema;
+    output: typeof ListAutoWithdrawChecksResponseSchema;
+  },
+  /**
+   * Read a run of the selected account by its public ID. API keys require READ_AUTO_WITHDRAW.
+   * An ID without a visible run returns AUTO_WITHDRAW_RUN_NOT_FOUND.
+   *
+   * @generated from rpc chain.withdraw.v1.AutoWithdrawService.GetAutoWithdrawRun
+   */
+  getAutoWithdrawRun: {
+    methodKind: "unary";
+    input: typeof GetAutoWithdrawRunRequestSchema;
+    output: typeof GetAutoWithdrawRunResponseSchema;
   },
   /**
    * Preview the next run of each of the account's rules from its balances

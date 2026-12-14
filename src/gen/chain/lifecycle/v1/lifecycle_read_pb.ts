@@ -880,6 +880,7 @@ export type FlowSummaryView = Message<"chain.lifecycle.v1.FlowSummaryView"> & {
 
   /**
    * Product-facing reason for failed, dropped, or otherwise notable flows.
+   * Example: Omitted when `current_step` is `FLOW_STEP_SOURCE`.
    *
    * @generated from field: chain.lifecycle.v1.LifecycleReason lifecycle_reason = 17;
    */
@@ -887,6 +888,7 @@ export type FlowSummaryView = Message<"chain.lifecycle.v1.FlowSummaryView"> & {
 
   /**
    * Specific reason details when a notable outcome has a catalog entry.
+   * Example: Omitted when `current_step` is `FLOW_STEP_SOURCE`.
    *
    * @generated from field: chain.zipper.v1.ZipperReasonDetails zipper_reason = 35;
    */
@@ -907,7 +909,8 @@ export type FlowSummaryView = Message<"chain.lifecycle.v1.FlowSummaryView"> & {
   updatedAtUnixMs: bigint;
 
   /**
-   * Terminal timestamp in milliseconds since epoch (UTC), or zero while open.
+   * Terminal timestamp in milliseconds since epoch (UTC).
+   * Zero when `is_terminal` is false.
    *
    * @generated from field: uint64 terminal_at_unix_ms = 20;
    */
@@ -921,7 +924,7 @@ export type FlowSummaryView = Message<"chain.lifecycle.v1.FlowSummaryView"> & {
   lastActivityAtUnixMs: bigint;
 
   /**
-   * True when the flow is still progressing.
+   * True when `is_terminal` is false.
    *
    * @generated from field: bool is_open = 22;
    */

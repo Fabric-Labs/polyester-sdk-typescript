@@ -8,6 +8,7 @@ import { formatNullablePublicId, formatPublicIdOrEmpty } from "../../utils/publi
 import { tsObjToMs } from "../../utils/time.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import { fromU128 } from "../../utils/u128.js";
+import { LiquidationEndReasonCodec, PoolKindCodec } from "../lending/lending.codecs.js";
 import { orderErrorCodeName } from "../orders/order-errors.schemas.js";
 import {
     PriceAlertDirectionCodec,
@@ -339,6 +340,8 @@ function formatDetail(detail: Proto.Notification["detail"]) {
                 ),
                 /** Machine-readable failure or pause reason; empty otherwise. */
                 reason: notice.reason,
+                /** The rule's label on `ruleVersion`; empty when that version had none. */
+                ruleName: notice.ruleName,
                 occurredAt: tsObjToMs(notice.occurredAt) ?? null,
             };
         }
@@ -380,6 +383,66 @@ function formatDetail(detail: Proto.Notification["detail"]) {
                 pauseReason: enumLabel(BotPauseReasonCodec.protoToOutput, notice.pauseReason),
                 /** `bot_paused` only: when the bot paused; null otherwise. */
                 pausedAt: tsObjToMs(notice.pausedAt) ?? null,
+                /** `bot_calls_failing` and `bot_calls_recovered` only: the bot's failed calls; null otherwise. */
+                callFailures: notice.callFailures
+                    ? {
+                          /** Calls that had failed (failing) or failed before recovery (recovered); at least 1. */
+                          failedCalls: notice.callFailures.failedCalls,
+                          since: tsObjToMs(notice.callFailures.since) ?? null,
+                          /** Handler the first failed call ran, e.g. `"on_candle"`. */
+                          firstHandler: notice.callFailures.firstHandler,
+                          /** `bot_calls_recovered` only; null otherwise. */
+                          recoveredAt: tsObjToMs(notice.callFailures.recoveredAt) ?? null,
+                          /** `bot_calls_failing` only: the latest error, one line of plain text; render it escaped. */
+                          latestError: notice.callFailures.latestError,
+                      }
+                    : null,
+            };
+        }
+        case "marginRestricted": {
+            const notice = detail.value;
+            return {
+                /** The trading account can no longer add risk; read the lending account for its state. */
+                type: "margin_restricted" as const,
+                tradingAccountId: formatPublicIdOrEmpty("account", notice.tradingAccountId),
+                restrictedAt: tsObjToMs(notice.restrictedAt) ?? null,
+                /** Health factor with open orders at their worst outcome, as a decimal string; null when unavailable. */
+                worstCaseHealthFactor: notice.worstCaseHealthFactor ?? null,
+            };
+        }
+        case "liquidationStarted": {
+            const notice = detail.value;
+            return {
+                type: "liquidation_started" as const,
+                tradingAccountId: formatPublicIdOrEmpty("account", notice.tradingAccountId),
+                /** Public ID of the liquidation receipt (`liq_…`). */
+                receiptId: formatPublicIdOrEmpty("liquidationReceipt", notice.receiptId),
+                startedAt: tsObjToMs(notice.startedAt) ?? null,
+                /** Health factor when the liquidation began, as a decimal string. */
+                healthFactor: notice.healthFactor,
+            };
+        }
+        case "liquidationEnded": {
+            const notice = detail.value;
+            return {
+                type: "liquidation_ended" as const,
+                tradingAccountId: formatPublicIdOrEmpty("account", notice.tradingAccountId),
+                /** Public ID of the liquidation receipt (`liq_…`). */
+                receiptId: formatPublicIdOrEmpty("liquidationReceipt", notice.receiptId),
+                endedAt: tsObjToMs(notice.endedAt) ?? null,
+                endReason: enumLabel(LiquidationEndReasonCodec.protoToOutput, notice.endReason),
+            };
+        }
+        case "lendingPoolCovering": {
+            const notice = detail.value;
+            return {
+                /** A lending pool began covering a loss; read the pool for its current status. */
+                type: "lending_pool_covering" as const,
+                assetId: notice.assetId,
+                poolKind: enumLabel(PoolKindCodec.protoToOutput, notice.poolKind),
+                startedAt: tsObjToMs(notice.startedAt) ?? null,
+                /** Amount the pool still had to cover then, as a decimal string of the pool's asset. */
+                pendingLoss: scaledToDecimalOutput(fromU128(notice.pendingLossE18), E18_SCALE),
             };
         }
         default:

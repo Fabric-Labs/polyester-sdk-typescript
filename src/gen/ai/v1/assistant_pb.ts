@@ -3105,7 +3105,8 @@ export type CancelTriggerPreview = Message$1<"ai.v1.CancelTriggerPreview"> & {
   filledQuantity?: string | undefined;
 
   /**
-   * A TWAP's slices done so far. Omitted for other types.
+   * A TWAP's slices done so far: the slices it placed, less the one still
+   * working. Omitted for other types, and when it is not known.
    *
    * @generated from field: optional uint32 slices_done = 9;
    */

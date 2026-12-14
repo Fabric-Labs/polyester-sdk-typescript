@@ -243,7 +243,8 @@ export class TriggersService {
      * `accepted` means the cancellation was requested. A `rejected` item's `code` says why:
      * `TRIGGER_STATUS_INVALID` has already ended, and `RATE_LIMIT_EXCEEDED`, `PAIR_BACKLOGGED` and
      * `TRIGGER_CONTROL_IN_PROGRESS` can be retried in a new batch. A requestId is generated when
-     * omitted; retry a timed-out batch unchanged with the same requestId within 2 minutes.
+     * omitted; retry a timed-out batch unchanged with the same requestId within 90 seconds of the first
+     * attempt; after that the ID is free and a repeat is a new request.
      */
     async batchCancel(
         input: BatchCancelTriggersInput,

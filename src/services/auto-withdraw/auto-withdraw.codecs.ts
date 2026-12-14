@@ -59,6 +59,35 @@ export const AUTO_WITHDRAW_PREVIEW_STATUS_VALUES = [
 ] as const;
 export type AutoWithdrawPreviewStatus = (typeof AUTO_WITHDRAW_PREVIEW_STATUS_VALUES)[number];
 
+export const AUTO_WITHDRAW_CHECK_OUTCOME_VALUES = [
+    "no_payout",
+    "run_started",
+    "deferred",
+    "missed",
+] as const;
+/**
+ * What happened at a scheduled check: nothing payable (`no_payout`), a run started
+ * (`run_started`), an earlier run was still open (`deferred`, which can acquire its decision
+ * later), or the slot passed without a check (`missed`).
+ */
+export type AutoWithdrawCheckOutcome = (typeof AUTO_WITHDRAW_CHECK_OUTCOME_VALUES)[number];
+
+export const AutoWithdrawCheckOutcomeCodec = {
+    inputToProto: {
+        no_payout: Proto.AutoWithdrawCheckOutcome.NO_PAYOUT,
+        run_started: Proto.AutoWithdrawCheckOutcome.RUN_STARTED,
+        deferred: Proto.AutoWithdrawCheckOutcome.DEFERRED,
+        missed: Proto.AutoWithdrawCheckOutcome.MISSED,
+    } satisfies InputToProto<AutoWithdrawCheckOutcome, Proto.AutoWithdrawCheckOutcome>,
+    protoToOutput: {
+        [Proto.AutoWithdrawCheckOutcome.CHECK_OUTCOME_UNSPECIFIED]: "unspecified",
+        [Proto.AutoWithdrawCheckOutcome.NO_PAYOUT]: "no_payout",
+        [Proto.AutoWithdrawCheckOutcome.RUN_STARTED]: "run_started",
+        [Proto.AutoWithdrawCheckOutcome.DEFERRED]: "deferred",
+        [Proto.AutoWithdrawCheckOutcome.MISSED]: "missed",
+    } satisfies ProtoToOutput<Proto.AutoWithdrawCheckOutcome, AutoWithdrawCheckOutcome>,
+} as const;
+
 export const AutoWithdrawCadenceCodec = {
     inputToProto: {
         hourly: Proto.AutoWithdrawCadence.HOURLY,
@@ -149,6 +178,12 @@ export type AutoWithdrawRunReason =
     | "price_unavailable"
     | "rule_superseded"
     | "conversion_failed"
+    /** Settled conversions yielded less than the minimum. */
+    | "converted_below_minimum"
+    /** The available balance fell below a payable amount. */
+    | "balance_no_longer_available"
+    /** The balance read had yet to include all credits. */
+    | "conversion_credit_pending"
     | (string & {});
 
 /** Why a step was skipped or failed. Open string vocabulary; unknown future reasons pass through as strings. */
@@ -158,6 +193,8 @@ export type AutoWithdrawStepReason =
     | "below_reserve"
     /** Less was available when the payout was made than when it was calculated, so nothing was paid. */
     | "insufficient_balance"
+    /** The account was being liquidated when the payout was made, so nothing was paid; the rule keeps running. */
+    | "account_liquidating"
     | "price_unavailable"
     | "rule_superseded"
     | "destination_not_whitelisted"
@@ -172,6 +209,9 @@ export type AutoWithdrawStepReason =
     | "withdrawals_disabled"
     /** The rule was authorized in an earlier rule format; nothing was paid. */
     | "mandate_format_outdated"
+    | "converted_below_minimum"
+    | "balance_no_longer_available"
+    | "conversion_credit_pending"
     | "withdrawal_released"
     | "withdrawal_failed"
     | (string & {});
@@ -219,3 +259,9 @@ export type AutoWithdrawHoldReason =
     | "supply_stale"
     | "amount_exceeds_supply"
     | AutoWithdrawConversionSkipReason;
+
+/**
+ * A check's reason: the hold reason its destinations share (`mixed` when they differ), or why a
+ * slot was missed. Open string vocabulary; unknown future reasons pass through as strings.
+ */
+export type AutoWithdrawCheckReason = AutoWithdrawHoldReason | "mixed";

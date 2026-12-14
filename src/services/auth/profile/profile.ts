@@ -48,7 +48,7 @@ export class ProfileService {
     }
 
     /**
-     * Updates only the provided mutable profile fields; omitted fields are unchanged, while present empty strings clear optional text fields such as bio, website, and avatar URL. The X handle is set only through X verification.
+     * Updates only the provided mutable profile fields; omitted fields are unchanged, while present empty strings clear optional text fields such as bio, website, and avatar URL. A non-empty avatar URL must be an uploaded avatar on the Polyester avatar host under the caller's own root account; any other URL is refused with `PROFILE_AVATAR_URL_NOT_ALLOWED` (a `ValidationError` whose detail has `service: "profile"`). The X handle is set only through X verification.
      */
     async update(
         input: v.InferInput<typeof UpdateProfileInputSchema>,

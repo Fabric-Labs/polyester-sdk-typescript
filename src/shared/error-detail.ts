@@ -60,12 +60,20 @@ export type PolyesterErrorDetail =
           code: NamedCode<typeof WithdrawErrorCode>;
           /** Request field the refusal concerns, such as `sweep.destinations[0].min_amount_e18`. */
           fieldPath?: string;
-          /** Least amount the destination accepts, as a decimal; with `MIN_AMOUNT_BELOW_FLOOR`. */
+          /**
+           * Least amount accepted, as a decimal: the least sweep `minAmount` with
+           * `MIN_AMOUNT_BELOW_FLOOR`, the route minimum less the current fee with
+           * `FIXED_AMOUNT_BELOW_MINIMUM`.
+           */
           minFloor?: string;
           /** Epoch ms when a cooling-down destination can be paid; retry after it. */
           payableFrom?: number;
           /** Maximum auto-withdraw rules the account may hold; with `AUTO_WITHDRAW_RULE_LIMIT_REACHED`. */
           maxRules?: number;
+          /** Largest page size accepted; with `LIMIT_OUT_OF_RANGE`. */
+          maxLimit?: number;
+          /** Smallest whole destination unit, as a decimal; with `FIXED_AMOUNT_NOT_WHOLE_UNIT`. */
+          unit?: string;
       }
     | {
           service: "internal_transfer";
@@ -144,8 +152,21 @@ export type PolyesterErrorDetail =
           code: NamedCode<typeof IntegratorErrorCode>;
           message: string;
       }
-    | { service: "lending"; code: NamedCode<typeof LendingErrorCode> }
-    | { service: "alerts"; code: NamedCode<typeof PriceAlertErrorCode> }
+    | {
+          service: "lending";
+          code: NamedCode<typeof LendingErrorCode>;
+          /**
+           * With `POSITION_CHANGED` only: the position's current revision, a uint64 decimal string.
+           * Below it, `expectedPositionRevision` can never match: read the account and decide again.
+           */
+          currentPositionRevision?: string;
+      }
+    | {
+          service: "alerts";
+          code: NamedCode<typeof PriceAlertErrorCode>;
+          /** With `ALERT_ALREADY_EXISTS`: the caller's other active alert (`alr_…`) the request matches. */
+          existingAlertId?: string;
+      }
     | {
           service: "assistant";
           code: NamedCode<typeof AssistantErrorCode>;

@@ -370,6 +370,8 @@ export const ZIPPER_REASON_CODE_VALUES = [
     "xrp_withdrawal_classic_address_invalid",
     "xrp_withdrawal_destination_tag_invalid",
     "withdrawal_liquidity_insufficient",
+    "withdrawal_rejected_before_payout",
+    "withdrawal_failed_after_destination_transaction",
     "compliance_high_risk_address",
     "compliance_address_blocked",
     "compliance_address_return",
@@ -435,6 +437,9 @@ export const ZipperReasonCodeCodec = {
         [ZipperReasonCode.XRP_WITHDRAWAL_DESTINATION_TAG_INVALID]:
             "xrp_withdrawal_destination_tag_invalid",
         [ZipperReasonCode.WITHDRAWAL_LIQUIDITY_INSUFFICIENT]: "withdrawal_liquidity_insufficient",
+        [ZipperReasonCode.WITHDRAWAL_REJECTED_BEFORE_PAYOUT]: "withdrawal_rejected_before_payout",
+        [ZipperReasonCode.WITHDRAWAL_FAILED_AFTER_DESTINATION_TRANSACTION]:
+            "withdrawal_failed_after_destination_transaction",
         [ZipperReasonCode.COMPLIANCE_HIGH_RISK_ADDRESS]: "compliance_high_risk_address",
         [ZipperReasonCode.COMPLIANCE_ADDRESS_BLOCKED]: "compliance_address_blocked",
         [ZipperReasonCode.COMPLIANCE_ADDRESS_RETURN]: "compliance_address_return",

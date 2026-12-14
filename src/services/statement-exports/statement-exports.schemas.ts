@@ -179,9 +179,9 @@ export const StatementExportSchema = v.pipe(
         /** Bytes written so far, as a uint64 decimal string; the file size once ready. */
         bytes: statement.bytes,
         createdAt: statement.createdAt,
-        /** When the file became ready; null before. */
+        /** When the file became ready; null before, and still set once it has expired. */
         readyAt: statement.readyAt ?? null,
-        /** When a ready file expires, 7 days after `readyAt`; null before ready. */
+        /** When the file expires, 7 days after `readyAt`; set only while `ready` or `expired`. */
         expiresAt: statement.expiresAt ?? null,
         /** Why the export failed; `unspecified` unless `status` is `failed`. */
         failureReason: statement.failureReason,

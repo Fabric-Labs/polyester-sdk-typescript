@@ -979,7 +979,7 @@ describe("ModifyTriggerInputSchema", () => {
         });
     });
 
-    it("accepts a 10000 bps distance and a buy market child's 10000 bps slippage", () => {
+    it("accepts a 10000 bps distance and leaves the slippage cap to the server", () => {
         const schema = createModifyTriggerInputSchema(testScales());
         const input = { triggerId: formatPublicId("trigger", 11n), symbolId: 1 };
 
@@ -995,7 +995,8 @@ describe("ModifyTriggerInputSchema", () => {
                 trailingDistance: { kind: "bps", bps: 10_001 },
             }),
         ).toThrow("trailingDistanceBps must be between 1 and 10000");
-        for (const bps of [9_999, 10_000, "10000"]) {
+        // The upper bound depends on the trigger's kind, so the server checks it.
+        for (const bps of [9_999, 10_000, "10000", 10_001]) {
             expect(
                 v.parse(schema, {
                     ...input,
@@ -1006,9 +1007,9 @@ describe("ModifyTriggerInputSchema", () => {
         expect(() =>
             v.parse(schema, {
                 ...input,
-                maxSlippage: { kind: "bps", bps: 10_001 },
+                maxSlippage: { kind: "bps", bps: 0 },
             }),
-        ).toThrow("maxSlippageBps must be between 1 and 10000");
+        ).toThrow("Expected >0");
     });
 
     it("rejects a child limit price patch, which is fixed at creation", () => {

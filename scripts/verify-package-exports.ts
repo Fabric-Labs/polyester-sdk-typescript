@@ -102,6 +102,7 @@ try {
     POV_MAX_PARTICIPATION_RATE_BPS,
     POV_MIN_DURATION_MS,
     POV_MIN_PARTICIPATION_RATE_BPS,
+    PriceAlertAlreadyExistsError,
     SWAP_TWAP_MAX_DURATION_MS,
     SWAP_TWAP_MIN_DURATION_MS,
     SWAP_TWAP_MIN_SLICE_INTERVAL_MS,
@@ -168,6 +169,7 @@ import {
     lendingExplorerPb,
     lendingPb,
     lendingReadPb,
+    lendingServicePb,
     lendingSettingsPb,
     ordersPb,
     ordersReadPb,
@@ -249,6 +251,7 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").DailyClaimState>(dailyClaim.state);
     expectType<string | undefined>(dailyClaim.rewards[0]?.amount);
     expectType<number | undefined>(dailyClaim.resetAt);
+    expectType<string | undefined>(dailyClaim.claimId);
     expectType<import("@polyester/sdk").ClaimCampaign | undefined>(dailyClaim.campaign);
     expectType<string | undefined>(dailyClaim.subaccountId);
     const claimed = await client.claims.claimDailyReward();
@@ -415,6 +418,29 @@ async function verifyServiceInference(): Promise<void> {
     expectType<
         import("@polyester/sdk").AutoWithdrawConversionWaitReason | "unspecified" | null | undefined
     >(autoWithdrawRuns.runs[0]?.conversions[0]?.waitReason);
+    const autoWithdrawRun = await client.autoWithdraw.getRun({
+        runId: "awr_1",
+    } satisfies import("@polyester/sdk").GetAutoWithdrawRunInput);
+    expectType<import("@polyester/sdk").AutoWithdrawRun>(autoWithdrawRun);
+    expectType<string>(autoWithdrawRun.ruleName);
+    expectType<string | null | undefined>(autoWithdrawRun.steps[0]?.fixedAmount);
+    const autoWithdrawChecks = await client.autoWithdraw.listChecks({
+        ruleId: autoWithdrawRule.ruleId,
+        outcomes: ["no_payout", "deferred"],
+        startTime: 0,
+    } satisfies import("@polyester/sdk").ListAutoWithdrawChecksInput);
+    expectType<import("@polyester/sdk").ListAutoWithdrawChecksResult>(autoWithdrawChecks);
+    expectType<import("@polyester/sdk").AutoWithdrawCheck | undefined>(autoWithdrawChecks.checks[0]);
+    expectType<import("@polyester/sdk").AutoWithdrawCheckOutcome | "unspecified" | undefined>(
+        autoWithdrawChecks.checks[0]?.outcome,
+    );
+    expectType<import("@polyester/sdk").AutoWithdrawCheckAsset[] | undefined>(
+        autoWithdrawChecks.checks[0]?.destinations,
+    );
+    if (autoWithdrawRule.payout.type === "fixed") {
+        expectType<import("@polyester/sdk").AutoWithdrawFixedPayout>(autoWithdrawRule.payout);
+        expectType<string | null | undefined>(autoWithdrawRule.payout.destinations[0]?.networkFee);
+    }
     const priceAlert = await client.priceAlerts.create({
         symbolId: 1,
         direction: "above",
@@ -480,6 +506,9 @@ async function verifyServiceInference(): Promise<void> {
         if (notification.detail.type === "price_alert") {
             expectType<string>(notification.detail.alertId);
             expectType<string>(notification.detail.triggeredPrice);
+        }
+        if (notification.detail.type === "liquidation_ended") {
+            expectType<string>(notification.detail.receiptId);
         }
         expectType<{ changed: number }>(
             await client.notifications.markRead({ notificationIds: [notification.notificationId] }),
@@ -636,12 +665,19 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").StrategyEquityPoint[] | undefined>(
         communityStrategy.backtest?.sparkline,
     );
-    expectType<import("@polyester/sdk").StrategyBot>(
-        await client.strategies.resumeBot({
-            botId: "1",
-            idempotencyKey: "resume-1",
-            expectedPauseId: "pause-1",
-        } satisfies import("@polyester/sdk").ResumeBotInput),
+    const resumedBot = await client.strategies.resumeBot({
+        botId: "1",
+        idempotencyKey: "resume-1",
+        expectedPauseId: "pause-1",
+    } satisfies import("@polyester/sdk").ResumeBotInput);
+    expectType<import("@polyester/sdk").StrategyBot>(resumedBot);
+    expectType<import("@polyester/sdk").StrategyBotCallFailures | null>(resumedBot.callFailures);
+    expectType<import("@polyester/sdk").StrategyBotError | null | undefined>(
+        resumedBot.callFailures?.first,
+    );
+    expectType<string | undefined>(communityStrategy.backtest?.report?.failedCalls);
+    expectType<import("@polyester/sdk").StrategyPriceHistory | null>(
+        ({} as import("@polyester/sdk").StrategyTemplate).priceHistory,
     );
     const explainedWithSettings = await client.strategies.explain({
         versionId: "sha256:1",
@@ -917,14 +953,43 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").EmergencyFundSummary>(
         await client.lending.getEmergencyFund(),
     );
-    expectType<import("@polyester/sdk").LiquidationReceipt>(
-        await client.lending.getLiquidationReceipt({
-            receiptId: formatPublicId("liquidationReceipt", 1n),
-        }),
+    const lendingRequestId = formatPublicId("lendingRequest", 1n);
+    const lendingCommand: import("@polyester/sdk").LendingCommandResult =
+        await client.lending.supply({
+            assetId: 1,
+            poolKind: "regular",
+            amount: "10",
+            requestId: "supply-1",
+            notAfter: Date.now() + 600_000,
+        } satisfies import("@polyester/sdk").SupplyLendingInput);
+    expectNotAny(lendingCommand, true);
+    expectType<import("@polyester/sdk").LendingCommandResult>(
+        await client.lending.withdraw({
+            assetId: 1,
+            poolKind: "regular",
+            all: true,
+        } satisfies import("@polyester/sdk").WithdrawLendingInput),
     );
+    expectType<void>(
+        await client.lending.cancelWithdrawal({
+            lendingRequestId,
+        } satisfies import("@polyester/sdk").CancelLendingWithdrawalInput),
+    );
+    const lendingLookup = await client.lending.getRequest({ lendingRequestId });
+    expectType<import("@polyester/sdk").LendingRequestLookup>(lendingLookup);
+    expectType<import("@polyester/sdk").LendingRequestAnswerOutput>(lendingLookup.answer);
+    expectType<import("@polyester/sdk").PoolRefusalOutput | null | undefined>(
+        lendingLookup.request?.poolRefusal,
+    );
+    expectType<import("@polyester/sdk").LendingRequestsPage>(
+        await client.lending.listRequests({ limit: 10 }),
+    );
+    expectType<import("@polyester/sdk").LendingPosition[]>(await client.lending.listPositions());
+    expectType<"lrq">(publicIdPrefixes.lendingRequest);
     expectNotAny(lendingPb.PoolKind, true);
     expectNotAny(lendingReadPb.LendingReadService, true);
     expectNotAny(lendingSettingsPb.LendingSettingsService, true);
+    expectNotAny(lendingServicePb.LendingService, true);
     expectNotAny(lendingExplorerPb.LendingExplorerService, true);
     const lifecycleDetail: Extract<PolyesterErrorDetail, { service: "lifecycle" }> = {
         service: "lifecycle",
@@ -937,7 +1002,8 @@ async function verifyServiceInference(): Promise<void> {
     };
     const lendingDetail: Extract<PolyesterErrorDetail, { service: "lending" }> = {
         service: "lending",
-        code: "SETTINGS_REVISION_CONFLICT",
+        code: "POSITION_CHANGED",
+        currentPositionRevision: "4",
     };
     const swapSliceDetail: Extract<PolyesterErrorDetail, { service: "swap" }> = {
         service: "swap",
@@ -953,6 +1019,19 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").PolicyAction>("read-integrator-fee-approvals");
     expectType<import("@polyester/sdk").PolicyAction>("manage-lending-settings");
     expectType<import("@polyester/sdk").SubaccountPermission>("enable_margin");
+    expectType<import("@polyester/sdk").PolicyAction>("lending-withdraw");
+    expectType<import("@polyester/sdk").SubaccountPermission>("lending_supply");
+    const alertExistsDetail: Extract<PolyesterErrorDetail, { service: "alerts" }> = {
+        service: "alerts",
+        code: "ALERT_ALREADY_EXISTS",
+        existingAlertId: "alr_1",
+    };
+    expectType<PolyesterErrorDetail>(alertExistsDetail);
+    const alertExists = new PriceAlertAlreadyExistsError("exists", {
+        existingAlertId: "alr_1",
+    } satisfies import("@polyester/sdk").PriceAlertAlreadyExistsErrorOptions);
+    expectType<import("@polyester/sdk").AlreadyExistsError>(alertExists);
+    expectType<string | undefined>(alertExists.existingAlertId);
     const timestampAheadDetail: Extract<PolyesterErrorDetail, { service: "orders" }> = {
         service: "orders",
         code: "REQUEST_TIMESTAMP_AHEAD",

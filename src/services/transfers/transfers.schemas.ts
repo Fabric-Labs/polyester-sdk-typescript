@@ -106,8 +106,9 @@ export const ListTransfersInputSchema = v.pipe(
         /** Inclusive upper bound in milliseconds. Use `timestampMaxUs` for exact microsecond edges. */
         timestampMax: OptionalTimestampMsToUsInputSchema,
         /**
-         * Inclusive lower bound in microseconds, sent unchanged. Omit or `0n` for 7 days before the
-         * upper bound. Use it instead of `timestampMin`.
+         * Inclusive lower bound in microseconds, sent unchanged. Omit or `0n` for no lower bound:
+         * the pages then lead through the whole transfer history. When set, the range is at most 31
+         * days. Use it instead of `timestampMin`.
          */
         timestampMinUs: OptionalMicrosInputSchema,
         /**

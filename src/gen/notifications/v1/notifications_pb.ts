@@ -10,9 +10,15 @@ import type { ActivityApiKeyDetails, ActivityPolicyDetails } from "../../auth/v1
 import { file_auth_v1_subaccounts } from "../../auth/v1/subaccounts_pb.js";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { PoolKind } from "../../lending/v1/lending_pb.js";
+import { file_lending_v1_lending } from "../../lending/v1/lending_pb.js";
+import type { LiquidationEndReason } from "../../lending/v1/lending_explorer_pb.js";
+import { file_lending_v1_lending_explorer } from "../../lending/v1/lending_explorer_pb.js";
 import type { ErrorCode as ErrorCode$1 } from "../../orders/v1/orders_pb.js";
 import { file_orders_v1_orders } from "../../orders/v1/orders_pb.js";
 import { file_polyester_api_options } from "../../polyester/api/options_pb.js";
+import type { AutoWithdrawFundsLocation } from "../../polyester/type/v1/auto_withdraw_funds_location_pb.js";
+import { file_polyester_type_v1_auto_withdraw_funds_location } from "../../polyester/type/v1/auto_withdraw_funds_location_pb.js";
 import type { U128 } from "../../polyester/type/v1/u128_pb.js";
 import { file_polyester_type_v1_u128 } from "../../polyester/type/v1/u128_pb.js";
 import type { Bot_PauseReason, BotRefusalCode } from "../../strategies/v1/strategies_pb.js";
@@ -25,7 +31,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file notifications/v1/notifications.proto.
  */
 export const file_notifications_v1_notifications: GenFile = /*@__PURE__*/
-  fileDesc("CiRub3RpZmljYXRpb25zL3YxL25vdGlmaWNhdGlvbnMucHJvdG8SEG5vdGlmaWNhdGlvbnMudjEiOAoLRXJyb3JEZXRhaWwSKQoEY29kZRgBIAEoDjIbLm5vdGlmaWNhdGlvbnMudjEuRXJyb3JDb2RlIs4FCgxOb3RpZmljYXRpb24SGQoPbm90aWZpY2F0aW9uX2lkGAEgASgGQgASMAoEdHlwZRgCIAEoDjIiLm5vdGlmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uVHlwZRI4CghjYXRlZ29yeRgDIAEoDjImLm5vdGlmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uQ2F0ZWdvcnkSDQoFdGl0bGUYBCABKAkSDAoEdGV4dBgFIAEoCRIuCgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIrCgdyZWFkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI5CgtwcmljZV9hbGVydBgKIAEoCzIiLm5vdGlmaWNhdGlvbnMudjEuUHJpY2VBbGVydE5vdGljZUgAEkUKEXRlbGVncmFtX2FwcHJvdmFsGAsgASgLMigubm90aWZpY2F0aW9ucy52MS5UZWxlZ3JhbUFwcHJvdmFsTm90aWNlSAASQwoQYnJva2VyX2FsbG93bGlzdBgMIAEoCzInLm5vdGlmaWNhdGlvbnMudjEuQnJva2VyQWxsb3dsaXN0Tm90aWNlSAASPQoNdGVsZWdyYW1fbGluaxgNIAEoCzIkLm5vdGlmaWNhdGlvbnMudjEuVGVsZWdyYW1MaW5rTm90aWNlSAASQgoQYWRtaW5fa2V5X2FjdGlvbhgOIAEoCzImLm5vdGlmaWNhdGlvbnMudjEuQWRtaW5LZXlBY3Rpb25Ob3RpY2VIABI9Cg1hdXRvX3dpdGhkcmF3GA8gASgLMiQubm90aWZpY2F0aW9ucy52MS5BdXRvV2l0aGRyYXdOb3RpY2VIABIqCgNib3QYECABKAsyGy5ub3RpZmljYXRpb25zLnYxLkJvdE5vdGljZUgAQggKBmRldGFpbCKAAgoQUHJpY2VBbGVydE5vdGljZRISCghhbGVydF9pZBgBIAEoBkIAEhEKCXN5bWJvbF9pZBgCIAEoDRIsCglkaXJlY3Rpb24YAyABKA4yGS5hbGVydHMudjEuQWxlcnREaXJlY3Rpb24SMQoMcHJpY2Vfc291cmNlGAQgASgOMhsuYWxlcnRzLnYxLkFsZXJ0UHJpY2VTb3VyY2USEwoLcHJpY2VfdGlja3MYBSABKAMSHQoVdHJpZ2dlcmVkX3ByaWNlX3RpY2tzGAYgASgDEjAKDHRyaWdnZXJlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiXgoLTm90aWNlRmllbGQSDwoFbGFiZWwYASABKAlCABIPCgV2YWx1ZRgCIAEoCUIAEi0KBmFtb3VudBgDIAEoCzIdLm5vdGlmaWNhdGlvbnMudjEuQXNzZXRBbW91bnQiLwoLQXNzZXRBbW91bnQSDwoFdmFsdWUYASABKAlCABIPCgVhc3NldBgCIAEoCUIAIvYCChZUZWxlZ3JhbUFwcHJvdmFsTm90aWNlEhUKC2FwcHJvdmFsX2lkGAEgASgGQgASOgoGYWN0aW9uGAIgASgOMigubm90aWZpY2F0aW9ucy52MS5UZWxlZ3JhbUFwcHJvdmFsQWN0aW9uQgASFAoKYWNjb3VudF9pZBgDIAEoBkIAEhEKB3N1bW1hcnkYBCABKAlCABIzCgpwYXJhbWV0ZXJzGAUgAygLMh0ubm90aWZpY2F0aW9ucy52MS5Ob3RpY2VGaWVsZEIAEjEKC2FwcHJvdmVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIAEhcKDWFjY291bnRfbGFiZWwYByABKAlCABIRCglzeW1ib2xfaWQYCCABKA0SEAoGc3ltYm9sGAkgASgJQgASOgoHb3V0Y29tZRgKIAEoCzIpLm5vdGlmaWNhdGlvbnMudjEuVGVsZWdyYW1BcHByb3ZhbE91dGNvbWUiYQobVGVsZWdyYW1BcHByb3ZhbE91dGNvbWVJdGVtEhcKD2NsaWVudF9vcmRlcl9pZBgBIAEoCRISCghvcmRlcl9pZBgCIAEoBkIAEhUKDXJlamVjdF9yZWFzb24YAyABKAkijAIKF1RlbGVncmFtQXBwcm92YWxPdXRjb21lEjgKBnJlc3VsdBgBIAEoDjIoLm5vdGlmaWNhdGlvbnMudjEuVGVsZWdyYW1BcHByb3ZhbFJlc3VsdBJICg9ub3Rfc2VudF9yZWFzb24YAiABKA4yLy5ub3RpZmljYXRpb25zLnYxLlRlbGVncmFtQXBwcm92YWxOb3RTZW50UmVhc29uEjwKBWl0ZW1zGAMgAygLMi0ubm90aWZpY2F0aW9ucy52MS5UZWxlZ3JhbUFwcHJvdmFsT3V0Y29tZUl0ZW0SLwoLcmVjb3JkZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIq4DChVCcm9rZXJBbGxvd2xpc3ROb3RpY2USDgoGYnJva2VyGAEgASgJEhoKEHZhdWx0X2FjY291bnRfaWQYAiABKAZCABITCgljaGFuZ2VfaWQYAyABKAZCABI1CgVldmVudBgEIAEoDjImLm5vdGlmaWNhdGlvbnMudjEuQnJva2VyQWxsb3dsaXN0RXZlbnQSNwoGYWN0aW9uGAUgASgOMicubm90aWZpY2F0aW9ucy52MS5Ccm9rZXJBbGxvd2xpc3RBY3Rpb24SHAoUZGVzdGluYXRpb25fY2hhaW5faWQYBiABKAQSGwoTZGVzdGluYXRpb25fYWRkcmVzcxgHIAEoCRINCgVsYWJlbBgIIAEoCRIhChdyZXF1ZXN0ZWRfYnlfYWNjb3VudF9pZBgJIAEoBkIAEhMKC3ZhdWx0X2xhYmVsGAogASgJEh0KFXJlcXVlc3RlZF9ieV91c2VybmFtZRgLIAEoCRJDCg1jdXJyZW50X3N0YXRlGAwgASgLMiwubm90aWZpY2F0aW9ucy52MS5Ccm9rZXJBbGxvd2xpc3RDaGFuZ2VTdGF0ZSLzAQoaQnJva2VyQWxsb3dsaXN0Q2hhbmdlU3RhdGUSOAoGc3RhdHVzGAEgASgOMiguc3dhcC5xdWlja3N3YXAudjEuQWxsb3dsaXN0Q2hhbmdlU3RhdHVzEjoKB2ZhaWx1cmUYAiABKA4yKS5zd2FwLnF1aWNrc3dhcC52MS5BbGxvd2xpc3RDaGFuZ2VGYWlsdXJlEi0KCWNsb3NlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoMcGF5YWJsZV9mcm9tGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKqBAoUQWRtaW5LZXlBY3Rpb25Ob3RpY2USFgoMYWRtaW5fa2V5X2lkGAEgASgJQgASMAoGYWN0aW9uGAIgASgOMiAubm90aWZpY2F0aW9ucy52MS5BZG1pbktleUFjdGlvbhIQCgZrZXlfaWQYAyABKAlCABIXCg1zdWJhY2NvdW50X2lkGAQgASgGQgASEwoJcG9saWN5X2lkGAUgASgGQgASEQoJc291cmNlX2lwGAYgASgJEi4KCmNoYW5nZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhcKD2FkbWluX2tleV9sYWJlbBgIIAEoCRIRCglrZXlfbGFiZWwYCSABKAkSGAoQc3ViYWNjb3VudF9sYWJlbBgKIAEoCRITCgtwb2xpY3lfbmFtZRgLIAEoCRIcChRwcmV2aW91c19wb2xpY3lfbmFtZRgMIAEoCRI5Cg9hcGlfa2V5X2NoYW5nZXMYDSABKAsyHi5hdXRoLnYxLkFjdGl2aXR5QXBpS2V5RGV0YWlsc0gAEjgKDnBvbGljeV9jaGFuZ2VzGA4gASgLMh4uYXV0aC52MS5BY3Rpdml0eVBvbGljeURldGFpbHNIABIkChxpcF9hbGxvd2xpc3RfYWRkZWRfbm90X3Nob3duGA8gASgNEiYKHmlwX2FsbG93bGlzdF9yZW1vdmVkX25vdF9zaG93bhgQIAEoDUIJCgdjaGFuZ2VzIqwCCglCb3ROb3RpY2USEAoGYm90X2lkGAEgASgGQgASEgoIYm90X25hbWUYAiABKAlCABIXCg1zdWJhY2NvdW50X2lkGAMgASgGQgASNQoIcmVmdXNhbHMYBCABKAsyIy5ub3RpZmljYXRpb25zLnYxLkJvdE5vdGljZVJlZnVzYWxzEhIKCmNvbnRpbnVpbmcYBSABKAgSLgoKcmVzdW1lZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNgoMcGF1c2VfcmVhc29uGAcgASgOMh4uc3RyYXRlZ2llcy52MS5Cb3QuUGF1c2VSZWFzb25CABItCglwYXVzZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIqICChFCb3ROb3RpY2VSZWZ1c2FscxIWCg5yZWZ1c2VkX29yZGVycxgBIAEoDRIpCgVzaW5jZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNAoLbGF0ZXN0X2NvZGUYAyABKA4yHS5zdHJhdGVnaWVzLnYxLkJvdFJlZnVzYWxDb2RlQgASMgoUbGF0ZXN0X2V4Y2hhbmdlX2NvZGUYBCABKA4yFC5vcmRlcnMudjEuRXJyb3JDb2RlEhgKEGxhdGVzdF9zeW1ib2xfaWQYBSABKA0SFwoNbGF0ZXN0X3N5bWJvbBgGIAEoCUIAEi0KCWxhdGVzdF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAikAIKGExpc3ROb3RpZmljYXRpb25zUmVxdWVzdBI8CgpjYXRlZ29yaWVzGAEgAygOMiYubm90aWZpY2F0aW9ucy52MS5Ob3RpZmljYXRpb25DYXRlZ29yeUIAEjEKCnJlYWRfc3RhdGUYAiABKA4yGy5ub3RpZmljYXRpb25zLnYxLlJlYWRTdGF0ZUIAEi4KCnN0YXJ0X3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGVuZF90aW1lGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgVsaW1pdBgFIAEoDUIAEhQKCnBhZ2VfdG9rZW4YBiABKAlCACJrChlMaXN0Tm90aWZpY2F0aW9uc1Jlc3BvbnNlEjUKDW5vdGlmaWNhdGlvbnMYASADKAsyHi5ub3RpZmljYXRpb25zLnYxLk5vdGlmaWNhdGlvbhIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiMwoWR2V0Tm90aWZpY2F0aW9uUmVxdWVzdBIZCg9ub3RpZmljYXRpb25faWQYASABKAZCACJPChdHZXROb3RpZmljYXRpb25SZXNwb25zZRI0Cgxub3RpZmljYXRpb24YASABKAsyHi5ub3RpZmljYXRpb25zLnYxLk5vdGlmaWNhdGlvbiIeChxHZXROb3RpZmljYXRpb25Db3VudHNSZXF1ZXN0IpYBCglUeXBlQ291bnQSMAoEdHlwZRgBIAEoDjIiLm5vdGlmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uVHlwZRI4CghjYXRlZ29yeRgCIAEoDjImLm5vdGlmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uQ2F0ZWdvcnkSDQoFdG90YWwYAyABKAQSDgoGdW5yZWFkGAQgASgEImoKHUdldE5vdGlmaWNhdGlvbkNvdW50c1Jlc3BvbnNlEg0KBXRvdGFsGAEgASgEEg4KBnVucmVhZBgCIAEoBBIqCgV0eXBlcxgDIAMoCzIbLm5vdGlmaWNhdGlvbnMudjEuVHlwZUNvdW50IjoKHE1hcmtOb3RpZmljYXRpb25zUmVhZFJlcXVlc3QSGgoQbm90aWZpY2F0aW9uX2lkcxgBIAMoBkIAIjAKHU1hcmtOb3RpZmljYXRpb25zUmVhZFJlc3BvbnNlEg8KB2NoYW5nZWQYASABKA0iPAoeTWFya05vdGlmaWNhdGlvbnNVbnJlYWRSZXF1ZXN0EhoKEG5vdGlmaWNhdGlvbl9pZHMYASADKAZCACIyCh9NYXJrTm90aWZpY2F0aW9uc1VucmVhZFJlc3BvbnNlEg8KB2NoYW5nZWQYASABKA0iggEKH01hcmtBbGxOb3RpZmljYXRpb25zUmVhZFJlcXVlc3QSPAoKY2F0ZWdvcmllcxgBIAMoDjImLm5vdGlmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uQ2F0ZWdvcnlCABIhChd0aHJvdWdoX25vdGlmaWNhdGlvbl9pZBgCIAEoBkIAIjMKIE1hcmtBbGxOb3RpZmljYXRpb25zUmVhZFJlc3BvbnNlEg8KB2NoYW5nZWQYASABKAQinwMKEkF1dG9XaXRoZHJhd05vdGljZRIUCgphY2NvdW50X2lkGAEgASgGQgASFwoNc3ViYWNjb3VudF9pZBgCIAEoBkIAEg4KBmJyb2tlchgDIAEoCRIRCgdydWxlX2lkGAQgASgGQgASFAoMcnVsZV92ZXJzaW9uGAUgASgNEhAKBnJ1bl9pZBgGIAEoBkIAEhAKCGFzc2V0X2lkGAcgASgNEisKCmFtb3VudF9lMTgYCCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EhwKFGRlc3RpbmF0aW9uX2NoYWluX2lkGAkgASgEEhsKE2Rlc3RpbmF0aW9uX2FkZHJlc3MYCiABKAkSDwoHdHhfaGFzaBgLIAEoCRJDCg5mdW5kc19sb2NhdGlvbhgMIAEoDjIrLm5vdGlmaWNhdGlvbnMudjEuQXV0b1dpdGhkcmF3RnVuZHNMb2NhdGlvbhIOCgZyZWFzb24YDSABKAkSLwoLb2NjdXJyZWRfYXQYDiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIr4BChJUZWxlZ3JhbUxpbmtOb3RpY2USLQoJbGlua2VkX2F0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIYChB0ZWxlZ3JhbV91c2VyX2lkGAIgASgJEhkKEXRlbGVncmFtX3VzZXJuYW1lGAMgASgJEh0KFXRlbGVncmFtX2Rpc3BsYXlfbmFtZRgEIAEoCRIRCglzb3VyY2VfaXAYBSABKAkSEgoKdXNlcl9hZ2VudBgGIAEoCSpXCglFcnJvckNvZGUSFQoRRVJST1JfVU5TUEVDSUZJRUQQABIaChZOT1RJRklDQVRJT05fTk9UX0ZPVU5EEAESFwoTU0VSVklDRV9VTkFWQUlMQUJMRRACKu4CChBOb3RpZmljYXRpb25UeXBlEhQKEFRZUEVfVU5TUEVDSUZJRUQQABIPCgtQUklDRV9BTEVSVBABEhUKEVRFTEVHUkFNX0FQUFJPVkFMEAISGwoXQlJPS0VSX0FMTE9XTElTVF9DSEFOR0UQAxITCg9URUxFR1JBTV9MSU5LRUQQBBIUChBBRE1JTl9LRVlfQUNUSU9OEAUSHQoZQVVUT19XSVRIRFJBV19QQVlPVVRfU0VOVBAGEh8KG0FVVE9fV0lUSERSQVdfUEFZT1VUX0ZBSUxFRBAHEh0KGUFVVE9fV0lUSERSQVdfUlVMRV9QQVVTRUQQCBI1CjFBVVRPX1dJVEhEUkFXX1BBWU9VVF9TS0lQUEVEX0lOU1VGRklDSUVOVF9CQUxBTkNFEAkSFgoSQk9UX09SREVSU19SRUZVU0VEEAoSFgoSQk9UX09SREVSU19SRVNVTUVEEAsSDgoKQk9UX1BBVVNFRBAMKmcKFE5vdGlmaWNhdGlvbkNhdGVnb3J5EhgKFENBVEVHT1JZX1VOU1BFQ0lGSUVEEAASCgoGQUxFUlRTEAESDAoIU0VDVVJJVFkQAhIRCg1BVVRPX1dJVEhEUkFXEAMSCAoEQk9UUxAEKj0KCVJlYWRTdGF0ZRIaChZSRUFEX1NUQVRFX1VOU1BFQ0lGSUVEEAASCgoGVU5SRUFEEAESCAoEUkVBRBACKsMCChZUZWxlZ3JhbUFwcHJvdmFsQWN0aW9uEhYKEkFDVElPTl9VTlNQRUNJRklFRBAAEg8KC1BMQUNFX09SREVSEAESEAoMUExBQ0VfT1JERVJTEAISEQoNTU9ESUZZX09SREVSUxADEhAKDENBTkNFTF9PUkRFUhAEEhUKEUNBTkNFTF9BTExfT1JERVJTEAUSEgoOTU9ESUZZX1RSSUdHRVIQBhIRCg1QQVVTRV9UUklHR0VSEAcSEgoOUkVTVU1FX1RSSUdHRVIQCBIICgRTV0FQEAkSEAoMQ09OVkVSVF9EVVNUEAoSDwoLQ0FOQ0VMX1NXQVAQCxIMCghTVE9QX0JPVBAMEg4KClJFU1VNRV9CT1QQDRIUChBSRVRVUk5fQk9UX0ZVTkRTEA4SFgoSQ0xBSU1fREFJTFlfUkVXQVJEEA8qfwoWVGVsZWdyYW1BcHByb3ZhbFJlc3VsdBIWChJSRVNVTFRfVU5TUEVDSUZJRUQQABIMCghBQ0NFUFRFRBABEhMKD1BBUlRMWV9BQ0NFUFRFRBACEgsKB1JFRlVTRUQQAxIMCghOT1RfU0VOVBAEEg8KC1VOQ09ORklSTUVEEAUqZgodVGVsZWdyYW1BcHByb3ZhbE5vdFNlbnRSZWFzb24SFgoSUkVBU09OX1VOU1BFQ0lGSUVEEAASFwoTRVhQSVJFRF9CRUZPUkVfU0VORBABEhQKEFNFTkRfTk9UX1NUQVJURUQQAiqAAQoUQnJva2VyQWxsb3dsaXN0RXZlbnQSJgoiQlJPS0VSX0FMTE9XTElTVF9FVkVOVF9VTlNQRUNJRklFRBAAEhQKEENIQU5HRV9SRVFVRVNURUQQARISCg5DSEFOR0VfQVBQTElFRBACEhYKEkNIQU5HRV9OT1RfQVBQTElFRBADKm0KFUJyb2tlckFsbG93bGlzdEFjdGlvbhInCiNCUk9LRVJfQUxMT1dMSVNUX0FDVElPTl9VTlNQRUNJRklFRBAAEhMKD0FERF9ERVNUSU5BVElPThABEhYKElJFTU9WRV9ERVNUSU5BVElPThACKr8BCg5BZG1pbktleUFjdGlvbhIgChxBRE1JTl9LRVlfQUNUSU9OX1VOU1BFQ0lGSUVEEAASEgoOQ1JFQVRFX0FQSV9LRVkQARISCg5VUERBVEVfQVBJX0tFWRACEhIKDkRFTEVURV9BUElfS0VZEAMSFgoSU0VUX0FQSV9LRVlfUE9MSUNZEAQSGQoVU0VUX1NVQkFDQ09VTlRfUE9MSUNZEAUSHAoYVVBEQVRFX1NVQkFDQ09VTlRfUE9MSUNZEAYqyAEKGUF1dG9XaXRoZHJhd0Z1bmRzTG9jYXRpb24SHgoaRlVORFNfTE9DQVRJT05fVU5TUEVDSUZJRUQQABIUChBGVU5EU19PTl9BQ0NPVU5UEAESKgomRlVORFNfUkVGVU5ERURfVE9fU01BUlRfQUNDT1VOVF9XQUxMRVQQAhIpCiVGVU5EU19TRVRUTEVEX09VVFNJREVfUE9MWUVTVEVSX0NIQUlOEAMSHgoaRlVORFNfTE9DQVRJT05fVU5DT05GSVJNRUQQBDKEBgoTTm90aWZpY2F0aW9uU2VydmljZRJxChFMaXN0Tm90aWZpY2F0aW9ucxIqLm5vdGlmaWNhdGlvbnMudjEuTGlzdE5vdGlmaWNhdGlvbnNSZXF1ZXN0Gisubm90aWZpY2F0aW9ucy52MS5MaXN0Tm90aWZpY2F0aW9uc1Jlc3BvbnNlIgOQAgESawoPR2V0Tm90aWZpY2F0aW9uEigubm90aWZpY2F0aW9ucy52MS5HZXROb3RpZmljYXRpb25SZXF1ZXN0Gikubm90aWZpY2F0aW9ucy52MS5HZXROb3RpZmljYXRpb25SZXNwb25zZSIDkAIBEn0KFUdldE5vdGlmaWNhdGlvbkNvdW50cxIuLm5vdGlmaWNhdGlvbnMudjEuR2V0Tm90aWZpY2F0aW9uQ291bnRzUmVxdWVzdBovLm5vdGlmaWNhdGlvbnMudjEuR2V0Tm90aWZpY2F0aW9uQ291bnRzUmVzcG9uc2UiA5ACARJ9ChVNYXJrTm90aWZpY2F0aW9uc1JlYWQSLi5ub3RpZmljYXRpb25zLnYxLk1hcmtOb3RpZmljYXRpb25zUmVhZFJlcXVlc3QaLy5ub3RpZmljYXRpb25zLnYxLk1hcmtOb3RpZmljYXRpb25zUmVhZFJlc3BvbnNlIgOQAgISgwEKF01hcmtOb3RpZmljYXRpb25zVW5yZWFkEjAubm90aWZpY2F0aW9ucy52MS5NYXJrTm90aWZpY2F0aW9uc1VucmVhZFJlcXVlc3QaMS5ub3RpZmljYXRpb25zLnYxLk1hcmtOb3RpZmljYXRpb25zVW5yZWFkUmVzcG9uc2UiA5ACAhKGAQoYTWFya0FsbE5vdGlmaWNhdGlvbnNSZWFkEjEubm90aWZpY2F0aW9ucy52MS5NYXJrQWxsTm90aWZpY2F0aW9uc1JlYWRSZXF1ZXN0GjIubm90aWZpY2F0aW9ucy52MS5NYXJrQWxsTm90aWZpY2F0aW9uc1JlYWRSZXNwb25zZSIDkAICGgBCTlpMZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9ub3RpZmljYXRpb25zL3YxO25vdGlmaWNhdGlvbnN2MWIGcHJvdG8z", [file_alerts_v1_price_alerts, file_auth_v1_subaccounts, file_google_protobuf_timestamp, file_orders_v1_orders, file_polyester_api_options, file_polyester_type_v1_u128, file_strategies_v1_strategies, file_swap_quickswap_v1_quickswap_broker]);
+  fileDesc("CiRub3RpZmljYXRpb25zL3YxL25vdGlmaWNhdGlvbnMucHJvdG8SEG5vdGlmaWNhdGlvbnMudjEiOAoLRXJyb3JEZXRhaWwSKQoEY29kZRgBIAEoDjIbLm5vdGlmaWNhdGlvbnMudjEuRXJyb3JDb2RlIvUHCgxOb3RpZmljYXRpb24SGQoPbm90aWZpY2F0aW9uX2lkGAEgASgGQgASMAoEdHlwZRgCIAEoDjIiLm5vdGlmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uVHlwZRI4CghjYXRlZ29yeRgDIAEoDjImLm5vdGlmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uQ2F0ZWdvcnkSDQoFdGl0bGUYBCABKAkSDAoEdGV4dBgFIAEoCRIuCgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIrCgdyZWFkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI5CgtwcmljZV9hbGVydBgKIAEoCzIiLm5vdGlmaWNhdGlvbnMudjEuUHJpY2VBbGVydE5vdGljZUgAEkUKEXRlbGVncmFtX2FwcHJvdmFsGAsgASgLMigubm90aWZpY2F0aW9ucy52MS5UZWxlZ3JhbUFwcHJvdmFsTm90aWNlSAASQwoQYnJva2VyX2FsbG93bGlzdBgMIAEoCzInLm5vdGlmaWNhdGlvbnMudjEuQnJva2VyQWxsb3dsaXN0Tm90aWNlSAASPQoNdGVsZWdyYW1fbGluaxgNIAEoCzIkLm5vdGlmaWNhdGlvbnMudjEuVGVsZWdyYW1MaW5rTm90aWNlSAASQgoQYWRtaW5fa2V5X2FjdGlvbhgOIAEoCzImLm5vdGlmaWNhdGlvbnMudjEuQWRtaW5LZXlBY3Rpb25Ob3RpY2VIABI9Cg1hdXRvX3dpdGhkcmF3GA8gASgLMiQubm90aWZpY2F0aW9ucy52MS5BdXRvV2l0aGRyYXdOb3RpY2VIABIqCgNib3QYECABKAsyGy5ub3RpZmljYXRpb25zLnYxLkJvdE5vdGljZUgAEkUKEW1hcmdpbl9yZXN0cmljdGVkGBEgASgLMigubm90aWZpY2F0aW9ucy52MS5NYXJnaW5SZXN0cmljdGVkTm90aWNlSAASSQoTbGlxdWlkYXRpb25fc3RhcnRlZBgSIAEoCzIqLm5vdGlmaWNhdGlvbnMudjEuTGlxdWlkYXRpb25TdGFydGVkTm90aWNlSAASRQoRbGlxdWlkYXRpb25fZW5kZWQYEyABKAsyKC5ub3RpZmljYXRpb25zLnYxLkxpcXVpZGF0aW9uRW5kZWROb3RpY2VIABJMChVsZW5kaW5nX3Bvb2xfY292ZXJpbmcYFCABKAsyKy5ub3RpZmljYXRpb25zLnYxLkxlbmRpbmdQb29sQ292ZXJpbmdOb3RpY2VIAEIICgZkZXRhaWwisQEKFk1hcmdpblJlc3RyaWN0ZWROb3RpY2USHAoSdHJhZGluZ19hY2NvdW50X2lkGAEgASgGQgASMwoNcmVzdHJpY3RlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCABInChh3b3JzdF9jYXNlX2hlYWx0aF9mYWN0b3IYAyABKAlCAEgAiAEBQhsKGV93b3JzdF9jYXNlX2hlYWx0aF9mYWN0b3IimQEKGExpcXVpZGF0aW9uU3RhcnRlZE5vdGljZRIcChJ0cmFkaW5nX2FjY291bnRfaWQYASABKAZCABIUCgpyZWNlaXB0X2lkGAIgASgGQgASMAoKc3RhcnRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCABIXCg1oZWFsdGhfZmFjdG9yGAQgASgJQgAitAEKFkxpcXVpZGF0aW9uRW5kZWROb3RpY2USHAoSdHJhZGluZ19hY2NvdW50X2lkGAEgASgGQgASFAoKcmVjZWlwdF9pZBgCIAEoBkIAEi4KCGVuZGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIAEjYKCmVuZF9yZWFzb24YBCABKA4yIC5sZW5kaW5nLnYxLkxpcXVpZGF0aW9uRW5kUmVhc29uQgAiwQEKGUxlbmRpbmdQb29sQ292ZXJpbmdOb3RpY2USEgoIYXNzZXRfaWQYASABKA1CABIpCglwb29sX2tpbmQYAiABKA4yFC5sZW5kaW5nLnYxLlBvb2xLaW5kQgASMAoKc3RhcnRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCABIzChBwZW5kaW5nX2xvc3NfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOEIAIoACChBQcmljZUFsZXJ0Tm90aWNlEhIKCGFsZXJ0X2lkGAEgASgGQgASEQoJc3ltYm9sX2lkGAIgASgNEiwKCWRpcmVjdGlvbhgDIAEoDjIZLmFsZXJ0cy52MS5BbGVydERpcmVjdGlvbhIxCgxwcmljZV9zb3VyY2UYBCABKA4yGy5hbGVydHMudjEuQWxlcnRQcmljZVNvdXJjZRITCgtwcmljZV90aWNrcxgFIAEoAxIdChV0cmlnZ2VyZWRfcHJpY2VfdGlja3MYBiABKAMSMAoMdHJpZ2dlcmVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJeCgtOb3RpY2VGaWVsZBIPCgVsYWJlbBgBIAEoCUIAEg8KBXZhbHVlGAIgASgJQgASLQoGYW1vdW50GAMgASgLMh0ubm90aWZpY2F0aW9ucy52MS5Bc3NldEFtb3VudCIvCgtBc3NldEFtb3VudBIPCgV2YWx1ZRgBIAEoCUIAEg8KBWFzc2V0GAIgASgJQgAi9gIKFlRlbGVncmFtQXBwcm92YWxOb3RpY2USFQoLYXBwcm92YWxfaWQYASABKAZCABI6CgZhY3Rpb24YAiABKA4yKC5ub3RpZmljYXRpb25zLnYxLlRlbGVncmFtQXBwcm92YWxBY3Rpb25CABIUCgphY2NvdW50X2lkGAMgASgGQgASEQoHc3VtbWFyeRgEIAEoCUIAEjMKCnBhcmFtZXRlcnMYBSADKAsyHS5ub3RpZmljYXRpb25zLnYxLk5vdGljZUZpZWxkQgASMQoLYXBwcm92ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgASFwoNYWNjb3VudF9sYWJlbBgHIAEoCUIAEhEKCXN5bWJvbF9pZBgIIAEoDRIQCgZzeW1ib2wYCSABKAlCABI6CgdvdXRjb21lGAogASgLMikubm90aWZpY2F0aW9ucy52MS5UZWxlZ3JhbUFwcHJvdmFsT3V0Y29tZSJhChtUZWxlZ3JhbUFwcHJvdmFsT3V0Y29tZUl0ZW0SFwoPY2xpZW50X29yZGVyX2lkGAEgASgJEhIKCG9yZGVyX2lkGAIgASgGQgASFQoNcmVqZWN0X3JlYXNvbhgDIAEoCSKMAgoXVGVsZWdyYW1BcHByb3ZhbE91dGNvbWUSOAoGcmVzdWx0GAEgASgOMigubm90aWZpY2F0aW9ucy52MS5UZWxlZ3JhbUFwcHJvdmFsUmVzdWx0EkgKD25vdF9zZW50X3JlYXNvbhgCIAEoDjIvLm5vdGlmaWNhdGlvbnMudjEuVGVsZWdyYW1BcHByb3ZhbE5vdFNlbnRSZWFzb24SPAoFaXRlbXMYAyADKAsyLS5ub3RpZmljYXRpb25zLnYxLlRlbGVncmFtQXBwcm92YWxPdXRjb21lSXRlbRIvCgtyZWNvcmRlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAirgMKFUJyb2tlckFsbG93bGlzdE5vdGljZRIOCgZicm9rZXIYASABKAkSGgoQdmF1bHRfYWNjb3VudF9pZBgCIAEoBkIAEhMKCWNoYW5nZV9pZBgDIAEoBkIAEjUKBWV2ZW50GAQgASgOMiYubm90aWZpY2F0aW9ucy52MS5Ccm9rZXJBbGxvd2xpc3RFdmVudBI3CgZhY3Rpb24YBSABKA4yJy5ub3RpZmljYXRpb25zLnYxLkJyb2tlckFsbG93bGlzdEFjdGlvbhIcChRkZXN0aW5hdGlvbl9jaGFpbl9pZBgGIAEoBBIbChNkZXN0aW5hdGlvbl9hZGRyZXNzGAcgASgJEg0KBWxhYmVsGAggASgJEiEKF3JlcXVlc3RlZF9ieV9hY2NvdW50X2lkGAkgASgGQgASEwoLdmF1bHRfbGFiZWwYCiABKAkSHQoVcmVxdWVzdGVkX2J5X3VzZXJuYW1lGAsgASgJEkMKDWN1cnJlbnRfc3RhdGUYDCABKAsyLC5ub3RpZmljYXRpb25zLnYxLkJyb2tlckFsbG93bGlzdENoYW5nZVN0YXRlIvMBChpCcm9rZXJBbGxvd2xpc3RDaGFuZ2VTdGF0ZRI4CgZzdGF0dXMYASABKA4yKC5zd2FwLnF1aWNrc3dhcC52MS5BbGxvd2xpc3RDaGFuZ2VTdGF0dXMSOgoHZmFpbHVyZRgCIAEoDjIpLnN3YXAucXVpY2tzd2FwLnYxLkFsbG93bGlzdENoYW5nZUZhaWx1cmUSLQoJY2xvc2VkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxwYXlhYmxlX2Zyb20YBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIqoEChRBZG1pbktleUFjdGlvbk5vdGljZRIWCgxhZG1pbl9rZXlfaWQYASABKAlCABIwCgZhY3Rpb24YAiABKA4yIC5ub3RpZmljYXRpb25zLnYxLkFkbWluS2V5QWN0aW9uEhAKBmtleV9pZBgDIAEoCUIAEhcKDXN1YmFjY291bnRfaWQYBCABKAZCABITCglwb2xpY3lfaWQYBSABKAZCABIRCglzb3VyY2VfaXAYBiABKAkSLgoKY2hhbmdlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFwoPYWRtaW5fa2V5X2xhYmVsGAggASgJEhEKCWtleV9sYWJlbBgJIAEoCRIYChBzdWJhY2NvdW50X2xhYmVsGAogASgJEhMKC3BvbGljeV9uYW1lGAsgASgJEhwKFHByZXZpb3VzX3BvbGljeV9uYW1lGAwgASgJEjkKD2FwaV9rZXlfY2hhbmdlcxgNIAEoCzIeLmF1dGgudjEuQWN0aXZpdHlBcGlLZXlEZXRhaWxzSAASOAoOcG9saWN5X2NoYW5nZXMYDiABKAsyHi5hdXRoLnYxLkFjdGl2aXR5UG9saWN5RGV0YWlsc0gAEiQKHGlwX2FsbG93bGlzdF9hZGRlZF9ub3Rfc2hvd24YDyABKA0SJgoeaXBfYWxsb3dsaXN0X3JlbW92ZWRfbm90X3Nob3duGBAgASgNQgkKB2NoYW5nZXMi7AIKCUJvdE5vdGljZRIQCgZib3RfaWQYASABKAZCABISCghib3RfbmFtZRgCIAEoCUIAEhcKDXN1YmFjY291bnRfaWQYAyABKAZCABI1CghyZWZ1c2FscxgEIAEoCzIjLm5vdGlmaWNhdGlvbnMudjEuQm90Tm90aWNlUmVmdXNhbHMSEgoKY29udGludWluZxgFIAEoCBIuCgpyZXN1bWVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI2CgxwYXVzZV9yZWFzb24YByABKA4yHi5zdHJhdGVnaWVzLnYxLkJvdC5QYXVzZVJlYXNvbkIAEi0KCXBhdXNlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASPgoNY2FsbF9mYWlsdXJlcxgJIAEoCzInLm5vdGlmaWNhdGlvbnMudjEuQm90Tm90aWNlQ2FsbEZhaWx1cmVzIr8BChVCb3ROb3RpY2VDYWxsRmFpbHVyZXMSFgoMZmFpbGVkX2NhbGxzGAEgASgNQgASKwoFc2luY2UYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgASFwoNZmlyc3RfaGFuZGxlchgDIAEoCUIAEjAKDHJlY292ZXJlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFgoMbGF0ZXN0X2Vycm9yGAUgASgJQgAiogIKEUJvdE5vdGljZVJlZnVzYWxzEhYKDnJlZnVzZWRfb3JkZXJzGAEgASgNEikKBXNpbmNlGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI0CgtsYXRlc3RfY29kZRgDIAEoDjIdLnN0cmF0ZWdpZXMudjEuQm90UmVmdXNhbENvZGVCABIyChRsYXRlc3RfZXhjaGFuZ2VfY29kZRgEIAEoDjIULm9yZGVycy52MS5FcnJvckNvZGUSGAoQbGF0ZXN0X3N5bWJvbF9pZBgFIAEoDRIXCg1sYXRlc3Rfc3ltYm9sGAYgASgJQgASLQoJbGF0ZXN0X2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKQAgoYTGlzdE5vdGlmaWNhdGlvbnNSZXF1ZXN0EjwKCmNhdGVnb3JpZXMYASADKA4yJi5ub3RpZmljYXRpb25zLnYxLk5vdGlmaWNhdGlvbkNhdGVnb3J5QgASMQoKcmVhZF9zdGF0ZRgCIAEoDjIbLm5vdGlmaWNhdGlvbnMudjEuUmVhZFN0YXRlQgASLgoKc3RhcnRfdGltZRgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZW5kX3RpbWUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KBWxpbWl0GAUgASgNQgASFAoKcGFnZV90b2tlbhgGIAEoCUIAImsKGUxpc3ROb3RpZmljYXRpb25zUmVzcG9uc2USNQoNbm90aWZpY2F0aW9ucxgBIAMoCzIeLm5vdGlmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIzChZHZXROb3RpZmljYXRpb25SZXF1ZXN0EhkKD25vdGlmaWNhdGlvbl9pZBgBIAEoBkIAIk8KF0dldE5vdGlmaWNhdGlvblJlc3BvbnNlEjQKDG5vdGlmaWNhdGlvbhgBIAEoCzIeLm5vdGlmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uIh4KHEdldE5vdGlmaWNhdGlvbkNvdW50c1JlcXVlc3QilgEKCVR5cGVDb3VudBIwCgR0eXBlGAEgASgOMiIubm90aWZpY2F0aW9ucy52MS5Ob3RpZmljYXRpb25UeXBlEjgKCGNhdGVnb3J5GAIgASgOMiYubm90aWZpY2F0aW9ucy52MS5Ob3RpZmljYXRpb25DYXRlZ29yeRINCgV0b3RhbBgDIAEoBBIOCgZ1bnJlYWQYBCABKAQiagodR2V0Tm90aWZpY2F0aW9uQ291bnRzUmVzcG9uc2USDQoFdG90YWwYASABKAQSDgoGdW5yZWFkGAIgASgEEioKBXR5cGVzGAMgAygLMhsubm90aWZpY2F0aW9ucy52MS5UeXBlQ291bnQiOgocTWFya05vdGlmaWNhdGlvbnNSZWFkUmVxdWVzdBIaChBub3RpZmljYXRpb25faWRzGAEgAygGQgAiMAodTWFya05vdGlmaWNhdGlvbnNSZWFkUmVzcG9uc2USDwoHY2hhbmdlZBgBIAEoDSI8Ch5NYXJrTm90aWZpY2F0aW9uc1VucmVhZFJlcXVlc3QSGgoQbm90aWZpY2F0aW9uX2lkcxgBIAMoBkIAIjIKH01hcmtOb3RpZmljYXRpb25zVW5yZWFkUmVzcG9uc2USDwoHY2hhbmdlZBgBIAEoDSKCAQofTWFya0FsbE5vdGlmaWNhdGlvbnNSZWFkUmVxdWVzdBI8CgpjYXRlZ29yaWVzGAEgAygOMiYubm90aWZpY2F0aW9ucy52MS5Ob3RpZmljYXRpb25DYXRlZ29yeUIAEiEKF3Rocm91Z2hfbm90aWZpY2F0aW9uX2lkGAIgASgGQgAiMwogTWFya0FsbE5vdGlmaWNhdGlvbnNSZWFkUmVzcG9uc2USDwoHY2hhbmdlZBgBIAEoBCKzAwoSQXV0b1dpdGhkcmF3Tm90aWNlEhQKCmFjY291bnRfaWQYASABKAZCABIXCg1zdWJhY2NvdW50X2lkGAIgASgGQgASDgoGYnJva2VyGAMgASgJEhEKB3J1bGVfaWQYBCABKAZCABIUCgxydWxlX3ZlcnNpb24YBSABKA0SEAoGcnVuX2lkGAYgASgGQgASEAoIYXNzZXRfaWQYByABKA0SKwoKYW1vdW50X2UxOBgIIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSHAoUZGVzdGluYXRpb25fY2hhaW5faWQYCSABKAQSGwoTZGVzdGluYXRpb25fYWRkcmVzcxgKIAEoCRIPCgd0eF9oYXNoGAsgASgJEkQKDmZ1bmRzX2xvY2F0aW9uGAwgASgOMiwucG9seWVzdGVyLnR5cGUudjEuQXV0b1dpdGhkcmF3RnVuZHNMb2NhdGlvbhIOCgZyZWFzb24YDSABKAkSLwoLb2NjdXJyZWRfYXQYDiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXJ1bGVfbmFtZRgPIAEoCSK+AQoSVGVsZWdyYW1MaW5rTm90aWNlEi0KCWxpbmtlZF9hdBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQdGVsZWdyYW1fdXNlcl9pZBgCIAEoCRIZChF0ZWxlZ3JhbV91c2VybmFtZRgDIAEoCRIdChV0ZWxlZ3JhbV9kaXNwbGF5X25hbWUYBCABKAkSEQoJc291cmNlX2lwGAUgASgJEhIKCnVzZXJfYWdlbnQYBiABKAkqVwoJRXJyb3JDb2RlEhUKEUVSUk9SX1VOU1BFQ0lGSUVEEAASGgoWTk9USUZJQ0FUSU9OX05PVF9GT1VORBABEhcKE1NFUlZJQ0VfVU5BVkFJTEFCTEUQAiqABAoQTm90aWZpY2F0aW9uVHlwZRIUChBUWVBFX1VOU1BFQ0lGSUVEEAASDwoLUFJJQ0VfQUxFUlQQARIVChFURUxFR1JBTV9BUFBST1ZBTBACEhsKF0JST0tFUl9BTExPV0xJU1RfQ0hBTkdFEAMSEwoPVEVMRUdSQU1fTElOS0VEEAQSFAoQQURNSU5fS0VZX0FDVElPThAFEh0KGUFVVE9fV0lUSERSQVdfUEFZT1VUX1NFTlQQBhIfChtBVVRPX1dJVEhEUkFXX1BBWU9VVF9GQUlMRUQQBxIdChlBVVRPX1dJVEhEUkFXX1JVTEVfUEFVU0VEEAgSNQoxQVVUT19XSVRIRFJBV19QQVlPVVRfU0tJUFBFRF9JTlNVRkZJQ0lFTlRfQkFMQU5DRRAJEhYKEkJPVF9PUkRFUlNfUkVGVVNFRBAKEhYKEkJPVF9PUkRFUlNfUkVTVU1FRBALEg4KCkJPVF9QQVVTRUQQDBIVChFNQVJHSU5fUkVTVFJJQ1RFRBANEhcKE0xJUVVJREFUSU9OX1NUQVJURUQQDhIVChFMSVFVSURBVElPTl9FTkRFRBAPEhkKFUxFTkRJTkdfUE9PTF9DT1ZFUklORxAQEhUKEUJPVF9DQUxMU19GQUlMSU5HEBESFwoTQk9UX0NBTExTX1JFQ09WRVJFRBASKnQKFE5vdGlmaWNhdGlvbkNhdGVnb3J5EhgKFENBVEVHT1JZX1VOU1BFQ0lGSUVEEAASCgoGQUxFUlRTEAESDAoIU0VDVVJJVFkQAhIRCg1BVVRPX1dJVEhEUkFXEAMSCAoEQk9UUxAEEgsKB0xFTkRJTkcQBSo9CglSZWFkU3RhdGUSGgoWUkVBRF9TVEFURV9VTlNQRUNJRklFRBAAEgoKBlVOUkVBRBABEggKBFJFQUQQAirDAgoWVGVsZWdyYW1BcHByb3ZhbEFjdGlvbhIWChJBQ1RJT05fVU5TUEVDSUZJRUQQABIPCgtQTEFDRV9PUkRFUhABEhAKDFBMQUNFX09SREVSUxACEhEKDU1PRElGWV9PUkRFUlMQAxIQCgxDQU5DRUxfT1JERVIQBBIVChFDQU5DRUxfQUxMX09SREVSUxAFEhIKDk1PRElGWV9UUklHR0VSEAYSEQoNUEFVU0VfVFJJR0dFUhAHEhIKDlJFU1VNRV9UUklHR0VSEAgSCAoEU1dBUBAJEhAKDENPTlZFUlRfRFVTVBAKEg8KC0NBTkNFTF9TV0FQEAsSDAoIU1RPUF9CT1QQDBIOCgpSRVNVTUVfQk9UEA0SFAoQUkVUVVJOX0JPVF9GVU5EUxAOEhYKEkNMQUlNX0RBSUxZX1JFV0FSRBAPKn8KFlRlbGVncmFtQXBwcm92YWxSZXN1bHQSFgoSUkVTVUxUX1VOU1BFQ0lGSUVEEAASDAoIQUNDRVBURUQQARITCg9QQVJUTFlfQUNDRVBURUQQAhILCgdSRUZVU0VEEAMSDAoITk9UX1NFTlQQBBIPCgtVTkNPTkZJUk1FRBAFKmYKHVRlbGVncmFtQXBwcm92YWxOb3RTZW50UmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEhcKE0VYUElSRURfQkVGT1JFX1NFTkQQARIUChBTRU5EX05PVF9TVEFSVEVEEAIqgAEKFEJyb2tlckFsbG93bGlzdEV2ZW50EiYKIkJST0tFUl9BTExPV0xJU1RfRVZFTlRfVU5TUEVDSUZJRUQQABIUChBDSEFOR0VfUkVRVUVTVEVEEAESEgoOQ0hBTkdFX0FQUExJRUQQAhIWChJDSEFOR0VfTk9UX0FQUExJRUQQAyptChVCcm9rZXJBbGxvd2xpc3RBY3Rpb24SJwojQlJPS0VSX0FMTE9XTElTVF9BQ1RJT05fVU5TUEVDSUZJRUQQABITCg9BRERfREVTVElOQVRJT04QARIWChJSRU1PVkVfREVTVElOQVRJT04QAiq/AQoOQWRtaW5LZXlBY3Rpb24SIAocQURNSU5fS0VZX0FDVElPTl9VTlNQRUNJRklFRBAAEhIKDkNSRUFURV9BUElfS0VZEAESEgoOVVBEQVRFX0FQSV9LRVkQAhISCg5ERUxFVEVfQVBJX0tFWRADEhYKElNFVF9BUElfS0VZX1BPTElDWRAEEhkKFVNFVF9TVUJBQ0NPVU5UX1BPTElDWRAFEhwKGFVQREFURV9TVUJBQ0NPVU5UX1BPTElDWRAGMoQGChNOb3RpZmljYXRpb25TZXJ2aWNlEnEKEUxpc3ROb3RpZmljYXRpb25zEioubm90aWZpY2F0aW9ucy52MS5MaXN0Tm90aWZpY2F0aW9uc1JlcXVlc3QaKy5ub3RpZmljYXRpb25zLnYxLkxpc3ROb3RpZmljYXRpb25zUmVzcG9uc2UiA5ACARJrCg9HZXROb3RpZmljYXRpb24SKC5ub3RpZmljYXRpb25zLnYxLkdldE5vdGlmaWNhdGlvblJlcXVlc3QaKS5ub3RpZmljYXRpb25zLnYxLkdldE5vdGlmaWNhdGlvblJlc3BvbnNlIgOQAgESfQoVR2V0Tm90aWZpY2F0aW9uQ291bnRzEi4ubm90aWZpY2F0aW9ucy52MS5HZXROb3RpZmljYXRpb25Db3VudHNSZXF1ZXN0Gi8ubm90aWZpY2F0aW9ucy52MS5HZXROb3RpZmljYXRpb25Db3VudHNSZXNwb25zZSIDkAIBEn0KFU1hcmtOb3RpZmljYXRpb25zUmVhZBIuLm5vdGlmaWNhdGlvbnMudjEuTWFya05vdGlmaWNhdGlvbnNSZWFkUmVxdWVzdBovLm5vdGlmaWNhdGlvbnMudjEuTWFya05vdGlmaWNhdGlvbnNSZWFkUmVzcG9uc2UiA5ACAhKDAQoXTWFya05vdGlmaWNhdGlvbnNVbnJlYWQSMC5ub3RpZmljYXRpb25zLnYxLk1hcmtOb3RpZmljYXRpb25zVW5yZWFkUmVxdWVzdBoxLm5vdGlmaWNhdGlvbnMudjEuTWFya05vdGlmaWNhdGlvbnNVbnJlYWRSZXNwb25zZSIDkAICEoYBChhNYXJrQWxsTm90aWZpY2F0aW9uc1JlYWQSMS5ub3RpZmljYXRpb25zLnYxLk1hcmtBbGxOb3RpZmljYXRpb25zUmVhZFJlcXVlc3QaMi5ub3RpZmljYXRpb25zLnYxLk1hcmtBbGxOb3RpZmljYXRpb25zUmVhZFJlc3BvbnNlIgOQAgIaAEJOWkxnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL25vdGlmaWNhdGlvbnMvdjE7bm90aWZpY2F0aW9uc3YxYgZwcm90bzM=", [file_alerts_v1_price_alerts, file_auth_v1_subaccounts, file_google_protobuf_timestamp, file_lending_v1_lending, file_lending_v1_lending_explorer, file_orders_v1_orders, file_polyester_api_options, file_polyester_type_v1_auto_withdraw_funds_location, file_polyester_type_v1_u128, file_strategies_v1_strategies, file_swap_quickswap_v1_quickswap_broker]);
 
 /**
  * ErrorDetail is attached to Notification API errors as an error detail of
@@ -169,6 +175,38 @@ export type Notification = Message<"notifications.v1.Notification"> & {
      */
     value: BotNotice;
     case: "bot";
+  } | {
+    /**
+     * The trading account became restricted.
+     *
+     * @generated from field: notifications.v1.MarginRestrictedNotice margin_restricted = 17;
+     */
+    value: MarginRestrictedNotice;
+    case: "marginRestricted";
+  } | {
+    /**
+     * The liquidation opened.
+     *
+     * @generated from field: notifications.v1.LiquidationStartedNotice liquidation_started = 18;
+     */
+    value: LiquidationStartedNotice;
+    case: "liquidationStarted";
+  } | {
+    /**
+     * The liquidation closed.
+     *
+     * @generated from field: notifications.v1.LiquidationEndedNotice liquidation_ended = 19;
+     */
+    value: LiquidationEndedNotice;
+    case: "liquidationEnded";
+  } | {
+    /**
+     * The lending pool began covering a loss.
+     *
+     * @generated from field: notifications.v1.LendingPoolCoveringNotice lending_pool_covering = 20;
+     */
+    value: LendingPoolCoveringNotice;
+    case: "lendingPoolCovering";
   } | { case: undefined; value?: undefined };
 };
 
@@ -178,6 +216,171 @@ export type Notification = Message<"notifications.v1.Notification"> & {
  */
 export const NotificationSchema: GenMessage<Notification> = /*@__PURE__*/
   messageDesc(file_notifications_v1_notifications, 1);
+
+/**
+ * MarginRestrictedNotice reports when a trading account stopped being able
+ * to add risk. Read the lending account for its current state.
+ *
+ * @generated from message notifications.v1.MarginRestrictedNotice
+ */
+export type MarginRestrictedNotice = Message<"notifications.v1.MarginRestrictedNotice"> & {
+  /**
+   * Public ID of the affected trading account.
+   *
+   * @generated from field: fixed64 trading_account_id = 1;
+   */
+  tradingAccountId: bigint;
+
+  /**
+   * When the account became restricted.
+   *
+   * @generated from field: google.protobuf.Timestamp restricted_at = 2;
+   */
+  restrictedAt?: Timestamp | undefined;
+
+  /**
+   * Health factor with open orders valued at their worst outcomes, as a
+   * decimal ratio. Omitted when unavailable for the restriction time.
+   *
+   * @generated from field: optional string worst_case_health_factor = 3;
+   */
+  worstCaseHealthFactor?: string | undefined;
+};
+
+/**
+ * Describes the message notifications.v1.MarginRestrictedNotice.
+ * Use `create(MarginRestrictedNoticeSchema)` to create a new message.
+ */
+export const MarginRestrictedNoticeSchema: GenMessage<MarginRestrictedNotice> = /*@__PURE__*/
+  messageDesc(file_notifications_v1_notifications, 2);
+
+/**
+ * LiquidationStartedNotice reports the start of a liquidation.
+ *
+ * @generated from message notifications.v1.LiquidationStartedNotice
+ */
+export type LiquidationStartedNotice = Message<"notifications.v1.LiquidationStartedNotice"> & {
+  /**
+   * Public ID of the affected trading account.
+   *
+   * @generated from field: fixed64 trading_account_id = 1;
+   */
+  tradingAccountId: bigint;
+
+  /**
+   * Public ID of the liquidation receipt.
+   *
+   * @generated from field: fixed64 receipt_id = 2;
+   */
+  receiptId: bigint;
+
+  /**
+   * When the liquidation began.
+   *
+   * @generated from field: google.protobuf.Timestamp started_at = 3;
+   */
+  startedAt?: Timestamp | undefined;
+
+  /**
+   * Health factor at the start of liquidation, as a decimal ratio.
+   *
+   * @generated from field: string health_factor = 4;
+   */
+  healthFactor: string;
+};
+
+/**
+ * Describes the message notifications.v1.LiquidationStartedNotice.
+ * Use `create(LiquidationStartedNoticeSchema)` to create a new message.
+ */
+export const LiquidationStartedNoticeSchema: GenMessage<LiquidationStartedNotice> = /*@__PURE__*/
+  messageDesc(file_notifications_v1_notifications, 3);
+
+/**
+ * LiquidationEndedNotice reports the outcome of a liquidation.
+ *
+ * @generated from message notifications.v1.LiquidationEndedNotice
+ */
+export type LiquidationEndedNotice = Message<"notifications.v1.LiquidationEndedNotice"> & {
+  /**
+   * Public ID of the affected trading account.
+   *
+   * @generated from field: fixed64 trading_account_id = 1;
+   */
+  tradingAccountId: bigint;
+
+  /**
+   * Public ID of the liquidation receipt.
+   *
+   * @generated from field: fixed64 receipt_id = 2;
+   */
+  receiptId: bigint;
+
+  /**
+   * When the liquidation ended.
+   *
+   * @generated from field: google.protobuf.Timestamp ended_at = 3;
+   */
+  endedAt?: Timestamp | undefined;
+
+  /**
+   * Why the liquidation ended, as stated on its receipt.
+   *
+   * @generated from field: lending.v1.LiquidationEndReason end_reason = 4;
+   */
+  endReason: LiquidationEndReason;
+};
+
+/**
+ * Describes the message notifications.v1.LiquidationEndedNotice.
+ * Use `create(LiquidationEndedNoticeSchema)` to create a new message.
+ */
+export const LiquidationEndedNoticeSchema: GenMessage<LiquidationEndedNotice> = /*@__PURE__*/
+  messageDesc(file_notifications_v1_notifications, 4);
+
+/**
+ * LendingPoolCoveringNotice reports that a lending pool started covering a
+ * loss. Read the pool for its current status.
+ *
+ * @generated from message notifications.v1.LendingPoolCoveringNotice
+ */
+export type LendingPoolCoveringNotice = Message<"notifications.v1.LendingPoolCoveringNotice"> & {
+  /**
+   * Numeric ID of the pool's asset.
+   *
+   * @generated from field: uint32 asset_id = 1;
+   */
+  assetId: number;
+
+  /**
+   * Which lending pool of the asset is covering the loss.
+   *
+   * @generated from field: lending.v1.PoolKind pool_kind = 2;
+   */
+  poolKind: PoolKind;
+
+  /**
+   * When the pool began covering the loss.
+   *
+   * @generated from field: google.protobuf.Timestamp started_at = 3;
+   */
+  startedAt?: Timestamp | undefined;
+
+  /**
+   * Amount the pool still had to cover at that time, in pool asset units
+   * scaled by 10^18. This is the pending loss shown on the pool.
+   *
+   * @generated from field: polyester.type.v1.U128 pending_loss_e18 = 4;
+   */
+  pendingLossE18?: U128 | undefined;
+};
+
+/**
+ * Describes the message notifications.v1.LendingPoolCoveringNotice.
+ * Use `create(LendingPoolCoveringNoticeSchema)` to create a new message.
+ */
+export const LendingPoolCoveringNoticeSchema: GenMessage<LendingPoolCoveringNotice> = /*@__PURE__*/
+  messageDesc(file_notifications_v1_notifications, 5);
 
 /**
  * PriceAlertNotice is a price alert that fired, as it was when it fired.
@@ -240,7 +443,7 @@ export type PriceAlertNotice = Message<"notifications.v1.PriceAlertNotice"> & {
  * Use `create(PriceAlertNoticeSchema)` to create a new message.
  */
 export const PriceAlertNoticeSchema: GenMessage<PriceAlertNotice> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 2);
+  messageDesc(file_notifications_v1_notifications, 6);
 
 /**
  * NoticeField is one labelled value of a notice, for example "Market" and
@@ -279,7 +482,7 @@ export type NoticeField = Message<"notifications.v1.NoticeField"> & {
  * Use `create(NoticeFieldSchema)` to create a new message.
  */
 export const NoticeFieldSchema: GenMessage<NoticeField> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 3);
+  messageDesc(file_notifications_v1_notifications, 7);
 
 /**
  * AssetAmount is an exact amount of one asset.
@@ -307,7 +510,7 @@ export type AssetAmount = Message<"notifications.v1.AssetAmount"> & {
  * Use `create(AssetAmountSchema)` to create a new message.
  */
 export const AssetAmountSchema: GenMessage<AssetAmount> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 4);
+  messageDesc(file_notifications_v1_notifications, 8);
 
 /**
  * TelegramApprovalNotice is an action approved from the Telegram account
@@ -397,7 +600,7 @@ export type TelegramApprovalNotice = Message<"notifications.v1.TelegramApprovalN
  * Use `create(TelegramApprovalNoticeSchema)` to create a new message.
  */
 export const TelegramApprovalNoticeSchema: GenMessage<TelegramApprovalNotice> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 5);
+  messageDesc(file_notifications_v1_notifications, 9);
 
 /**
  * TelegramApprovalOutcomeItem is what happened to one order of an approved
@@ -444,7 +647,7 @@ export type TelegramApprovalOutcomeItem = Message<"notifications.v1.TelegramAppr
  * Use `create(TelegramApprovalOutcomeItemSchema)` to create a new message.
  */
 export const TelegramApprovalOutcomeItemSchema: GenMessage<TelegramApprovalOutcomeItem> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 6);
+  messageDesc(file_notifications_v1_notifications, 10);
 
 /**
  * TelegramApprovalOutcome is what happened after an approval was given,
@@ -492,7 +695,7 @@ export type TelegramApprovalOutcome = Message<"notifications.v1.TelegramApproval
  * Use `create(TelegramApprovalOutcomeSchema)` to create a new message.
  */
 export const TelegramApprovalOutcomeSchema: GenMessage<TelegramApprovalOutcome> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 7);
+  messageDesc(file_notifications_v1_notifications, 11);
 
 /**
  * BrokerAllowlistNotice is a change of a QuickSwap broker vault's payout
@@ -597,7 +800,7 @@ export type BrokerAllowlistNotice = Message<"notifications.v1.BrokerAllowlistNot
  * Use `create(BrokerAllowlistNoticeSchema)` to create a new message.
  */
 export const BrokerAllowlistNoticeSchema: GenMessage<BrokerAllowlistNotice> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 8);
+  messageDesc(file_notifications_v1_notifications, 12);
 
 /**
  * BrokerAllowlistChangeState is where a broker vault payout address change
@@ -646,7 +849,7 @@ export type BrokerAllowlistChangeState = Message<"notifications.v1.BrokerAllowli
  * Use `create(BrokerAllowlistChangeStateSchema)` to create a new message.
  */
 export const BrokerAllowlistChangeStateSchema: GenMessage<BrokerAllowlistChangeState> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 9);
+  messageDesc(file_notifications_v1_notifications, 13);
 
 /**
  * AdminKeyActionNotice is one change an admin API key of the main account
@@ -808,7 +1011,7 @@ export type AdminKeyActionNotice = Message<"notifications.v1.AdminKeyActionNotic
  * Use `create(AdminKeyActionNoticeSchema)` to create a new message.
  */
 export const AdminKeyActionNoticeSchema: GenMessage<AdminKeyActionNotice> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 10);
+  messageDesc(file_notifications_v1_notifications, 14);
 
 /**
  * BotNotice is what happened to one of the caller's trading bots, as it was
@@ -880,6 +1083,14 @@ export type BotNotice = Message<"notifications.v1.BotNotice"> & {
    * @generated from field: google.protobuf.Timestamp paused_at = 8;
    */
   pausedAt?: Timestamp | undefined;
+
+  /**
+   * BOT_CALLS_FAILING and BOT_CALLS_RECOVERED: the bot's failed calls. Not
+   * set for the other types.
+   *
+   * @generated from field: notifications.v1.BotNoticeCallFailures call_failures = 9;
+   */
+  callFailures?: BotNoticeCallFailures | undefined;
 };
 
 /**
@@ -887,7 +1098,67 @@ export type BotNotice = Message<"notifications.v1.BotNotice"> & {
  * Use `create(BotNoticeSchema)` to create a new message.
  */
 export const BotNoticeSchema: GenMessage<BotNotice> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 11);
+  messageDesc(file_notifications_v1_notifications, 15);
+
+/**
+ * BotNoticeCallFailures is a run of a bot's failed calls, as
+ * Bot.call_failures reported it.
+ *
+ * @generated from message notifications.v1.BotNoticeCallFailures
+ */
+export type BotNoticeCallFailures = Message<"notifications.v1.BotNoticeCallFailures"> & {
+  /**
+   * BOT_CALLS_FAILING: how many calls of the bot's code had failed since the
+   * first of them when the notification was created. BOT_CALLS_RECOVERED:
+   * how many failed before it recovered. At least 1.
+   *
+   * @generated from field: uint32 failed_calls = 1;
+   */
+  failedCalls: number;
+
+  /**
+   * When the first of them failed.
+   *
+   * @generated from field: google.protobuf.Timestamp since = 2;
+   */
+  since?: Timestamp | undefined;
+
+  /**
+   * The handler the first of them ran, for example on_candle.
+   *
+   * @generated from field: string first_handler = 3;
+   */
+  firstHandler: string;
+
+  /**
+   * BOT_CALLS_RECOVERED only: when the last handler that failed ran without
+   * error.
+   *
+   * @generated from field: google.protobuf.Timestamp recovered_at = 4;
+   */
+  recoveredAt?: Timestamp | undefined;
+
+  /**
+   * BOT_CALLS_FAILING only: the latest failed call's error when the
+   * notification was created, which the bot's own code produced, as the
+   * notification's text shows it: one line of plain text, at most 200
+   * characters and 512 bytes of UTF-8, ending with "…" when shortened. Line
+   * breaks and control or format characters read as spaces, and brackets,
+   * angle brackets, backticks, asterisks, underscores, tildes and links'
+   * "://" and "www." read as look-alikes, so that nothing shows it as
+   * markup or a link. A request may set at most 512 bytes of UTF-8.
+   *
+   * @generated from field: string latest_error = 5;
+   */
+  latestError: string;
+};
+
+/**
+ * Describes the message notifications.v1.BotNoticeCallFailures.
+ * Use `create(BotNoticeCallFailuresSchema)` to create a new message.
+ */
+export const BotNoticeCallFailuresSchema: GenMessage<BotNoticeCallFailures> = /*@__PURE__*/
+  messageDesc(file_notifications_v1_notifications, 16);
 
 /**
  * BotNoticeRefusals is a run of a bot's orders refused or not sent, as
@@ -957,7 +1228,7 @@ export type BotNoticeRefusals = Message<"notifications.v1.BotNoticeRefusals"> & 
  * Use `create(BotNoticeRefusalsSchema)` to create a new message.
  */
 export const BotNoticeRefusalsSchema: GenMessage<BotNoticeRefusals> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 12);
+  messageDesc(file_notifications_v1_notifications, 17);
 
 /**
  * ListNotificationsRequest lists the caller's notifications.
@@ -1020,7 +1291,7 @@ export type ListNotificationsRequest = Message<"notifications.v1.ListNotificatio
  * Use `create(ListNotificationsRequestSchema)` to create a new message.
  */
 export const ListNotificationsRequestSchema: GenMessage<ListNotificationsRequest> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 13);
+  messageDesc(file_notifications_v1_notifications, 18);
 
 /**
  * ListNotificationsResponse returns one page of the caller's notifications.
@@ -1048,7 +1319,7 @@ export type ListNotificationsResponse = Message<"notifications.v1.ListNotificati
  * Use `create(ListNotificationsResponseSchema)` to create a new message.
  */
 export const ListNotificationsResponseSchema: GenMessage<ListNotificationsResponse> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 14);
+  messageDesc(file_notifications_v1_notifications, 19);
 
 /**
  * GetNotificationRequest reads one notification of the caller.
@@ -1069,7 +1340,7 @@ export type GetNotificationRequest = Message<"notifications.v1.GetNotificationRe
  * Use `create(GetNotificationRequestSchema)` to create a new message.
  */
 export const GetNotificationRequestSchema: GenMessage<GetNotificationRequest> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 15);
+  messageDesc(file_notifications_v1_notifications, 20);
 
 /**
  * GetNotificationResponse returns the notification.
@@ -1090,7 +1361,7 @@ export type GetNotificationResponse = Message<"notifications.v1.GetNotificationR
  * Use `create(GetNotificationResponseSchema)` to create a new message.
  */
 export const GetNotificationResponseSchema: GenMessage<GetNotificationResponse> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 16);
+  messageDesc(file_notifications_v1_notifications, 21);
 
 /**
  * GetNotificationCountsRequest counts the caller's notifications.
@@ -1105,7 +1376,7 @@ export type GetNotificationCountsRequest = Message<"notifications.v1.GetNotifica
  * Use `create(GetNotificationCountsRequestSchema)` to create a new message.
  */
 export const GetNotificationCountsRequestSchema: GenMessage<GetNotificationCountsRequest> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 17);
+  messageDesc(file_notifications_v1_notifications, 22);
 
 /**
  * TypeCount counts the caller's notifications of one type.
@@ -1147,7 +1418,7 @@ export type TypeCount = Message<"notifications.v1.TypeCount"> & {
  * Use `create(TypeCountSchema)` to create a new message.
  */
 export const TypeCountSchema: GenMessage<TypeCount> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 18);
+  messageDesc(file_notifications_v1_notifications, 23);
 
 /**
  * GetNotificationCountsResponse returns exact counts of the caller's
@@ -1184,7 +1455,7 @@ export type GetNotificationCountsResponse = Message<"notifications.v1.GetNotific
  * Use `create(GetNotificationCountsResponseSchema)` to create a new message.
  */
 export const GetNotificationCountsResponseSchema: GenMessage<GetNotificationCountsResponse> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 19);
+  messageDesc(file_notifications_v1_notifications, 24);
 
 /**
  * MarkNotificationsReadRequest marks notifications of the caller read.
@@ -1205,7 +1476,7 @@ export type MarkNotificationsReadRequest = Message<"notifications.v1.MarkNotific
  * Use `create(MarkNotificationsReadRequestSchema)` to create a new message.
  */
 export const MarkNotificationsReadRequestSchema: GenMessage<MarkNotificationsReadRequest> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 20);
+  messageDesc(file_notifications_v1_notifications, 25);
 
 /**
  * MarkNotificationsReadResponse reports what MarkNotificationsRead changed.
@@ -1227,7 +1498,7 @@ export type MarkNotificationsReadResponse = Message<"notifications.v1.MarkNotifi
  * Use `create(MarkNotificationsReadResponseSchema)` to create a new message.
  */
 export const MarkNotificationsReadResponseSchema: GenMessage<MarkNotificationsReadResponse> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 21);
+  messageDesc(file_notifications_v1_notifications, 26);
 
 /**
  * MarkNotificationsUnreadRequest marks notifications of the caller unread.
@@ -1248,7 +1519,7 @@ export type MarkNotificationsUnreadRequest = Message<"notifications.v1.MarkNotif
  * Use `create(MarkNotificationsUnreadRequestSchema)` to create a new message.
  */
 export const MarkNotificationsUnreadRequestSchema: GenMessage<MarkNotificationsUnreadRequest> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 22);
+  messageDesc(file_notifications_v1_notifications, 27);
 
 /**
  * MarkNotificationsUnreadResponse reports what MarkNotificationsUnread
@@ -1271,7 +1542,7 @@ export type MarkNotificationsUnreadResponse = Message<"notifications.v1.MarkNoti
  * Use `create(MarkNotificationsUnreadResponseSchema)` to create a new message.
  */
 export const MarkNotificationsUnreadResponseSchema: GenMessage<MarkNotificationsUnreadResponse> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 23);
+  messageDesc(file_notifications_v1_notifications, 28);
 
 /**
  * MarkAllNotificationsReadRequest marks every unread notification of the
@@ -1302,7 +1573,7 @@ export type MarkAllNotificationsReadRequest = Message<"notifications.v1.MarkAllN
  * Use `create(MarkAllNotificationsReadRequestSchema)` to create a new message.
  */
 export const MarkAllNotificationsReadRequestSchema: GenMessage<MarkAllNotificationsReadRequest> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 24);
+  messageDesc(file_notifications_v1_notifications, 29);
 
 /**
  * MarkAllNotificationsReadResponse reports what MarkAllNotificationsRead
@@ -1324,7 +1595,7 @@ export type MarkAllNotificationsReadResponse = Message<"notifications.v1.MarkAll
  * Use `create(MarkAllNotificationsReadResponseSchema)` to create a new message.
  */
 export const MarkAllNotificationsReadResponseSchema: GenMessage<MarkAllNotificationsReadResponse> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 25);
+  messageDesc(file_notifications_v1_notifications, 30);
 
 /**
  * AutoWithdrawNotice is one auto-withdraw payout outcome or rule pause, as
@@ -1439,7 +1710,7 @@ export type AutoWithdrawNotice = Message<"notifications.v1.AutoWithdrawNotice"> 
   /**
    * Where the funds are; set only for AUTO_WITHDRAW_PAYOUT_FAILED.
    *
-   * @generated from field: notifications.v1.AutoWithdrawFundsLocation funds_location = 12;
+   * @generated from field: polyester.type.v1.AutoWithdrawFundsLocation funds_location = 12;
    */
   fundsLocation: AutoWithdrawFundsLocation;
 
@@ -1462,6 +1733,14 @@ export type AutoWithdrawNotice = Message<"notifications.v1.AutoWithdrawNotice"> 
    * @generated from field: google.protobuf.Timestamp occurred_at = 14;
    */
   occurredAt?: Timestamp | undefined;
+
+  /**
+   * The rule's label on rule_version; empty when that version had none.
+   * Renaming or deleting the rule later never changes it.
+   *
+   * @generated from field: string rule_name = 15;
+   */
+  ruleName: string;
 };
 
 /**
@@ -1469,7 +1748,7 @@ export type AutoWithdrawNotice = Message<"notifications.v1.AutoWithdrawNotice"> 
  * Use `create(AutoWithdrawNoticeSchema)` to create a new message.
  */
 export const AutoWithdrawNoticeSchema: GenMessage<AutoWithdrawNotice> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 26);
+  messageDesc(file_notifications_v1_notifications, 31);
 
 /**
  * TelegramLinkNotice is a Telegram account linked to the caller's account, as
@@ -1528,7 +1807,7 @@ export type TelegramLinkNotice = Message<"notifications.v1.TelegramLinkNotice"> 
  * Use `create(TelegramLinkNoticeSchema)` to create a new message.
  */
 export const TelegramLinkNoticeSchema: GenMessage<TelegramLinkNotice> = /*@__PURE__*/
-  messageDesc(file_notifications_v1_notifications, 27);
+  messageDesc(file_notifications_v1_notifications, 32);
 
 /**
  * ErrorCode identifies a Notification API error.
@@ -1685,6 +1964,54 @@ export enum NotificationType {
    * @generated from enum value: BOT_PAUSED = 12;
    */
   BOT_PAUSED = 12,
+
+  /**
+   * A trading account can no longer add risk because its worst-case health
+   * fell below initial margin. Category LENDING; detail margin_restricted.
+   *
+   * @generated from enum value: MARGIN_RESTRICTED = 13;
+   */
+  MARGIN_RESTRICTED = 13,
+
+  /**
+   * A liquidation began after a confirmed maintenance margin breach.
+   * Category LENDING; detail liquidation_started.
+   *
+   * @generated from enum value: LIQUIDATION_STARTED = 14;
+   */
+  LIQUIDATION_STARTED = 14,
+
+  /**
+   * A liquidation closed. Category LENDING; detail liquidation_ended.
+   *
+   * @generated from enum value: LIQUIDATION_ENDED = 15;
+   */
+  LIQUIDATION_ENDED = 15,
+
+  /**
+   * Deposits and withdrawals paused while a lending pool covers a loss.
+   * Category LENDING; detail lending_pool_covering.
+   *
+   * @generated from enum value: LENDING_POOL_COVERING = 16;
+   */
+  LENDING_POOL_COVERING = 16,
+
+  /**
+   * Calls of a bot's code keep failing. Category BOTS; detail bot. A bot gets
+   * at most one a day, once 3 calls of its code failed since the first of
+   * them.
+   *
+   * @generated from enum value: BOT_CALLS_FAILING = 17;
+   */
+  BOT_CALLS_FAILING = 17,
+
+  /**
+   * A bot that was told its code kept failing runs without error again.
+   * Category BOTS; detail bot.
+   *
+   * @generated from enum value: BOT_CALLS_RECOVERED = 18;
+   */
+  BOT_CALLS_RECOVERED = 18,
 }
 
 /**
@@ -1735,6 +2062,13 @@ export enum NotificationCategory {
    * @generated from enum value: BOTS = 4;
    */
   BOTS = 4,
+
+  /**
+   * Lending pools and the account's margin and liquidations.
+   *
+   * @generated from enum value: LENDING = 5;
+   */
+  LENDING = 5,
 }
 
 /**
@@ -2140,63 +2474,6 @@ export enum AdminKeyAction {
  */
 export const AdminKeyActionSchema: GenEnum<AdminKeyAction> = /*@__PURE__*/
   enumDesc(file_notifications_v1_notifications, 9);
-
-/**
- * AutoWithdrawFundsLocation is where the funds of a failed auto-withdraw
- * payout are, as chain.withdraw.v1.AutoWithdrawStepState STEP_FAILED
- * describes it.
- *
- * @generated from enum notifications.v1.AutoWithdrawFundsLocation
- */
-export enum AutoWithdrawFundsLocation {
-  /**
-   * Not set: the notice is not of a failed payout.
-   *
-   * @generated from enum value: FUNDS_LOCATION_UNSPECIFIED = 0;
-   */
-  FUNDS_LOCATION_UNSPECIFIED = 0,
-
-  /**
-   * The payout failed before it left the account: the funds stay on the
-   * account.
-   *
-   * @generated from enum value: FUNDS_ON_ACCOUNT = 1;
-   */
-  FUNDS_ON_ACCOUNT = 1,
-
-  /**
-   * Zipper rejected the withdrawal: amount_e18 less its network fee is
-   * refunded, as zTokens, to the account's smart account wallet, not to the
-   * account's balance, and the network fee is not refunded.
-   *
-   * @generated from enum value: FUNDS_REFUNDED_TO_SMART_ACCOUNT_WALLET = 2;
-   */
-  FUNDS_REFUNDED_TO_SMART_ACCOUNT_WALLET = 2,
-
-  /**
-   * The withdrawal's execution failed after its destination transaction was
-   * sent: Zipper reviews it and settles it outside Polyester Chain; nothing
-   * is returned to the account.
-   *
-   * @generated from enum value: FUNDS_SETTLED_OUTSIDE_POLYESTER_CHAIN = 3;
-   */
-  FUNDS_SETTLED_OUTSIDE_POLYESTER_CHAIN = 3,
-
-  /**
-   * The withdrawal was accepted, but how it ended, and so where its funds
-   * are, could not be confirmed. No later notice updates it: check the
-   * account's Funding and Trading balances.
-   *
-   * @generated from enum value: FUNDS_LOCATION_UNCONFIRMED = 4;
-   */
-  FUNDS_LOCATION_UNCONFIRMED = 4,
-}
-
-/**
- * Describes the enum notifications.v1.AutoWithdrawFundsLocation.
- */
-export const AutoWithdrawFundsLocationSchema: GenEnum<AutoWithdrawFundsLocation> = /*@__PURE__*/
-  enumDesc(file_notifications_v1_notifications, 10);
 
 /**
  * NotificationService serves the caller's notification center: the

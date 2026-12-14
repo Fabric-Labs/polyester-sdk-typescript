@@ -17,7 +17,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file lending/v1/lending_read.proto.
  */
 export const file_lending_v1_lending_read: GenFile = /*@__PURE__*/
-  fileDesc("Ch1sZW5kaW5nL3YxL2xlbmRpbmdfcmVhZC5wcm90bxIKbGVuZGluZy52MSI1ChJQb29sUmVjb3JkUG9zaXRpb24SDQoFZXBvY2gYASABKAQSEAoIc2VxdWVuY2UYAiABKAQi1QEKCVBvb2xDdXJ2ZRIfChdiYXNlX2JvcnJvd19hcHJfcGVyY2VudBgBIAEoCRIgChhraW5rX3V0aWxpemF0aW9uX3BlcmNlbnQYAiABKAkSHwoXa2lua19ib3Jyb3dfYXByX3BlcmNlbnQYAyABKAkSHwoXZnVsbF9ib3Jyb3dfYXByX3BlcmNlbnQYBCABKAkSHwoXdXRpbGl6YXRpb25fY2FwX3BlcmNlbnQYBSABKAkSIgoaYm9ycm93X2Fwcl9jZWlsaW5nX3BlcmNlbnQYBiABKAkifQoMUG9vbENvdmVyaW5nEjEKEHBlbmRpbmdfbG9zc19lMTgYASABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjoKFm5leHRfY3V0X2RlY2lzaW9uX3RpbWUYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIv4GCgRQb29sEhAKCGFzc2V0X2lkGAEgASgNEicKCXBvb2xfa2luZBgCIAEoDjIULmxlbmRpbmcudjEuUG9vbEtpbmQSJgoGc3RhdHVzGAMgASgOMhYubGVuZGluZy52MS5Qb29sU3RhdHVzEhgKEHN1cHBseV9hdmFpbGFibGUYBCABKAgSGAoQYm9ycm93X2F2YWlsYWJsZRgFIAEoCBItCgxzdXBwbGllZF9lMTgYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei0KDGJvcnJvd2VkX2UxOBgHIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSGwoTdXRpbGl6YXRpb25fcGVyY2VudBgIIAEoCRIaChJib3Jyb3dfYXByX3BlcmNlbnQYCSABKAkSGgoSbGVuZGVyX2FweV9wZXJjZW50GAogASgJEi8KDnN1cHBseV9jYXBfZTE4GAsgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIvCg5ib3Jyb3dfY2FwX2UxOBgMIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSNAoTc3VwcGx5X2hlYWRyb29tX2UxOBgNIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSNAoTYm9ycm93X2hlYWRyb29tX2UxOBgOIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSNQoUd2l0aGRyYXdhYmxlX25vd19lMTgYDyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EiAKGHdpdGhkcmF3YWxfcXVldWVfZW50cmllcxgQIAEoBBI8Cht3aXRoZHJhd2FsX3F1ZXVlX2Ftb3VudF9lMTgYESABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EiQKBWN1cnZlGBIgASgLMhUubGVuZGluZy52MS5Qb29sQ3VydmUSQwoiaW50ZXJlc3RfY2hhcmdlZF91bmRpc3RyaWJ1dGVkX2UxOBgTIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSKgoIY292ZXJpbmcYFCABKAsyGC5sZW5kaW5nLnYxLlBvb2xDb3ZlcmluZxIwCghwb3NpdGlvbhgVIAEoCzIeLmxlbmRpbmcudjEuUG9vbFJlY29yZFBvc2l0aW9uIj0KEExpc3RQb29sc1JlcXVlc3QSKQoJcG9vbF9raW5kGAEgASgOMhQubGVuZGluZy52MS5Qb29sS2luZEIAIjQKEUxpc3RQb29sc1Jlc3BvbnNlEh8KBXBvb2xzGAEgAygLMhAubGVuZGluZy52MS5Qb29sIk8KDkdldFBvb2xSZXF1ZXN0EhIKCGFzc2V0X2lkGAEgASgNQgASKQoJcG9vbF9raW5kGAIgASgOMhQubGVuZGluZy52MS5Qb29sS2luZEIAIjEKD0dldFBvb2xSZXNwb25zZRIeCgRwb29sGAEgASgLMhAubGVuZGluZy52MS5Qb29sItIBCglSYXRlUG9pbnQSLgoKc3RhcnRfdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSYm9ycm93X2Fwcl9wZXJjZW50GAIgASgJEhsKE3V0aWxpemF0aW9uX3BlcmNlbnQYAyABKAkSLQoMc3VwcGxpZWRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBItCgxib3Jyb3dlZF9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4ImcKB1JhdGVHYXASLgoKc3RhcnRfdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZW5kX3RpbWUYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIpMCChlHZXRQb29sUmF0ZUhpc3RvcnlSZXF1ZXN0EhIKCGFzc2V0X2lkGAEgASgNQgASKQoJcG9vbF9raW5kGAIgASgOMhQubGVuZGluZy52MS5Qb29sS2luZEIAEiwKCGludGVydmFsGAMgASgOMhgubGVuZGluZy52MS5SYXRlSW50ZXJ2YWxCABIwCgpzdGFydF90aW1lGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIAEi4KCGVuZF90aW1lGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIAEg8KBWxpbWl0GAYgASgNQgASFAoKcGFnZV90b2tlbhgHIAEoCUIAOgAifwoaR2V0UG9vbFJhdGVIaXN0b3J5UmVzcG9uc2USJQoGcG9pbnRzGAEgAygLMhUubGVuZGluZy52MS5SYXRlUG9pbnQSIQoEZ2FwcxgCIAMoCzITLmxlbmRpbmcudjEuUmF0ZUdhcBIXCg9uZXh0X3BhZ2VfdG9rZW4YAyABKAkqRAoKUG9vbFN0YXR1cxIbChdQT09MX1NUQVRVU19VTlNQRUNJRklFRBAAEgsKB0VOQUJMRUQQARIMCghESVNBQkxFRBACKkYKDFJhdGVJbnRlcnZhbBIYChRJTlRFUlZBTF9VTlNQRUNJRklFRBAAEg4KCk9ORV9NSU5VVEUQARIMCghPTkVfSE9VUhACMo8CChJMZW5kaW5nUmVhZFNlcnZpY2USSgoJTGlzdFBvb2xzEhwubGVuZGluZy52MS5MaXN0UG9vbHNSZXF1ZXN0Gh0ubGVuZGluZy52MS5MaXN0UG9vbHNSZXNwb25zZSIAEkQKB0dldFBvb2wSGi5sZW5kaW5nLnYxLkdldFBvb2xSZXF1ZXN0GhsubGVuZGluZy52MS5HZXRQb29sUmVzcG9uc2UiABJlChJHZXRQb29sUmF0ZUhpc3RvcnkSJS5sZW5kaW5nLnYxLkdldFBvb2xSYXRlSGlzdG9yeVJlcXVlc3QaJi5sZW5kaW5nLnYxLkdldFBvb2xSYXRlSGlzdG9yeVJlc3BvbnNlIgAaAEJCWkBnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL2xlbmRpbmcvdjE7bGVuZGluZ3YxYgZwcm90bzM=", [file_google_protobuf_timestamp, file_lending_v1_lending, file_polyester_api_options, file_polyester_type_v1_u128]);
+  fileDesc("Ch1sZW5kaW5nL3YxL2xlbmRpbmdfcmVhZC5wcm90bxIKbGVuZGluZy52MSI1ChJQb29sUmVjb3JkUG9zaXRpb24SDQoFZXBvY2gYASABKAQSEAoIc2VxdWVuY2UYAiABKAQi1QEKCVBvb2xDdXJ2ZRIfChdiYXNlX2JvcnJvd19hcHJfcGVyY2VudBgBIAEoCRIgChhraW5rX3V0aWxpemF0aW9uX3BlcmNlbnQYAiABKAkSHwoXa2lua19ib3Jyb3dfYXByX3BlcmNlbnQYAyABKAkSHwoXZnVsbF9ib3Jyb3dfYXByX3BlcmNlbnQYBCABKAkSHwoXdXRpbGl6YXRpb25fY2FwX3BlcmNlbnQYBSABKAkSIgoaYm9ycm93X2Fwcl9jZWlsaW5nX3BlcmNlbnQYBiABKAkifQoMUG9vbENvdmVyaW5nEjEKEHBlbmRpbmdfbG9zc19lMTgYASABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjoKFm5leHRfY3V0X2RlY2lzaW9uX3RpbWUYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIpQHCgRQb29sEhAKCGFzc2V0X2lkGAEgASgNEicKCXBvb2xfa2luZBgCIAEoDjIULmxlbmRpbmcudjEuUG9vbEtpbmQSJgoGc3RhdHVzGAMgASgOMhYubGVuZGluZy52MS5Qb29sU3RhdHVzEhgKEHN1cHBseV9hdmFpbGFibGUYBCABKAgSGAoQYm9ycm93X2F2YWlsYWJsZRgFIAEoCBItCgxzdXBwbGllZF9lMTgYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei0KDGJvcnJvd2VkX2UxOBgHIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSGwoTdXRpbGl6YXRpb25fcGVyY2VudBgIIAEoCRIaChJib3Jyb3dfYXByX3BlcmNlbnQYCSABKAkSGgoSbGVuZGVyX2FweV9wZXJjZW50GAogASgJEi8KDnN1cHBseV9jYXBfZTE4GAsgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIvCg5ib3Jyb3dfY2FwX2UxOBgMIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSNAoTc3VwcGx5X2hlYWRyb29tX2UxOBgNIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSNAoTYm9ycm93X2hlYWRyb29tX2UxOBgOIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSNQoUd2l0aGRyYXdhYmxlX25vd19lMTgYDyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EiAKGHdpdGhkcmF3YWxfcXVldWVfZW50cmllcxgQIAEoBBI8Cht3aXRoZHJhd2FsX3F1ZXVlX2Ftb3VudF9lMTgYESABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EiQKBWN1cnZlGBIgASgLMhUubGVuZGluZy52MS5Qb29sQ3VydmUSQwoiaW50ZXJlc3RfY2hhcmdlZF91bmRpc3RyaWJ1dGVkX2UxOBgTIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSKgoIY292ZXJpbmcYFCABKAsyGC5sZW5kaW5nLnYxLlBvb2xDb3ZlcmluZxIwCghwb3NpdGlvbhgVIAEoCzIeLmxlbmRpbmcudjEuUG9vbFJlY29yZFBvc2l0aW9uEhQKDGxlbmRlcl9yYXRpbxgWIAEoCSI9ChBMaXN0UG9vbHNSZXF1ZXN0EikKCXBvb2xfa2luZBgBIAEoDjIULmxlbmRpbmcudjEuUG9vbEtpbmRCACI0ChFMaXN0UG9vbHNSZXNwb25zZRIfCgVwb29scxgBIAMoCzIQLmxlbmRpbmcudjEuUG9vbCJPCg5HZXRQb29sUmVxdWVzdBISCghhc3NldF9pZBgBIAEoDUIAEikKCXBvb2xfa2luZBgCIAEoDjIULmxlbmRpbmcudjEuUG9vbEtpbmRCACIxCg9HZXRQb29sUmVzcG9uc2USHgoEcG9vbBgBIAEoCzIQLmxlbmRpbmcudjEuUG9vbCLSAQoJUmF0ZVBvaW50Ei4KCnN0YXJ0X3RpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmJvcnJvd19hcHJfcGVyY2VudBgCIAEoCRIbChN1dGlsaXphdGlvbl9wZXJjZW50GAMgASgJEi0KDHN1cHBsaWVkX2UxOBgEIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLQoMYm9ycm93ZWRfZTE4GAUgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOCJnCgdSYXRlR2FwEi4KCnN0YXJ0X3RpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGVuZF90aW1lGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKTAgoZR2V0UG9vbFJhdGVIaXN0b3J5UmVxdWVzdBISCghhc3NldF9pZBgBIAEoDUIAEikKCXBvb2xfa2luZBgCIAEoDjIULmxlbmRpbmcudjEuUG9vbEtpbmRCABIsCghpbnRlcnZhbBgDIAEoDjIYLmxlbmRpbmcudjEuUmF0ZUludGVydmFsQgASMAoKc3RhcnRfdGltZRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCABIuCghlbmRfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCABIPCgVsaW1pdBgGIAEoDUIAEhQKCnBhZ2VfdG9rZW4YByABKAlCADoAIn8KGkdldFBvb2xSYXRlSGlzdG9yeVJlc3BvbnNlEiUKBnBvaW50cxgBIAMoCzIVLmxlbmRpbmcudjEuUmF0ZVBvaW50EiEKBGdhcHMYAiADKAsyEy5sZW5kaW5nLnYxLlJhdGVHYXASFwoPbmV4dF9wYWdlX3Rva2VuGAMgASgJIrYCChNMZW5kaW5nUmVxdWVzdFRlcm1zEhIKCGFzc2V0X2lkGAEgASgNQgASKQoJcG9vbF9raW5kGAIgASgOMhQubGVuZGluZy52MS5Qb29sS2luZEIAEi0KB2NvbW1hbmQYAyABKA4yGi5sZW5kaW5nLnYxLkxlbmRpbmdDb21tYW5kQgASKwoKYW1vdW50X2UxOBgEIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSCwoDYWxsGAUgASgIEi8KCW5vdF9hZnRlchgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCABInChpleHBlY3RlZF9wb3NpdGlvbl9yZXZpc2lvbhgHIAEoBkgAiAEBQh0KG19leHBlY3RlZF9wb3NpdGlvbl9yZXZpc2lvbiKIAwoOTGVuZGluZ1JlcXVlc3QSHAoSbGVuZGluZ19yZXF1ZXN0X2lkGAEgASgGQgASLgoFdGVybXMYAiABKAsyHy5sZW5kaW5nLnYxLkxlbmRpbmdSZXF1ZXN0VGVybXMSLwoLYWRtaXR0ZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKBnJlc3VsdBgEIAEoDjIgLmxlbmRpbmcudjEuTGVuZGluZ1JlcXVlc3RSZXN1bHQSLAoLc2V0dGxlZF9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei0KDHBvb2xfcmVmdXNhbBgGIAEoDjIXLmxlbmRpbmcudjEuUG9vbFJlZnVzYWwSMQoNY292ZXJlZF91bnRpbBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNQoQd2l0aGRyYXdhbF9xdWV1ZRgIIAEoCzIbLmxlbmRpbmcudjEuV2l0aGRyYXdhbFF1ZXVlIkcKD1dpdGhkcmF3YWxRdWV1ZRIeChF3aXRoZHJhd2Fsc19haGVhZBgBIAEoBEgAiAEBQhQKEl93aXRoZHJhd2Fsc19haGVhZCK+AQoYR2V0TGVuZGluZ1JlcXVlc3RSZXF1ZXN0EhwKDXN1YmFjY291bnRfaWQYASABKAZCAEgBiAEBEh4KEmxlbmRpbmdfcmVxdWVzdF9pZBgCIAEoBkIASAASFgoKcmVxdWVzdF9pZBgDIAEoCUIASAASLgoFdGVybXMYBCABKAsyHy5sZW5kaW5nLnYxLkxlbmRpbmdSZXF1ZXN0VGVybXNCCgoGdGFyZ2V0EgBCEAoOX3N1YmFjY291bnRfaWQiyQEKGUdldExlbmRpbmdSZXF1ZXN0UmVzcG9uc2USMAoGYW5zd2VyGAEgASgOMiAubGVuZGluZy52MS5MZW5kaW5nUmVxdWVzdEFuc3dlchIrCgdyZXF1ZXN0GAIgASgLMhoubGVuZGluZy52MS5MZW5kaW5nUmVxdWVzdBI3ChF1bnJlc29sdmVkX3JlYXNvbhgDIAEoDjIcLmxlbmRpbmcudjEuVW5yZXNvbHZlZFJlYXNvbhIUCgphZG1pc3Npb25zGAQgAygGQgAicwoaTGlzdExlbmRpbmdSZXF1ZXN0c1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESDwoFbGltaXQYAiABKA1CABIUCgpwYWdlX3Rva2VuGAMgASgJQgBCEAoOX3N1YmFjY291bnRfaWQiZAobTGlzdExlbmRpbmdSZXF1ZXN0c1Jlc3BvbnNlEiwKCHJlcXVlc3RzGAEgAygLMhoubGVuZGluZy52MS5MZW5kaW5nUmVxdWVzdBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkisgIKD0xlbmRpbmdQb3NpdGlvbhIQCghhc3NldF9pZBgBIAEoDRInCglwb29sX2tpbmQYAiABKA4yFC5sZW5kaW5nLnYxLlBvb2xLaW5kEicKBnNoYXJlcxgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSKgoJdmFsdWVfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIuCg1wcmluY2lwYWxfZTE4GAUgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBItCgxpbnRlcmVzdF9lMTgYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjAKCHBvc2l0aW9uGAcgASgLMh4ubGVuZGluZy52MS5Qb29sUmVjb3JkUG9zaXRpb24iTQobTGlzdExlbmRpbmdQb3NpdGlvbnNSZXF1ZXN0EhwKDXN1YmFjY291bnRfaWQYASABKAZCAEgAiAEBQhAKDl9zdWJhY2NvdW50X2lkIk4KHExpc3RMZW5kaW5nUG9zaXRpb25zUmVzcG9uc2USLgoJcG9zaXRpb25zGAEgAygLMhsubGVuZGluZy52MS5MZW5kaW5nUG9zaXRpb24qRAoKUG9vbFN0YXR1cxIbChdQT09MX1NUQVRVU19VTlNQRUNJRklFRBAAEgsKB0VOQUJMRUQQARIMCghESVNBQkxFRBACKkYKDFJhdGVJbnRlcnZhbBIYChRJTlRFUlZBTF9VTlNQRUNJRklFRBAAEg4KCk9ORV9NSU5VVEUQARIMCghPTkVfSE9VUhACKkMKDkxlbmRpbmdDb21tYW5kEhcKE0NPTU1BTkRfVU5TUEVDSUZJRUQQABIKCgZTVVBQTFkQARIMCghXSVRIRFJBVxACKlsKFExlbmRpbmdSZXF1ZXN0QW5zd2VyEhYKEkFOU1dFUl9VTlNQRUNJRklFRBAAEgwKCEFETUlUVEVEEAESDQoJTk9fRUZGRUNUEAISDgoKVU5SRVNPTFZFRBADKrcBChBVbnJlc29sdmVkUmVhc29uEiEKHVVOUkVTT0xWRURfUkVBU09OX1VOU1BFQ0lGSUVEEAASFwoTREVBRExJTkVfTk9UX1BBU1NFRBABEhIKDlRFUk1TX1JFUVVJUkVEEAISFAoQRVZJREVOQ0VfUEVORElORxADEg8KC0hJU1RPUllfR0FQEAQSFQoRV0lORE9XX05PVF9QUk9WRUQQBRIVChFSRVFVRVNUX0lEX1JFVVNFRBAGKnIKFExlbmRpbmdSZXF1ZXN0UmVzdWx0EhYKElJFU1VMVF9VTlNQRUNJRklFRBAAEgsKB1BFTkRJTkcQARIKCgZRVUVVRUQQAhIICgRET05FEAMSDQoJQ0FOQ0VMTEVEEAQSEAoMUE9PTF9SRUZVU0VEEAUqlQMKC1Bvb2xSZWZ1c2FsEhwKGFBPT0xfUkVGVVNBTF9VTlNQRUNJRklFRBAAEhYKElNVUFBMWV9DQVBfUkVBQ0hFRBABEhEKDVBPT0xfQ09WRVJJTkcQAhIUChBQT09MX05PVF9FTkFCTEVEEAMSGAoUQU1PVU5UX0JFTE9XX01JTklNVU0QBBIaChZST1VORElOR19DT1NUX1RPT19ISUdIEAUSHgoaUE9PTF9JTlRFUlZBTF9CVURHRVRfU1BFTlQQBhIXChNTVVBQTFlfU0hBUkVTX0xJTUlUEAcSDQoJUE9PTF9CVVNZEAgSGwoXU0hBUkVfUFJJQ0VfVU5BVkFJTEFCTEUQCRIWChJTVVBQTFlfTk9UX1NFVFRMRUQQChIbChdXSVRIRFJBV0FMX1BBWVNfTk9USElORxALEhAKDFBPT0xfQ0hBTkdFRBAMEhMKD1NIQVJFU19SRUlTU1VFRBANEhsKF05PVF9UQUtFTl9BRlRFUl9SRVNUQVJUEA4SEwoPUE9PTF9RVUVVRV9GVUxMEA8yygQKEkxlbmRpbmdSZWFkU2VydmljZRJKCglMaXN0UG9vbHMSHC5sZW5kaW5nLnYxLkxpc3RQb29sc1JlcXVlc3QaHS5sZW5kaW5nLnYxLkxpc3RQb29sc1Jlc3BvbnNlIgASRAoHR2V0UG9vbBIaLmxlbmRpbmcudjEuR2V0UG9vbFJlcXVlc3QaGy5sZW5kaW5nLnYxLkdldFBvb2xSZXNwb25zZSIAEmUKEkdldFBvb2xSYXRlSGlzdG9yeRIlLmxlbmRpbmcudjEuR2V0UG9vbFJhdGVIaXN0b3J5UmVxdWVzdBomLmxlbmRpbmcudjEuR2V0UG9vbFJhdGVIaXN0b3J5UmVzcG9uc2UiABJiChFHZXRMZW5kaW5nUmVxdWVzdBIkLmxlbmRpbmcudjEuR2V0TGVuZGluZ1JlcXVlc3RSZXF1ZXN0GiUubGVuZGluZy52MS5HZXRMZW5kaW5nUmVxdWVzdFJlc3BvbnNlIgASaAoTTGlzdExlbmRpbmdSZXF1ZXN0cxImLmxlbmRpbmcudjEuTGlzdExlbmRpbmdSZXF1ZXN0c1JlcXVlc3QaJy5sZW5kaW5nLnYxLkxpc3RMZW5kaW5nUmVxdWVzdHNSZXNwb25zZSIAEmsKFExpc3RMZW5kaW5nUG9zaXRpb25zEicubGVuZGluZy52MS5MaXN0TGVuZGluZ1Bvc2l0aW9uc1JlcXVlc3QaKC5sZW5kaW5nLnYxLkxpc3RMZW5kaW5nUG9zaXRpb25zUmVzcG9uc2UiABoAQkJaQGdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vbGVuZGluZy92MTtsZW5kaW5ndjFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_lending_v1_lending, file_polyester_api_options, file_polyester_type_v1_u128]);
 
 /**
  * PoolRecordPosition is a position in the pool's own ordered record of
@@ -320,6 +320,16 @@ export type Pool = Message<"lending.v1.Pool"> & {
    * @generated from field: lending.v1.PoolRecordPosition position = 21;
    */
   position?: PoolRecordPosition | undefined;
+
+  /**
+   * Approximate value of one supply share, in asset atoms per share. An
+   * asset atom is 10^-18 of the asset. This decimal string has up to 27
+   * fractional digits, rounded down. Use it to estimate live position
+   * value. It does not determine the amount booked or paid.
+   *
+   * @generated from field: string lender_ratio = 22;
+   */
+  lenderRatio: string;
 };
 
 /**
@@ -618,6 +628,452 @@ export const GetPoolRateHistoryResponseSchema: GenMessage<GetPoolRateHistoryResp
   messageDesc(file_lending_v1_lending_read, 11);
 
 /**
+ * LendingRequestTerms are a request's terms, as it was sent.
+ *
+ * @generated from message lending.v1.LendingRequestTerms
+ */
+export type LendingRequestTerms = Message<"lending.v1.LendingRequestTerms"> & {
+  /**
+   * Asset of the pool: an asset ID above 0 and below 2^29.
+   *
+   * @generated from field: uint32 asset_id = 1;
+   */
+  assetId: number;
+
+  /**
+   * Kind of the pool. Required.
+   *
+   * @generated from field: lending.v1.PoolKind pool_kind = 2;
+   */
+  poolKind: PoolKind;
+
+  /**
+   * The command. Required.
+   *
+   * @generated from field: lending.v1.LendingCommand command = 3;
+   */
+  command: LendingCommand;
+
+  /**
+   * The amount, in whole units of the asset scaled by 10^18. Absent for a
+   * withdrawal of everything.
+   *
+   * @generated from field: polyester.type.v1.U128 amount_e18 = 4;
+   */
+  amountE18?: U128 | undefined;
+
+  /**
+   * A withdrawal of everything the position held free.
+   *
+   * @generated from field: bool all = 5;
+   */
+  all: boolean;
+
+  /**
+   * The request's deadline, inclusive. Required.
+   *
+   * @generated from field: google.protobuf.Timestamp not_after = 6;
+   */
+  notAfter?: Timestamp | undefined;
+
+  /**
+   * A withdrawal's expected_position_revision, when it had one.
+   *
+   * @generated from field: optional fixed64 expected_position_revision = 7;
+   */
+  expectedPositionRevision?: bigint | undefined;
+};
+
+/**
+ * Describes the message lending.v1.LendingRequestTerms.
+ * Use `create(LendingRequestTermsSchema)` to create a new message.
+ */
+export const LendingRequestTermsSchema: GenMessage<LendingRequestTerms> = /*@__PURE__*/
+  messageDesc(file_lending_v1_lending_read, 12);
+
+/**
+ * LendingRequest is one request that was taken, and where it stands.
+ *
+ * @generated from message lending.v1.LendingRequest
+ */
+export type LendingRequest = Message<"lending.v1.LendingRequest"> & {
+  /**
+   * Public ID of the request, unique within its account.
+   *
+   * @generated from field: fixed64 lending_request_id = 1;
+   */
+  lendingRequestId: bigint;
+
+  /**
+   * The terms as taken.
+   *
+   * @generated from field: lending.v1.LendingRequestTerms terms = 2;
+   */
+  terms?: LendingRequestTerms | undefined;
+
+  /**
+   * When the request was taken.
+   *
+   * @generated from field: google.protobuf.Timestamp admitted_at = 3;
+   */
+  admittedAt?: Timestamp | undefined;
+
+  /**
+   * Where the request stands.
+   *
+   * @generated from field: lending.v1.LendingRequestResult result = 4;
+   */
+  result: LendingRequestResult;
+
+  /**
+   * What the request has booked or paid so far, in whole units of the
+   * asset scaled by 10^18: the supply booked with DONE, the withdrawal paid
+   * with QUEUED, DONE or CANCELLED. Absent otherwise.
+   *
+   * @generated from field: polyester.type.v1.U128 settled_e18 = 5;
+   */
+  settledE18?: U128 | undefined;
+
+  /**
+   * Why the pool refused it, with POOL_REFUSED.
+   *
+   * @generated from field: lending.v1.PoolRefusal pool_refusal = 6;
+   */
+  poolRefusal: PoolRefusal;
+
+  /**
+   * The time up to which every cancel taken for this withdrawal is in the
+   * result. A QUEUED result settles a cancel as not applied only when this
+   * is strictly after the cancel's not_after; at or before it, nothing is
+   * known yet. Absent while that time cannot be stated.
+   *
+   * @generated from field: google.protobuf.Timestamp covered_until = 7;
+   */
+  coveredUntil?: Timestamp | undefined;
+
+  /**
+   * Current queue position. Present while this withdrawal is waiting.
+   *
+   * @generated from field: lending.v1.WithdrawalQueue withdrawal_queue = 8;
+   */
+  withdrawalQueue?: WithdrawalQueue | undefined;
+};
+
+/**
+ * Describes the message lending.v1.LendingRequest.
+ * Use `create(LendingRequestSchema)` to create a new message.
+ */
+export const LendingRequestSchema: GenMessage<LendingRequest> = /*@__PURE__*/
+  messageDesc(file_lending_v1_lending_read, 13);
+
+/**
+ * WithdrawalQueue describes a withdrawal's place in its pool's queue.
+ *
+ * @generated from message lending.v1.WithdrawalQueue
+ */
+export type WithdrawalQueue = Message<"lending.v1.WithdrawalQueue"> & {
+  /**
+   * Number of withdrawals ahead when this request was read. Zero means this
+   * withdrawal is first in the queue.
+   *
+   * @generated from field: optional uint64 withdrawals_ahead = 1;
+   */
+  withdrawalsAhead?: bigint | undefined;
+};
+
+/**
+ * Describes the message lending.v1.WithdrawalQueue.
+ * Use `create(WithdrawalQueueSchema)` to create a new message.
+ */
+export const WithdrawalQueueSchema: GenMessage<WithdrawalQueue> = /*@__PURE__*/
+  messageDesc(file_lending_v1_lending_read, 14);
+
+/**
+ * GetLendingRequestRequest names one request of the account: exactly by its
+ * public ID, or by its request_id, best with its terms.
+ *
+ * @generated from message lending.v1.GetLendingRequestRequest
+ */
+export type GetLendingRequestRequest = Message<"lending.v1.GetLendingRequestRequest"> & {
+  /**
+   * Subaccount that sent the request; omit for the caller's root account.
+   * Above 0 when set.
+   *
+   * @generated from field: optional fixed64 subaccount_id = 1;
+   */
+  subaccountId?: bigint | undefined;
+
+  /**
+   * The request to read. Exactly one is required.
+   *
+   * @generated from oneof lending.v1.GetLendingRequestRequest.target
+   */
+  target: {
+    /**
+     * Public ID of the request, from the command's answer: exact within the
+     * account named above, the account the request was taken for.
+     *
+     * @generated from field: fixed64 lending_request_id = 2;
+     */
+    value: bigint;
+    case: "lendingRequestId";
+  } | {
+    /**
+     * The client's request_id, for a request whose answer was lost.
+     *
+     * @generated from field: string request_id = 3;
+     */
+    value: string;
+    case: "requestId";
+  } | { case: undefined; value?: undefined };
+
+  /**
+   * With request_id: the terms the request was sent with. Needed to tell
+   * this request from another one sent under the same request_id.
+   * NO_EFFECT is answered only with them. Ignored with lending_request_id.
+   *
+   * @generated from field: lending.v1.LendingRequestTerms terms = 4;
+   */
+  terms?: LendingRequestTerms | undefined;
+};
+
+/**
+ * Describes the message lending.v1.GetLendingRequestRequest.
+ * Use `create(GetLendingRequestRequestSchema)` to create a new message.
+ */
+export const GetLendingRequestRequestSchema: GenMessage<GetLendingRequestRequest> = /*@__PURE__*/
+  messageDesc(file_lending_v1_lending_read, 15);
+
+/**
+ * GetLendingRequestResponse is what can be proved about one request.
+ *
+ * @generated from message lending.v1.GetLendingRequestResponse
+ */
+export type GetLendingRequestResponse = Message<"lending.v1.GetLendingRequestResponse"> & {
+  /**
+   * The answer.
+   *
+   * @generated from field: lending.v1.LendingRequestAnswer answer = 1;
+   */
+  answer: LendingRequestAnswer;
+
+  /**
+   * With ADMITTED: the request, with its terms as taken and its result.
+   *
+   * @generated from field: lending.v1.LendingRequest request = 2;
+   */
+  request?: LendingRequest | undefined;
+
+  /**
+   * With UNRESOLVED: why.
+   *
+   * @generated from field: lending.v1.UnresolvedReason unresolved_reason = 3;
+   */
+  unresolvedReason: UnresolvedReason;
+
+  /**
+   * With REQUEST_ID_REUSED: the public ID of every request taken under the
+   * request_id, oldest first. Read each one by its public ID.
+   *
+   * @generated from field: repeated fixed64 admissions = 4;
+   */
+  admissions: bigint[];
+};
+
+/**
+ * Describes the message lending.v1.GetLendingRequestResponse.
+ * Use `create(GetLendingRequestResponseSchema)` to create a new message.
+ */
+export const GetLendingRequestResponseSchema: GenMessage<GetLendingRequestResponse> = /*@__PURE__*/
+  messageDesc(file_lending_v1_lending_read, 16);
+
+/**
+ * ListLendingRequestsRequest lists the lending requests of one account.
+ *
+ * @generated from message lending.v1.ListLendingRequestsRequest
+ */
+export type ListLendingRequestsRequest = Message<"lending.v1.ListLendingRequestsRequest"> & {
+  /**
+   * Subaccount that sent the requests; omit for the caller's root account.
+   * Above 0 when set.
+   *
+   * @generated from field: optional fixed64 subaccount_id = 1;
+   */
+  subaccountId?: bigint | undefined;
+
+  /**
+   * Maximum number of requests to return; 0 means 50, at most 200.
+   *
+   * @generated from field: uint32 limit = 2;
+   */
+  limit: number;
+
+  /**
+   * Opaque keyset cursor from a previous next_page_token, exclusive. It is
+   * bound to the account and the newest-first order by lending_request_id,
+   * not to limit. Empty for the first page.
+   * A page_token that is not unpadded base64url of a possible length or is
+   * longer than 256 characters is malformed: INVALID_ARGUMENT, before the
+   * read. A well-formed one that is not a token of this request answers
+   * PAGE_TOKEN_INVALID.
+   *
+   * @generated from field: string page_token = 3;
+   */
+  pageToken: string;
+};
+
+/**
+ * Describes the message lending.v1.ListLendingRequestsRequest.
+ * Use `create(ListLendingRequestsRequestSchema)` to create a new message.
+ */
+export const ListLendingRequestsRequestSchema: GenMessage<ListLendingRequestsRequest> = /*@__PURE__*/
+  messageDesc(file_lending_v1_lending_read, 17);
+
+/**
+ * ListLendingRequestsResponse is one page of the account's lending
+ * requests.
+ *
+ * @generated from message lending.v1.ListLendingRequestsResponse
+ */
+export type ListLendingRequestsResponse = Message<"lending.v1.ListLendingRequestsResponse"> & {
+  /**
+   * The requests, newest first. A request appears once its admission has
+   * reached the read side, usually within seconds of its answer.
+   *
+   * @generated from field: repeated lending.v1.LendingRequest requests = 1;
+   */
+  requests: LendingRequest[];
+
+  /**
+   * Cursor for the next page. Empty when no more results exist.
+   *
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message lending.v1.ListLendingRequestsResponse.
+ * Use `create(ListLendingRequestsResponseSchema)` to create a new message.
+ */
+export const ListLendingRequestsResponseSchema: GenMessage<ListLendingRequestsResponse> = /*@__PURE__*/
+  messageDesc(file_lending_v1_lending_read, 18);
+
+/**
+ * LendingPosition is what the account has supplied to one pool, valued at
+ * the pool's last checkpoint (position). Amounts are in whole units of the
+ * pool's asset scaled by 10^18. A supply in progress is not in it until the
+ * pool books it; a withdrawal in progress, or waiting in the pool's queue,
+ * is in it until it is paid.
+ *
+ * @generated from message lending.v1.LendingPosition
+ */
+export type LendingPosition = Message<"lending.v1.LendingPosition"> & {
+  /**
+   * Asset of the pool.
+   *
+   * @generated from field: uint32 asset_id = 1;
+   */
+  assetId: number;
+
+  /**
+   * Kind of the pool.
+   *
+   * @generated from field: lending.v1.PoolKind pool_kind = 2;
+   */
+  poolKind: PoolKind;
+
+  /**
+   * The account's supply shares in the pool.
+   *
+   * @generated from field: polyester.type.v1.U128 shares = 3;
+   */
+  shares?: U128 | undefined;
+
+  /**
+   * What the shares can claim from the pool, less the account's share of
+   * any loss: principal_e18 plus interest_e18.
+   *
+   * @generated from field: polyester.type.v1.U128 value_e18 = 4;
+   */
+  valueE18?: U128 | undefined;
+
+  /**
+   * What the account supplied and has not withdrawn.
+   *
+   * @generated from field: polyester.type.v1.U128 principal_e18 = 5;
+   */
+  principalE18?: U128 | undefined;
+
+  /**
+   * The interest value_e18 holds above principal_e18.
+   *
+   * @generated from field: polyester.type.v1.U128 interest_e18 = 6;
+   */
+  interestE18?: U128 | undefined;
+
+  /**
+   * Position of the pool's record at which every figure of this row was
+   * read.
+   *
+   * @generated from field: lending.v1.PoolRecordPosition position = 7;
+   */
+  position?: PoolRecordPosition | undefined;
+};
+
+/**
+ * Describes the message lending.v1.LendingPosition.
+ * Use `create(LendingPositionSchema)` to create a new message.
+ */
+export const LendingPositionSchema: GenMessage<LendingPosition> = /*@__PURE__*/
+  messageDesc(file_lending_v1_lending_read, 19);
+
+/**
+ * ListLendingPositionsRequest lists one account's lending positions.
+ *
+ * @generated from message lending.v1.ListLendingPositionsRequest
+ */
+export type ListLendingPositionsRequest = Message<"lending.v1.ListLendingPositionsRequest"> & {
+  /**
+   * Subaccount whose positions to list; omit for the caller's root account.
+   * Above 0 when set.
+   *
+   * @generated from field: optional fixed64 subaccount_id = 1;
+   */
+  subaccountId?: bigint | undefined;
+};
+
+/**
+ * Describes the message lending.v1.ListLendingPositionsRequest.
+ * Use `create(ListLendingPositionsRequestSchema)` to create a new message.
+ */
+export const ListLendingPositionsRequestSchema: GenMessage<ListLendingPositionsRequest> = /*@__PURE__*/
+  messageDesc(file_lending_v1_lending_read, 20);
+
+/**
+ * ListLendingPositionsResponse is every pool the account holds supply
+ * shares of: a finite list, not paginated, ordered by asset_id ascending,
+ * then by pool kind. Each row is read at its own pool's position.
+ *
+ * @generated from message lending.v1.ListLendingPositionsResponse
+ */
+export type ListLendingPositionsResponse = Message<"lending.v1.ListLendingPositionsResponse"> & {
+  /**
+   * The positions.
+   *
+   * @generated from field: repeated lending.v1.LendingPosition positions = 1;
+   */
+  positions: LendingPosition[];
+};
+
+/**
+ * Describes the message lending.v1.ListLendingPositionsResponse.
+ * Use `create(ListLendingPositionsResponseSchema)` to create a new message.
+ */
+export const ListLendingPositionsResponseSchema: GenMessage<ListLendingPositionsResponse> = /*@__PURE__*/
+  messageDesc(file_lending_v1_lending_read, 21);
+
+/**
  * PoolStatus says whether a lending pool is open.
  *
  * @generated from enum lending.v1.PoolStatus
@@ -687,9 +1143,354 @@ export const RateIntervalSchema: GenEnum<RateInterval> = /*@__PURE__*/
   enumDesc(file_lending_v1_lending_read, 1);
 
 /**
- * LendingReadService serves the public, read-only view of the lending pools.
- * Its methods need no authentication and are rate-limited per client
- * address.
+ * LendingCommand is the command a lending request carried.
+ *
+ * @generated from enum lending.v1.LendingCommand
+ */
+export enum LendingCommand {
+  /**
+   * Not set.
+   *
+   * @generated from enum value: COMMAND_UNSPECIFIED = 0;
+   */
+  COMMAND_UNSPECIFIED = 0,
+
+  /**
+   * A supply to a pool.
+   *
+   * @generated from enum value: SUPPLY = 1;
+   */
+  SUPPLY = 1,
+
+  /**
+   * A withdrawal from a pool.
+   *
+   * @generated from enum value: WITHDRAW = 2;
+   */
+  WITHDRAW = 2,
+}
+
+/**
+ * Describes the enum lending.v1.LendingCommand.
+ */
+export const LendingCommandSchema: GenEnum<LendingCommand> = /*@__PURE__*/
+  enumDesc(file_lending_v1_lending_read, 2);
+
+/**
+ * LendingRequestAnswer is what the request lookup can prove about a
+ * request.
+ *
+ * @generated from enum lending.v1.LendingRequestAnswer
+ */
+export enum LendingRequestAnswer {
+  /**
+   * Not set.
+   *
+   * @generated from enum value: ANSWER_UNSPECIFIED = 0;
+   */
+  ANSWER_UNSPECIFIED = 0,
+
+  /**
+   * The request was taken: the request field holds it, with its result.
+   *
+   * @generated from enum value: ADMITTED = 1;
+   */
+  ADMITTED = 1,
+
+  /**
+   * The request was not taken and never can be: send the intent again as a
+   * new request. Answered for a request looked up by request_id with its
+   * terms, once its not_after has passed and the records prove it.
+   *
+   * @generated from enum value: NO_EFFECT = 2;
+   */
+  NO_EFFECT = 2,
+
+  /**
+   * Neither can be proved yet: unresolved_reason says why. Never final. Do
+   * not send the intent under a new request_id meanwhile, and do not count
+   * it as done: a withdrawal behind it may be queued and paid at any time.
+   *
+   * @generated from enum value: UNRESOLVED = 3;
+   */
+  UNRESOLVED = 3,
+}
+
+/**
+ * Describes the enum lending.v1.LendingRequestAnswer.
+ */
+export const LendingRequestAnswerSchema: GenEnum<LendingRequestAnswer> = /*@__PURE__*/
+  enumDesc(file_lending_v1_lending_read, 3);
+
+/**
+ * UnresolvedReason says why a request is UNRESOLVED.
+ *
+ * @generated from enum lending.v1.UnresolvedReason
+ */
+export enum UnresolvedReason {
+  /**
+   * Not set.
+   *
+   * @generated from enum value: UNRESOLVED_REASON_UNSPECIFIED = 0;
+   */
+  UNRESOLVED_REASON_UNSPECIFIED = 0,
+
+  /**
+   * not_after has not passed: the request can still be taken.
+   *
+   * @generated from enum value: DEADLINE_NOT_PASSED = 1;
+   */
+  DEADLINE_NOT_PASSED = 1,
+
+  /**
+   * Looked up by request_id without its terms, and no request was taken
+   * under it: send the terms to tell this request from another one sent
+   * under the same request_id. NO_EFFECT is answered only with the terms.
+   *
+   * @generated from enum value: TERMS_REQUIRED = 2;
+   */
+  TERMS_REQUIRED = 2,
+
+  /**
+   * The records that settle the request are not all in yet. Ask again: once
+   * not_after has passed they are usually in within a minute.
+   *
+   * @generated from enum value: EVIDENCE_PENDING = 3;
+   */
+  EVIDENCE_PENDING = 3,
+
+  /**
+   * The records needed to settle the request have a gap. The answer cannot
+   * be NO_EFFECT while the gap remains.
+   *
+   * @generated from enum value: HISTORY_GAP = 4;
+   */
+  HISTORY_GAP = 4,
+
+  /**
+   * The records cannot verify that the 15-minute limit on request deadlines
+   * was in effect from 15 minutes before not_after.
+   *
+   * @generated from enum value: WINDOW_NOT_PROVED = 5;
+   */
+  WINDOW_NOT_PROVED = 5,
+
+  /**
+   * The request_id names another request than the terms sent, or more than
+   * one request: admissions lists the public ID of each, to read it
+   * exactly.
+   *
+   * @generated from enum value: REQUEST_ID_REUSED = 6;
+   */
+  REQUEST_ID_REUSED = 6,
+}
+
+/**
+ * Describes the enum lending.v1.UnresolvedReason.
+ */
+export const UnresolvedReasonSchema: GenEnum<UnresolvedReason> = /*@__PURE__*/
+  enumDesc(file_lending_v1_lending_read, 4);
+
+/**
+ * LendingRequestResult is where a request that was taken stands.
+ *
+ * @generated from enum lending.v1.LendingRequestResult
+ */
+export enum LendingRequestResult {
+  /**
+   * Not set.
+   *
+   * @generated from enum value: RESULT_UNSPECIFIED = 0;
+   */
+  RESULT_UNSPECIFIED = 0,
+
+  /**
+   * Taken; the pool has not decided yet. Not finished: wait.
+   *
+   * @generated from enum value: PENDING = 1;
+   */
+  PENDING = 1,
+
+  /**
+   * A withdrawal has paid settled_e18 so far and the remainder is waiting
+   * in the pool's queue. A queued supply is waiting to be priced and has
+   * yet to be booked.
+   *
+   * @generated from enum value: QUEUED = 2;
+   */
+  QUEUED = 2,
+
+  /**
+   * Booked in full (a supply) or paid in full (a withdrawal), for
+   * settled_e18.
+   *
+   * @generated from enum value: DONE = 3;
+   */
+  DONE = 3,
+
+  /**
+   * A withdrawal whose queued rest was cancelled, after paying settled_e18.
+   *
+   * @generated from enum value: CANCELLED = 4;
+   */
+  CANCELLED = 4,
+
+  /**
+   * The pool refused the request and nothing moved: pool_refusal says why.
+   * Final, so the intent may be sent again as a new request at once.
+   *
+   * @generated from enum value: POOL_REFUSED = 5;
+   */
+  POOL_REFUSED = 5,
+}
+
+/**
+ * Describes the enum lending.v1.LendingRequestResult.
+ */
+export const LendingRequestResultSchema: GenEnum<LendingRequestResult> = /*@__PURE__*/
+  enumDesc(file_lending_v1_lending_read, 5);
+
+/**
+ * PoolRefusal is why the pool refused a request it was given.
+ *
+ * @generated from enum lending.v1.PoolRefusal
+ */
+export enum PoolRefusal {
+  /**
+   * Not set.
+   *
+   * @generated from enum value: POOL_REFUSAL_UNSPECIFIED = 0;
+   */
+  POOL_REFUSAL_UNSPECIFIED = 0,
+
+  /**
+   * The supply would take the pool above its supply cap.
+   *
+   * @generated from enum value: SUPPLY_CAP_REACHED = 1;
+   */
+  SUPPLY_CAP_REACHED = 1,
+
+  /**
+   * The pool is covering a loss, and takes no supply meanwhile.
+   *
+   * @generated from enum value: POOL_COVERING = 2;
+   */
+  POOL_COVERING = 2,
+
+  /**
+   * The pool is not open.
+   *
+   * @generated from enum value: POOL_NOT_ENABLED = 3;
+   */
+  POOL_NOT_ENABLED = 3,
+
+  /**
+   * The amount is below the pool's minimum, or too small to buy or pay
+   * anything.
+   *
+   * @generated from enum value: AMOUNT_BELOW_MINIMUM = 4;
+   */
+  AMOUNT_BELOW_MINIMUM = 4,
+
+  /**
+   * Rounding the amount to the pool's shares would cost the lender too
+   * much; a nearby amount is accepted.
+   *
+   * @generated from enum value: ROUNDING_COST_TOO_HIGH = 5;
+   */
+  ROUNDING_COST_TOO_HIGH = 5,
+
+  /**
+   * The pool has paid what it can pay at once in this interval.
+   *
+   * @generated from enum value: POOL_INTERVAL_BUDGET_SPENT = 6;
+   */
+  POOL_INTERVAL_BUDGET_SPENT = 6,
+
+  /**
+   * The supply would give the account more of the pool's shares than one
+   * account may hold.
+   *
+   * @generated from enum value: SUPPLY_SHARES_LIMIT = 7;
+   */
+  SUPPLY_SHARES_LIMIT = 7,
+
+  /**
+   * The pool had too many operations in progress to take the supply.
+   *
+   * @generated from enum value: POOL_BUSY = 8;
+   */
+  POOL_BUSY = 8,
+
+  /**
+   * The pool could not price its shares for the supply.
+   *
+   * @generated from enum value: SHARE_PRICE_UNAVAILABLE = 9;
+   */
+  SHARE_PRICE_UNAVAILABLE = 9,
+
+  /**
+   * The pool took the supply but could not settle it, and gave it back:
+   * nothing moved.
+   *
+   * @generated from enum value: SUPPLY_NOT_SETTLED = 10;
+   */
+  SUPPLY_NOT_SETTLED = 10,
+
+  /**
+   * The withdrawal would pay nothing: what its shares are worth rounds to
+   * zero, or the pool has no cash to pay with now.
+   *
+   * @generated from enum value: WITHDRAWAL_PAYS_NOTHING = 11;
+   */
+  WITHDRAWAL_PAYS_NOTHING = 11,
+
+  /**
+   * The pool changed between the withdrawal being sent and the pool
+   * deciding it, so it was priced on another state of the pool: nothing was
+   * queued or paid.
+   *
+   * @generated from enum value: POOL_CHANGED = 12;
+   */
+  POOL_CHANGED = 12,
+
+  /**
+   * The pool's supply shares were reissued after the request was sent, so
+   * it no longer names shares the pool holds: nothing moved.
+   *
+   * @generated from enum value: SHARES_REISSUED = 13;
+   */
+  SHARES_REISSUED = 13,
+
+  /**
+   * A restart came between the request and the pool, and the pool proved it
+   * never took the request: nothing moved.
+   *
+   * @generated from enum value: NOT_TAKEN_AFTER_RESTART = 14;
+   */
+  NOT_TAKEN_AFTER_RESTART = 14,
+
+  /**
+   * The pool's queue was full: it already holds as many waiting withdrawals,
+   * or as many supplies waiting to be priced, as it takes. Nothing moved;
+   * send the intent again later, as a new request.
+   *
+   * @generated from enum value: POOL_QUEUE_FULL = 15;
+   */
+  POOL_QUEUE_FULL = 15,
+}
+
+/**
+ * Describes the enum lending.v1.PoolRefusal.
+ */
+export const PoolRefusalSchema: GenEnum<PoolRefusal> = /*@__PURE__*/
+  enumDesc(file_lending_v1_lending_read, 6);
+
+/**
+ * LendingReadService serves the lending pools, public and read-only, and
+ * the account's lending requests and positions.
+ * The pool methods need no authentication and are rate-limited per client
+ * address; the account methods read the caller's account.
  *
  * @generated from service lending.v1.LendingReadService
  */
@@ -737,6 +1538,67 @@ export const LendingReadService: GenService<{
     methodKind: "unary";
     input: typeof GetPoolRateHistoryRequestSchema;
     output: typeof GetPoolRateHistoryResponseSchema;
+  },
+  /**
+   * Look up one lending request of the account, and say what can be proved
+   * about it: ADMITTED with its terms and result, NO_EFFECT, or UNRESOLVED
+   * with the reason. Exact by public ID. When looking up by request_id with
+   * terms, ADMITTED identifies a request that matches those terms. Without
+   * terms, the lookup can return ADMITTED for an earlier request under the
+   * same request_id. With terms, NO_EFFECT is possible once not_after has
+   * passed and the records prove the request was never taken.
+   * Settle a request that got no answer by
+   * sending the same request again, under the same request_id and terms, at
+   * or before its not_after; after it, ask this again. While this answers
+   * UNRESOLVED, do not replace the request with a new request_id. NO_EFFECT,
+   * and ADMITTED with POOL_REFUSED, allow the replacement. A public ID that
+   * names no request of the account read yet answers UNRESOLVED with
+   * EVIDENCE_PENDING: a request appears once its admission has reached the
+   * read side, usually within seconds of its answer.
+   *
+   * Needs the READ_LENDING action, which every role has, viewers included.
+   * Errors: PERMISSION_DENIED when the caller may not read the account;
+   * INVALID_ARGUMENT for a missing target or a malformed field.
+   *
+   * @generated from rpc lending.v1.LendingReadService.GetLendingRequest
+   */
+  getLendingRequest: {
+    methodKind: "unary";
+    input: typeof GetLendingRequestRequestSchema;
+    output: typeof GetLendingRequestResponseSchema;
+  },
+  /**
+   * List the account's lending requests, newest first, each with its terms
+   * and where it stands.
+   *
+   * Needs the READ_LENDING action, which every role has, viewers included.
+   * Errors: PAGE_TOKEN_INVALID for a well-formed page_token that is not a
+   * token of this request; PERMISSION_DENIED when the caller may not read
+   * the account; INVALID_ARGUMENT for a malformed field.
+   *
+   * @generated from rpc lending.v1.LendingReadService.ListLendingRequests
+   */
+  listLendingRequests: {
+    methodKind: "unary";
+    input: typeof ListLendingRequestsRequestSchema;
+    output: typeof ListLendingRequestsResponseSchema;
+  },
+  /**
+   * List what the account has supplied to each pool: its shares, their
+   * value, the principal and the interest, as of each pool's last
+   * checkpoint. A request in progress is not netted out: see
+   * ListLendingRequests.
+   *
+   * Needs the READ_LENDING action, which every role has, viewers included.
+   * Errors: PERMISSION_DENIED when the caller may not read the account;
+   * INVALID_ARGUMENT for a malformed field.
+   *
+   * @generated from rpc lending.v1.LendingReadService.ListLendingPositions
+   */
+  listLendingPositions: {
+    methodKind: "unary";
+    input: typeof ListLendingPositionsRequestSchema;
+    output: typeof ListLendingPositionsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_lending_v1_lending_read, 0);

@@ -21,5 +21,8 @@ export function decode(raw: ConnectErrorDetail): PolyesterErrorDetail | undefine
     const payableFrom = tsObjToMs(withdraw.payableFrom);
     if (payableFrom !== undefined) detail.payableFrom = payableFrom;
     if (withdraw.maxRules) detail.maxRules = withdraw.maxRules;
+    if (withdraw.maxLimit) detail.maxLimit = withdraw.maxLimit;
+    if (withdraw.unitE18)
+        detail.unit = scaledToDecimalOutput(fromU128(withdraw.unitE18), E18_SCALE);
     return detail;
 }

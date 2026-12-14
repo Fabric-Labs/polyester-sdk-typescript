@@ -17,6 +17,10 @@ import {
     AutoWithdrawScopedInputSchema,
     DeleteAutoWithdrawRuleInputSchema,
     GetAutoWithdrawRuleInputSchema,
+    GetAutoWithdrawRunInputSchema,
+    GetAutoWithdrawRunResultSchema,
+    ListAutoWithdrawChecksInputSchema,
+    ListAutoWithdrawChecksResultSchema,
     ListAutoWithdrawRulesResultSchema,
     ListAutoWithdrawRunsInputSchema,
     ListAutoWithdrawRunsResultSchema,
@@ -27,6 +31,10 @@ import {
     type AutoWithdrawScopedInput,
     type DeleteAutoWithdrawRuleInput,
     type GetAutoWithdrawRuleInput,
+    type AutoWithdrawRun,
+    type GetAutoWithdrawRunInput,
+    type ListAutoWithdrawChecksInput,
+    type ListAutoWithdrawChecksResult,
     type ListAutoWithdrawRunsInput,
     type ListAutoWithdrawRunsResult,
     type PreviewAutoWithdrawRunsResult,
@@ -62,7 +70,8 @@ function rethrowVersionConflict(err: unknown): never {
 /**
  * Manages scheduled auto-withdraw rules of the root account or a subaccount: each rule pays
  * balances out on an hourly, daily, weekly, biweekly or monthly UTC slot to destinations on
- * the account's external withdraw whitelist, in kind or, with a `conversion`, after the run
+ * the account's external withdraw whitelist, sweeping balances or paying fixed amounts in kind, or,
+ * with a `conversion`, after the run
  * converts listed source assets into one payout asset through swaps from the account. API keys can
  * read rules, runs and previews; creating, changing or resuming a rule needs a session login with
  * withdraw rights and a fresh single-use step-up token (`stepUpToken`), while pausing or deleting
@@ -208,6 +217,42 @@ export class AutoWithdrawService {
             toConnectCallOptions(options),
         );
         return parse(ListAutoWithdrawRunsResultSchema, response);
+    }
+
+    /**
+     * Reads one run of the account by `runId` (`awr_…`). Throws `ResourceNotFoundError`
+     * (`AUTO_WITHDRAW_RUN_NOT_FOUND`) when the account has no visible run with this ID.
+     */
+    async getRun(
+        input: GetAutoWithdrawRunInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<AutoWithdrawRun> {
+        const request = parse(GetAutoWithdrawRunInputSchema, this.resolveInput(input));
+        const response = await this.#client.getAutoWithdrawRun(
+            removeUndefined(request),
+            toConnectCallOptions(options),
+        );
+        return parse(GetAutoWithdrawRunResultSchema, response).run;
+    }
+
+    /**
+     * Lists the account's scheduled checks, newest slot first, of every rule or of one (`ruleId`,
+     * including deleted rules): slots that paid nothing with their decision inputs, runs started,
+     * deferred and missed slots. Pass the previous `nextPageToken` as `pageToken`, with the same
+     * scope, filters and time bounds, to continue; an empty `nextPageToken` means no more checks.
+     * A `deferred` row can acquire its decision later, so a new traversal may differ from one
+     * already passed.
+     */
+    async listChecks(
+        input: ListAutoWithdrawChecksInput = {},
+        options?: PolyesterRequestOptions,
+    ): Promise<ListAutoWithdrawChecksResult> {
+        const request = parse(ListAutoWithdrawChecksInputSchema, this.resolveInput(input));
+        const response = await this.#client.listAutoWithdrawChecks(
+            removeUndefined(request),
+            toConnectCallOptions(options),
+        );
+        return parse(ListAutoWithdrawChecksResultSchema, response);
     }
 
     private resolveInput<TInput extends AccountScopedInput>(input: TInput): TInput {

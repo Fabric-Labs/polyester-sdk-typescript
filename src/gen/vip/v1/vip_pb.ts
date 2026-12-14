@@ -219,7 +219,8 @@ export const GetVIPStatusRequestSchema: GenMessage<GetVIPStatusRequest> = /*@__P
 
 /**
  * GetVIPStatusResponse contains the authenticated caller-root VIP assignment
- * and the qualification facts available for that assignment.
+ * and the root's rolling 30-day qualification facts as of the most recent
+ * hourly VIP evaluation.
  *
  * @generated from message vip.v1.GetVIPStatusResponse
  */
@@ -291,16 +292,20 @@ export type GetVIPStatusResponse = Message<"vip.v1.GetVIPStatusResponse"> & {
   effectiveFrom?: Timestamp | undefined;
 
   /**
-   * UTC time at which the explicit assignment was evaluated. Omitted while a
-   * new account is using the default VIP0 tier.
+   * UTC time of the most recent hourly VIP evaluation or change of the
+   * explicit assignment, whichever is later. It advances at each hourly
+   * evaluation, also when the assignment does not change. Omitted while the
+   * account has no explicit assignment.
    *
    * @generated from field: optional google.protobuf.Timestamp evaluated_at = 9;
    */
   evaluatedAt?: Timestamp | undefined;
 
   /**
-   * UTC cutoff of the rolling metrics used for this assignment. Omitted when
-   * neither settled_volume_30d_usd nor average_aop_30d_usd is present.
+   * UTC cutoff of the most recent hourly VIP evaluation, which is the end of
+   * the rolling 30-day window that settled_volume_30d_usd and
+   * average_aop_30d_usd cover. Omitted when neither settled_volume_30d_usd
+   * nor average_aop_30d_usd is present.
    *
    * @generated from field: optional google.protobuf.Timestamp metrics_as_of = 10;
    */
@@ -317,9 +322,10 @@ export type GetVIPStatusResponse = Message<"vip.v1.GetVIPStatusResponse"> & {
   /**
    * Completeness of the rolling 30-day settled spot volume. An incomplete
    * volume metric can raise the volume tier when its proven lower bound meets
-   * a higher threshold, but it never lowers the tier. Omitted when the
-   * assignment carries no automatic qualification evidence, such as the
-   * default VIP0 tier of a new account.
+   * a higher threshold, but it never lowers the tier. Present from the first
+   * hourly VIP evaluation on, also for an account using the default VIP0
+   * tier and also when settled_volume_30d_usd is omitted. Omitted before the
+   * first hourly VIP evaluation.
    *
    * @generated from field: vip.v1.VIPMetricQuality settled_volume_quality = 12;
    */
@@ -327,9 +333,10 @@ export type GetVIPStatusResponse = Message<"vip.v1.GetVIPStatusResponse"> & {
 
   /**
    * Completeness of the rolling 30-day average portfolio value. An incomplete
-   * average portfolio value keeps its previous tier. Omitted when the
-   * assignment carries no automatic qualification evidence, such as the
-   * default VIP0 tier of a new account.
+   * average portfolio value keeps its previous tier. Present from the first
+   * hourly VIP evaluation on, also for an account using the default VIP0
+   * tier and also when average_aop_30d_usd is omitted. Omitted before the
+   * first hourly VIP evaluation.
    *
    * @generated from field: vip.v1.VIPMetricQuality average_aop_quality = 13;
    */

@@ -103,7 +103,9 @@ export class DustConversionService {
      * (payout fell more than 1% below the quote), `DUST_BALANCE_CHANGED`, `DUST_NOT_ELIGIBLE`
      * or `DUST_CONVERSION_FAILED`. Try later on `PreconditionFailedError` with
      * `DUST_WINDOW_ACTIVE` (the account converted within 6 hours or a conversion is processing)
-     * or `DUST_DAILY_LIMIT`; retry shortly on `RateLimitError` with `DUST_BUSY`. A key or quote
+     * or `DUST_DAILY_LIMIT`, and once the account's liquidation has ended on
+     * `PreconditionFailedError` with `ACCOUNT_LIQUIDATING` (quote again then); retry shortly on
+     * `RateLimitError` with `DUST_BUSY`. A key or quote
      * already used for another conversion throws
      * `AlreadyExistsError` (`IDEMPOTENCY_CONFLICT`); on `ServiceUnavailableError` retry the
      * same request. Codes are on the error's `detail` (service `internal_transfer`).

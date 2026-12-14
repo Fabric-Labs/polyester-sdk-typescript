@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file lending/v1/lending.proto.
  */
 export const file_lending_v1_lending: GenFile = /*@__PURE__*/
-  fileDesc("ChhsZW5kaW5nL3YxL2xlbmRpbmcucHJvdG8SCmxlbmRpbmcudjEiMgoLRXJyb3JEZXRhaWwSIwoEY29kZRgBIAEoDjIVLmxlbmRpbmcudjEuRXJyb3JDb2RlKjIKCFBvb2xLaW5kEhkKFVBPT0xfS0lORF9VTlNQRUNJRklFRBAAEgsKB1JFR1VMQVIQASqsAgoJRXJyb3JDb2RlEhUKEUVSUk9SX1VOU1BFQ0lGSUVEEAASEgoOUE9PTF9OT1RfRk9VTkQQARIWChJQQUdFX1RPS0VOX0lOVkFMSUQQAhIeChpTRVRUSU5HU19SRVZJU0lPTl9DT05GTElDVBADEhkKFVJBTktJTkdfQVNTRVRfVU5LTk9XThAEEhkKFUFVVE9fTEVORF9VTkFWQUlMQUJMRRAFEhQKEFNURVBfVVBfUkVRVUlSRUQQBhIVChFSRUNFSVBUX05PVF9GT1VORBAHEhIKDkxPU1NfTk9UX0ZPVU5EEAgSEQoNTE9UX05PVF9GT1VORBAJEhsKF1NFVFRJTkdTX0NIQU5HRV9QRU5ESU5HEAoSFQoRQUNDT1VOVF9OT1RfUkVBRFkQC0JCWkBnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL2xlbmRpbmcvdjE7bGVuZGluZ3YxYgZwcm90bzM=");
+  fileDesc("ChhsZW5kaW5nL3YxL2xlbmRpbmcucHJvdG8SCmxlbmRpbmcudjEiVQoLRXJyb3JEZXRhaWwSIwoEY29kZRgBIAEoDjIVLmxlbmRpbmcudjEuRXJyb3JDb2RlEiEKGWN1cnJlbnRfcG9zaXRpb25fcmV2aXNpb24YAiABKAYqMgoIUG9vbEtpbmQSGQoVUE9PTF9LSU5EX1VOU1BFQ0lGSUVEEAASCwoHUkVHVUxBUhABKuEFCglFcnJvckNvZGUSFQoRRVJST1JfVU5TUEVDSUZJRUQQABISCg5QT09MX05PVF9GT1VORBABEhYKElBBR0VfVE9LRU5fSU5WQUxJRBACEh4KGlNFVFRJTkdTX1JFVklTSU9OX0NPTkZMSUNUEAMSGQoVUkFOS0lOR19BU1NFVF9VTktOT1dOEAQSGQoVQVVUT19MRU5EX1VOQVZBSUxBQkxFEAUSFAoQU1RFUF9VUF9SRVFVSVJFRBAGEhUKEVJFQ0VJUFRfTk9UX0ZPVU5EEAcSEgoOTE9TU19OT1RfRk9VTkQQCBIRCg1MT1RfTk9UX0ZPVU5EEAkSGwoXU0VUVElOR1NfQ0hBTkdFX1BFTkRJTkcQChIVChFBQ0NPVU5UX05PVF9SRUFEWRALEhYKEk5PVF9BRlRFUl9SRVFVSVJFRBAMEhUKEU5PVF9BRlRFUl9UT09fRkFSEA0SEwoPUkVRVUVTVF9FWFBJUkVEEA4SFQoRUkVRVUVTVF9JRF9JTl9VU0UQDxIXChNSRVFVRVNUX0lEX0NPTkZMSUNUEBASFAoQUE9TSVRJT05fQ0hBTkdFRBAREh8KG1BPU0lUSU9OX1JFVklTSU9OX0VYSEFVU1RFRBASEhQKEFBPT0xfVU5BVkFJTEFCTEUQExIWChJJTlNVRkZJQ0lFTlRfRlVORFMQFBIeChpSRVFVRVNUX1JFQ0VJUFRTX0VYSEFVU1RFRBAVEhIKDlBPU0lUSU9OU19GVUxMEBYSFwoTUkVRVUVTVF9JTl9QUk9HUkVTUxAXEg4KCk9WRVJMT0FERUQQGBITCg9PVVRDT01FX1VOS05PV04QGRIXChNSQVRFX0xJTUlUX0VYQ0VFREVEEB0SFwoTU1lTVEVNX1JBVEVfTElNSVRFRBAeEiEKHVJBVEVfTElNSVRfUE9MSUNZX1VOQVZBSUxBQkxFEB8SEwoPU0VUVElOR1NfRlJPWkVOECBCQlpAZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9sZW5kaW5nL3YxO2xlbmRpbmd2MWIGcHJvdG8z");
 
 /**
  * ErrorDetail is attached to every lending error that has a domain code.
@@ -32,6 +32,14 @@ export type ErrorDetail = Message<"lending.v1.ErrorDetail"> & {
    * @generated from field: lending.v1.ErrorCode code = 1;
    */
   code: ErrorCode;
+
+  /**
+   * With POSITION_CHANGED only: the position's current revision, the whole
+   * value, to compare with expected_position_revision. 0 otherwise.
+   *
+   * @generated from field: fixed64 current_position_revision = 2;
+   */
+  currentPositionRevision: bigint;
 };
 
 /**
@@ -73,8 +81,8 @@ export const PoolKindSchema: GenEnum<PoolKind> = /*@__PURE__*/
 
 /**
  * ErrorCode identifies the stable, machine-readable errors of the lending
- * read, settings and explorer APIs. REST answers the value name as the
- * problem code. Each RPC's comment says which codes it returns.
+ * command, read, settings and explorer APIs. REST answers the value name as
+ * the problem code. Each RPC's comment says which codes it returns.
  *
  * @generated from enum lending.v1.ErrorCode
  */
@@ -129,10 +137,11 @@ export enum ErrorCode {
   AUTO_LEND_UNAVAILABLE = 5,
 
   /**
-   * The change switches margin on, which needs a session login and a fresh,
-   * single-use step-up proof; the request carried none, or one that was
-   * already used or expired. Complete a step-up challenge and send the
-   * request again with its proof. PermissionDenied.
+   * The change switches margin on and the step-up proof is missing, invalid
+   * or expired. A proof used by a completed request returns
+   * AUTH_STEP_UP_PROOF_CONSUMED. A proof already claimed by another request
+   * returns AUTH_STEP_UP_ALREADY_CLAIMED. Complete a fresh step-up and send
+   * the request again with the new proof. PermissionDenied.
    *
    * @generated from enum value: STEP_UP_REQUIRED = 6;
    */
@@ -160,11 +169,13 @@ export enum ErrorCode {
   LOT_NOT_FOUND = 9,
 
   /**
-   * The previous change to this setting is still being applied to the
-   * account's trading, so a new one cannot be taken yet. Nothing was
-   * written. Retry once the previous change is in force. Never answered to
-   * a change that only switches margin off: switching margin off is taken
-   * even while an earlier change, an enable included, is being applied.
+   * An earlier change is still being applied to the account's trading, so a
+   * new one cannot be taken yet: for the account's lending settings, a
+   * change to any of their fields; for auto-lend, a change to that pool's
+   * setting. Nothing was written. Retry once the earlier change is in
+   * force. Never answered to a change that only switches margin off:
+   * switching margin off is not held back by an earlier change, an enable
+   * included, though it still needs its authority and the current revision.
    * Aborted.
    *
    * @generated from enum value: SETTINGS_CHANGE_PENDING = 10;
@@ -178,6 +189,178 @@ export enum ErrorCode {
    * @generated from enum value: ACCOUNT_NOT_READY = 11;
    */
   ACCOUNT_NOT_READY = 11,
+
+  /**
+   * The supply or withdrawal carried no not_after. Every copy of it is
+   * refused the same way, so it never took effect: send the intent again at
+   * once, with a deadline. InvalidArgument.
+   *
+   * @generated from enum value: NOT_AFTER_REQUIRED = 12;
+   */
+  NOT_AFTER_REQUIRED = 12,
+
+  /**
+   * not_after is more than 15 minutes after the time the request was taken.
+   * This request can never take effect: send the intent again at once as a
+   * new request, with a new request_id and a nearer deadline.
+   * InvalidArgument.
+   *
+   * @generated from enum value: NOT_AFTER_TOO_FAR = 13;
+   */
+  NOT_AFTER_TOO_FAR = 13,
+
+  /**
+   * This delivery arrived after not_after and was refused; no later one can
+   * take effect. An earlier delivery of the same request may have: look the
+   * request up, and do not send the intent under a new request_id while the
+   * answer is UNRESOLVED. FailedPrecondition.
+   *
+   * @generated from enum value: REQUEST_EXPIRED = 14;
+   */
+  REQUEST_EXPIRED = 14,
+
+  /**
+   * The request_id is held by a queued withdrawal of the account. A
+   * request_id is never used twice. This request stays alive until its
+   * not_after. FailedPrecondition.
+   *
+   * @generated from enum value: REQUEST_ID_IN_USE = 15;
+   */
+  REQUEST_ID_IN_USE = 15,
+
+  /**
+   * The request_id was already taken, within its 15 minutes, for other
+   * terms: another command, pool, amount, expected revision or not_after.
+   * Use a new request_id for a new request. FailedPrecondition.
+   *
+   * @generated from enum value: REQUEST_ID_CONFLICT = 16;
+   */
+  REQUEST_ID_CONFLICT = 16,
+
+  /**
+   * The position's revision is not expected_position_revision, and nothing
+   * moved. ErrorDetail.current_position_revision carries the current one.
+   * Below it, the request can never take effect: read the account and
+   * decide again. Above it, the request stays alive until its not_after.
+   * FailedPrecondition.
+   *
+   * @generated from enum value: POSITION_CHANGED = 17;
+   */
+  POSITION_CHANGED = 17,
+
+  /**
+   * The position's revision count, or the account's count of lending
+   * requests taken, has reached its bound, so the position, or the account,
+   * takes no further supply or withdrawal. Nothing moved. Final.
+   * FailedPrecondition.
+   *
+   * @generated from enum value: POSITION_REVISION_EXHAUSTED = 18;
+   */
+  POSITION_REVISION_EXHAUSTED = 18,
+
+  /**
+   * The pool cannot take a request now: its current state is not known yet.
+   * Nothing was taken; the request stays alive until its not_after, and the
+   * same request may be sent again. Unavailable.
+   *
+   * @generated from enum value: POOL_UNAVAILABLE = 19;
+   */
+  POOL_UNAVAILABLE = 19,
+
+  /**
+   * The free balance does not cover the supply, or the free part of the
+   * position does not cover the withdrawal, or a withdrawal of everything
+   * found nothing free. The request stays alive until its not_after.
+   * FailedPrecondition.
+   *
+   * @generated from enum value: INSUFFICIENT_FUNDS = 20;
+   */
+  INSUFFICIENT_FUNDS = 20,
+
+  /**
+   * The account has too many requests in flight to take another now. Keep
+   * the same request_id and terms, and send it again later; it stays alive
+   * until its not_after. ResourceExhausted.
+   *
+   * @generated from enum value: REQUEST_RECEIPTS_EXHAUSTED = 21;
+   */
+  REQUEST_RECEIPTS_EXHAUSTED = 21,
+
+  /**
+   * No new lending position can be opened for the account now. Keep the
+   * same request_id and terms, and send it again later; it stays alive
+   * until its not_after. ResourceExhausted.
+   *
+   * @generated from enum value: POSITIONS_FULL = 22;
+   */
+  POSITIONS_FULL = 22,
+
+  /**
+   * An earlier copy of the same request is still being taken. Send the same
+   * request again, with the same request_id and terms: it answers as the
+   * first copy did. Never a final refusal. Unavailable.
+   *
+   * @generated from enum value: REQUEST_IN_PROGRESS = 23;
+   */
+  REQUEST_IN_PROGRESS = 23,
+
+  /**
+   * The service had too many requests waiting to reach the account to take
+   * this one now. Nothing was sent, so nothing was taken: send the same
+   * request again shortly. Unavailable.
+   *
+   * @generated from enum value: OVERLOADED = 24;
+   */
+  OVERLOADED = 24,
+
+  /**
+   * The request was sent but no answer came in time, so whether it was
+   * taken is not known. Never a final refusal: send the same request again,
+   * with the same request_id and terms, which answers as the first delivery
+   * did (a cancel sent again changes nothing), or read the request with the
+   * request lookup. Unavailable.
+   *
+   * @generated from enum value: OUTCOME_UNKNOWN = 25;
+   */
+  OUTCOME_UNKNOWN = 25,
+
+  /**
+   * The account's request rate limit, which lending commands share with
+   * order entry, is exhausted. Nothing was taken: send the same request
+   * again later, before its not_after. ResourceExhausted.
+   *
+   * @generated from enum value: RATE_LIMIT_EXCEEDED = 29;
+   */
+  RATE_LIMIT_EXCEEDED = 29,
+
+  /**
+   * The venue's shared admission capacity is exhausted right now; the
+   * account's own limit was not reached. Nothing was taken: send the same
+   * request again shortly, before its not_after. ResourceExhausted.
+   *
+   * @generated from enum value: SYSTEM_RATE_LIMITED = 30;
+   */
+  SYSTEM_RATE_LIMITED = 30,
+
+  /**
+   * The account's rate limits cannot be evaluated right now, so the request
+   * was refused rather than taken without a limit. Nothing was taken: send
+   * the same request again later, before its not_after. Unavailable.
+   *
+   * @generated from enum value: RATE_LIMIT_POLICY_UNAVAILABLE = 31;
+   */
+  RATE_LIMIT_POLICY_UNAVAILABLE = 31,
+
+  /**
+   * An earlier change to this setting could not be completed, and the
+   * setting takes no further change until the venue has resolved it. Nothing
+   * was written. The same request is refused again until then, so do not
+   * retry it: contact support. Never answered to a change that only
+   * switches margin off, which is still taken. FailedPrecondition.
+   *
+   * @generated from enum value: SETTINGS_FROZEN = 32;
+   */
+  SETTINGS_FROZEN = 32,
 }
 
 /**

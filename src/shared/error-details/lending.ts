@@ -9,5 +9,12 @@ import {
 export function decode(raw: ConnectErrorDetail): PolyesterErrorDetail | undefined {
     const lending = decodeDetail(raw, ErrorDetailSchema);
     const code = lending && codeName(ErrorCode, lending.code);
-    return code ? { service: "lending", code } : undefined;
+    if (!code) return undefined;
+    return code === "POSITION_CHANGED"
+        ? {
+              service: "lending",
+              code,
+              currentPositionRevision: lending.currentPositionRevision.toString(),
+          }
+        : { service: "lending", code };
 }

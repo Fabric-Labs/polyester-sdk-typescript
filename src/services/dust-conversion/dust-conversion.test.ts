@@ -164,6 +164,18 @@ describe("DustConversionService", () => {
         });
     });
 
+    it("reads an omitted quoteId as an empty one: nothing converts", async () => {
+        const { service } = serviceWith(
+            { targetAssetId: 2, feeBps: 200, balances: [], prices: [] },
+            activeSubaccount,
+        );
+
+        await expect(service.quote({ targetAssetId: 2 })).resolves.toMatchObject({
+            quoteId: "",
+            payout: "0",
+        });
+    });
+
     it("converts a quote and returns the processing conversion", async () => {
         const { transport, service } = serviceWith({ conversion: rawConversion() });
 
@@ -334,6 +346,7 @@ describe("DustConversionService", () => {
         [Code.ResourceExhausted, ErrorCode.DUST_BUSY, RateLimitError, true],
         [Code.FailedPrecondition, ErrorCode.DUST_QUOTE_EXPIRED, PreconditionFailedError, false],
         [Code.FailedPrecondition, ErrorCode.DUST_PRICE_MOVED, PreconditionFailedError, false],
+        [Code.FailedPrecondition, ErrorCode.ACCOUNT_LIQUIDATING, PreconditionFailedError, false],
         [Code.AlreadyExists, ErrorCode.IDEMPOTENCY_CONFLICT, AlreadyExistsError, false],
         [Code.Unavailable, ErrorCode.ACCOUNT_SHARD_UNAVAILABLE, ServiceUnavailableError, true],
     ])(

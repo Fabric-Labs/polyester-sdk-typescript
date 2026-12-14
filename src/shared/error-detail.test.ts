@@ -268,6 +268,27 @@ describe("parseConnectErrorDetail", () => {
             parseConnectErrorDetail(
                 error([
                     {
+                        desc: WithdrawErrorDetailSchema,
+                        value: create(WithdrawErrorDetailSchema, {
+                            code: WithdrawErrorCode.FIXED_AMOUNT_NOT_WHOLE_UNIT,
+                            fieldPath: "fixed.destinations[1].amount_e18",
+                            unitE18: toU128(10_000_000_000_000_000n),
+                            maxLimit: 100,
+                        }),
+                    },
+                ]),
+            ),
+        ).toEqual({
+            service: "withdraw",
+            code: "FIXED_AMOUNT_NOT_WHOLE_UNIT",
+            fieldPath: "fixed.destinations[1].amount_e18",
+            unit: "0.01",
+            maxLimit: 100,
+        });
+        expect(
+            parseConnectErrorDetail(
+                error([
+                    {
                         desc: InternalTransferErrorDetailSchema,
                         value: create(InternalTransferErrorDetailSchema, {
                             code: InternalTransferErrorCode.DESTINATION_NOT_WHITELISTED,

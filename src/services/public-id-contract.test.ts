@@ -59,8 +59,8 @@ import {
     SetAutoWithdrawRuleEnabledInputSchema,
 } from "./auto-withdraw/auto-withdraw.schemas.js";
 import {
-    GetFundLotInputSchema,
-    GetLiquidationReceiptInputSchema,
+    CancelLendingWithdrawalInputSchema,
+    GetLendingRequestInputSchema,
     GetPoolLossInputSchema,
 } from "./lending/lending.schemas.js";
 import type { SdkScales } from "../shared/decimal-surface.js";
@@ -330,17 +330,17 @@ describe("kind-prefixed public ID contracts across services", () => {
                     }),
             ],
             [
-                "GetFundLotInputSchema wrong kind",
+                "GetLendingRequestInputSchema wrong kind",
                 () =>
-                    parse(GetFundLotInputSchema, {
-                        lotId: formatPublicId("liquidationReceipt", 2n),
+                    parse(GetLendingRequestInputSchema, {
+                        lendingRequestId: formatPublicId("liquidationReceipt", 2n),
                     }),
             ],
             [
-                "GetLiquidationReceiptInputSchema wrong kind",
+                "CancelLendingWithdrawalInputSchema bare",
                 () =>
-                    parse(GetLiquidationReceiptInputSchema, {
-                        receiptId: formatPublicId("lendingLoss", 2n),
+                    parse(CancelLendingWithdrawalInputSchema, {
+                        lendingRequestId: "2",
                     }),
             ],
         ];

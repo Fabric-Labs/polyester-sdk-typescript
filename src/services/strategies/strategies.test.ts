@@ -791,6 +791,93 @@ describe("StrategiesService", () => {
         ]);
     });
 
+    it("reads a running bot's call failures, a report's failed calls and a template's price history", async () => {
+        const failure = {
+            time: ts(1_700_000_060),
+            event: "on_candle",
+            message: "boom",
+            callSeq: 7n,
+        };
+        const { service } = serviceWith({
+            getBot: create(Proto.GetBotResponseSchema, {
+                bot: {
+                    botId: 3n,
+                    status: Proto.Bot_Status.RUNNING,
+                    callFailures: {
+                        failedCalls: 2,
+                        since: ts(1_700_000_060),
+                        first: failure,
+                        failingHandlers: ["on_candle"],
+                    },
+                },
+            }),
+            getBacktest: create(Proto.GetBacktestResponseSchema, {
+                backtest: {
+                    backtestId: 42n,
+                    status: Proto.Backtest_Status.DONE,
+                    report: { failedCalls: 18_446_744_073_709_551_615n, firstFailedCall: failure },
+                },
+            }),
+            listStrategyTemplates: create(Proto.ListStrategyTemplatesResponseSchema, {
+                templates: [
+                    {
+                        templateId: "grid",
+                        priceHistory: {
+                            series: [
+                                {
+                                    market: "BTC/USDT",
+                                    timeframe: "1d",
+                                    barsNeeded: 200,
+                                    barsAvailable: 150,
+                                    readyAt: ts(1_704_320_000),
+                                },
+                            ],
+                            readyAt: ts(1_704_320_000),
+                        },
+                    },
+                    { templateId: "dca" },
+                ],
+            }),
+        });
+
+        const expectedFailure = {
+            time: 1_700_000_060_000,
+            event: "on_candle",
+            message: "boom",
+            callSeq: "7",
+        };
+        const { bot } = await service.getBot({ botId: formatPublicId("bot", 3n) });
+        expect(bot.status).toBe("running");
+        expect(bot.callFailures).toEqual({
+            failedCalls: 2,
+            since: 1_700_000_060_000,
+            first: expectedFailure,
+            latest: null,
+            failingHandlers: ["on_candle"],
+        });
+
+        const backtest = await service.getBacktest({ backtestId: formatPublicId("backtest", 42n) });
+        expect(backtest.report).toMatchObject({
+            failedCalls: "18446744073709551615",
+            firstFailedCall: expectedFailure,
+        });
+
+        const [grid, dca] = await service.listTemplates();
+        expect(grid?.priceHistory).toEqual({
+            series: [
+                {
+                    market: "BTC/USDT",
+                    timeframe: "1d",
+                    barsNeeded: 200,
+                    barsAvailable: 150,
+                    readyAt: 1_704_320_000_000,
+                },
+            ],
+            readyAt: 1_704_320_000_000,
+        });
+        expect(dca?.priceHistory).toBeNull();
+    });
+
     it("reads a finished backtest's grade, scenarios, equity curve and new metrics", async () => {
         const { service } = serviceWith({
             getBacktest: create(Proto.GetBacktestResponseSchema, {
@@ -913,6 +1000,8 @@ describe("StrategiesService", () => {
                         metrics: expect.objectContaining({ returnPercent: "2.5" }),
                         heldBackMetrics: null,
                         attempts: 2,
+                        failedCalls: "0",
+                        firstFailedCall: null,
                     },
                     versionId: "v1",
                     revision: "3",

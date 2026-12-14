@@ -4,10 +4,13 @@ import { describe, expect, it } from "vitest";
 import * as LendingExplorerProto from "../../gen/lending/v1/lending_explorer_pb.js";
 import * as LendingProto from "../../gen/lending/v1/lending_pb.js";
 import * as LendingReadProto from "../../gen/lending/v1/lending_read_pb.js";
+import * as LendingServiceProto from "../../gen/lending/v1/lending_service_pb.js";
 import * as LendingSettingsProto from "../../gen/lending/v1/lending_settings_pb.js";
 import { createErrorMappingTransport } from "../../shared/connect-error-mapping.js";
 import {
+    OutcomeUnknownError,
     PreconditionFailedError,
+    RateLimitError,
     ResourceNotFoundError,
     RevisionConflictError,
     StepUpRequiredError,
@@ -39,6 +42,7 @@ function rawPool(overrides: Record<string, unknown> = {}) {
         utilizationPercent: "40",
         borrowAprPercent: "5.25",
         lenderApyPercent: "1.95",
+        lenderRatio: "1.000000000000000000123456789",
         supplyCapE18: e18(5000n),
         borrowCapE18: e18(4000n),
         supplyHeadroomE18: e18(4000n),
@@ -80,11 +84,15 @@ function createService(
     return { publicApi, authApi, service };
 }
 
-function rejectingSettingsService(code: Code, errorCode: LendingProto.ErrorCode) {
+function rejectingSettingsService(
+    code: Code,
+    errorCode: LendingProto.ErrorCode,
+    detail: { currentPositionRevision?: bigint } = {},
+) {
     const err = new ConnectError("rejected", code, undefined, [
         {
             desc: LendingProto.ErrorDetailSchema,
-            value: create(LendingProto.ErrorDetailSchema, { code: errorCode }),
+            value: create(LendingProto.ErrorDetailSchema, { code: errorCode, ...detail }),
         },
     ]);
     const raw = rejectingUnaryTransport(err);
@@ -128,6 +136,7 @@ describe("LendingService", () => {
             supplied: "1000",
             borrowed: "400",
             withdrawalQueueEntries: "2",
+            lenderRatio: "1.000000000000000000123456789",
             covering: { pendingLoss: "12", nextCutDecisionTime: 1_700_003_600_000 },
             position: { epoch: "4", sequence: "99" },
         });
@@ -343,9 +352,8 @@ describe("LendingService", () => {
         });
     });
 
-    it("reads emergency funds, entries, losses, holdings, and liquidation receipts over publicApi", async () => {
+    it("reads emergency funds and pool losses over publicApi", async () => {
         const lossId = formatPublicId("lendingLoss", 41n);
-        const lotId = formatPublicId("fundLot", 52n);
         const receiptId = formatPublicId("liquidationReceipt", 63n);
 
         const rawLoss = create(LendingExplorerProto.PoolLossSchema, {
@@ -370,89 +378,6 @@ describe("LendingService", () => {
                 cutAt: ts(1_700_003_600),
             },
         });
-        const rawLot = create(LendingExplorerProto.FundLotSchema, {
-            lotId: 52n,
-            owner: LendingExplorerProto.FundOwner.FUND,
-            debtAssetId: 2,
-            openedAt: ts(1_700_000_500),
-            receiptId: 63n,
-            content: {
-                assetId: 1,
-                claimPoolKind: LendingProto.PoolKind.POOL_KIND_UNSPECIFIED,
-                amountE18: e18(3n),
-            },
-            considerationE18: e18(100n),
-            recoveredE18: e18(40n),
-            state: LendingExplorerProto.LotState.DISPOSING,
-        });
-        const rawReceipt = create(LendingExplorerProto.LiquidationReceiptSchema, {
-            receiptId: 63n,
-            startedAt: ts(1_700_000_000),
-            endedAt: ts(1_700_000_010),
-            endReason: LendingExplorerProto.LiquidationEndReason.TARGET_MET,
-            trigger: {
-                healthFactor: "0.95",
-                collateralValueUsdE18: e18(1000n),
-                debtValueUsdE18: e18(900n),
-                prices: [
-                    { assetId: 1, indexPriceUsdE18: e18(50000n), priceTime: ts(1_700_000_000) },
-                ],
-            },
-            steps: [
-                {
-                    stepNumber: 1,
-                    kind: LendingExplorerProto.LiquidationStepKind.SALE,
-                    outcome: LendingExplorerProto.LiquidationStepOutcome.COMPLETED,
-                    endedAt: ts(1_700_000_005),
-                    sale: {
-                        soldAssetId: 1,
-                        quantityE18: e18(1n),
-                        soldE18: e18(1n),
-                        debtAssetId: 2,
-                        proceedsFloorE18: e18(49000n),
-                        proceedsE18: e18(49500n),
-                        retainedAssetId: 0,
-                        retainedE18: e18(0n),
-                        legs: [
-                            {
-                                legNumber: 1,
-                                symbolId: 1,
-                                side: LendingExplorerProto.FillSide.SELL,
-                                outcome: LendingExplorerProto.LiquidationStepOutcome.COMPLETED,
-                                fills: [
-                                    {
-                                        price: "49500",
-                                        quantityE18: e18(1n),
-                                        filledAt: ts(1_700_000_005),
-                                    },
-                                ],
-                            },
-                        ],
-                    },
-                },
-            ],
-            penalty: {
-                assetId: 2,
-                totalE18: e18(15n),
-                liquidatorPartE18: e18(10n),
-                fundPartE18: e18(5n),
-            },
-            remainingEquityUsdE18: e18(100n),
-            healthFactorAfter: "1.15",
-            badDebt: [
-                {
-                    assetId: 2,
-                    amountE18: e18(10n),
-                    absorbed: [
-                        {
-                            bearer: LendingExplorerProto.LossBearer.POOL_SPREAD,
-                            amountE18: e18(10n),
-                        },
-                    ],
-                },
-            ],
-        });
-
         const { publicApi, authApi, service } = createService({
             publicResponse: {
                 funds: [
@@ -474,25 +399,8 @@ describe("LendingService", () => {
                 totalValueUsdE18: e18(0n),
                 unvaluedCount: 1,
                 valuedAt: ts(1_700_000_000),
-                entries: [
-                    create(LendingExplorerProto.FundEntrySchema, {
-                        assetId: 2,
-                        poolKind: LendingProto.PoolKind.REGULAR,
-                        kind: LendingExplorerProto.FundEntryKind.PURCHASE_OUT,
-                        owner: LendingExplorerProto.FundOwner.FUND,
-                        amountE18: e18(100n),
-                        balanceAfterE18: e18(400n),
-                        committedAt: ts(1_700_000_500),
-                        receiptId: 63n,
-                        lotId: 52n,
-                    }),
-                ],
                 losses: [rawLoss],
                 loss: rawLoss,
-                lots: [rawLot],
-                lot: rawLot,
-                receipts: [rawReceipt],
-                receipt: rawReceipt,
                 nextPageToken: "",
             },
         });
@@ -506,57 +414,225 @@ describe("LendingService", () => {
         });
         expect(summary.unvaluedCount).toBe(1);
 
-        const entries = await service.listEmergencyFundEntries({
-            assetId: 2,
-            poolKind: "regular",
-            kind: "purchase_out",
-            owner: "fund",
-            startTime: 1_700_000_000_000,
-            endTime: 1_700_001_000_000,
-        });
-        expect(entries.entries[0]).toMatchObject({
-            kind: "purchase_out",
-            owner: "fund",
-            receiptId,
-            lossId: null,
-            lotId,
-        });
-
         const losses = await service.listPoolLosses({ assetId: 2, poolKind: "regular" });
         expect(losses.losses[0]?.lossId).toBe(lossId);
         expect(losses.losses[0]?.cut?.kind).toBe("window_end");
+        expect(losses.losses[0]?.declarations[0]?.receiptId).toBe(receiptId);
 
         const singleLoss = await service.getPoolLoss({ lossId });
         expect(publicApi.lastCall()?.message).toEqual({ lossId: 41n });
         expect(singleLoss.lossId).toBe(lossId);
 
-        const holdings = await service.listFundHoldings({ owner: "fund", state: "disposing" });
-        expect(holdings.lots[0]?.lotId).toBe(lotId);
-        expect(holdings.lots[0]?.content?.claimPoolKind).toBeNull();
-        expect(holdings.lots[0]?.parentLotId).toBeNull();
-
-        const lot = await service.getFundLot({ lotId });
-        expect(publicApi.lastCall()?.message).toEqual({ lotId: 52n });
-        expect(lot.receiptId).toBe(receiptId);
-
-        const receipts = await service.listLiquidationReceipts({ assetId: 1 });
-        expect(receipts.receipts[0]?.receiptId).toBe(receiptId);
-        expect(receipts.receipts[0]?.badDebt[0]?.lossId).toBeNull();
-
-        const receipt = await service.getLiquidationReceipt({ receiptId });
-        expect(publicApi.lastCall()?.message).toEqual({ receiptId: 63n });
-        expect(receipt.steps[0]?.sale?.legs[0]?.side).toBe("sell");
-
         // Reject wrong public ID kinds
-        await expect(service.getPoolLoss({ lossId: lotId })).rejects.toBeInstanceOf(
+        await expect(service.getPoolLoss({ lossId: receiptId })).rejects.toBeInstanceOf(
             ValidationError,
         );
-        await expect(service.getFundLot({ lotId: receiptId })).rejects.toBeInstanceOf(
+    });
+
+    it("reads lending requests and positions over authApi", async () => {
+        const rawRequest = create(LendingReadProto.LendingRequestSchema, {
+            lendingRequestId: 7n,
+            terms: {
+                assetId: 2,
+                poolKind: LendingProto.PoolKind.REGULAR,
+                command: LendingReadProto.LendingCommand.WITHDRAW,
+                all: true,
+                notAfter: ts(1_700_000_600),
+                expectedPositionRevision: 3n,
+            },
+            admittedAt: ts(1_700_000_000),
+            result: LendingReadProto.LendingRequestResult.QUEUED,
+            settledE18: e18(4n),
+            withdrawalQueue: { withdrawalsAhead: 0n },
+        });
+        const { publicApi, authApi, service } = createService({
+            resolverDefault: formatPublicId("account", 9n),
+            authResponse: {
+                answer: LendingReadProto.LendingRequestAnswer.ADMITTED,
+                request: rawRequest,
+                unresolvedReason: LendingReadProto.UnresolvedReason.UNRESOLVED_REASON_UNSPECIFIED,
+                admissions: [],
+                requests: [
+                    rawRequest,
+                    create(LendingReadProto.LendingRequestSchema, {
+                        lendingRequestId: 8n,
+                        result: LendingReadProto.LendingRequestResult.POOL_REFUSED,
+                        poolRefusal: 999 as LendingReadProto.PoolRefusal,
+                    }),
+                ],
+                nextPageToken: "YWJjZA",
+                positions: [
+                    create(LendingReadProto.LendingPositionSchema, {
+                        assetId: 2,
+                        poolKind: LendingProto.PoolKind.REGULAR,
+                        shares: toU128(1234n),
+                        valueE18: e18(105n),
+                        principalE18: e18(100n),
+                        interestE18: e18(5n),
+                        position: { epoch: 1n, sequence: 2n },
+                    }),
+                ],
+            },
+        });
+
+        const lookup = await service.getRequest({
+            lendingRequestId: formatPublicId("lendingRequest", 7n),
+        });
+        expect(publicApi.calls).toHaveLength(0);
+        expect(authApi.lastCall()?.method.name).toBe("GetLendingRequest");
+        expect(authApi.lastCall()?.message).toEqual({
+            subaccountId: 9n,
+            target: { case: "lendingRequestId", value: 7n },
+        });
+        expect(lookup).toEqual({
+            answer: "admitted",
+            unresolvedReason: null,
+            admissions: [],
+            request: {
+                lendingRequestId: formatPublicId("lendingRequest", 7n),
+                terms: {
+                    assetId: 2,
+                    poolKind: "regular",
+                    command: "withdraw",
+                    amount: null,
+                    all: true,
+                    notAfter: 1_700_000_600_000,
+                    expectedPositionRevision: "3",
+                },
+                admittedAt: 1_700_000_000_000,
+                result: "queued",
+                settled: "4",
+                poolRefusal: null,
+                coveredUntil: null,
+                withdrawalQueue: { withdrawalsAhead: "0" },
+            },
+        });
+
+        await service.getRequest({
+            account: "main",
+            requestId: "my-supply-1",
+            terms: {
+                assetId: 2,
+                poolKind: "regular",
+                command: "supply",
+                amount: "1.5",
+                notAfter: 1_700_000_600_000,
+            },
+        });
+        expect(authApi.lastCall()?.message).toEqual({
+            target: { case: "requestId", value: "my-supply-1" },
+            terms: {
+                assetId: 2,
+                poolKind: LendingProto.PoolKind.REGULAR,
+                command: LendingReadProto.LendingCommand.SUPPLY,
+                amountE18: toU128(15n * 10n ** 17n),
+                all: false,
+                notAfter: ts(1_700_000_600),
+            },
+        });
+        await expect(service.getRequest({})).rejects.toBeInstanceOf(ValidationError);
+        await expect(
+            service.getRequest({
+                lendingRequestId: formatPublicId("lendingRequest", 7n),
+                requestId: "x",
+            }),
+        ).rejects.toBeInstanceOf(ValidationError);
+
+        const page = await service.listRequests({ limit: 10 });
+        expect(authApi.lastCall()?.message).toEqual({ subaccountId: 9n, limit: 10, pageToken: "" });
+        expect(page.nextPageToken).toBe("YWJjZA");
+        // An unknown refusal still reads as a refusal: result decides.
+        expect(page.requests[1]).toMatchObject({
+            result: "pool_refused",
+            poolRefusal: "unspecified",
+        });
+
+        const positions = await service.listPositions();
+        expect(authApi.lastCall()?.method.name).toBe("ListLendingPositions");
+        expect(positions).toEqual([
+            {
+                assetId: 2,
+                poolKind: "regular",
+                shares: "1234",
+                value: "105",
+                principal: "100",
+                interest: "5",
+                position: { epoch: "1", sequence: "2" },
+            },
+        ]);
+    });
+
+    it("supplies, withdraws and cancels with a request ID and a 10-minute default deadline", async () => {
+        const { authApi, service } = createService({
+            authResponse: create(LendingServiceProto.SupplyResponseSchema, {
+                lendingRequestId: 7n,
+                admittedAt: ts(1_700_000_000),
+            }),
+        });
+        const before = Date.now();
+
+        const supplied = await service.supply({ assetId: 2, poolKind: "regular", amount: "10" });
+        expect(supplied).toEqual({
+            lendingRequestId: formatPublicId("lendingRequest", 7n),
+            admittedAt: 1_700_000_000_000,
+        });
+        const supplyCall = authApi.lastCall()?.message as LendingServiceProto.SupplyRequest;
+        expect(authApi.lastCall()?.method.name).toBe("Supply");
+        expect(supplyCall.amountE18).toEqual(e18(10n));
+        expect(supplyCall.requestId).toMatch(/^[0-9a-f-]{32,36}$/);
+        const notAfterMs = Number(supplyCall.notAfter?.seconds) * 1000;
+        expect(notAfterMs).toBeGreaterThanOrEqual(Math.floor(before / 1000) * 1000 + 599_000);
+        expect(notAfterMs).toBeLessThanOrEqual(Date.now() + 600_000);
+
+        // A caller-supplied request resends identically.
+        const retryInput = {
+            assetId: 2,
+            poolKind: "regular",
+            amount: "10",
+            requestId: "supply-1",
+            notAfter: 1_700_000_600_000,
+        } as const;
+        await service.supply(retryInput);
+        const first = authApi.lastCall()?.message;
+        await service.supply(retryInput);
+        expect(authApi.lastCall()?.message).toEqual(first);
+
+        await service.withdraw({
+            assetId: 2,
+            poolKind: "regular",
+            all: true,
+            requestId: "withdraw-1",
+            notAfter: 1_700_000_600_000,
+            expectedPositionRevision: "3",
+        });
+        expect(authApi.lastCall()?.message).toEqual({
+            assetId: 2,
+            poolKind: LendingProto.PoolKind.REGULAR,
+            amount: { case: "all", value: true },
+            requestId: "withdraw-1",
+            notAfter: ts(1_700_000_600),
+            expectedPositionRevision: 3n,
+        });
+        await expect(
+            service.withdraw({ assetId: 2, poolKind: "regular", amount: "1", all: true }),
+        ).rejects.toBeInstanceOf(ValidationError);
+        await expect(service.withdraw({ assetId: 2, poolKind: "regular" })).rejects.toBeInstanceOf(
             ValidationError,
         );
-        await expect(service.getLiquidationReceipt({ receiptId: lossId })).rejects.toBeInstanceOf(
-            ValidationError,
-        );
+        await expect(
+            service.supply({ assetId: 2, poolKind: "regular", amount: "1", requestId: "" }),
+        ).rejects.toBeInstanceOf(ValidationError);
+
+        await expect(
+            service.cancelWithdrawal({
+                lendingRequestId: formatPublicId("lendingRequest", 7n),
+                notAfter: 1_700_000_600_000,
+            }),
+        ).resolves.toBeUndefined();
+        expect(authApi.lastCall()?.message).toEqual({
+            lendingRequestId: 7n,
+            notAfter: ts(1_700_000_600),
+        });
     });
 
     it("maps lending error details to RevisionConflictError, PreconditionFailedError, StepUpRequiredError, and ResourceNotFoundError", async () => {
@@ -585,6 +661,47 @@ describe("LendingService", () => {
         }
         expect(stepUpErr).toBeInstanceOf(StepUpRequiredError);
         expect(isFreshStepUpRequiredError(stepUpErr)).toBe(true);
+
+        const supplyInput = { assetId: 2, poolKind: "regular", amount: "1" } as const;
+        let positionErr: unknown;
+        try {
+            await rejectingSettingsService(
+                Code.FailedPrecondition,
+                LendingProto.ErrorCode.POSITION_CHANGED,
+                { currentPositionRevision: 18_446_744_073_709_551_615n },
+            ).withdraw({ ...supplyInput, expectedPositionRevision: "3" });
+        } catch (err) {
+            positionErr = err;
+        }
+        expect(positionErr).toBeInstanceOf(RevisionConflictError);
+        expect((positionErr as RevisionConflictError).detail).toEqual({
+            service: "lending",
+            code: "POSITION_CHANGED",
+            currentPositionRevision: "18446744073709551615",
+        });
+
+        const unknown = rejectingSettingsService(
+            Code.Unavailable,
+            LendingProto.ErrorCode.OUTCOME_UNKNOWN,
+        ).supply(supplyInput);
+        await expect(unknown).rejects.toBeInstanceOf(OutcomeUnknownError);
+        await expect(unknown).rejects.toMatchObject({ retryable: false });
+
+        for (const code of [
+            LendingProto.ErrorCode.RATE_LIMIT_EXCEEDED,
+            LendingProto.ErrorCode.SYSTEM_RATE_LIMITED,
+        ]) {
+            await expect(
+                rejectingSettingsService(Code.ResourceExhausted, code).supply(supplyInput),
+            ).rejects.toBeInstanceOf(RateLimitError);
+        }
+
+        await expect(
+            rejectingSettingsService(
+                Code.FailedPrecondition,
+                LendingProto.ErrorCode.SETTINGS_FROZEN,
+            ).updateSettings({ expectedRevision: "1", maxBorrowAprPercent: "10" }),
+        ).rejects.toMatchObject({ retryable: false, detail: { code: "SETTINGS_FROZEN" } });
 
         await expect(
             rejectingSettingsService(Code.NotFound, LendingProto.ErrorCode.POOL_NOT_FOUND).getPool({

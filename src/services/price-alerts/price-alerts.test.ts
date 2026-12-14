@@ -4,8 +4,11 @@ import { describe, expect, it } from "vitest";
 import * as Proto from "../../gen/alerts/v1/price_alerts_pb.js";
 import { createErrorMappingTransport } from "../../shared/connect-error-mapping.js";
 import {
+    AlreadyExistsError,
+    OutcomeUnknownError,
     PermissionError,
     PreconditionFailedError,
+    PriceAlertAlreadyExistsError,
     RevisionConflictError,
     ServiceUnavailableError,
     ValidationError,
@@ -261,5 +264,58 @@ describe("PriceAlertsService", () => {
         await expect(rejected).rejects.toMatchObject({
             detail: { service: "alerts", code: Proto.ErrorCode[alertCode] },
         });
+    });
+
+    it("names the matching active alert on ALERT_ALREADY_EXISTS, unlike an idempotency conflict", async () => {
+        const otherId = 91n;
+        const error = new ConnectError("exists", Code.AlreadyExists, undefined, [
+            {
+                desc: Proto.ErrorDetailSchema,
+                value: create(Proto.ErrorDetailSchema, {
+                    code: Proto.ErrorCode.ALERT_ALREADY_EXISTS,
+                    existingAlertId: otherId,
+                }),
+            },
+        ]);
+        const service = new PriceAlertsService({
+            authApi: createErrorMappingTransport(rejectingUnaryTransport(error)),
+        });
+        const rejected = service.create({
+            symbolId: 3,
+            direction: "above",
+            price: "90000",
+            channels: ["in_app"],
+        });
+        await expect(rejected).rejects.toBeInstanceOf(PriceAlertAlreadyExistsError);
+        await expect(rejected).rejects.toMatchObject({
+            code: "ALERT_ALREADY_EXISTS",
+            existingAlertId: formatPublicId("priceAlert", otherId),
+            detail: {
+                service: "alerts",
+                code: "ALERT_ALREADY_EXISTS",
+                existingAlertId: formatPublicId("priceAlert", otherId),
+            },
+        });
+
+        const conflict = rejectingService(
+            Code.AlreadyExists,
+            Proto.ErrorCode.IDEMPOTENCY_CONFLICT,
+        ).cancel({ alertId: formatPublicId("priceAlert", ALERT_ID) });
+        await expect(conflict).rejects.toBeInstanceOf(AlreadyExistsError);
+        await expect(conflict).rejects.not.toBeInstanceOf(PriceAlertAlreadyExistsError);
+    });
+
+    it("reads SERVICE_UNAVAILABLE as an unknown outcome on create and update only", async () => {
+        const unavailable = rejectingService(Code.Unavailable, Proto.ErrorCode.SERVICE_UNAVAILABLE);
+        await expect(
+            unavailable.update({
+                alertId: formatPublicId("priceAlert", ALERT_ID),
+                expectedRevision: "4",
+            }),
+        ).rejects.toBeInstanceOf(OutcomeUnknownError);
+        await expect(
+            unavailable.cancel({ alertId: formatPublicId("priceAlert", ALERT_ID) }),
+        ).rejects.toBeInstanceOf(ServiceUnavailableError);
+        await expect(unavailable.list()).rejects.toBeInstanceOf(ServiceUnavailableError);
     });
 });

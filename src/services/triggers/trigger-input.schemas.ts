@@ -9,7 +9,7 @@ import {
 } from "../../shared/account-scope.js";
 import { positiveDecimalInputToScaled, type SdkScales } from "../../shared/decimal-surface.js";
 import { ValidationError } from "../../shared/errors.js";
-import { PROTOBUF_INT64_MAX } from "../../shared/wire-bounds.js";
+import { PROTOBUF_INT64_MAX, PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
 import {
     parseOptionalPositiveBigIntLike,
     parseOptionalPositiveIntLike,
@@ -47,6 +47,7 @@ import {
 import {
     MAX_SELLING_SLIPPAGE_BPS,
     MAX_SELLING_TRAILING_DISTANCE_BPS,
+    parseSlippageInput,
     parseTrailingDistanceInput,
 } from "../trailing-oneof-inputs.js";
 import {
@@ -124,10 +125,16 @@ function parseMaxSlippagePatch(
     if (slippage.kind === "none") {
         return { case: "maxSlippageTicks", value: 0n };
     }
-    // The patch does not say which trigger it modifies, so it takes the widest
-    // cap (a buy market child's 10000 bps); the server rejects 10000 for sells
-    // and trailing stops with ERROR_CODE_MAX_SLIPPAGE_INVALID.
-    return parseMaxSlippage(scales, slippage);
+    // The patch does not say which trigger it modifies, so it checks only the lower bound: the
+    // server's refusal of a value too high names the code for the trigger's kind
+    // (ERROR_CODE_MAX_SLIPPAGE_INVALID or ERROR_CODE_SLIPPAGE_BPS_INVALID).
+    return parseSlippageInput(scales, slippage, {
+        fieldName: "maxSlippage",
+        ticksCase: "maxSlippageTicks",
+        bpsCase: "maxSlippageBps",
+        // Only the uint32 wire bound.
+        maxBps: PROTOBUF_UINT32_MAX,
+    });
 }
 
 function createConditionalTriggerInputSchema<const TriggerType extends "stop_loss" | "take_profit">(

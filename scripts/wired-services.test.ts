@@ -121,6 +121,13 @@ const UNWRAPPED_BY_DESIGN = new Set([
     "swap.quickswap.v1.QuickSwapBrokerService",
     "swap.quickswap.v1.QuickSwapReferralService",
     "swap.quickswap.v1.QuickSwapExplorerService",
+    // Hidden upstream (lending/v1/lending_explorer.proto): never served, every call answers
+    // unimplemented. Wrap each one when it returns to the published API.
+    "lending.v1.LendingExplorerService.ListEmergencyFundEntries",
+    "lending.v1.LendingExplorerService.ListFundHoldings",
+    "lending.v1.LendingExplorerService.GetFundLot",
+    "lending.v1.LendingExplorerService.ListLiquidationReceipts",
+    "lending.v1.LendingExplorerService.GetLiquidationReceipt",
 ]);
 
 describe("generated service coverage", () => {

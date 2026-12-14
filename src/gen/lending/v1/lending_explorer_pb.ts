@@ -2447,9 +2447,9 @@ export const FillSideSchema: GenEnum<FillSide> = /*@__PURE__*/
 
 /**
  * LendingExplorerService serves the public, read-only view of the lending
- * pools' emergency funds, their losses and holdings, and every liquidation's
- * receipt. Nothing it returns names an account or an order. Its methods need
- * no authentication and are rate-limited per client address.
+ * pools' emergency funds and their losses. Nothing it returns names an
+ * account or an order. Its methods need no authentication and are
+ * rate-limited per client address.
  *
  * @generated from service lending.v1.LendingExplorerService
  */

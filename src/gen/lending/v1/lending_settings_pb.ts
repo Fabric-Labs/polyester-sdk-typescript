@@ -30,8 +30,14 @@ export type LendingSettings = Message<"lending.v1.LendingSettings"> & {
   /**
    * Whether the account may borrow to fund orders that allow it. Switching
    * it on needs a session login and a fresh step-up. Switching it off is
-   * never refused: the account stops borrowing, its resting orders funded by
-   * borrowing are cancelled, and its debt stays to be repaid.
+   * never refused because the account has debt. A request that only
+   * switches margin off, naming no other field, can be saved while an
+   * earlier change is still being applied; it takes effect when applied. A
+   * request that also changes another field, such as asset_ranking, still
+   * gets SETTINGS_CHANGE_PENDING. Either way it needs its authority and the
+   * current expected_revision. Once off, the account stops borrowing
+   * and its debt stays to be repaid. Switching it off does not cancel the
+   * account's open orders.
    *
    * @generated from field: bool margin_enabled = 1;
    */
@@ -579,16 +585,25 @@ export const LendingSettingsService: GenService<{
    *
    * Errors: SETTINGS_REVISION_CONFLICT when expected_revision is not the
    * stored revision, or is 0 and settings exist; SETTINGS_CHANGE_PENDING
-   * when the previous change to a named field is still being applied (retry
-   * once it is in force), except for margin_enabled set to false: switching
+   * when an earlier change to the account's lending settings, to any field,
+   * is still being applied, whichever fields this change names (retry once
+   * it is in force), except for margin_enabled set to false: switching
    * margin off is never refused for a pending change, even one that is
    * switching it on, so a mask that names margin_enabled = false alone is
-   * never answered SETTINGS_CHANGE_PENDING; ACCOUNT_NOT_READY when the account is not ready
+   * never answered SETTINGS_CHANGE_PENDING; SETTINGS_FROZEN when an earlier
+   * change to a named field could not be completed and the setting takes no
+   * change until the venue has resolved it (do not retry; margin_enabled set
+   * to false alone is still taken); ACCOUNT_NOT_READY when the account is not ready
    * for lending settings yet; RANKING_ASSET_UNKNOWN when asset_ranking
-   * names an asset that cannot be collateral; STEP_UP_REQUIRED when margin
-   * is switched on without a valid step-up proof; PERMISSION_DENIED when
-   * the caller lacks the authority a named field needs, or margin is
-   * switched on with an API key; INVALID_ARGUMENT, naming the rule, for a
+   * names an asset that cannot be collateral; STEP_UP_REQUIRED when enabling
+   * margin with a missing, invalid or expired proof;
+   * AUTH_STEP_UP_PROOF_CONSUMED when a completed request used the proof;
+   * AUTH_STEP_UP_ALREADY_CLAIMED when another request already claimed it.
+   * For each step-up refusal, complete a fresh step-up and retry with the
+   * new proof. AUTH_SESSION_KIND_NOT_ALLOWED (PermissionDenied) when margin
+   * is switched on with an API key: switch it on from a session login.
+   * PERMISSION_DENIED when the caller lacks the authority a named field
+   * needs; INVALID_ARGUMENT, naming the rule, for a
    * missing expected_revision, an empty update_mask, one with an unknown or
    * wildcard path or more than 4 paths, a max_borrow_apr_percent longer
    * than 12 characters or an asset_ranking longer than 16 entries whatever
@@ -618,7 +633,10 @@ export const LendingSettingsService: GenService<{
    * SETTINGS_REVISION_CONFLICT when expected_revision is not the stored
    * revision, or is 0 and the pool's setting already exists;
    * SETTINGS_CHANGE_PENDING when the previous change to this setting is
-   * still being applied (retry once it is in force); ACCOUNT_NOT_READY when
+   * still being applied (retry once it is in force); SETTINGS_FROZEN when
+   * an earlier change to this setting could not be completed and it takes
+   * no change until the venue has resolved it (do not retry);
+   * ACCOUNT_NOT_READY when
    * the account is not ready for lending settings yet; PERMISSION_DENIED
    * when the caller lacks the authority; INVALID_ARGUMENT for a missing pool
    * kind, floor or expected_revision.

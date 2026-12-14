@@ -101,6 +101,7 @@ export type SocialVerification = Message<"auth.v1.SocialVerification"> & {
 
   /**
    * Time in UTC when the current challenge code expires.
+   * Exactly 15 minutes after `requested_at`.
    *
    * @generated from field: google.protobuf.Timestamp expires_at = 6;
    */
@@ -125,6 +126,7 @@ export type SocialVerification = Message<"auth.v1.SocialVerification"> & {
   /**
    * Last verification error, if the most recent check failed. Empty when there
    * is no recorded error.
+   * Omitted when `status` is `STATUS_PENDING_USER_ACTION`.
    *
    * @generated from field: string last_error = 10;
    */
@@ -135,6 +137,7 @@ export type SocialVerification = Message<"auth.v1.SocialVerification"> & {
    * Unspecified when no typed error applies. REST JSON writes the value
    * without the AUTH_ prefix, for example SOCIAL_ACCOUNT_COOLDOWN; ConnectRPC
    * writes its full name, AUTH_SOCIAL_ACCOUNT_COOLDOWN.
+   * Set only when `status` is `STATUS_FAILED`.
    *
    * @generated from field: auth.v1.AuthErrorCode error_code = 16;
    */
@@ -239,6 +242,7 @@ export type StartSocialVerificationResponse = Message<"auth.v1.StartSocialVerifi
   /**
    * Time in UTC when the challenge code expires. Social verification challenges
    * expire after 15 minutes.
+   * Equal to `verification.expires_at`.
    *
    * @generated from field: google.protobuf.Timestamp expires_at = 2;
    */

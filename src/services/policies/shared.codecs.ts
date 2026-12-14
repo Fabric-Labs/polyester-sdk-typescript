@@ -22,6 +22,8 @@ export const PRODUCT_POLICY_ACTION_LABELS = [
     "read-lending",
     "manage-lending-settings",
     "enable-margin",
+    "lending-supply",
+    "lending-withdraw",
 ] as const;
 
 /**
@@ -153,6 +155,8 @@ export const PolicyActionCodec = {
         [Proto.PolicyAction.READ_LENDING]: "read-lending",
         [Proto.PolicyAction.MANAGE_LENDING_SETTINGS]: "manage-lending-settings",
         [Proto.PolicyAction.ENABLE_MARGIN]: "enable-margin",
+        [Proto.PolicyAction.LENDING_SUPPLY]: "lending-supply",
+        [Proto.PolicyAction.LENDING_WITHDRAW]: "lending-withdraw",
     } satisfies ProtoToOutput<Proto.PolicyAction, PolicyActionLabel>,
     inputToProto: {
         "trade-spot": Proto.PolicyAction.TRADE_SPOT,
@@ -208,6 +212,8 @@ export const PolicyActionCodec = {
         "read-lending": Proto.PolicyAction.READ_LENDING,
         "manage-lending-settings": Proto.PolicyAction.MANAGE_LENDING_SETTINGS,
         "enable-margin": Proto.PolicyAction.ENABLE_MARGIN,
+        "lending-supply": Proto.PolicyAction.LENDING_SUPPLY,
+        "lending-withdraw": Proto.PolicyAction.LENDING_WITHDRAW,
     } satisfies Record<PolicyActionLabel, Proto.PolicyAction>,
 } as const;
 

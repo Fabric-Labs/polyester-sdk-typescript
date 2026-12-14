@@ -4,6 +4,10 @@
 
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { ErrorDetail as ErrorDetail$1 } from "../../lending/v1/lending_pb.js";
+import { file_lending_v1_lending } from "../../lending/v1/lending_pb.js";
+import type { SupplyRequest, SupplyResponse, WithdrawRequest, WithdrawResponse } from "../../lending/v1/lending_service_pb.js";
+import { file_lending_v1_lending_service } from "../../lending/v1/lending_service_pb.js";
 import type { BatchCancelOrdersRequest, BatchCancelOrdersResponse, BatchCreateOrdersRequest, BatchCreateOrdersResponse, BatchReplaceOrdersRequest, BatchReplaceOrdersResponse, CancelAllAfterRequest, CancelAllAfterResponse, CancelAllOrdersRequest, CancelAllOrdersResponse, CancelOrderRequest, CancelOrderResponse, CreateOrderRequest, CreateOrderResponse, ErrorDetail, ModifyOrderRequest, ModifyOrderResponse } from "../../orders/v1/orders_pb.js";
 import { file_orders_v1_orders } from "../../orders/v1/orders_pb.js";
 import type { CancelOcoRequest, CancelOcoResponse, CreateOcoRequest, CreateOcoResponse } from "../../triggers/v1/triggers_pb.js";
@@ -14,11 +18,12 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tradews/v1/trade_ws.proto.
  */
 export const file_tradews_v1_trade_ws: GenFile = /*@__PURE__*/
-  fileDesc("Chl0cmFkZXdzL3YxL3RyYWRlX3dzLnByb3RvEgp0cmFkZXdzLnYxIu8FCgtDbGllbnRGcmFtZRILCgNzZXEYASABKAQSFgoOY29ycmVsYXRpb25faWQYAiABKAkSFAoMdGltZXN0YW1wX21zGAMgASgDEhYKDnJlY3Zfd2luZG93X21zGAQgASgNEicKBHBpbmcYCiABKAsyFy50cmFkZXdzLnYxLlBpbmdSZXF1ZXN0SAASNQoMY3JlYXRlX29yZGVyGAsgASgLMh0ub3JkZXJzLnYxLkNyZWF0ZU9yZGVyUmVxdWVzdEgAEjUKDGNhbmNlbF9vcmRlchgMIAEoCzIdLm9yZGVycy52MS5DYW5jZWxPcmRlclJlcXVlc3RIABI1Cgxtb2RpZnlfb3JkZXIYDSABKAsyHS5vcmRlcnMudjEuTW9kaWZ5T3JkZXJSZXF1ZXN0SAASPgoRY2FuY2VsX2FsbF9vcmRlcnMYDiABKAsyIS5vcmRlcnMudjEuQ2FuY2VsQWxsT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NyZWF0ZV9vcmRlcnMYDyABKAsyIy5vcmRlcnMudjEuQmF0Y2hDcmVhdGVPcmRlcnNSZXF1ZXN0SAASRAoUYmF0Y2hfcmVwbGFjZV9vcmRlcnMYECABKAsyJC5vcmRlcnMudjEuQmF0Y2hSZXBsYWNlT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NhbmNlbF9vcmRlcnMYESABKAsyIy5vcmRlcnMudjEuQmF0Y2hDYW5jZWxPcmRlcnNSZXF1ZXN0SAASPAoQY2FuY2VsX2FsbF9hZnRlchgSIAEoCzIgLm9yZGVycy52MS5DYW5jZWxBbGxBZnRlclJlcXVlc3RIABIzCgpjcmVhdGVfb2NvGBMgASgLMh0udHJpZ2dlcnMudjEuQ3JlYXRlT2NvUmVxdWVzdEgAEjMKCmNhbmNlbF9vY28YFCABKAsyHS50cmlnZ2Vycy52MS5DYW5jZWxPY29SZXF1ZXN0SABCCQoHcGF5bG9hZCIeCgtQaW5nUmVxdWVzdBIPCgdwYXlsb2FkGAEgASgMIqQCCgtTZXJ2ZXJGcmFtZRILCgNzZXEYASABKAQSFgoOY29ycmVsYXRpb25faWQYAiABKAkSKAoEcG9uZxgKIAEoCzIYLnRyYWRld3MudjEuUG9uZ1Jlc3BvbnNlSAASJgoDYWNrGAsgASgLMhcudHJhZGV3cy52MS5BY2tSZXNwb25zZUgAEisKBnJlamVjdBgMIAEoCzIZLnRyYWRld3MudjEuQ29tbWFuZFJlamVjdEgAEjAKCG92ZXJsb2FkGA0gASgLMhwudHJhZGV3cy52MS5PdmVybG9hZFJlc3BvbnNlSAASNAoIdGVybWluYWwYDiABKAsyIC50cmFkZXdzLnYxLlRlcm1pbmFsU2Vzc2lvbkV2ZW50SABCCQoHcGF5bG9hZCIfCgxQb25nUmVzcG9uc2USDwoHcGF5bG9hZBgBIAEoDCL8BAoLQWNrUmVzcG9uc2USNgoMY3JlYXRlX29yZGVyGAEgASgLMh4ub3JkZXJzLnYxLkNyZWF0ZU9yZGVyUmVzcG9uc2VIABI2CgxjYW5jZWxfb3JkZXIYAiABKAsyHi5vcmRlcnMudjEuQ2FuY2VsT3JkZXJSZXNwb25zZUgAEjYKDG1vZGlmeV9vcmRlchgDIAEoCzIeLm9yZGVycy52MS5Nb2RpZnlPcmRlclJlc3BvbnNlSAASPwoRY2FuY2VsX2FsbF9vcmRlcnMYBCABKAsyIi5vcmRlcnMudjEuQ2FuY2VsQWxsT3JkZXJzUmVzcG9uc2VIABJDChNiYXRjaF9jcmVhdGVfb3JkZXJzGAUgASgLMiQub3JkZXJzLnYxLkJhdGNoQ3JlYXRlT3JkZXJzUmVzcG9uc2VIABJFChRiYXRjaF9yZXBsYWNlX29yZGVycxgGIAEoCzIlLm9yZGVycy52MS5CYXRjaFJlcGxhY2VPcmRlcnNSZXNwb25zZUgAEkMKE2JhdGNoX2NhbmNlbF9vcmRlcnMYByABKAsyJC5vcmRlcnMudjEuQmF0Y2hDYW5jZWxPcmRlcnNSZXNwb25zZUgAEj0KEGNhbmNlbF9hbGxfYWZ0ZXIYCCABKAsyIS5vcmRlcnMudjEuQ2FuY2VsQWxsQWZ0ZXJSZXNwb25zZUgAEjQKCmNyZWF0ZV9vY28YCSABKAsyHi50cmlnZ2Vycy52MS5DcmVhdGVPY29SZXNwb25zZUgAEjQKCmNhbmNlbF9vY28YCiABKAsyHi50cmlnZ2Vycy52MS5DYW5jZWxPY29SZXNwb25zZUgAQggKBnJlc3VsdCJjCg1Db21tYW5kUmVqZWN0EgwKBGNvZGUYASABKAkSDgoGZGV0YWlsGAIgASgJEiUKBWVycm9yGAMgASgLMhYub3JkZXJzLnYxLkVycm9yRGV0YWlsEg0KBXRzX25zGAQgASgDIjAKEE92ZXJsb2FkUmVzcG9uc2USDAoEY29kZRgBIAEoCRIOCgZkZXRhaWwYAiABKAkiNAoUVGVybWluYWxTZXNzaW9uRXZlbnQSDAoEY29kZRgBIAEoCRIOCgZkZXRhaWwYAiABKAlCQlpAZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi90cmFkZXdzL3YxO3RyYWRld3N2MWIGcHJvdG8z", [file_orders_v1_orders, file_triggers_v1_triggers]);
+  fileDesc("Chl0cmFkZXdzL3YxL3RyYWRlX3dzLnByb3RvEgp0cmFkZXdzLnYxIs0GCgtDbGllbnRGcmFtZRILCgNzZXEYASABKAQSFgoOY29ycmVsYXRpb25faWQYAiABKAkSFAoMdGltZXN0YW1wX21zGAMgASgDEhYKDnJlY3Zfd2luZG93X21zGAQgASgNEicKBHBpbmcYCiABKAsyFy50cmFkZXdzLnYxLlBpbmdSZXF1ZXN0SAASNQoMY3JlYXRlX29yZGVyGAsgASgLMh0ub3JkZXJzLnYxLkNyZWF0ZU9yZGVyUmVxdWVzdEgAEjUKDGNhbmNlbF9vcmRlchgMIAEoCzIdLm9yZGVycy52MS5DYW5jZWxPcmRlclJlcXVlc3RIABI1Cgxtb2RpZnlfb3JkZXIYDSABKAsyHS5vcmRlcnMudjEuTW9kaWZ5T3JkZXJSZXF1ZXN0SAASPgoRY2FuY2VsX2FsbF9vcmRlcnMYDiABKAsyIS5vcmRlcnMudjEuQ2FuY2VsQWxsT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NyZWF0ZV9vcmRlcnMYDyABKAsyIy5vcmRlcnMudjEuQmF0Y2hDcmVhdGVPcmRlcnNSZXF1ZXN0SAASRAoUYmF0Y2hfcmVwbGFjZV9vcmRlcnMYECABKAsyJC5vcmRlcnMudjEuQmF0Y2hSZXBsYWNlT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NhbmNlbF9vcmRlcnMYESABKAsyIy5vcmRlcnMudjEuQmF0Y2hDYW5jZWxPcmRlcnNSZXF1ZXN0SAASPAoQY2FuY2VsX2FsbF9hZnRlchgSIAEoCzIgLm9yZGVycy52MS5DYW5jZWxBbGxBZnRlclJlcXVlc3RIABIzCgpjcmVhdGVfb2NvGBMgASgLMh0udHJpZ2dlcnMudjEuQ3JlYXRlT2NvUmVxdWVzdEgAEjMKCmNhbmNlbF9vY28YFCABKAsyHS50cmlnZ2Vycy52MS5DYW5jZWxPY29SZXF1ZXN0SAASKwoGc3VwcGx5GBUgASgLMhkubGVuZGluZy52MS5TdXBwbHlSZXF1ZXN0SAASLwoId2l0aGRyYXcYFiABKAsyGy5sZW5kaW5nLnYxLldpdGhkcmF3UmVxdWVzdEgAQgkKB3BheWxvYWQiHgoLUGluZ1JlcXVlc3QSDwoHcGF5bG9hZBgBIAEoDCKkAgoLU2VydmVyRnJhbWUSCwoDc2VxGAEgASgEEhYKDmNvcnJlbGF0aW9uX2lkGAIgASgJEigKBHBvbmcYCiABKAsyGC50cmFkZXdzLnYxLlBvbmdSZXNwb25zZUgAEiYKA2FjaxgLIAEoCzIXLnRyYWRld3MudjEuQWNrUmVzcG9uc2VIABIrCgZyZWplY3QYDCABKAsyGS50cmFkZXdzLnYxLkNvbW1hbmRSZWplY3RIABIwCghvdmVybG9hZBgNIAEoCzIcLnRyYWRld3MudjEuT3ZlcmxvYWRSZXNwb25zZUgAEjQKCHRlcm1pbmFsGA4gASgLMiAudHJhZGV3cy52MS5UZXJtaW5hbFNlc3Npb25FdmVudEgAQgkKB3BheWxvYWQiHwoMUG9uZ1Jlc3BvbnNlEg8KB3BheWxvYWQYASABKAwi3AUKC0Fja1Jlc3BvbnNlEjYKDGNyZWF0ZV9vcmRlchgBIAEoCzIeLm9yZGVycy52MS5DcmVhdGVPcmRlclJlc3BvbnNlSAASNgoMY2FuY2VsX29yZGVyGAIgASgLMh4ub3JkZXJzLnYxLkNhbmNlbE9yZGVyUmVzcG9uc2VIABI2Cgxtb2RpZnlfb3JkZXIYAyABKAsyHi5vcmRlcnMudjEuTW9kaWZ5T3JkZXJSZXNwb25zZUgAEj8KEWNhbmNlbF9hbGxfb3JkZXJzGAQgASgLMiIub3JkZXJzLnYxLkNhbmNlbEFsbE9yZGVyc1Jlc3BvbnNlSAASQwoTYmF0Y2hfY3JlYXRlX29yZGVycxgFIAEoCzIkLm9yZGVycy52MS5CYXRjaENyZWF0ZU9yZGVyc1Jlc3BvbnNlSAASRQoUYmF0Y2hfcmVwbGFjZV9vcmRlcnMYBiABKAsyJS5vcmRlcnMudjEuQmF0Y2hSZXBsYWNlT3JkZXJzUmVzcG9uc2VIABJDChNiYXRjaF9jYW5jZWxfb3JkZXJzGAcgASgLMiQub3JkZXJzLnYxLkJhdGNoQ2FuY2VsT3JkZXJzUmVzcG9uc2VIABI9ChBjYW5jZWxfYWxsX2FmdGVyGAggASgLMiEub3JkZXJzLnYxLkNhbmNlbEFsbEFmdGVyUmVzcG9uc2VIABI0CgpjcmVhdGVfb2NvGAkgASgLMh4udHJpZ2dlcnMudjEuQ3JlYXRlT2NvUmVzcG9uc2VIABI0CgpjYW5jZWxfb2NvGAogASgLMh4udHJpZ2dlcnMudjEuQ2FuY2VsT2NvUmVzcG9uc2VIABIsCgZzdXBwbHkYCyABKAsyGi5sZW5kaW5nLnYxLlN1cHBseVJlc3BvbnNlSAASMAoId2l0aGRyYXcYDCABKAsyHC5sZW5kaW5nLnYxLldpdGhkcmF3UmVzcG9uc2VIAEIICgZyZXN1bHQikwEKDUNvbW1hbmRSZWplY3QSDAoEY29kZRgBIAEoCRIOCgZkZXRhaWwYAiABKAkSJQoFZXJyb3IYAyABKAsyFi5vcmRlcnMudjEuRXJyb3JEZXRhaWwSDQoFdHNfbnMYBCABKAMSLgoNbGVuZGluZ19lcnJvchgFIAEoCzIXLmxlbmRpbmcudjEuRXJyb3JEZXRhaWwiMAoQT3ZlcmxvYWRSZXNwb25zZRIMCgRjb2RlGAEgASgJEg4KBmRldGFpbBgCIAEoCSI0ChRUZXJtaW5hbFNlc3Npb25FdmVudBIMCgRjb2RlGAEgASgJEg4KBmRldGFpbBgCIAEoCUJCWkBnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL3RyYWRld3MvdjE7dHJhZGV3c3YxYgZwcm90bzM=", [file_lending_v1_lending, file_lending_v1_lending_service, file_orders_v1_orders, file_triggers_v1_triggers]);
 
 /**
  * ClientFrame is the protobuf write-websocket envelope. Its payloads reuse the
- * public Orders API request contracts so every transport shares one order model.
+ * public Orders, Triggers and Lending API request contracts, so every
+ * transport shares one model.
  *
  * @generated from message tradews.v1.ClientFrame
  */
@@ -215,6 +220,34 @@ export type ClientFrame = Message<"tradews.v1.ClientFrame"> & {
      */
     value: CancelOcoRequest;
     case: "cancelOco";
+  } | {
+    /**
+     * Supply command using the public Lending API request contract: its
+     * request_id and not_after, and its answer and refusals, are the Lending
+     * API's. A copy sent again over this WebSocket or the Lending API under
+     * the same request_id and terms, until its not_after, is taken at most
+     * once and replays the first answer. The frame's timestamp rules apply
+     * as to every command; the request's own not_after bounds when it can be
+     * taken. Lending commands are answered in no set order with this
+     * connection's other commands, orders and other lending commands alike:
+     * a client that needs one taken before another command acts waits for
+     * its answer first.
+     *
+     * @generated from field: lending.v1.SupplyRequest supply = 21;
+     */
+    value: SupplyRequest;
+    case: "supply";
+  } | {
+    /**
+     * Withdraw command using the public Lending API request contract, as
+     * supply is, and in no set order with other commands, as supply.
+     *
+     * 23 is held for cancel_withdrawal, which returns in a later release.
+     *
+     * @generated from field: lending.v1.WithdrawRequest withdraw = 22;
+     */
+    value: WithdrawRequest;
+    case: "withdraw";
   } | { case: undefined; value?: undefined };
 };
 
@@ -346,7 +379,7 @@ export const PongResponseSchema: GenMessage<PongResponse> = /*@__PURE__*/
   messageDesc(file_tradews_v1_trade_ws, 3);
 
 /**
- * AckResponse carries the command-specific public Orders API acknowledgement.
+ * AckResponse carries the command-specific public API acknowledgement.
  *
  * @generated from message tradews.v1.AckResponse
  */
@@ -438,6 +471,26 @@ export type AckResponse = Message<"tradews.v1.AckResponse"> & {
      */
     value: CancelOcoResponse;
     case: "cancelOco";
+  } | {
+    /**
+     * Taken supply: its lending_request_id. The outcome is read with the
+     * request lookup, not on this acknowledgement.
+     *
+     * @generated from field: lending.v1.SupplyResponse supply = 11;
+     */
+    value: SupplyResponse;
+    case: "supply";
+  } | {
+    /**
+     * Taken withdrawal: its lending_request_id. The outcome is read with the
+     * request lookup.
+     *
+     * 13 is held for cancel_withdrawal, which returns in a later release.
+     *
+     * @generated from field: lending.v1.WithdrawResponse withdraw = 12;
+     */
+    value: WithdrawResponse;
+    case: "withdraw";
   } | { case: undefined; value?: undefined };
 };
 
@@ -483,6 +536,15 @@ export type CommandReject = Message<"tradews.v1.CommandReject"> & {
    * @generated from field: int64 ts_ns = 4;
    */
   tsNs: bigint;
+
+  /**
+   * A lending command's refusal, as the Lending API answers it: its code,
+   * and with POSITION_CHANGED the position's current revision. code then
+   * carries the same ErrorCode name. Absent for every other command.
+   *
+   * @generated from field: lending.v1.ErrorDetail lending_error = 5;
+   */
+  lendingError?: ErrorDetail$1 | undefined;
 };
 
 /**

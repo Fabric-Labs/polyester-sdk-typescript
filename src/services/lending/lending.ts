@@ -2,6 +2,7 @@ import { createClient, type Client } from "@connectrpc/connect";
 import * as LendingReadProto from "../../gen/lending/v1/lending_read_pb.js";
 import * as LendingSettingsProto from "../../gen/lending/v1/lending_settings_pb.js";
 import * as LendingExplorerProto from "../../gen/lending/v1/lending_explorer_pb.js";
+import * as LendingServiceProto from "../../gen/lending/v1/lending_service_pb.js";
 import type { AccountScopedInput } from "../../shared/account-scope.js";
 import {
     toConnectCallOptions,
@@ -13,25 +14,23 @@ import { parse } from "../../shared/validation.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import { resolveAccountScopedInput, type SubaccountResolver } from "../subaccount-resolver.js";
 import {
-    EmergencyFundEntriesPageSchema,
+    CancelLendingWithdrawalInputSchema,
     EmergencyFundSummarySchema,
-    FundHoldingsPageSchema,
-    FundLotSchema,
-    GetFundLotInputSchema,
     GetLendingPoolInputSchema,
+    GetLendingRequestInputSchema,
     GetLendingSettingsInputSchema,
-    GetLiquidationReceiptInputSchema,
     GetPoolLossInputSchema,
     GetPoolRateHistoryInputSchema,
+    LendingCommandResultSchema,
     LendingPoolSchema,
+    LendingRequestLookupSchema,
+    LendingRequestsPageSchema,
     LendingSettingsStateSchema,
-    LiquidationReceiptSchema,
-    LiquidationReceiptsPageSchema,
-    ListEmergencyFundEntriesInputSchema,
-    ListFundHoldingsInputSchema,
     ListLendingPoolsInputSchema,
     ListLendingPoolsResultSchema,
-    ListLiquidationReceiptsInputSchema,
+    ListLendingPositionsInputSchema,
+    ListLendingPositionsResultSchema,
+    ListLendingRequestsInputSchema,
     ListPoolLossesInputSchema,
     PoolLossesPageSchema,
     PoolLossSchema,
@@ -39,25 +38,25 @@ import {
     SetAutoLendInputSchema,
     SetAutoLendResultSchema,
     StoredLendingSettingsSchema,
+    SupplyLendingInputSchema,
     UpdateLendingSettingsInputSchema,
-    type EmergencyFundEntriesPage,
+    WithdrawLendingInputSchema,
+    type CancelLendingWithdrawalInput,
     type EmergencyFundSummary,
-    type FundHoldingsPage,
-    type FundLot,
-    type GetFundLotInput,
     type GetLendingPoolInput,
+    type GetLendingRequestInput,
     type GetLendingSettingsInput,
-    type GetLiquidationReceiptInput,
     type GetPoolLossInput,
     type GetPoolRateHistoryInput,
+    type LendingCommandResult,
     type LendingPool,
+    type LendingPosition,
+    type LendingRequestLookup,
+    type LendingRequestsPage,
     type LendingSettingsState,
-    type LiquidationReceipt,
-    type LiquidationReceiptsPage,
-    type ListEmergencyFundEntriesInput,
-    type ListFundHoldingsInput,
     type ListLendingPoolsInput,
-    type ListLiquidationReceiptsInput,
+    type ListLendingPositionsInput,
+    type ListLendingRequestsInput,
     type ListPoolLossesInput,
     type PoolLoss,
     type PoolLossesPage,
@@ -65,28 +64,45 @@ import {
     type SetAutoLendInput,
     type SetAutoLendResult,
     type StoredLendingSettings,
+    type SupplyLendingInput,
     type UpdateLendingSettingsInput,
+    type WithdrawLendingInput,
 } from "./lending.schemas.js";
 
 /**
- * Reads public lending pool data and explorer records (emergency funds, pool losses, backstop
- * holdings, and liquidation receipts), and manages authenticated per-account margin/lending and
- * auto-lend settings.
+ * Reads public lending pool data and explorer records (emergency funds and pool losses), reads
+ * an account's lending requests and positions, supplies to and withdraws from the pools, and
+ * manages per-account margin/lending and auto-lend settings.
  *
  * Public reads (`listPools`, `getPool`, `getPoolRateHistory`, `getEmergencyFund`,
- * `listEmergencyFundEntries`, `listPoolLosses`, `getPoolLoss`, `listFundHoldings`, `getFundLot`,
- * `listLiquidationReceipts`, `getLiquidationReceipt`) use `publicApi` and need no auth.
- * Account settings (`getSettings`, `updateSettings`, `setAutoLend`) use `authApi`; switching
- * `marginEnabled` to `true` requires a session login and a fresh `options.stepUpToken`.
+ * `listPoolLosses`, `getPoolLoss`) use `publicApi` and need no auth. Account reads
+ * (`getRequest`, `listRequests`, `listPositions`), commands (`supply`, `withdraw`,
+ * `cancelWithdrawal`) and settings (`getSettings`, `updateSettings`, `setAutoLend`) use
+ * `authApi`; switching `marginEnabled` to `true` requires a session login and a fresh
+ * `options.stepUpToken`.
+ *
+ * Commands answer whether a request was taken, not its outcome: read that with `getRequest`.
+ * A request is taken at most once, and only at or before its `notAfter`. To resend after an
+ * unknown outcome, send the identical input again (same `requestId`, `notAfter` and terms), so
+ * pass your own `requestId` and `notAfter` whenever you may resend. Send the intent under a new
+ * `requestId` only once a refusal or `getRequest` proves the first had no effect (`no_effect`,
+ * or `admitted` with `pool_refused`); never while `getRequest` answers `unresolved`.
  */
 export class LendingService {
     #readClient: Client<typeof LendingReadProto.LendingReadService>;
+    #accountReadClient: Client<typeof LendingReadProto.LendingReadService>;
+    #commandClient: Client<typeof LendingServiceProto.LendingService>;
     #settingsClient: Client<typeof LendingSettingsProto.LendingSettingsService>;
     #explorerClient: Client<typeof LendingExplorerProto.LendingExplorerService>;
     #resolver?: SubaccountResolver;
 
     constructor(transports: AuthAndPublicApiTransports, resolver?: SubaccountResolver) {
         this.#readClient = createClient(LendingReadProto.LendingReadService, transports.publicApi);
+        this.#accountReadClient = createClient(
+            LendingReadProto.LendingReadService,
+            transports.authApi,
+        );
+        this.#commandClient = createClient(LendingServiceProto.LendingService, transports.authApi);
         this.#settingsClient = createClient(
             LendingSettingsProto.LendingSettingsService,
             transports.authApi,
@@ -136,6 +152,103 @@ export class LendingService {
         return parse(PoolRateHistoryPageSchema, response);
     }
 
+    // --- LendingReadService (authenticated account reads) ---
+
+    /**
+     * Looks up one lending request of the account and says what can be proved about it: exactly
+     * by `lendingRequestId`, or by the client `requestId` with its `terms` (`notAfter` included)
+     * for a request whose answer was lost. `admitted` carries the request and its result;
+     * `no_effect` proves it was never taken; `unresolved` is never final, so do not send the
+     * intent under a new `requestId` meanwhile. A request appears here within seconds of its
+     * answer; before that a public ID answers `unresolved` with `evidence_pending`.
+     */
+    async getRequest(
+        input: GetLendingRequestInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<LendingRequestLookup> {
+        const request = parse(GetLendingRequestInputSchema, this.resolveInput(input));
+        const response = await this.#accountReadClient.getLendingRequest(
+            request,
+            toConnectCallOptions(options),
+        );
+        return parse(LendingRequestLookupSchema, response);
+    }
+
+    /** Lists the account's lending requests, newest first, each with its terms and result. */
+    async listRequests(
+        input: ListLendingRequestsInput = {},
+        options?: PolyesterRequestOptions,
+    ): Promise<LendingRequestsPage> {
+        const request = parse(ListLendingRequestsInputSchema, this.resolveInput(input));
+        const response = await this.#accountReadClient.listLendingRequests(
+            request,
+            toConnectCallOptions(options),
+        );
+        return parse(LendingRequestsPageSchema, response);
+    }
+
+    /**
+     * Lists what the account has supplied to each pool, ordered by `assetId` then `poolKind`, as
+     * of each pool's last checkpoint. Requests in progress are not netted out.
+     */
+    async listPositions(
+        input: ListLendingPositionsInput = {},
+        options?: PolyesterRequestOptions,
+    ): Promise<LendingPosition[]> {
+        const request = parse(ListLendingPositionsInputSchema, this.resolveInput(input));
+        const response = await this.#accountReadClient.listLendingPositions(
+            request,
+            toConnectCallOptions(options),
+        );
+        return parse(ListLendingPositionsResultSchema, response).positions;
+    }
+
+    // --- LendingService (authenticated commands) ---
+
+    /**
+     * Supplies `amount` of an asset from the account's free balance to one pool. Answers that the
+     * request was taken; read its outcome with `getRequest`. `requestId` is generated and
+     * `notAfter` defaults to 10 minutes ahead when omitted; see the class doc before resending.
+     * `OUTCOME_UNKNOWN` and a timeout throw `OutcomeUnknownError`: resend the identical input or
+     * read the request.
+     */
+    async supply(
+        input: SupplyLendingInput,
+        options?: PolyesterMutationOptions,
+    ): Promise<LendingCommandResult> {
+        const request = parse(SupplyLendingInputSchema, this.resolveInput(input));
+        const response = await this.#commandClient.supply(request, toConnectCallOptions(options));
+        return parse(LendingCommandResultSchema, response);
+    }
+
+    /**
+     * Withdraws `amount`, or everything the position holds free (`all: true`), from one pool to the
+     * account's free balance. The pool pays what it can at once and queues the rest. A stale
+     * `expectedPositionRevision` throws `RevisionConflictError` with
+     * `detail.currentPositionRevision`. Retry rules as for `supply`.
+     */
+    async withdraw(
+        input: WithdrawLendingInput,
+        options?: PolyesterMutationOptions,
+    ): Promise<LendingCommandResult> {
+        const request = parse(WithdrawLendingInputSchema, this.resolveInput(input));
+        const response = await this.#commandClient.withdraw(request, toConnectCallOptions(options));
+        return parse(LendingCommandResultSchema, response);
+    }
+
+    /**
+     * Cancels the queued part of one withdrawal by its `lendingRequestId`. A cancel that finds
+     * nothing queued changes nothing, so resending it is harmless. Read the outcome with
+     * `getRequest`.
+     */
+    async cancelWithdrawal(
+        input: CancelLendingWithdrawalInput,
+        options?: PolyesterMutationOptions,
+    ): Promise<void> {
+        const request = parse(CancelLendingWithdrawalInputSchema, this.resolveInput(input));
+        await this.#commandClient.cancelWithdrawal(request, toConnectCallOptions(options));
+    }
+
     // --- LendingSettingsService (authenticated) ---
 
     /**
@@ -158,8 +271,11 @@ export class LendingService {
      * Updates selected fields of an account's lending settings using `expectedRevision` (`"0"` to
      * create settings that do not exist yet). Enabling margin (`marginEnabled: true`) requires a
      * session login and a fresh `options.stepUpToken`; missing or consumed proofs throw
-     * `StepUpRequiredError`. A stale revision throws `RevisionConflictError`; a concurrent pending
-     * update throws `PreconditionFailedError` (`SETTINGS_CHANGE_PENDING`).
+     * `StepUpRequiredError`; enabling it with an API key throws `PermissionError`
+     * (`AUTH_SESSION_KIND_NOT_ALLOWED`). A stale revision throws `RevisionConflictError`; a
+     * concurrent pending update throws `PreconditionFailedError` (`SETTINGS_CHANGE_PENDING`, retry
+     * once it is in force). `SETTINGS_FROZEN` (`PreconditionFailedError`) is not retryable: contact
+     * support. Switching margin off alone is taken even then.
      */
     async updateSettings(
         input: UpdateLendingSettingsInput,
@@ -176,6 +292,7 @@ export class LendingService {
     /**
      * Sets an account's auto-lend switch and free-balance floor for one pool using
      * `expectedRevision` (`"0"` to create a setting the pool does not have yet).
+     * `SETTINGS_FROZEN` (`PreconditionFailedError`) is not retryable: contact support.
      */
     async setAutoLend(
         input: SetAutoLendInput,
@@ -198,19 +315,6 @@ export class LendingService {
             toConnectCallOptions(options),
         );
         return parse(EmergencyFundSummarySchema, response);
-    }
-
-    /** Lists committed movements into and out of one pool's emergency fund and treasury backstop, newest first. */
-    async listEmergencyFundEntries(
-        input: ListEmergencyFundEntriesInput,
-        options?: PolyesterRequestOptions,
-    ): Promise<EmergencyFundEntriesPage> {
-        const request = parse(ListEmergencyFundEntriesInputSchema, input);
-        const response = await this.#explorerClient.listEmergencyFundEntries(
-            request,
-            toConnectCallOptions(options),
-        );
-        return parse(EmergencyFundEntriesPageSchema, response);
     }
 
     /** Lists one pool's losses, newest first, with declarations, payments, and cut details. */
@@ -237,55 +341,6 @@ export class LendingService {
             toConnectCallOptions(options),
         );
         return parse(PoolLossSchema, response.loss);
-    }
-
-    /** Lists holdings held in kind by emergency funds and the treasury backstop, newest first. */
-    async listFundHoldings(
-        input: ListFundHoldingsInput = {},
-        options?: PolyesterRequestOptions,
-    ): Promise<FundHoldingsPage> {
-        const request = parse(ListFundHoldingsInputSchema, input);
-        const response = await this.#explorerClient.listFundHoldings(
-            request,
-            toConnectCallOptions(options),
-        );
-        return parse(FundHoldingsPageSchema, response);
-    }
-
-    /** Reads one backstop holding by its public ID (`lot_…`). */
-    async getFundLot(input: GetFundLotInput, options?: PolyesterRequestOptions): Promise<FundLot> {
-        const request = parse(GetFundLotInputSchema, input);
-        const response = await this.#explorerClient.getFundLot(
-            request,
-            toConnectCallOptions(options),
-        );
-        return parse(FundLotSchema, response.lot);
-    }
-
-    /** Lists public liquidation receipts, newest first. */
-    async listLiquidationReceipts(
-        input: ListLiquidationReceiptsInput = {},
-        options?: PolyesterRequestOptions,
-    ): Promise<LiquidationReceiptsPage> {
-        const request = parse(ListLiquidationReceiptsInputSchema, input);
-        const response = await this.#explorerClient.listLiquidationReceipts(
-            request,
-            toConnectCallOptions(options),
-        );
-        return parse(LiquidationReceiptsPageSchema, response);
-    }
-
-    /** Reads one public liquidation receipt by its public ID (`liq_…`). */
-    async getLiquidationReceipt(
-        input: GetLiquidationReceiptInput,
-        options?: PolyesterRequestOptions,
-    ): Promise<LiquidationReceipt> {
-        const request = parse(GetLiquidationReceiptInputSchema, input);
-        const response = await this.#explorerClient.getLiquidationReceipt(
-            request,
-            toConnectCallOptions(options),
-        );
-        return parse(LiquidationReceiptSchema, response.receipt);
     }
 
     private resolveInput<TInput extends AccountScopedInput>(input: TInput): TInput {
