@@ -116,7 +116,8 @@ export type AttachedRiskLegState = Message<"orders.v1.AttachedRiskLegState"> & {
   armedTsNs: bigint;
 
   /**
-   * Time the leg reached a terminal state, in nanoseconds since epoch (UTC). Zero if not terminal.
+   * Time the leg reached a terminal state, in nanoseconds since epoch (UTC).
+   * Set only when `status` is `COMPLETED` or `CANCELED` or `FAILED`.
    *
    * @generated from field: uint64 terminal_ts_ns = 3;
    */
@@ -555,6 +556,8 @@ export type Order = Message<"orders.v1.Order"> & {
   /**
    * Cumulative filled quantity across the lineage through this generation,
    * scaled by the pair's base_quantity_scale from GetSpotConfig for symbol_id.
+   * Example: Zero when `status` is `PENDING` or `REJECTED`.
+   * Equal to `orig_qty_scaled` when `status` is `FILLED`.
    *
    * @generated from field: int64 cum_qty_scaled = 13;
    */
@@ -566,6 +569,7 @@ export type Order = Message<"orders.v1.Order"> & {
    * GetSpotConfig for symbol_id. Zero for the original order and immutable
    * within a generation. cum_qty_scaled minus this value is the quantity
    * executed by this generation, not the quantity new to a client session.
+   * Zero when `cum_qty_scaled` is zero.
    *
    * @generated from field: int64 inherited_cum_qty_scaled = 33;
    */
@@ -573,7 +577,8 @@ export type Order = Message<"orders.v1.Order"> & {
 
   /**
    * Remaining working quantity scaled by the pair's base_quantity_scale from
-   * GetSpotConfig for symbol_id. Zero for terminal orders.
+   * GetSpotConfig for symbol_id.
+   * Zero when `status` is `FILLED` or `CANCELED` or `REJECTED`.
    *
    * @generated from field: int64 leaves_qty_scaled = 20;
    */
@@ -617,6 +622,7 @@ export type Order = Message<"orders.v1.Order"> & {
    * Average execution price across the lineage through this generation,
    * in quote units scaled by 1e9, rounded down. Zero if no fills.
    * avg_price_e18 carries the exact average.
+   * Zero when `cum_qty_scaled` is zero.
    *
    * @generated from field: int64 avg_price_ticks = 14;
    */
@@ -625,8 +631,8 @@ export type Order = Message<"orders.v1.Order"> & {
   /**
    * Average execution price across the lineage through this generation, in
    * quote units scaled by 1e18: the exact executed quote amount divided by
-   * cum_qty_scaled, rounded half to even at the 18th decimal. Unset if no
-   * fills.
+   * cum_qty_scaled, rounded half to even at the 18th decimal.
+   * Omitted when `cum_qty_scaled` is zero.
    *
    * @generated from field: polyester.type.v1.U128 avg_price_e18 = 36;
    */
@@ -656,6 +662,7 @@ export type Order = Message<"orders.v1.Order"> & {
    * is this amount less fee_total's amount_e18, or plus it when fee_total's
    * is_rebate is true. What it did not receive is
    * submitted_quote_proceeds_scaled less this amount.
+   * Omitted when `cum_qty_scaled` is zero.
    *
    * @generated from field: polyester.type.v1.U128 cum_notional = 37;
    */
@@ -678,6 +685,7 @@ export type Order = Message<"orders.v1.Order"> & {
    * with a filled quantity above zero, read the order by its ID, and read it
    * again, a few hundred milliseconds apart, until the fee total's quantity
    * equals the order's filled quantity.
+   * Omitted when `cum_qty_scaled` is zero.
    *
    * @generated from field: orders.v1.OrderFeeTotal fee_total = 38;
    */
@@ -712,7 +720,8 @@ export type Order = Message<"orders.v1.Order"> & {
   createdTsNs: bigint;
 
   /**
-   * Terminal timestamp in nanoseconds since epoch (UTC). Zero for open orders.
+   * Terminal timestamp in nanoseconds since epoch (UTC).
+   * Zero when `status` is `PENDING` or `PENDING_CANCEL` or `WORKING`.
    *
    * @generated from field: uint64 terminal_ts_ns = 17;
    */
@@ -720,16 +729,16 @@ export type Order = Message<"orders.v1.Order"> & {
 
   /**
    * For a REJECTED order, why it was refused: the same error code the Orders
-   * API returns for the same refusal. Not set for every other status; JSON and
-   * REST responses then omit it.
+   * API returns for the same refusal.
+   * Set only when `status` is `REJECTED`.
    *
    * @generated from field: orders.v1.ErrorCode reject_reason = 34;
    */
   rejectReason: ErrorCode;
 
   /**
-   * For a CANCELED order, why it ended. Not set for every other status; JSON
-   * and REST responses then omit it.
+   * Why the order ended.
+   * Set only when `status` is `CANCELED`.
    *
    * @generated from field: orders.v1.CancelReason cancel_reason = 35;
    */
@@ -2178,9 +2187,10 @@ export enum CancelReason {
   SYSTEM = 16,
 
   /**
-   * The market was halted: the exchange canceled every open order of the
-   * market. Fills before the cancel stand. The market refuses new orders until
-   * it trades again.
+   * The exchange stopped the market to protect its integrity and canceled its
+   * open orders. Fills before cancellation stand. The market refuses new
+   * orders until it trades again. A change to the halted pair status alone
+   * does not cancel orders with this reason.
    *
    * @generated from enum value: CANCEL_REASON_MARKET_HALTED = 17;
    */

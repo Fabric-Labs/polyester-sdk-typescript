@@ -51,6 +51,7 @@ export type RewardAward = Message<"rewards.v1.RewardAward"> & {
 
   /**
    * Exact integer amount in the asset's smallest base unit.
+   * Encoded as a base-10 integer string.
    *
    * @generated from field: string amount_base_units = 5;
    */
@@ -92,14 +93,16 @@ export type RewardAward = Message<"rewards.v1.RewardAward"> & {
   fulfillmentRevision: bigint;
 
   /**
-   * Recipient payout destination once submitted. Empty until provided.
+   * Recipient payout destination once submitted.
+   * Empty when `fulfillment_state` is `AWAITING_DESTINATION`.
    *
    * @generated from field: string destination_address = 11;
    */
   destinationAddress: string;
 
   /**
-   * External transaction identifier once staff records delivery. Empty until delivered.
+   * External transaction identifier once delivery is recorded.
+   * Set only when `fulfillment_state` is `PAID`.
    *
    * @generated from field: string transaction_id = 12;
    */
@@ -114,6 +117,7 @@ export type RewardAward = Message<"rewards.v1.RewardAward"> & {
 
   /**
    * Time the recipient first acknowledged seeing delivery of this paid award. Absent until explicitly acknowledged; independent of revealed_at.
+   * Set only when `fulfillment_state` is `PAID`.
    *
    * @generated from field: google.protobuf.Timestamp delivery_seen_at = 14;
    */

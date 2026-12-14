@@ -281,21 +281,24 @@ export type StatementExport = Message<"ledger.read.v1.StatementExport"> & {
   createdAt?: Timestamp | undefined;
 
   /**
-   * When the file became READY; unset before.
+   * When the file became ready. This timestamp remains set if the file expires.
+   * Set only when `status` is `STATEMENT_EXPORT_STATUS_READY` or `STATEMENT_EXPORT_STATUS_EXPIRED`.
    *
    * @generated from field: google.protobuf.Timestamp ready_at = 12;
    */
   readyAt?: Timestamp | undefined;
 
   /**
-   * When a READY file expires, 7 days after ready_at; unset before READY.
+   * When the file expires, 7 days after ready_at.
+   * Set only when `status` is `STATEMENT_EXPORT_STATUS_READY` or `STATEMENT_EXPORT_STATUS_EXPIRED`.
    *
    * @generated from field: google.protobuf.Timestamp expires_at = 13;
    */
   expiresAt?: Timestamp | undefined;
 
   /**
-   * Why the export FAILED; unspecified otherwise.
+   * Why the export failed.
+   * Set only when `status` is `STATEMENT_EXPORT_STATUS_FAILED`.
    *
    * @generated from field: ledger.read.v1.StatementExportFailureReason failure_reason = 14;
    */
@@ -586,7 +589,8 @@ export const CancelStatementExportRequestSchema: GenMessage<CancelStatementExpor
  */
 export type CancelStatementExportResponse = Message<"ledger.read.v1.CancelStatementExportResponse"> & {
   /**
-   * The export, CANCELED.
+   * The canceled export.
+   * Example: `status` is `STATEMENT_EXPORT_STATUS_CANCELED`.
    *
    * @generated from field: ledger.read.v1.StatementExport export = 1;
    */

@@ -171,12 +171,10 @@ export enum LifecycleReason {
    * the user may have received the funds on the destination chain. The flow
    * ends FAILED, and its FAILED step's transaction is that destination
    * transaction. Nothing is refunded to the account, and the request fee is
-   * kept. Whatever Zipper reason code the failure carries, `zipper_reason`
-   * keeps that code, with the reason_id
-   * `withdrawal.execution_failed.under_review` and a message that the
-   * withdrawal failed, is under review by the bridge operator, and its funds
-   * were not returned to the account. Neither promises a timeline or an
-   * outcome.
+   * kept. A manual-review failure uses
+   * WITHDRAWAL_FAILED_AFTER_DESTINATION_TRANSACTION in `zipper_reason`.
+   * An unrecognized reason code is shown as unmapped with an under-review
+   * message.
    *
    * @generated from enum value: ZIPPER_WITHDRAW_EXECUTION_FAILED = 103;
    */

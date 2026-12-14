@@ -453,10 +453,10 @@ export const GetCompletedQuickSwapResponseSchema: GenMessage<GetCompletedQuickSw
  * nothing in this period.
  *
  * USD values are decimal strings of base units of 18 decimals, rounded down,
- * and fixed when each amount happened: a deposit when it was taken into
- * execution, a delivery when its payout was requested and a fee when it was
- * charged. Each is valued once, within minutes, and never repriced, so a
- * past period keeps its value. An amount without a USD value is left out of
+ * and fixed when each amount is eligible: a deposit when it is taken into
+ * execution, a delivery when its payout withdrawal is requested and a fee
+ * when the charge is recorded. Each is valued once, within minutes, and
+ * never repriced. An amount without a USD value is left out of
  * the USD sums and counted in unvalued_count or fees_unvalued_count: a
  * count equal to the amounts counted means none was valued.
  *
@@ -991,6 +991,7 @@ export const QuickSwapExplorerService: GenService<{
    * GetQuickSwapStats returns the activity of completed QuickSwaps of every
    * broker over a window: its totals and the previous window's, a time
    * series and every route's totals.
+   * Both windows count only QuickSwaps created after the most recent environment reset.
    *
    * Each window's outcome is shared for about a minute: an error too is
    * returned for up to a minute before the statistics are read again.

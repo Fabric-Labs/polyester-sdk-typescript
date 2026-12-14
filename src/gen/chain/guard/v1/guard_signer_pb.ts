@@ -611,6 +611,9 @@ export const ProtectedActionSchema: GenEnum<ProtectedAction> = /*@__PURE__*/
 
 /**
  * GuardSignerService manages guard signer lifecycle and approval signatures.
+ * When fresh step-up is required, a used proof returns PermissionDenied with
+ * AUTH_STEP_UP_PROOF_CONSUMED. A proof already claimed by another request
+ * returns PermissionDenied with AUTH_STEP_UP_ALREADY_CLAIMED.
  *
  * @generated from service chain.guard.v1.GuardSignerService
  */

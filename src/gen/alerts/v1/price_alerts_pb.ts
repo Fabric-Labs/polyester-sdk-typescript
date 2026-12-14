@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file alerts/v1/price_alerts.proto.
  */
 export const file_alerts_v1_price_alerts: GenFile = /*@__PURE__*/
-  fileDesc("ChxhbGVydHMvdjEvcHJpY2VfYWxlcnRzLnByb3RvEglhbGVydHMudjEiMQoLRXJyb3JEZXRhaWwSIgoEY29kZRgBIAEoDjIULmFsZXJ0cy52MS5FcnJvckNvZGUi7QMKClByaWNlQWxlcnQSEgoIYWxlcnRfaWQYASABKAZCABIRCglzeW1ib2xfaWQYAiABKA0SLAoJZGlyZWN0aW9uGAMgASgOMhkuYWxlcnRzLnYxLkFsZXJ0RGlyZWN0aW9uEjEKDHByaWNlX3NvdXJjZRgEIAEoDjIbLmFsZXJ0cy52MS5BbGVydFByaWNlU291cmNlEhMKC3ByaWNlX3RpY2tzGAUgASgDEh0KFXJlZmVyZW5jZV9wcmljZV90aWNrcxgGIAEoAxINCgVhcm1lZBgHIAEoCBImCgZzdGF0dXMYCCABKA4yFi5hbGVydHMudjEuQWxlcnRTdGF0dXMSKQoIY2hhbm5lbHMYCSADKA4yFy5hbGVydHMudjEuQWxlcnRDaGFubmVsEhAKCHJldmlzaW9uGAogASgEEi4KCmNyZWF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDHRyaWdnZXJlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHQoVdHJpZ2dlcmVkX3ByaWNlX3RpY2tzGA4gASgDIu0BChJDcmVhdGVBbGVydFJlcXVlc3QSEwoJc3ltYm9sX2lkGAEgASgNQgASLgoJZGlyZWN0aW9uGAIgASgOMhkuYWxlcnRzLnYxLkFsZXJ0RGlyZWN0aW9uQgASMwoMcHJpY2Vfc291cmNlGAMgASgOMhsuYWxlcnRzLnYxLkFsZXJ0UHJpY2VTb3VyY2VCABIVCgtwcmljZV90aWNrcxgEIAEoA0IAEisKCGNoYW5uZWxzGAUgAygOMhcuYWxlcnRzLnYxLkFsZXJ0Q2hhbm5lbEIAEhkKD2lkZW1wb3RlbmN5X2tleRgGIAEoCUIAIjsKE0NyZWF0ZUFsZXJ0UmVzcG9uc2USJAoFYWxlcnQYASABKAsyFS5hbGVydHMudjEuUHJpY2VBbGVydCJ5ChFMaXN0QWxlcnRzUmVxdWVzdBIqCghzdGF0dXNlcxgBIAMoDjIWLmFsZXJ0cy52MS5BbGVydFN0YXR1c0IAEhEKCXN5bWJvbF9pZBgCIAEoDRIPCgVsaW1pdBgDIAEoDUIAEhQKCnBhZ2VfdG9rZW4YBCABKAlCACJUChJMaXN0QWxlcnRzUmVzcG9uc2USJQoGYWxlcnRzGAEgAygLMhUuYWxlcnRzLnYxLlByaWNlQWxlcnQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJInsKC0FsZXJ0VXBkYXRlEiwKCWRpcmVjdGlvbhgBIAEoDjIZLmFsZXJ0cy52MS5BbGVydERpcmVjdGlvbhITCgtwcmljZV90aWNrcxgCIAEoAxIpCghjaGFubmVscxgDIAMoDjIXLmFsZXJ0cy52MS5BbGVydENoYW5uZWwivQEKElVwZGF0ZUFsZXJ0UmVxdWVzdBISCghhbGVydF9pZBgBIAEoBkIAEigKBnVwZGF0ZRgCIAEoCzIWLmFsZXJ0cy52MS5BbGVydFVwZGF0ZUIAEjEKC3VwZGF0ZV9tYXNrGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFza0IAEhsKEWV4cGVjdGVkX3JldmlzaW9uGAQgASgEQgASGQoPaWRlbXBvdGVuY3lfa2V5GAUgASgJQgAiZgoTVXBkYXRlQWxlcnRSZXNwb25zZRIkCgVhbGVydBgBIAEoCzIVLmFsZXJ0cy52MS5QcmljZUFsZXJ0EikKB291dGNvbWUYAiABKA4yGC5hbGVydHMudjEuVXBkYXRlT3V0Y29tZSIoChJDYW5jZWxBbGVydFJlcXVlc3QSEgoIYWxlcnRfaWQYASABKAZCACI7ChNDYW5jZWxBbGVydFJlc3BvbnNlEiQKBWFsZXJ0GAEgASgLMhUuYWxlcnRzLnYxLlByaWNlQWxlcnQq/AIKCUVycm9yQ29kZRIVChFFUlJPUl9VTlNQRUNJRklFRBAAEhMKD0FMRVJUX05PVF9GT1VORBABEhIKDlVOS05PV05fU1lNQk9MEAISFQoRUFJJQ0VfVU5BVkFJTEFCTEUQAxIcChhQUklDRV9TT1VSQ0VfVU5TVVBQT1JURUQQBBIXChNBTEVSVF9MSU1JVF9SRUFDSEVEEAUSFQoRUkVWSVNJT05fQ09ORkxJQ1QQBhITCg9BTEVSVF9DQU5DRUxMRUQQBxITCg9BTEVSVF9UUklHR0VSRUQQCBIYChRJREVNUE9URU5DWV9DT05GTElDVBAJEhcKE1NFUlZJQ0VfVU5BVkFJTEFCTEUQChIaChZTVUJBQ0NPVU5UX0tFWV9SRUZVU0VEEAsSHgoaQUxFUlRfVVBEQVRFX0xJTUlUX1JFQUNIRUQQDBIXChNURUxFR1JBTV9OT1RfTElOS0VEEA0SGAoUVEVMRUdSQU1fVU5BVkFJTEFCTEUQDipBCg5BbGVydERpcmVjdGlvbhIZChVESVJFQ1RJT05fVU5TUEVDSUZJRUQQABIJCgVBQk9WRRABEgkKBUJFTE9XEAIqUQoQQWxlcnRQcmljZVNvdXJjZRIcChhQUklDRV9TT1VSQ0VfVU5TUEVDSUZJRUQQABIOCgpMQVNUX1BSSUNFEAESDwoLSU5ERVhfUFJJQ0UQAipPCgtBbGVydFN0YXR1cxIWChJTVEFUVVNfVU5TUEVDSUZJRUQQABIKCgZBQ1RJVkUQARINCglUUklHR0VSRUQQAhINCglDQU5DRUxMRUQQAypZCg1VcGRhdGVPdXRjb21lEh4KGlVQREFURV9PVVRDT01FX1VOU1BFQ0lGSUVEEAASCwoHQVBQTElFRBABEg0KCVVOQ0hBTkdFRBACEgwKCFJFUExBWUVEEAMqQQoMQWxlcnRDaGFubmVsEhcKE0NIQU5ORUxfVU5TUEVDSUZJRUQQABIKCgZJTl9BUFAQARIMCghURUxFR1JBTRACMtgCChFQcmljZUFsZXJ0U2VydmljZRJOCgtDcmVhdGVBbGVydBIdLmFsZXJ0cy52MS5DcmVhdGVBbGVydFJlcXVlc3QaHi5hbGVydHMudjEuQ3JlYXRlQWxlcnRSZXNwb25zZSIAEk4KCkxpc3RBbGVydHMSHC5hbGVydHMudjEuTGlzdEFsZXJ0c1JlcXVlc3QaHS5hbGVydHMudjEuTGlzdEFsZXJ0c1Jlc3BvbnNlIgOQAgESTgoLVXBkYXRlQWxlcnQSHS5hbGVydHMudjEuVXBkYXRlQWxlcnRSZXF1ZXN0Gh4uYWxlcnRzLnYxLlVwZGF0ZUFsZXJ0UmVzcG9uc2UiABJRCgtDYW5jZWxBbGVydBIdLmFsZXJ0cy52MS5DYW5jZWxBbGVydFJlcXVlc3QaHi5hbGVydHMudjEuQ2FuY2VsQWxlcnRSZXNwb25zZSIDkAICGgBCQFo+Z2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9hbGVydHMvdjE7YWxlcnRzdjFiBnByb3RvMw==", [file_google_protobuf_field_mask, file_google_protobuf_timestamp, file_polyester_api_options]);
+  fileDesc("ChxhbGVydHMvdjEvcHJpY2VfYWxlcnRzLnByb3RvEglhbGVydHMudjEiTgoLRXJyb3JEZXRhaWwSIgoEY29kZRgBIAEoDjIULmFsZXJ0cy52MS5FcnJvckNvZGUSGwoRZXhpc3RpbmdfYWxlcnRfaWQYAiABKAZCACLtAwoKUHJpY2VBbGVydBISCghhbGVydF9pZBgBIAEoBkIAEhEKCXN5bWJvbF9pZBgCIAEoDRIsCglkaXJlY3Rpb24YAyABKA4yGS5hbGVydHMudjEuQWxlcnREaXJlY3Rpb24SMQoMcHJpY2Vfc291cmNlGAQgASgOMhsuYWxlcnRzLnYxLkFsZXJ0UHJpY2VTb3VyY2USEwoLcHJpY2VfdGlja3MYBSABKAMSHQoVcmVmZXJlbmNlX3ByaWNlX3RpY2tzGAYgASgDEg0KBWFybWVkGAcgASgIEiYKBnN0YXR1cxgIIAEoDjIWLmFsZXJ0cy52MS5BbGVydFN0YXR1cxIpCghjaGFubmVscxgJIAMoDjIXLmFsZXJ0cy52MS5BbGVydENoYW5uZWwSEAoIcmV2aXNpb24YCiABKAQSLgoKY3JlYXRlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoMdHJpZ2dlcmVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIdChV0cmlnZ2VyZWRfcHJpY2VfdGlja3MYDiABKAMi7QEKEkNyZWF0ZUFsZXJ0UmVxdWVzdBITCglzeW1ib2xfaWQYASABKA1CABIuCglkaXJlY3Rpb24YAiABKA4yGS5hbGVydHMudjEuQWxlcnREaXJlY3Rpb25CABIzCgxwcmljZV9zb3VyY2UYAyABKA4yGy5hbGVydHMudjEuQWxlcnRQcmljZVNvdXJjZUIAEhUKC3ByaWNlX3RpY2tzGAQgASgDQgASKwoIY2hhbm5lbHMYBSADKA4yFy5hbGVydHMudjEuQWxlcnRDaGFubmVsQgASGQoPaWRlbXBvdGVuY3lfa2V5GAYgASgJQgAiOwoTQ3JlYXRlQWxlcnRSZXNwb25zZRIkCgVhbGVydBgBIAEoCzIVLmFsZXJ0cy52MS5QcmljZUFsZXJ0InkKEUxpc3RBbGVydHNSZXF1ZXN0EioKCHN0YXR1c2VzGAEgAygOMhYuYWxlcnRzLnYxLkFsZXJ0U3RhdHVzQgASEQoJc3ltYm9sX2lkGAIgASgNEg8KBWxpbWl0GAMgASgNQgASFAoKcGFnZV90b2tlbhgEIAEoCUIAIlQKEkxpc3RBbGVydHNSZXNwb25zZRIlCgZhbGVydHMYASADKAsyFS5hbGVydHMudjEuUHJpY2VBbGVydBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiewoLQWxlcnRVcGRhdGUSLAoJZGlyZWN0aW9uGAEgASgOMhkuYWxlcnRzLnYxLkFsZXJ0RGlyZWN0aW9uEhMKC3ByaWNlX3RpY2tzGAIgASgDEikKCGNoYW5uZWxzGAMgAygOMhcuYWxlcnRzLnYxLkFsZXJ0Q2hhbm5lbCK9AQoSVXBkYXRlQWxlcnRSZXF1ZXN0EhIKCGFsZXJ0X2lkGAEgASgGQgASKAoGdXBkYXRlGAIgASgLMhYuYWxlcnRzLnYxLkFsZXJ0VXBkYXRlQgASMQoLdXBkYXRlX21hc2sYAyABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrQgASGwoRZXhwZWN0ZWRfcmV2aXNpb24YBCABKARCABIZCg9pZGVtcG90ZW5jeV9rZXkYBSABKAlCACJmChNVcGRhdGVBbGVydFJlc3BvbnNlEiQKBWFsZXJ0GAEgASgLMhUuYWxlcnRzLnYxLlByaWNlQWxlcnQSKQoHb3V0Y29tZRgCIAEoDjIYLmFsZXJ0cy52MS5VcGRhdGVPdXRjb21lIigKEkNhbmNlbEFsZXJ0UmVxdWVzdBISCghhbGVydF9pZBgBIAEoBkIAIjsKE0NhbmNlbEFsZXJ0UmVzcG9uc2USJAoFYWxlcnQYASABKAsyFS5hbGVydHMudjEuUHJpY2VBbGVydCqWAwoJRXJyb3JDb2RlEhUKEUVSUk9SX1VOU1BFQ0lGSUVEEAASEwoPQUxFUlRfTk9UX0ZPVU5EEAESEgoOVU5LTk9XTl9TWU1CT0wQAhIVChFQUklDRV9VTkFWQUlMQUJMRRADEhwKGFBSSUNFX1NPVVJDRV9VTlNVUFBPUlRFRBAEEhcKE0FMRVJUX0xJTUlUX1JFQUNIRUQQBRIVChFSRVZJU0lPTl9DT05GTElDVBAGEhMKD0FMRVJUX0NBTkNFTExFRBAHEhMKD0FMRVJUX1RSSUdHRVJFRBAIEhgKFElERU1QT1RFTkNZX0NPTkZMSUNUEAkSFwoTU0VSVklDRV9VTkFWQUlMQUJMRRAKEhoKFlNVQkFDQ09VTlRfS0VZX1JFRlVTRUQQCxIeChpBTEVSVF9VUERBVEVfTElNSVRfUkVBQ0hFRBAMEhcKE1RFTEVHUkFNX05PVF9MSU5LRUQQDRIYChRURUxFR1JBTV9VTkFWQUlMQUJMRRAOEhgKFEFMRVJUX0FMUkVBRFlfRVhJU1RTEA8qQQoOQWxlcnREaXJlY3Rpb24SGQoVRElSRUNUSU9OX1VOU1BFQ0lGSUVEEAASCQoFQUJPVkUQARIJCgVCRUxPVxACKlEKEEFsZXJ0UHJpY2VTb3VyY2USHAoYUFJJQ0VfU09VUkNFX1VOU1BFQ0lGSUVEEAASDgoKTEFTVF9QUklDRRABEg8KC0lOREVYX1BSSUNFEAIqTwoLQWxlcnRTdGF0dXMSFgoSU1RBVFVTX1VOU1BFQ0lGSUVEEAASCgoGQUNUSVZFEAESDQoJVFJJR0dFUkVEEAISDQoJQ0FOQ0VMTEVEEAMqWQoNVXBkYXRlT3V0Y29tZRIeChpVUERBVEVfT1VUQ09NRV9VTlNQRUNJRklFRBAAEgsKB0FQUExJRUQQARINCglVTkNIQU5HRUQQAhIMCghSRVBMQVlFRBADKkEKDEFsZXJ0Q2hhbm5lbBIXChNDSEFOTkVMX1VOU1BFQ0lGSUVEEAASCgoGSU5fQVBQEAESDAoIVEVMRUdSQU0QAjLYAgoRUHJpY2VBbGVydFNlcnZpY2USTgoLQ3JlYXRlQWxlcnQSHS5hbGVydHMudjEuQ3JlYXRlQWxlcnRSZXF1ZXN0Gh4uYWxlcnRzLnYxLkNyZWF0ZUFsZXJ0UmVzcG9uc2UiABJOCgpMaXN0QWxlcnRzEhwuYWxlcnRzLnYxLkxpc3RBbGVydHNSZXF1ZXN0Gh0uYWxlcnRzLnYxLkxpc3RBbGVydHNSZXNwb25zZSIDkAIBEk4KC1VwZGF0ZUFsZXJ0Eh0uYWxlcnRzLnYxLlVwZGF0ZUFsZXJ0UmVxdWVzdBoeLmFsZXJ0cy52MS5VcGRhdGVBbGVydFJlc3BvbnNlIgASUQoLQ2FuY2VsQWxlcnQSHS5hbGVydHMudjEuQ2FuY2VsQWxlcnRSZXF1ZXN0Gh4uYWxlcnRzLnYxLkNhbmNlbEFsZXJ0UmVzcG9uc2UiA5ACAhoAQkBaPmdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vYWxlcnRzL3YxO2FsZXJ0c3YxYgZwcm90bzM=", [file_google_protobuf_field_mask, file_google_protobuf_timestamp, file_polyester_api_options]);
 
 /**
  * ErrorDetail is attached to Price Alert API errors as an error detail of
@@ -28,6 +28,14 @@ export type ErrorDetail = Message<"alerts.v1.ErrorDetail"> & {
    * @generated from field: alerts.v1.ErrorCode code = 1;
    */
   code: ErrorCode;
+
+  /**
+   * The caller's active alert the request matches, for ALERT_ALREADY_EXISTS.
+   * Omitted for every other code.
+   *
+   * @generated from field: fixed64 existing_alert_id = 2;
+   */
+  existingAlertId: bigint;
 };
 
 /**
@@ -513,7 +521,8 @@ export enum ErrorCode {
 
   /**
    * The market has no current price of the requested price source, so the
-   * alert cannot record the price it starts from. Retry shortly.
+   * alert cannot record the price it starts from. Nothing changed; retry
+   * shortly.
    *
    * @generated from enum value: PRICE_UNAVAILABLE = 3;
    */
@@ -566,7 +575,11 @@ export enum ErrorCode {
   IDEMPOTENCY_CONFLICT = 9,
 
   /**
-   * A required service is temporarily unavailable; retry the same request.
+   * A required service is temporarily unavailable. A ListAlerts call changed
+   * nothing: retry it. On CreateAlert, UpdateAlert or CancelAlert the outcome
+   * is unknown, since the change may have been applied: resend the same
+   * request with the same idempotency_key (CancelAlert is idempotent), or read
+   * the alerts back with ListAlerts.
    *
    * @generated from enum value: SERVICE_UNAVAILABLE = 10;
    */
@@ -605,6 +618,18 @@ export enum ErrorCode {
    * @generated from enum value: TELEGRAM_UNAVAILABLE = 14;
    */
   TELEGRAM_UNAVAILABLE = 14,
+
+  /**
+   * The caller already has an active alert of the same market, direction,
+   * price source and price, so nothing was created, or, for UpdateAlert,
+   * nothing changed: the update would have given the alert that condition (a
+   * new direction or price, or a TRIGGERED alert set again). ErrorDetail's
+   * existing_alert_id is that other alert: keep it, change it, or cancel one of
+   * the two.
+   *
+   * @generated from enum value: ALERT_ALREADY_EXISTS = 15;
+   */
+  ALERT_ALREADY_EXISTS = 15,
 }
 
 /**
@@ -826,7 +851,10 @@ export const PriceAlertService: GenService<{
   /**
    * CreateAlert creates an active alert and records the current price of its
    * price source as its reference price. An alert whose condition already
-   * holds at that price waits for the price to cross back first.
+   * holds at that price waits for the price to cross back first. A request
+   * that matches one of the caller's active alerts on market, direction, price
+   * source and price creates nothing (ALERT_ALREADY_EXISTS); a repeat of a
+   * stored idempotency key still returns its own alert.
    *
    * Errors:
    * - INVALID_ARGUMENT: malformed request, or UNKNOWN_SYMBOL.
@@ -835,9 +863,12 @@ export const PriceAlertService: GenService<{
    *   (TELEGRAM requested where Telegram delivery is not available), or
    *   TELEGRAM_NOT_LINKED (TELEGRAM requested without a linked Telegram
    *   account).
-   * - ALREADY_EXISTS: IDEMPOTENCY_CONFLICT; the original alert stands.
-   * - UNAVAILABLE: PRICE_UNAVAILABLE or SERVICE_UNAVAILABLE; retry the same
-   *   request.
+   * - ALREADY_EXISTS: IDEMPOTENCY_CONFLICT; the original alert stands. Or
+   *   ALERT_ALREADY_EXISTS, with the matching active alert in the error
+   *   detail's existing_alert_id.
+   * - UNAVAILABLE: PRICE_UNAVAILABLE, nothing was created: retry. Or
+   *   SERVICE_UNAVAILABLE, the outcome is unknown: resend the same request with
+   *   the same idempotency_key, or read the alerts back.
    * - PERMISSION_DENIED: SUBACCOUNT_KEY_REFUSED, or AUTH_API_KEY_ACCESS_DENIED
    *   when the API key's policy does not grant MANAGE_PRICE_ALERTS.
    * - UNAUTHENTICATED: missing or invalid credentials.
@@ -878,17 +909,23 @@ export const PriceAlertService: GenService<{
    * An update that changes an alert whose channels then include TELEGRAM needs
    * Telegram delivery to be available and a linked Telegram account, so
    * without them, change such an alert's channels to IN_APP to change it
-   * further.
+   * further. An update that would give the alert the market, direction, price
+   * source and price of another of the caller's active alerts (a new direction
+   * or price, or a TRIGGERED alert set again) changes nothing
+   * (ALERT_ALREADY_EXISTS); a change of channels only is never refused so.
    *
    * Errors:
    * - INVALID_ARGUMENT: malformed request or update_mask.
    * - NOT_FOUND: ALERT_NOT_FOUND.
-   * - ALREADY_EXISTS: IDEMPOTENCY_CONFLICT.
+   * - ALREADY_EXISTS: IDEMPOTENCY_CONFLICT. Or ALERT_ALREADY_EXISTS, with the
+   *   other active alert in the error detail's existing_alert_id.
    * - ABORTED: REVISION_CONFLICT.
    * - FAILED_PRECONDITION: ALERT_CANCELLED, PRICE_SOURCE_UNSUPPORTED,
    *   ALERT_LIMIT_REACHED, ALERT_UPDATE_LIMIT_REACHED, TELEGRAM_UNAVAILABLE or
    *   TELEGRAM_NOT_LINKED.
-   * - UNAVAILABLE: PRICE_UNAVAILABLE or SERVICE_UNAVAILABLE; retry.
+   * - UNAVAILABLE: PRICE_UNAVAILABLE, nothing changed: retry. Or
+   *   SERVICE_UNAVAILABLE, the outcome is unknown: resend the same request with
+   *   the same idempotency_key, or read the alerts back.
    * - PERMISSION_DENIED: SUBACCOUNT_KEY_REFUSED, or AUTH_API_KEY_ACCESS_DENIED
    *   when the API key's policy does not grant MANAGE_PRICE_ALERTS.
    * - UNAUTHENTICATED: missing or invalid credentials.
@@ -908,7 +945,8 @@ export const PriceAlertService: GenService<{
    * - INVALID_ARGUMENT: malformed request.
    * - NOT_FOUND: ALERT_NOT_FOUND.
    * - FAILED_PRECONDITION: ALERT_TRIGGERED; the alert already fired.
-   * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry.
+   * - UNAVAILABLE: SERVICE_UNAVAILABLE, the outcome is unknown: resend the
+   *   request (cancelling is idempotent), or read the alerts back.
    * - PERMISSION_DENIED: SUBACCOUNT_KEY_REFUSED, or AUTH_API_KEY_ACCESS_DENIED
    *   when the API key's policy does not grant MANAGE_PRICE_ALERTS.
    * - UNAUTHENTICATED: missing or invalid credentials.
