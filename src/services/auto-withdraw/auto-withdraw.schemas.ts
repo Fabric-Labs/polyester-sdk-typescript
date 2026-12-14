@@ -616,6 +616,11 @@ const AutoWithdrawStepSchema = v.pipe(
             destinationChainId: Number(destinationChainId),
             available: e18ToDecimal(availableE18),
             amount: e18ToDecimal(amountE18),
+            /**
+             * USD value of the payable amount when the run started, checked against the rule's
+             * `minUsdValue`; null when the rule has no USD minimum or no current price was
+             * available.
+             */
             valueUsd: valueUsdE18 ? e18ToDecimal(valueUsdE18) : null,
             networkFee: optionalE18ToDecimal(networkFeeE18),
             intentId: intentId || null,
@@ -626,10 +631,11 @@ const AutoWithdrawStepSchema = v.pipe(
 
 /**
  * One asset's payout in a run. `available`, `amount` and `valueUsd` are decimal strings;
- * `valueUsd` is null when the rule has no USD minimum or no price was available. `networkFee`
- * is the fee charged on the withdrawal: once completed it was taken out of `amount`; once
- * rejected or failed it is the fee kept, not refunded. It is null until the step is final, when
- * the step never reached the withdrawal, or when the fee was not reported.
+ * `valueUsd` is the USD value of the payable amount when the run started (checked against the
+ * rule's `minUsdValue`), or null when the rule has no USD minimum or no price was available.
+ * `networkFee` is the fee charged on the withdrawal: once completed it was taken out of `amount`;
+ * once rejected or failed it is the fee kept, not refunded. It is null until the step is final,
+ * when the step never reached the withdrawal, or when the fee was not reported.
  */
 export type AutoWithdrawStep = v.InferOutput<typeof AutoWithdrawStepSchema>;
 
@@ -772,6 +778,14 @@ const AutoWithdrawPreviewAssetSchema = v.pipe(
         heldBack: e18ToDecimal(asset.heldBackE18),
         holdReason: asset.holdReason,
         minimum: optionalE18ToDecimal(asset.minimumE18),
+        /**
+         * USD value of what the asset would pay before its minimums (the available balance up to
+         * `maxAmount`, rounded down to whole on-chain units) at the price as of `pricedAt`. A rule
+         * with a USD minimum compares this value against `minUsdValue`, so it can be positive while
+         * `payable` is `"0"` (unlike `AutoWithdrawStep.valueUsd`, which values the step's payable
+         * amount when the run started). Null when no current price is available or the rule has no
+         * destination for the asset, never zero.
+         */
         valueUsd: optionalE18ToDecimal(asset.valueUsdE18),
         pricedAt: asset.pricedAt ?? null,
         networkFee: optionalE18ToDecimal(asset.networkFeeE18),
@@ -786,6 +800,9 @@ const AutoWithdrawPreviewAssetSchema = v.pipe(
  * strings; `heldBack` is `available` minus the sale for a conversion source or minus `payable`
  * for a payout, and `holdReason` says why it stays (null when the whole balance pays).
  * `destinationChainId` and `destinationAddress` are null for an asset the rule pays nowhere.
+ * `valueUsd` is the USD value of what the asset would pay before its minimums (the figure compared
+ * with `minUsdValue`), so it can be positive while `payable` is `"0"`, unlike
+ * `AutoWithdrawStep.valueUsd` (which values the step's payable amount when the run started).
  * `minimum`, `valueUsd`, `networkFee` and their times are null when unknown, never zero.
  * `payableFrom` is set only while a broker vault's destination cools down. Times are epoch
  * milliseconds. `conversion` is set on a conversion source asset: it pays nothing in kind, and
@@ -819,11 +836,21 @@ export const AutoWithdrawRulePreviewSchema = v.pipe(
 export type AutoWithdrawRulePreview = v.InferOutput<typeof AutoWithdrawRulePreviewSchema>;
 
 export const PreviewAutoWithdrawRunsResultSchema = v.object({
+    /**
+     * One preview per non-deleted rule, oldest first. Each preview is computed independently against
+     * current balances, so previews for rules sharing an asset are not additive and an earlier run
+     * can spend a balance before a later one — do not sum them as a total.
+     */
     previews: v.optional(v.array(AutoWithdrawRulePreviewSchema), []),
     computedAt: TimestampMsSchema,
 });
 
-/** Previews of each non-deleted rule of the account, oldest first, read at `computedAt`. */
+/**
+ * Previews of each non-deleted rule of the account, oldest first, read at `computedAt`. Each rule
+ * preview is computed independently against current balances: previews across rules sharing an
+ * asset are not additive and can sum to more than the account holds, and an earlier run can spend
+ * a balance first and leave less for a later one — do not sum them as a total.
+ */
 export type PreviewAutoWithdrawRunsResult = v.InferOutput<
     typeof PreviewAutoWithdrawRunsResultSchema
 >;

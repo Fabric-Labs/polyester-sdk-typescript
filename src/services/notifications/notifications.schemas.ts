@@ -312,7 +312,16 @@ function formatDetail(detail: Proto.Notification["detail"]) {
                 runId: formatNullablePublicId("autoWithdrawRun", notice.runId),
                 /** Ledger asset of the payout, or the asset whose payout paused the rule; 0 when no payout did. */
                 assetId: notice.assetId,
-                /** Payout amount as an 18-decimal string; null for `auto_withdraw_rule_paused`. */
+                /**
+                 * Payout amount as an 18-decimal string. Meaning depends on the notification `type`:
+                 * - `auto_withdraw_payout_sent`: gross amount withdrawn from the account, network
+                 *   fee included (the destination receives less by the network fee).
+                 * - `auto_withdraw_payout_failed`: gross amount of the attempted payout, network
+                 *   fee included (`fundsLocation` says where those funds are).
+                 * - `auto_withdraw_payout_skipped_insufficient_balance`: net amount the destination
+                 *   was to receive (the network fee comes on top).
+                 * - `auto_withdraw_rule_paused`: `null`.
+                 */
                 amount:
                     notice.amountE18 === undefined
                         ? null

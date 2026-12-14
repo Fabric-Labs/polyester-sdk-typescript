@@ -165,6 +165,210 @@ describe("createBalanceSync", () => {
         expect(fatal.fetchSnapshot).toHaveBeenCalledTimes(1);
         expect(fatal.errors).toHaveLength(1);
     });
+
+    it("reloads immediately after a slow snapshot when a buffered incomplete step already waited >= 2s", async () => {
+        const events: LedgerBalancesEvent[] = [];
+        let call = 0;
+        const fetchSnapshot = vi.fn(
+            () =>
+                new Promise<LedgerBalanceSnapshot>((resolve) => {
+                    call++;
+                    const delay = call === 1 ? 2_250 : 50;
+                    setTimeout(() => resolve(snapshot("7", "10", "100")), delay);
+                }),
+        );
+        const sync = createBalanceSync({
+            fetchSnapshot,
+            emit: (event) => events.push(event),
+            onSnapshotError: vi.fn(),
+            isConnected: () => true,
+        });
+
+        sync.connected();
+        await vi.advanceTimersByTimeAsync(3);
+        sync.update(trading("7", 11, "90", false));
+
+        await vi.advanceTimersByTimeAsync(2_246);
+        expect(fetchSnapshot).toHaveBeenCalledTimes(1);
+
+        // Snapshot #1 resolves at t = 2250 ms; buffered seq 11 already waited 2247 ms >= 2000 ms.
+        await vi.advanceTimersByTimeAsync(1);
+        expect(events).toHaveLength(1);
+        expect(events[0]?.kind).toBe("snapshot");
+        expect(fetchSnapshot).toHaveBeenCalledTimes(2);
+    });
+
+    it("counts buffered time toward the 2s incomplete-step window and ignores funding, repeats and dropped epochs", async () => {
+        let resolveFirst!: (snap: LedgerBalanceSnapshot) => void;
+        const fetchSnapshot = vi
+            .fn<() => Promise<LedgerBalanceSnapshot>>()
+            .mockImplementationOnce(
+                () =>
+                    new Promise((resolve) => {
+                        resolveFirst = resolve;
+                    }),
+            )
+            .mockResolvedValue(snapshot("E", "12", "200"));
+        const sync = createBalanceSync({
+            fetchSnapshot,
+            emit: vi.fn(),
+            onSnapshotError: vi.fn(),
+            isConnected: () => true,
+        });
+
+        // Mark "OLD" as seen before load so it becomes dropped once snapshot answers epoch "E".
+        sync.update(trading("OLD", 1, "1"));
+        sync.connected();
+        await vi.advanceTimersByTimeAsync(200);
+        sync.update(trading("E", 11, "90", false));
+
+        // Resolve snapshot 600 ms after the incomplete update arrived (1400 ms remaining).
+        await vi.advanceTimersByTimeAsync(600);
+        resolveFirst(snapshot("E", "10", "100"));
+        await vi.advanceTimersByTimeAsync(0);
+        expect(fetchSnapshot).toHaveBeenCalledTimes(1);
+
+        // Non-advancing updates during the remaining window must not cancel or reset the timer.
+        await vi.advanceTimersByTimeAsync(500);
+        sync.update(funding("11", "6"));
+        sync.update(trading("E", 11, "90", false));
+        sync.update(trading("OLD", 2, "2"));
+
+        await vi.advanceTimersByTimeAsync(INCOMPLETE_STEP_TIMEOUT_MS - 600 - 500 - 1);
+        expect(fetchSnapshot).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(fetchSnapshot).toHaveBeenCalledTimes(2);
+    });
+
+    it("cancels a buffered incomplete-step timer when the continuation arrives in time or in the same buffer", async () => {
+        // Case 1: continuation arrives live before the remaining buffered window expires.
+        let resolveFirst!: (snap: LedgerBalanceSnapshot) => void;
+        const liveEvents: LedgerBalancesEvent[] = [];
+        const liveFetch = vi
+            .fn<() => Promise<LedgerBalanceSnapshot>>()
+            .mockImplementationOnce(
+                () =>
+                    new Promise((resolve) => {
+                        resolveFirst = resolve;
+                    }),
+            )
+            .mockResolvedValue(snapshot("E", "12", "200"));
+        const liveSync = createBalanceSync({
+            fetchSnapshot: liveFetch,
+            emit: (event) => liveEvents.push(event),
+            onSnapshotError: vi.fn(),
+            isConnected: () => true,
+        });
+
+        liveSync.connected();
+        liveSync.update(trading("E", 11, "90", false));
+        await vi.advanceTimersByTimeAsync(1_200);
+        resolveFirst(snapshot("E", "10", "100"));
+        await vi.advanceTimersByTimeAsync(799);
+        liveSync.update(trading("E", 12, "80", true));
+        await vi.advanceTimersByTimeAsync(INCOMPLETE_STEP_TIMEOUT_MS);
+        expect(liveFetch).toHaveBeenCalledTimes(1);
+        expect(liveEvents.map((e) => [e.kind, e.tradingSequence])).toEqual([
+            ["snapshot", "10"],
+            ["trading", "12"],
+        ]);
+
+        // Case 2: continuation was already buffered behind an incomplete update during a >2s snapshot.
+        let resolveSlow!: (snap: LedgerBalanceSnapshot) => void;
+        const bufferedEvents: LedgerBalancesEvent[] = [];
+        const bufferedFetch = vi
+            .fn<() => Promise<LedgerBalanceSnapshot>>()
+            .mockImplementationOnce(
+                () =>
+                    new Promise((resolve) => {
+                        resolveSlow = resolve;
+                    }),
+            )
+            .mockResolvedValue(snapshot("E", "12", "200"));
+        const bufferedSync = createBalanceSync({
+            fetchSnapshot: bufferedFetch,
+            emit: (event) => bufferedEvents.push(event),
+            onSnapshotError: vi.fn(),
+            isConnected: () => true,
+        });
+
+        bufferedSync.connected();
+        bufferedSync.update(trading("E", 11, "90", false));
+        await vi.advanceTimersByTimeAsync(100);
+        bufferedSync.update(trading("E", 12, "80", true));
+        await vi.advanceTimersByTimeAsync(2_150);
+        resolveSlow(snapshot("E", "10", "100"));
+        await vi.advanceTimersByTimeAsync(INCOMPLETE_STEP_TIMEOUT_MS);
+        expect(bufferedFetch).toHaveBeenCalledTimes(1);
+        expect(bufferedEvents.map((e) => [e.kind, e.tradingSequence])).toEqual([
+            ["snapshot", "10"],
+            ["trading", "12"],
+        ]);
+    });
+
+    it("tracks the newest buffered incomplete update and reloads when only non-advancing updates follow an expired one", async () => {
+        // Case 1: seq 11 expired in buffer, but seq 12 (also incomplete) arrived more recently.
+        let resolveChained!: (snap: LedgerBalanceSnapshot) => void;
+        const chainedFetch = vi
+            .fn<() => Promise<LedgerBalanceSnapshot>>()
+            .mockImplementationOnce(
+                () =>
+                    new Promise((resolve) => {
+                        resolveChained = resolve;
+                    }),
+            )
+            .mockResolvedValue(snapshot("E", "13", "200"));
+        const chainedSync = createBalanceSync({
+            fetchSnapshot: chainedFetch,
+            emit: vi.fn(),
+            onSnapshotError: vi.fn(),
+            isConnected: () => true,
+        });
+
+        chainedSync.connected();
+        chainedSync.update(trading("E", 11, "90", false));
+        await vi.advanceTimersByTimeAsync(1_500);
+        chainedSync.update(trading("E", 12, "85", false));
+        await vi.advanceTimersByTimeAsync(750);
+        resolveChained(snapshot("E", "10", "100"));
+        await vi.advanceTimersByTimeAsync(0);
+        // 750 ms elapsed since seq 12 arrived -> 1250 ms remaining.
+        expect(chainedFetch).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(1_249);
+        expect(chainedFetch).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(chainedFetch).toHaveBeenCalledTimes(2);
+
+        // Case 2: expired buffered incomplete update followed by funding, repeat, and dropped epoch.
+        let resolveNoise!: (snap: LedgerBalanceSnapshot) => void;
+        const noiseFetch = vi
+            .fn<() => Promise<LedgerBalanceSnapshot>>()
+            .mockImplementationOnce(
+                () =>
+                    new Promise((resolve) => {
+                        resolveNoise = resolve;
+                    }),
+            )
+            .mockResolvedValue(snapshot("E", "12", "200"));
+        const noiseSync = createBalanceSync({
+            fetchSnapshot: noiseFetch,
+            emit: vi.fn(),
+            onSnapshotError: vi.fn(),
+            isConnected: () => true,
+        });
+
+        noiseSync.update(trading("OLD", 1, "1"));
+        noiseSync.connected();
+        noiseSync.update(trading("E", 11, "90", false));
+        await vi.advanceTimersByTimeAsync(1_500);
+        noiseSync.update(funding("11", "6"));
+        noiseSync.update(trading("E", 11, "90", false));
+        noiseSync.update(trading("OLD", 2, "2"));
+        await vi.advanceTimersByTimeAsync(750);
+        resolveNoise(snapshot("E", "10", "100"));
+        await vi.advanceTimersByTimeAsync(0);
+        expect(noiseFetch).toHaveBeenCalledTimes(2);
+    });
 });
 
 it("orders a completed step by nanoseconds across updates without losing ties", async () => {

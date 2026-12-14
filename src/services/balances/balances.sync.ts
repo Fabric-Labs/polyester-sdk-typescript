@@ -37,6 +37,11 @@ interface BalanceSyncParams {
 
 type TradingFields = LedgerTradingBalanceUpdate["balances"][number];
 
+interface BufferedUpdate {
+    update: LedgerBalanceUpdate;
+    receivedAt: number;
+}
+
 const ZERO_BALANCE = {
     trading: "0",
     reserved: "0",
@@ -53,7 +58,7 @@ const ZERO_BALANCE = {
 export function createBalanceSync(params: BalanceSyncParams) {
     let generation = 0;
     let state: "loading" | "live" | "failed" = "loading";
-    let buffer: LedgerBalanceUpdate[] = [];
+    let buffer: BufferedUpdate[] = [];
     // Epochs of every Trading update received; those received before a load began, other than the
     // epoch it answers, are dropped when it answers.
     const epochsSeen = new Set<string>();
@@ -67,6 +72,7 @@ export function createBalanceSync(params: BalanceSyncParams) {
     let pending = new Map<number, TradingFields>();
     let pendingTransfers: LedgerTransfer[] = [];
     let stallTimer: ReturnType<typeof setTimeout> | undefined;
+    let stallExpired = false;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
     function emit(kind: LedgerBalancesEvent["kind"], transfers: LedgerTransfer[] = []): void {
@@ -87,7 +93,10 @@ export function createBalanceSync(params: BalanceSyncParams) {
         pending = new Map();
         pendingTransfers = [];
         clearTimeout(stallTimer);
+        stallTimer = undefined;
+        stallExpired = false;
         clearTimeout(retryTimer);
+        retryTimer = undefined;
     }
 
     function load(attempt = 0): void {
@@ -109,10 +118,11 @@ export function createBalanceSync(params: BalanceSyncParams) {
                 emit("snapshot");
                 const buffered = buffer;
                 buffer = [];
-                for (const update of buffered) {
+                for (const { update, receivedAt } of buffered) {
                     if (current !== generation) return;
-                    apply(update);
+                    apply(update, receivedAt);
                 }
+                if (current === generation && stallExpired) load();
             },
             (error: unknown) => {
                 if (current !== generation) return;
@@ -147,7 +157,7 @@ export function createBalanceSync(params: BalanceSyncParams) {
         if (changed) emit("funding");
     }
 
-    function applyTrading(update: LedgerTradingBalanceUpdate): void {
+    function applyTrading(update: LedgerTradingBalanceUpdate, receivedAt?: number): void {
         if (dropped.has(update.tradingEpoch)) return;
         if (update.tradingEpoch !== epoch) return load();
         const next = BigInt(update.tradingSequence);
@@ -156,11 +166,19 @@ export function createBalanceSync(params: BalanceSyncParams) {
 
         sequence = next;
         clearTimeout(stallTimer);
+        stallTimer = undefined;
+        stallExpired = false;
         for (const b of update.balances) pending.set(b.assetId, b);
         pendingTransfers.push(...update.transfers);
         appliedThrough = update.tradingAppliedThroughTsNs;
         if (!update.complete) {
-            stallTimer = setTimeout(load, INCOMPLETE_STEP_TIMEOUT_MS);
+            const elapsed = receivedAt === undefined ? 0 : Math.max(0, Date.now() - receivedAt);
+            const remaining = INCOMPLETE_STEP_TIMEOUT_MS - elapsed;
+            if (remaining <= 0) {
+                stallExpired = true;
+            } else {
+                stallTimer = setTimeout(load, remaining);
+            }
             return;
         }
         for (const [assetId, b] of pending) {
@@ -174,9 +192,9 @@ export function createBalanceSync(params: BalanceSyncParams) {
         emit("trading", transfers);
     }
 
-    function apply(update: LedgerBalanceUpdate): void {
+    function apply(update: LedgerBalanceUpdate, receivedAt?: number): void {
         if (update.account === "funding") applyFunding(update);
-        else applyTrading(update);
+        else applyTrading(update, receivedAt);
     }
 
     return {
@@ -188,7 +206,7 @@ export function createBalanceSync(params: BalanceSyncParams) {
             if (state === "failed") return;
             if (update.account === "trading") epochsSeen.add(update.tradingEpoch);
             if (state === "live") apply(update);
-            else buffer.push(update);
+            else buffer.push({ update, receivedAt: Date.now() });
         },
     };
 }

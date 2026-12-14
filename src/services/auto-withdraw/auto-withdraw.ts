@@ -175,7 +175,10 @@ export class AutoWithdrawService {
 
     /**
      * Previews the next run of each non-deleted rule of the account from its balances now, using
-     * the same planning as the run. Readable by API keys with `read-auto-withdraw`. With a USD
+     * the same planning as the run. Each rule preview is computed independently against current
+     * balances, so previews for rules sharing an asset are not additive and can sum to more than
+     * the account holds: an earlier run may spend a balance first and leave less for a later one
+     * (do not sum them as a total). Readable by API keys with `read-auto-withdraw`. With a USD
      * minimum on any rule, a failed price read throws a retryable error.
      */
     async previewRuns(
