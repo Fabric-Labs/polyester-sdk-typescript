@@ -179,6 +179,18 @@ describe("makeFetch response body limit", () => {
         await expect(fetchOf(res)("https://api.test")).rejects.toBeInstanceOf(TimestampSkewError);
     });
 
+    it("maps an SDK_VERSION_UNSUPPORTED problem to PreconditionFailedError with its detail", async () => {
+        const detail = "Update with: npm install @polyester/sdk@0.40.0";
+        const res = new Response(JSON.stringify({ code: "SDK_VERSION_UNSUPPORTED", detail }), {
+            status: 400,
+            headers: { "content-type": "application/problem+json" },
+        });
+
+        const rejection = expect(makeFetch(async () => res)("https://api.test")).rejects;
+        await rejection.toBeInstanceOf(PreconditionFailedError);
+        await rejection.toMatchObject({ message: detail, status: 400 });
+    });
+
     it.each([
         ["exactly at", LIMIT / 8],
         ["just below", LIMIT / 8 - 1],

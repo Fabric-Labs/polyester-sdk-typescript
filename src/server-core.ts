@@ -72,6 +72,8 @@ export class PolyesterServerCore extends PolyesterCore {
             auth,
             wireFormat: config.wireFormat,
             fetch: config.fetch,
+            sdkVersionHeader: config.sdkVersionHeader,
+            updateWarning: config.updateWarning,
             realtime: config.realtime,
             ...pickPolyesterCatalogConfig(config),
             transports: config.transports,
@@ -148,6 +150,8 @@ type ServerClientFactoryBaseConfig<TConfig> = TConfig extends PolyesterClientBas
           | "realtime"
           | "wireFormat"
           | "fetch"
+          | "sdkVersionHeader"
+          | "updateWarning"
           | "catalog"
           | "catalogSnapshot"
           | "catalogCell"
@@ -218,6 +222,8 @@ export function serverClientConfigFromCookies(
         session,
         wireFormat: params.wireFormat,
         fetch: params.fetch,
+        sdkVersionHeader: params.sdkVersionHeader,
+        updateWarning: params.updateWarning,
         realtime: params.realtime,
         ...pickPolyesterCatalogConfig(params),
         transports: params.transports,
@@ -244,6 +250,8 @@ export function serverClientConfigFromRequest(
         interceptors: params.interceptors,
         wireFormat: params.wireFormat,
         fetch: params.fetch,
+        sdkVersionHeader: params.sdkVersionHeader,
+        updateWarning: params.updateWarning,
         realtime: params.realtime,
         ...pickPolyesterCatalogConfig(params),
         transports: params.transports,

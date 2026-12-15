@@ -108,10 +108,17 @@ jobs:
                   bunx changeset version --snapshot devnet
                   bun scripts/backend-release-line.ts
                   bunx changeset publish --tag devnet --no-git-tag
+                  VERSION=$(node -p 'require("./package.json").version')
+
+                  # Immutable v<version> tag on the published commit; admin-control-plane reads
+                  # manifest.json there. `changeset publish` succeeding means npm accepted the
+                  # version. Tag pushes never trigger this workflow (branch-only push filter,
+                  # and GITHUB_TOKEN pushes don't).
+                  git tag "v$VERSION" "$GITHUB_SHA"
+                  git push origin "refs/tags/v$VERSION"
 
                   # One rolling prerelease per target version (v0.33.0-devnet), moved to each new snapshot.
                   # Prerelease so `Latest` stays on the real release; notes are the snapshot's CHANGELOG section.
-                  VERSION=$(node -p 'require("./package.json").version')
                   TAG="v${VERSION%%-devnet*}-devnet"
                   awk -v v="## $VERSION" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > devnet-notes.md
                   gh release delete "$TAG" --cleanup-tag --yes || true

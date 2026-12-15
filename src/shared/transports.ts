@@ -10,6 +10,7 @@ import {
     isTimeoutAbortError,
     NetworkError,
     PolyesterError,
+    PreconditionFailedError,
     TimeoutError,
     TimestampSkewError,
 } from "./errors.js";
@@ -152,9 +153,19 @@ export function makeFetch(
             }
             // Connect discards non-Connect error bodies, so surface the problem+json
             // skew code here before it collapses into a bare HTTP status error.
-            if (await isTimestampSkewProblem(res)) {
+            const problem = await readProblem(res);
+            if (problem?.code === TIMESTAMP_SKEW_CODE) {
                 throw new TimestampSkewError(
                     "API key timestamp is outside the allowed skew window.",
+                    { status: res.status },
+                );
+            }
+            // Same class as the ConnectRPC `failed_precondition` refusal, keeping the upgrade instructions.
+            if (problem?.code === "SDK_VERSION_UNSUPPORTED") {
+                throw new PreconditionFailedError(
+                    typeof problem.detail === "string" && problem.detail
+                        ? problem.detail
+                        : "This SDK version is no longer supported. Update @polyester/sdk.",
                     { status: res.status },
                 );
             }
@@ -194,20 +205,15 @@ function isConnectResponse(res: Response): boolean {
     );
 }
 
-async function isTimestampSkewProblem(res: Response): Promise<boolean> {
+async function readProblem(res: Response): Promise<{ code?: unknown; detail?: unknown } | null> {
     if (res.ok || !res.headers.get("content-type")?.includes("application/problem+json")) {
-        return false;
+        return null;
     }
     try {
         const body: unknown = await res.clone().json();
-        return (
-            typeof body === "object" &&
-            body !== null &&
-            "code" in body &&
-            body.code === TIMESTAMP_SKEW_CODE
-        );
+        return typeof body === "object" && body !== null ? body : null;
     } catch {
-        return false;
+        return null;
     }
 }
 

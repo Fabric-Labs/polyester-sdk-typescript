@@ -40,5 +40,8 @@ jobs:
                   bun scripts/strip-descriptor-options.ts
                   git diff --exit-code -- src/gen
 
+            - name: Check environments.json
+              run: bun scripts/check-environments.ts
+
             - name: Check SDK
               run: bun run ci

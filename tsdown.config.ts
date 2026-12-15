@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "tsdown";
+
+const { version } = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
 
 export default defineConfig({
     entry: [
@@ -18,6 +21,7 @@ export default defineConfig({
     platform: "neutral",
     root: "src",
     clean: true,
+    define: { __POLYESTER_SDK_VERSION__: JSON.stringify(version) },
     unbundle: true,
     dts: {
         sourcemap: true,
