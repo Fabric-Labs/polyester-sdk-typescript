@@ -69,6 +69,15 @@ export function tsObjToMs(ts?: TimestampLike): number | undefined {
 }
 
 /**
+ * Like {@link tsObjToMs}, but rounds a sub-millisecond part up, for a lower bound the server
+ * compares at full precision: the result is never earlier than the timestamp.
+ */
+export function tsObjToMsCeil(ts: TimestampLike | undefined): number | undefined {
+    if (ts?.seconds === undefined) return undefined;
+    return Number(ts.seconds) * 1000 + Math.ceil((ts.nanos ?? 0) / 1_000_000);
+}
+
+/**
  * Converts a protobuf timestamp to an exact Unix-nanosecond decimal string.
  * Use this representation for reconciliation fields where millisecond
  * truncation could collapse two distinct updates.

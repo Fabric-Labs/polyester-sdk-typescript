@@ -543,7 +543,13 @@ export class OrdersService {
         const missesCatalog = (orders: readonly ProtoRead.Order[]) =>
             orders.some((o) => !hasKnownSymbol(scales, o.symbolId));
         const deliver = (orders: readonly ProtoRead.Order[]) =>
-            deliverBatch(channel, orders, (o) => input.onEvent(formatOrder(scales, o)), onError);
+            deliverBatch(
+                channel,
+                orders,
+                (o) => input.onEvent(formatOrder(scales, o)),
+                onError,
+                () => open,
+            );
         // Order IDs in the live view, so a snapshot can report orders that left it while
         // their removal was not delivered (a resync after an expired cursor).
         const live = new Set<bigint>();
@@ -605,6 +611,7 @@ export class OrdersService {
                         event.orders,
                         (o) => orders.push(formatOrder(scales, o)),
                         onError,
+                        () => open,
                     );
                     input.onSnapshot(orders);
                     return;

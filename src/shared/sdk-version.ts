@@ -1,3 +1,5 @@
+import { safeWarn } from "../utils/safe-warn.js";
+
 declare const __POLYESTER_SDK_VERSION__: string | undefined;
 
 /** The npm version of this package, inlined at build time. */
@@ -41,7 +43,7 @@ export function withSdkVersion(
             const latest = warn && !warned ? res?.headers?.get(SDK_LATEST_HEADER) : null;
             if (latest) {
                 warned = true;
-                console.warn(
+                safeWarn(
                     `@polyester/sdk ${SDK_VERSION} is outdated: ${latest} is available. Update with: npm install @polyester/sdk@${latest}`,
                 );
             }

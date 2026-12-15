@@ -2865,3 +2865,58 @@ it("keeps a successor while reconnecting before the original bot snapshot return
         ["update", formatPublicId("bot", 13n), "1"],
     ]);
 });
+
+it("keeps delivering bot updates while a getBot retry is in flight", async () => {
+    vi.useFakeTimers();
+    try {
+        let release!: () => void;
+        const pending = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+        const transport = unaryTransport(async (_, index) => {
+            if (index === 0) throw new ConnectError("UNAVAILABLE fixture", Code.Unavailable);
+            await pending;
+            return create(Proto.GetBotResponseSchema, {
+                bot: { botId: 12n, subaccountId: 5n },
+                version: 1n,
+            });
+        });
+        const realtime = realtimeClientStub();
+        const service = new StrategiesService(
+            {
+                authApi: createErrorMappingTransport(transport.transport),
+                publicApi: transport.transport,
+            },
+            realtime.realtime,
+        );
+        const seen: string[] = [];
+        const onError = vi.fn();
+        service.subscribeBot({
+            botId: formatPublicId("bot", 12n),
+            subaccountId: formatPublicId("account", 5n),
+            onEvent: (e) => seen.push(`${e.kind} ${e.version}`),
+            onError,
+        });
+        const params = realtime.params!;
+        const publish = (version: bigint) =>
+            params.onPublication(
+                create(Proto.BotUpdateSchema, { bot: { botId: 12n, subaccountId: 5n }, version }),
+            );
+
+        params.onConnected?.();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(onError).toHaveBeenCalledOnce();
+        publish(2n);
+        await vi.advanceTimersByTimeAsync(1_000);
+        expect(transport.calls).toHaveLength(2);
+        publish(3n);
+        expect(seen).toEqual(["update 2", "update 3"]);
+
+        release();
+        await vi.advanceTimersByTimeAsync(0);
+        // The retried snapshot is older than the delivered updates, so it is dropped.
+        expect(seen).toEqual(["update 2", "update 3"]);
+    } finally {
+        vi.useRealTimers();
+    }
+});

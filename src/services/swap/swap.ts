@@ -226,19 +226,31 @@ export class SwapService {
         const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
         const channel = `private:swap:swaps:${accountId}`;
         const onError = input.onError;
+        let open = true;
+        const isOpen = () => open;
         const deliver = (swaps: readonly Proto.Swap[]) =>
-            deliverBatch(channel, swaps, (s) => input.onEvent(parse(SwapSchema, s)), onError);
+            deliverBatch(
+                channel,
+                swaps,
+                (s) => input.onEvent(parse(SwapSchema, s)),
+                onError,
+                isOpen,
+            );
         // Tracks swapId -> version in the live view so stale unit updates are ignored and a
         // resync snapshot can report removals when `onSnapshot` is omitted.
         const live = new Map<bigint, bigint>();
 
-        return this.#realtime.connectPrivateSwaps({
+        const stop = this.#realtime.connectPrivateSwaps({
             accountId,
             onEvent: handle,
             onConnected: input.onOpen,
             onDisconnected: input.onClose,
             onError,
         });
+        return () => {
+            open = false;
+            stop();
+        };
 
         function handle(event: PrivateSwapsEvent): void {
             if (event.type === "ready") {
@@ -262,6 +274,7 @@ export class SwapService {
                         event.swaps,
                         (s) => swaps.push(parse(SwapSchema, s)),
                         onError,
+                        isOpen,
                     );
                     input.onSnapshot(swaps);
                     return;

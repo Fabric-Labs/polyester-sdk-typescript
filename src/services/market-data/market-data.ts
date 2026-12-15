@@ -252,7 +252,8 @@ export class MarketDataService {
             }
             input.onError?.(error);
         };
-        return connectReadyGatedProtoChannel(this.#realtime, {
+        let open = true;
+        const stop = connectReadyGatedProtoChannel(this.#realtime, {
             channel,
             schema: Proto.MarketTradeBatchSchema,
             ready: () => this.#scales.ready(),
@@ -262,10 +263,15 @@ export class MarketDataService {
                     batch.events,
                     (trade) => input.onEvent(formatMarketTrade(this.#scales, trade)),
                     notifyError,
+                    () => open,
                 ),
             onConnected: () => input.onOpen?.(),
             onDisconnected: () => input.onClose?.(),
             onError: notifyError,
         });
+        return () => {
+            open = false;
+            stop();
+        };
     }
 }

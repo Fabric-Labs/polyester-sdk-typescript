@@ -96,6 +96,7 @@ export class TradesService {
                             batch.events,
                             (trade) => input.onEvent(formatUserTrade(scales, trade)),
                             input.onError,
+                            () => open,
                         ),
                 ),
             onConnected: () => queue(false, () => input.onOpen?.()),

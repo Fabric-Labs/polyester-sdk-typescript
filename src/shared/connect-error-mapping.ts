@@ -813,6 +813,9 @@ const UNKNOWN_OUTCOME_ON_TIMEOUT = new Set([
     // A caller resending without its own requestId would send a new request; see lending.supply.
     "lending.v1.LendingService.Supply",
     "lending.v1.LendingService.Withdraw",
+    // CancelAlert is idempotent and ListAlerts changed nothing, so only these two.
+    "alerts.v1.PriceAlertService.CreateAlert",
+    "alerts.v1.PriceAlertService.UpdateAlert",
 ]);
 
 function withUnknownWriteOutcome(

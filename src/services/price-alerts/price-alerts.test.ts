@@ -11,6 +11,7 @@ import {
     PriceAlertAlreadyExistsError,
     RevisionConflictError,
     ServiceUnavailableError,
+    TimeoutError,
     ValidationError,
 } from "../../shared/errors.js";
 import { rejectingUnaryTransport, unaryTransport } from "../../testing/service-harness.js";
@@ -317,5 +318,29 @@ describe("PriceAlertsService", () => {
             unavailable.cancel({ alertId: formatPublicId("priceAlert", ALERT_ID) }),
         ).rejects.toBeInstanceOf(ServiceUnavailableError);
         await expect(unavailable.list()).rejects.toBeInstanceOf(ServiceUnavailableError);
+    });
+
+    it("reads a timeout as an unknown outcome on create and update, and keeps list retryable", async () => {
+        const timedOut = new PriceAlertsService({
+            authApi: createErrorMappingTransport(
+                rejectingUnaryTransport(new ConnectError("deadline", Code.DeadlineExceeded)),
+            ),
+        });
+        await expect(
+            timedOut.create({
+                symbolId: 1,
+                direction: "above",
+                price: "99999",
+                channels: ["in_app"],
+            }),
+        ).rejects.toMatchObject({ name: OutcomeUnknownError.name, retryable: false });
+        await expect(
+            timedOut.update({
+                alertId: formatPublicId("priceAlert", ALERT_ID),
+                expectedRevision: "1",
+                price: "99998",
+            }),
+        ).rejects.toBeInstanceOf(OutcomeUnknownError);
+        await expect(timedOut.list()).rejects.toBeInstanceOf(TimeoutError);
     });
 });

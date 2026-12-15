@@ -66,7 +66,8 @@ export class TransfersService {
     subscribe(input: SubscribeTransfersInput): () => void {
         const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
         const channel = `private:ledger:transfers:${accountId}:proto`;
-        return this.#realtime.connectProtoChannel({
+        let open = true;
+        const stop = this.#realtime.connectProtoChannel({
             channel,
             schema: Proto.TransferRowBatchSchema,
             onPublication: (batch) =>
@@ -75,10 +76,15 @@ export class TransfersService {
                     batch.events,
                     (row) => input.onEvent(parse(LedgerTransferSchema, row)),
                     input.onError,
+                    () => open,
                 ),
             onConnected: input.onOpen,
             onDisconnected: input.onClose,
             onError: input.onError,
         });
+        return () => {
+            open = false;
+            stop();
+        };
     }
 }

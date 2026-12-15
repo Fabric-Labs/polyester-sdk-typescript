@@ -7,6 +7,7 @@ import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import {
     BigIntStringSchema,
     optionalPublicIdSchema,
+    OptionalTimestampMsCeilSchema,
     OptionalTimestampMsSchema,
     publicIdInputSchema,
     publicIdSchema,
@@ -148,7 +149,7 @@ export const StatementExportSchema = v.pipe(
             v.transform((value) => enumLabel(StatementExportFormatCodec.protoToOutput, value)),
         ),
         type: enumLabelSchema(StatementExportTypeCodec.protoToOutput),
-        historyAvailableFrom: OptionalTimestampMsSchema,
+        historyAvailableFrom: OptionalTimestampMsCeilSchema,
         reportingCurrency: v.optional(v.string(), ""),
     }),
     v.transform((statement) => ({
@@ -230,7 +231,7 @@ export type StatementExportDownloadUrl = v.InferOutput<typeof StatementExportDow
 
 export const StatementHistorySchema = v.pipe(
     v.object({
-        historyAvailableFrom: OptionalTimestampMsSchema,
+        historyAvailableFrom: OptionalTimestampMsCeilSchema,
     }),
     v.transform(({ historyAvailableFrom }) => ({
         /**
