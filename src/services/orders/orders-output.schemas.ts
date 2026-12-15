@@ -18,7 +18,7 @@ import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import { E18_SCALE, scaledToDecimalOutput, type SdkScales } from "../../shared/decimal-surface.js";
 import { createUserTradeSchema } from "../trades/trades.schemas.js";
 import { fromU128 } from "../../utils/u128.js";
-import { AccountCodeCodec, TransferCodeCodec } from "../../shared/ledger-codes.js";
+import { AccountCodeCodec, transferCodeLabel } from "../../shared/ledger-codes.js";
 import {
     FeeAssetCodec,
     OrderCancelReasonCodec,
@@ -264,7 +264,7 @@ export function createOrderTransferSchema() {
             isDebit: tr.isDebit,
             timestamp: tsNsToMs(tr.tsNs),
             amount: scaledToDecimalOutput(fromU128(tr.amountE18), E18_SCALE),
-            type: enumLabel(TransferCodeCodec.protoToOutput, tr.transferCode),
+            type: transferCodeLabel(tr.transferCode),
             accountCode: enumLabel(AccountCodeCodec.protoToOutput, tr.accountCode),
         })),
     );

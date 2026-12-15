@@ -1,5 +1,5 @@
 import { AccountCode, TransferCode } from "../gen/ledger/v1/catalog_pb.js";
-import type { InputToProto, ProtoToOutput } from "../utils/types.js";
+import type { DecodedEnum, InputToProto, ProtoToOutput } from "../utils/types.js";
 
 export const ACCOUNT_CODE_VALUES = ["funding", "trading"] as const;
 export type AccountCodeValue = (typeof ACCOUNT_CODE_VALUES)[number];
@@ -161,3 +161,19 @@ export const TransferCodeCodec = {
         [TransferCode.INTEGRATOR_FEE]: "integrator_fee",
     } satisfies ProtoToOutput<TransferCode, TransferCodeValue>,
 } as const;
+
+/** Label of a transfer code this SDK build has no name for, such as `code_1200`. */
+export type UnknownTransferCodeLabel = `code_${number}`;
+
+/**
+ * Public label of a ledger transfer code. A code this SDK build does not name yet (one the
+ * backend added later) reads `code_<n>`, so it stays distinct from other unknown codes and
+ * from a real `unspecified` (0).
+ */
+export function transferCodeLabel(
+    code: number,
+): DecodedEnum<TransferCodeValue> | UnknownTransferCodeLabel {
+    const labels: Readonly<Partial<Record<number, DecodedEnum<TransferCodeValue>>>> =
+        TransferCodeCodec.protoToOutput;
+    return labels[code] ?? `code_${code}`;
+}
