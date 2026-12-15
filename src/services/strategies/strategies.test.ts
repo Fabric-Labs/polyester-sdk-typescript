@@ -2244,6 +2244,43 @@ describe("StrategiesService", () => {
         ]);
     });
 
+    it("subscribeBot keeps the highest version of updates that arrive out of order before the snapshot", async () => {
+        const transport = unaryTransportSequence([
+            create(Proto.GetBotResponseSchema, {
+                bot: { botId: 12n, subaccountId: 5n },
+                version: 10n,
+            }),
+        ]);
+        const realtime = realtimeClientStub();
+        const service = new StrategiesService(
+            { authApi: transport.transport, publicApi: transport.transport },
+            realtime.realtime,
+        );
+        const events: string[] = [];
+        service.subscribeBot({
+            botId: formatPublicId("bot", 12n),
+            subaccountId: formatPublicId("account", 5n),
+            onEvent: (e) => events.push(`${e.kind} ${e.bot.botId} ${e.version}`),
+        });
+        const params = realtime.params!;
+        const publish = (botId: bigint, version: bigint) =>
+            params.onPublication(
+                create(Proto.BotUpdateSchema, { bot: { botId, subaccountId: 5n }, version }),
+            );
+        const bot = formatPublicId("bot", 12n);
+        const other = formatPublicId("bot", 13n);
+
+        params.onConnected?.();
+        // Both arrive while GetBot (version 10) is in flight.
+        publish(12n, 12n);
+        publish(12n, 11n);
+        publish(13n, 3n);
+        publish(13n, 2n);
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+        expect(events).toEqual([`snapshot ${bot} 10`, `update ${bot} 12`, `update ${other} 3`]);
+    });
+
     it("adds bot funds, validates idempotency rules, and reads bot funding changes", async () => {
         const changeProto = create(Proto.BotFundingChangeSchema, {
             changeId: 91n,

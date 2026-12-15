@@ -119,7 +119,11 @@ export type {
 } from "./realtime/index.js";
 export type { SdkSubscriptionErrorContext } from "./shared/subscription-errors.js";
 export type { AccountScope, AccountScopedInput } from "./shared/account-scope.js";
-export type { AccountCodeValue, TransferCodeValue } from "./shared/ledger-codes.js";
+export type {
+    AccountCodeValue,
+    TransferCodeValue,
+    UnknownTransferCodeLabel,
+} from "./shared/ledger-codes.js";
 export type {
     PolyesterMutationOptions,
     PolyesterRequestOptions,

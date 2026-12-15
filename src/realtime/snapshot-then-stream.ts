@@ -22,6 +22,11 @@ export interface SnapshotThenStreamInput<TSchema extends DescMessage, TSnapshot,
     maxBufferedPublications?: number;
     retainOnReconnect?: (publication: TPublication) => boolean;
     bufferPublicationKey?: (publication: TPublication) => PropertyKey;
+    /**
+     * With `bufferPublicationKey`: whether `next` replaces the publication already buffered
+     * for its key. Omit to keep the latest arrival.
+     */
+    bufferReplaces?: (held: TPublication, next: TPublication) => boolean;
     /** Exponential backoff from `delayMs`, capped at `maxDelayMs`; never retries a non-retryable PolyesterError. */
     snapshotRetry?: {
         maxAttempts: number;
@@ -87,13 +92,15 @@ export function snapshotThenStream<TSchema extends DescMessage, TSnapshot, TPubl
     }
 
     function bufferPublications(publications: readonly TPublication[]): void {
-        if (params.bufferPublicationKey) {
+        const keyOf = params.bufferPublicationKey;
+        if (keyOf) {
             const byKey = new Map<PropertyKey, TPublication>();
-            for (const publication of pendingPublications) {
-                byKey.set(params.bufferPublicationKey(publication), publication);
-            }
-            for (const publication of publications) {
-                byKey.set(params.bufferPublicationKey(publication), publication);
+            for (const publication of [...pendingPublications, ...publications]) {
+                const key = keyOf(publication);
+                const held = byKey.get(key);
+                if (held === undefined || (params.bufferReplaces?.(held, publication) ?? true)) {
+                    byKey.set(key, publication);
+                }
             }
             pendingPublications = Array.from(byKey.values());
             return;

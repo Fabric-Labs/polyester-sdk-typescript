@@ -1070,6 +1070,8 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").ProfitAndLossNotice>("closed_trades_pending_publication");
     expectType<import("@polyester/sdk").TransferCodeValue>("lending_borrow");
     expectType<import("@polyester/sdk").TransferCodeValue>("lending_takeover_collateral");
+    expectType<import("@polyester/sdk").UnknownTransferCodeLabel>("code_65000");
+    expectType<import("@polyester/sdk").LedgerTransfer["type"]>("code_65000");
     expectType<import("@polyester/sdk").TelegramApprovalAction>("cancel_swap");
     expectType<import("@polyester/sdk").PolicyAction>("resume-strategy-bots");
     const peggedOrderInput: import("@polyester/sdk").NewOrderInput = {

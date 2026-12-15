@@ -4,6 +4,7 @@ import {
     AccountCodeCodec,
     TRANSFER_CODE_VALUES,
     TransferCodeCodec,
+    transferCodeLabel,
 } from "../../shared/ledger-codes.js";
 import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import { wireTimestampToMs } from "../../utils/time.js";
@@ -71,7 +72,7 @@ export const LedgerTransferSchema = v.pipe(
                 tr.balanceAfterE18 !== undefined
                     ? scaledToDecimalOutput(fromU128(tr.balanceAfterE18), E18_SCALE)
                     : undefined,
-            type: enumLabel(TransferCodeCodec.protoToOutput, tr.transferCode),
+            type: transferCodeLabel(tr.transferCode),
             accountCode: enumLabel(AccountCodeCodec.protoToOutput, tr.accountCode),
             timestamp: wireTimestampToMs(tr.tsUs),
             /** Exact transfer time in nanoseconds; compare with a balance `tradingAppliedThroughTsNs`. */

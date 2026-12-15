@@ -2546,6 +2546,27 @@ describe("OrderTransferSchema", () => {
         expect(transfer.type).toBe("trading_withdraw_request_fee");
     });
 
+    it("keeps the number of transfer codes this build does not name", () => {
+        const schema = createOrderTransferSchema();
+        // 65000 is synthetic: no backend defines it.
+        const types = [65000, TransferCode.TRANSFER_CODE_UNSPECIFIED].map(
+            (transferCode) =>
+                v.parse(schema, {
+                    txId: "",
+                    symbolId: 1,
+                    matchId: 7n,
+                    assetId: 1,
+                    amountE18: { hi: 0n, lo: 1n },
+                    isDebit: true,
+                    transferCode,
+                    accountCode: AccountCode.TRADING,
+                    tsNs: 0n,
+                }).type,
+        );
+
+        expect(types).toEqual(["code_65000", "unspecified"]);
+    });
+
     it("refuses the reserved trg: prefix on new client order IDs while allowing it for lookup, cancel, targets, and retention", () => {
         const scales = testScales();
         const createSchema = createNewOrderInputSchema(scales);

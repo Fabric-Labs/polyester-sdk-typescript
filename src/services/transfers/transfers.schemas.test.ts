@@ -248,14 +248,19 @@ describe("LedgerTransferSchema", () => {
         expect(transfer.type).toBe(type);
     });
 
-    it("keeps accepting unknown transfer codes for forward compatibility", () => {
-        const transfer = v.parse(LedgerTransferSchema, {
-            ...baseTransfer,
-            transferCode: 9999,
-            tsUs: 0n,
-        });
+    it("keeps the number of transfer codes this build does not name", () => {
+        // 65000 and 65001 are synthetic: no backend defines them.
+        const types = [
+            65000,
+            TransferCode.TRANSFER_CODE_UNSPECIFIED,
+            65001,
+            TransferCode.DEPOSIT,
+        ].map(
+            (transferCode) =>
+                v.parse(LedgerTransferSchema, { ...baseTransfer, transferCode, tsUs: 0n }).type,
+        );
 
-        expect(transfer.type).toBe("unspecified");
+        expect(types).toEqual(["code_65000", "unspecified", "code_65001", "deposit"]);
     });
 
     it("keeps the direction of system adjustments", () => {

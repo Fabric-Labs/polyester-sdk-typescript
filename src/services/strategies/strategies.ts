@@ -17,6 +17,7 @@ import { parse } from "../../shared/validation.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import { tsObjToMs } from "../../utils/time.js";
 import { BotStatusCodec } from "./strategies.codecs.js";
+import { isStrategyBotNewer } from "./bot-version.js";
 import {
     AddBotFundsInputSchema,
     BacktestIdInputSchema,
@@ -672,8 +673,10 @@ export class StrategiesService {
             snapshotFailureMode: "live",
             fetchSnapshot: () => this.getBot({ botId }),
             readPublication: (update) => [formatBotUpdate(update)],
-            // Lossless: an update supersedes every earlier one of its bot.
+            // One update per bot is lossless: each is a whole view. Keep the highest version,
+            // since updates can arrive out of order before the snapshot.
             bufferPublicationKey: (update) => update.bot.botId,
+            bufferReplaces: (held, next) => isStrategyBotNewer(next, held),
             // A snapshot for the original bot cannot recover a successor.
             retainOnReconnect: (update) => update.bot.botId !== botId,
             applySnapshot: (details, buffered) => {
