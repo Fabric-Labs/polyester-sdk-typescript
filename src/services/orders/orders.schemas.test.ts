@@ -2496,7 +2496,7 @@ describe("OrderTransferSchema", () => {
             isDebit: false,
             transferCode: TransferCode.INTERNAL_TRANSFER,
             accountCode: AccountCode.TRADING,
-            tsNs: 1_000_000n,
+            tsNs: 1_000_001n,
         });
 
         expect(transfer).toMatchObject({
@@ -2507,6 +2507,7 @@ describe("OrderTransferSchema", () => {
             isDebit: false,
             amount: "1.5",
             timestamp: 1,
+            tsNs: "1000001",
         });
     });
 

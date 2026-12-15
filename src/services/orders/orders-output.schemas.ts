@@ -263,6 +263,7 @@ export function createOrderTransferSchema() {
             assetId: tr.assetId,
             isDebit: tr.isDebit,
             timestamp: tsNsToMs(tr.tsNs),
+            tsNs: tr.tsNs.toString(),
             amount: scaledToDecimalOutput(fromU128(tr.amountE18), E18_SCALE),
             type: transferCodeLabel(tr.transferCode),
             accountCode: enumLabel(AccountCodeCodec.protoToOutput, tr.accountCode),
