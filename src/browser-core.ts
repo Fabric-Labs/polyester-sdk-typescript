@@ -92,6 +92,8 @@ export class PolyesterBrowserCore extends PolyesterCore {
                 auth: { kind: "jwt", getToken },
                 wireFormat: config.wireFormat,
                 fetch: config.fetch,
+                sdkVersionHeader: config.sdkVersionHeader,
+                updateWarning: config.updateWarning,
                 ...pickPolyesterCatalogConfig(config),
                 transports: config.transports,
                 realtimeClient: config.realtimeClient,

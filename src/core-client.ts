@@ -21,6 +21,7 @@ import {
 } from "./catalogs/index.js";
 import { createCatalogSdkScales, type SdkScales } from "./shared/decimal-surface.js";
 import { RealtimeClient, type PolyesterRealtime, type RealtimeConfig } from "./realtime/index.js";
+import { withSdkVersion } from "./shared/sdk-version.js";
 
 function realtimeAuthFromProvider(
     auth: JwtAuthProvider | ApiKeyEd25519AuthProvider | undefined,
@@ -78,6 +79,18 @@ interface PolyesterClientCommonConfig {
      * `transports` and `realtimeClient` ignore it.
      */
     fetch?: typeof fetch;
+    /**
+     * Send the `Polyester-SDK: typescript/<version>` header on every HTTP request
+     * so the backend can check the SDK version. Defaults to `true`. With `false`,
+     * the backend treats requests as unversioned and never reports a newer SDK.
+     */
+    sdkVersionHeader?: boolean;
+    /**
+     * Log one warning per process when the backend reports a newer SDK for this
+     * environment. Defaults to `true`. Setting `POLYESTER_SDK_NO_UPDATE_WARNING=1`
+     * in `process.env` also turns it off.
+     */
+    updateWarning?: boolean;
     /**
      * Advanced: inject pre-built Connect transports (in-memory mocks, custom
      * stacks). When provided, the SDK does not build its own transports and the
@@ -242,6 +255,10 @@ export class PolyesterCore {
         config = parsedConfig;
         const interceptors = config.interceptors ?? [];
         const { environment } = config;
+        const sdkFetch = withSdkVersion(config.fetch, {
+            header: config.sdkVersionHeader !== false,
+            updateWarning: config.updateWarning !== false,
+        });
 
         this.transports =
             config.transports ??
@@ -250,14 +267,14 @@ export class PolyesterCore {
                 interceptors,
                 auth: config.auth,
                 wireFormat: config.wireFormat,
-                fetch: config.fetch,
+                fetch: sdkFetch,
             });
 
         this.#environment = environment;
         this.#authProvider = config.auth;
         this.#realtimeConfig = config.realtime;
         this.#configRealtimeClient = config.realtimeClient;
-        this.#fetch = config.fetch;
+        this.#fetch = sdkFetch;
         this.#configCatalog = config.catalog;
         this.#configCatalogSnapshot = config.catalogSnapshot;
         this.#configCatalogCell = config.catalogCell;

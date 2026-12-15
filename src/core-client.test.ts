@@ -120,11 +120,27 @@ describe.each([
             realtimeConfigs.length = 0;
         });
 
-        it("hands the client fetch to the realtime client", () => {
+        it("hands the client fetch to the realtime client with the SDK version header", async () => {
+            const customFetch = vi.fn<typeof fetch>(async () => new Response());
+            const client = new Client({
+                environment: POLYESTER_DEVNET_ENVIRONMENT,
+                fetch: customFetch,
+            });
+            void client.realtime;
+
+            const realtimeFetch = realtimeConfigs[0]?.fetch;
+            expect(realtimeFetch).toBeTypeOf("function");
+            await realtimeFetch!("https://api.test");
+            const [, init] = customFetch.mock.calls[0]!;
+            expect(new Headers(init?.headers).get("Polyester-SDK")).toMatch(/^typescript\//u);
+        });
+
+        it("omits the SDK version header when sdkVersionHeader is false", () => {
             const customFetch = vi.fn<typeof fetch>();
             const client = new Client({
                 environment: POLYESTER_DEVNET_ENVIRONMENT,
                 fetch: customFetch,
+                sdkVersionHeader: false,
             });
             void client.realtime;
 
