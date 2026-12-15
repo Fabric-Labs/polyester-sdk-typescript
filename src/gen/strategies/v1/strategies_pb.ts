@@ -885,19 +885,19 @@ export type SeriesHistory = Message<"strategies.v1.SeriesHistory"> & {
 
   /**
    * Closed candles of the series in the history the live bot will see,
-   * counted up to bars_needed. On a market whose own candles start at its
-   * listing, an estimate from the listing time, counted from the first whole
-   * minute after it: the actual history can be shorter when the market had
-   * no trades for a while after its listing.
+   * counted up to bars_needed: the candles of the market's published series,
+   * reference candles before its listing and its own from it on, that
+   * exist. It counts history, not freshness: a quiet market can still
+   * withhold a value until its next trade.
    *
    * @generated from field: uint32 bars_available = 4;
    */
   barsAvailable: number;
 
   /**
-   * When the series' bars_needed-th closed candle closes. Unset when
-   * bars_available is bars_needed. An estimate, as bars_available is: later
-   * when the market had no trades for a while after its listing.
+   * When the series' bars_needed-th closed candle closes, if a candle closes
+   * in every bucket from now on, or from its listing while that is ahead.
+   * Unset when bars_available is bars_needed.
    *
    * @generated from field: google.protobuf.Timestamp ready_at = 5;
    */

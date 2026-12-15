@@ -10,14 +10,15 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file polyester/api/v1/request_error.proto.
  */
 export const file_polyester_api_v1_request_error: GenFile = /*@__PURE__*/
-  fileDesc("CiRwb2x5ZXN0ZXIvYXBpL3YxL3JlcXVlc3RfZXJyb3IucHJvdG8SEHBvbHllc3Rlci5hcGkudjEiWwoSUmVxdWVzdEVycm9yRGV0YWlsEjAKBGNvZGUYASABKA4yIi5wb2x5ZXN0ZXIuYXBpLnYxLlJlcXVlc3RFcnJvckNvZGUSEwoLbGltaXRfYnl0ZXMYAiABKAQqPwoQUmVxdWVzdEVycm9yQ29kZRIUChBDT0RFX1VOU1BFQ0lGSUVEEAASFQoRUkVRVUVTVF9UT09fTEFSR0UQAUJNWktnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL3BvbHllc3Rlci9hcGkvdjE7cG9seWVzdGVyYXBpdjFiBnByb3RvMw==");
+  fileDesc("CiRwb2x5ZXN0ZXIvYXBpL3YxL3JlcXVlc3RfZXJyb3IucHJvdG8SEHBvbHllc3Rlci5hcGkudjEiWwoSUmVxdWVzdEVycm9yRGV0YWlsEjAKBGNvZGUYASABKA4yIi5wb2x5ZXN0ZXIuYXBpLnYxLlJlcXVlc3RFcnJvckNvZGUSEwoLbGltaXRfYnl0ZXMYAiABKAQqXAoQUmVxdWVzdEVycm9yQ29kZRIUChBDT0RFX1VOU1BFQ0lGSUVEEAASFQoRUkVRVUVTVF9UT09fTEFSR0UQARIbChdTREtfVkVSU0lPTl9VTlNVUFBPUlRFRBACQk1aS2dpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vcG9seWVzdGVyL2FwaS92MTtwb2x5ZXN0ZXJhcGl2MWIGcHJvdG8z");
 
 /**
  * RequestErrorDetail is the error detail of a request every API refuses the
  * same way, before any procedure-specific handling. A ConnectRPC, gRPC or
  * gRPC-web error carries it with the code resource_exhausted for
- * REQUEST_TOO_LARGE; a REST request gets HTTP 413 with the problem code
- * REQUEST_TOO_LARGE instead.
+ * REQUEST_TOO_LARGE and failed_precondition for SDK_VERSION_UNSUPPORTED. A
+ * REST request gets HTTP 413 with the problem code REQUEST_TOO_LARGE, or HTTP
+ * 400 with the problem code SDK_VERSION_UNSUPPORTED, instead.
  *
  * @generated from message polyester.api.v1.RequestErrorDetail
  */
@@ -66,6 +67,15 @@ export enum RequestErrorCode {
    * @generated from enum value: REQUEST_TOO_LARGE = 1;
    */
   REQUEST_TOO_LARGE = 1,
+
+  /**
+   * The official SDK that sent the request is older than the oldest version
+   * this environment supports. Nothing was done. The message names that
+   * version: upgrade the SDK to it or later, then retry.
+   *
+   * @generated from enum value: SDK_VERSION_UNSUPPORTED = 2;
+   */
+  SDK_VERSION_UNSUPPORTED = 2,
 }
 
 /**

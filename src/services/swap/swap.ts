@@ -97,7 +97,8 @@ export class SwapService {
      * Prices a swap against current order-book depth and the account's taker fee. Reserves
      * nothing. `AMOUNT_OUT_OF_RANGE` throws `ValidationError` with the current `minAmount` (for a
      * TWAP, the least amount that quotes for its schedule) and `maxAmount` on its `detail` when
-     * known; `ROUTE_UNSUPPORTED`, `DIRECTION_UNSUPPORTED` and
+     * known; `SLICE_COUNT_EXCEEDS_DEPTH` throws `ValidationError` with the `maxSlices` to quote
+     * again with (below 2, quote a market swap); `ROUTE_UNSUPPORTED`, `DIRECTION_UNSUPPORTED` and
      * `PROTECTION_UNACHIEVABLE` throw `PreconditionFailedError`; `QUOTE_UNAVAILABLE` throws
      * `ServiceUnavailableError` (retry later).
      */

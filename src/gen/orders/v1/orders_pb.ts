@@ -448,8 +448,9 @@ export type OrderIntent = Message<"orders.v1.OrderIntent"> & {
    * its own fee on each of the order's fills, on top of the trading fee.
    * Requires the account's approval of the integrator
    * (integrators.v1.IntegratorApprovalService) with a maximum at or above the
-   * rate. Not allowed with attached_risk. Kept by a replacement and never
-   * changed by a modify.
+   * rate. Not allowed with attached_risk, and a modify can't add attached
+   * risk to the order later. Kept by a replacement and never changed by a
+   * modify.
    *
    * @generated from field: orders.v1.IntegratorFee integrator_fee = 32;
    */
@@ -2318,7 +2319,8 @@ export type ModifyOrderRequest = Message<"orders.v1.ModifyOrderRequest"> & {
    * Replacement attached-risk policy for the order. The order's change and its
    * take-profit, stop-loss and trailing legs apply together: either all of
    * them change, or the whole modify is refused and the order and its legs
-   * stay as they were.
+   * stay as they were. On an order that names an integrator, a policy with a
+   * leg is refused with ERROR_CODE_INTEGRATOR_ATTACHED_RISK_NOT_ALLOWED.
    *
    * @generated from field: orders.v1.RiskPolicy new_attached_risk = 7;
    */
@@ -5077,7 +5079,10 @@ export enum ErrorCode {
 
   /**
    * An order that names an integrator can't carry take-profit or stop legs.
-   * Nothing changed.
+   * The request tried to place such an order with attached risk, or to add
+   * legs to one with a modify. Nothing changed. A refused modify leaves the
+   * order as it was. Send the order without attached risk, or the modify
+   * without legs.
    *
    * @generated from enum value: ERROR_CODE_INTEGRATOR_ATTACHED_RISK_NOT_ALLOWED = 328;
    */

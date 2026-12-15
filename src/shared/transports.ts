@@ -166,7 +166,10 @@ export function makeFetch(
                     typeof problem.detail === "string" && problem.detail
                         ? problem.detail
                         : "This SDK version is no longer supported. Update @polyester/sdk.",
-                    { status: res.status },
+                    {
+                        status: res.status,
+                        detail: { service: "request", code: "SDK_VERSION_UNSUPPORTED" },
+                    },
                 );
             }
             return res;

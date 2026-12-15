@@ -208,10 +208,12 @@ export type ListFlowsRequest = Message<"chain.lifecycle.v1.ListFlowsRequest"> & 
    * selector, participation, every filter including scope, sort direction,
    * and ordering timestamp. The order and repetition of kinds or states do
    * not affect the cursor. The page limit may change between requests.
-   * The cursor keeps the time range of the first page, so its pages stay in
-   * that range even when the range was omitted. Cursors page within the
-   * range; to read further back, call again with an older range. Omit it, or
-   * send it empty, for the first page. A token that cannot continue this
+   * Send each next_page_token back until it comes back empty. In last-activity
+   * order with start_ms omitted the pages lead through the whole flow
+   * history; otherwise they stay inside the time range of the first page,
+   * and to read further back you call again with an older range. The end is
+   * the first page's, so an omitted end_ms stays the time of the first page.
+   * Omit it, or send it empty, for the first page. A token that cannot continue this
    * request, a blank one or one longer than 512 characters included, or one
    * sent with another time range, fails with invalid_argument
    * (ERROR_CODE_PAGE_TOKEN_INVALID).
@@ -240,9 +242,12 @@ export type ListFlowsRequest = Message<"chain.lifecycle.v1.ListFlowsRequest"> & 
 
   /**
    * Inclusive lower bound on the ordering timestamp (`order_by`), in
-   * milliseconds since epoch (UTC). Omit or 0 for 7 days before the end. The
-   * range from start to end is at most 31 days; a longer one is refused with
-   * ERROR_CODE_TIME_RANGE_TOO_LONG. Every filter reads within this range.
+   * milliseconds since epoch (UTC). Omit or 0 for no lower bound in
+   * last-activity order: the list then covers the whole flow history up to
+   * the end, and page_token leads through all of it. In started-at order,
+   * omit or 0 for 7 days before the end. When set, the range from start to
+   * end is at most 31 days; a longer one is refused with
+   * ERROR_CODE_TIME_RANGE_TOO_LONG. Every filter reads within the range.
    *
    * @generated from field: optional uint64 start_ms = 15;
    */
@@ -281,7 +286,8 @@ export type ListFlowsResponse = Message<"chain.lifecycle.v1.ListFlowsResponse"> 
   flows: FlowSummaryView[];
 
   /**
-   * Opaque cursor for the next page. Empty when no more results exist.
+   * Opaque cursor for the next page. Empty when no more results exist: only
+   * an empty token ends the list.
    *
    * @generated from field: string next_page_token = 2;
    */
@@ -383,10 +389,12 @@ export type ListAccountFlowsRequest = Message<"chain.lifecycle.v1.ListAccountFlo
    * scope, sort direction, and ordering timestamp. The order and repetition
    * of kinds or states do not affect the cursor. The page limit may change
    * between requests. Another account cannot use the cursor.
-   * The cursor keeps the time range of the first page, so its pages stay in
-   * that range even when the range was omitted. Cursors page within the
-   * range; to read further back, call again with an older range. Omit it, or
-   * send it empty, for the first page. A token that cannot continue this
+   * Send each next_page_token back until it comes back empty. In last-activity
+   * order with start_ms omitted the pages lead through the whole flow
+   * history; otherwise they stay inside the time range of the first page,
+   * and to read further back you call again with an older range. The end is
+   * the first page's, so an omitted end_ms stays the time of the first page.
+   * Omit it, or send it empty, for the first page. A token that cannot continue this
    * request, a blank one or one longer than 512 characters included, or one
    * sent with another time range, fails with invalid_argument
    * (ERROR_CODE_PAGE_TOKEN_INVALID).
@@ -414,9 +422,12 @@ export type ListAccountFlowsRequest = Message<"chain.lifecycle.v1.ListAccountFlo
 
   /**
    * Inclusive lower bound on the ordering timestamp (`order_by`), in
-   * milliseconds since epoch (UTC). Omit or 0 for 7 days before the end. The
-   * range from start to end is at most 31 days; a longer one is refused with
-   * ERROR_CODE_TIME_RANGE_TOO_LONG. Every filter reads within this range.
+   * milliseconds since epoch (UTC). Omit or 0 for no lower bound in
+   * last-activity order: the list then covers the whole flow history up to
+   * the end, and page_token leads through all of it. In started-at order,
+   * omit or 0 for 7 days before the end. When set, the range from start to
+   * end is at most 31 days; a longer one is refused with
+   * ERROR_CODE_TIME_RANGE_TOO_LONG. Every filter reads within the range.
    *
    * @generated from field: optional uint64 start_ms = 14;
    */
@@ -455,7 +466,8 @@ export type ListAccountFlowsResponse = Message<"chain.lifecycle.v1.ListAccountFl
   flows: FlowSummaryView[];
 
   /**
-   * Opaque cursor for the next page. Empty when no more results exist.
+   * Opaque cursor for the next page. Empty when no more results exist: only
+   * an empty token ends the list.
    *
    * @generated from field: string next_page_token = 2;
    */
@@ -1695,8 +1707,8 @@ export enum ErrorCode {
 
   /**
    * The time range of a list request is longer than 31 days. Nothing was
-   * read. Ask for at most 31 days per call, and step the range back to read
-   * older history.
+   * read. Ask for at most 31 days per call, or omit the start in
+   * last-activity order to page through the whole history.
    *
    * @generated from enum value: ERROR_CODE_TIME_RANGE_TOO_LONG = 1;
    */
@@ -1927,9 +1939,11 @@ export const LifecycleReadService: GenService<{
    * ListFlows lists lifecycle flows with optional filters and keyset
    * pagination. It lists only flows that carry a chain transaction,
    * `source_tx_hash`, and identifies accounts by smart account address. An
-   * account lists all of its own flows with ListAccountFlows. Each call reads
-   * a time range of at most 31 days, the last 7 days when the start is
-   * omitted; cursors page within it.
+   * account lists all of its own flows with ListAccountFlows. In
+   * last-activity order without a start the list covers the whole flow
+   * history, and its page tokens lead through all of it. With a start the
+   * range is at most 31 days and its page tokens stay inside it; started-at
+   * order without a start reads the last 7 days.
    *
    * @generated from rpc chain.lifecycle.v1.LifecycleReadService.ListFlows
    */
@@ -1953,9 +1967,11 @@ export const LifecycleReadService: GenService<{
    * ListAccountFlows lists the authenticated account's lifecycle flows with
    * optional filters and keyset pagination: the flows it owns and the
    * transfers it receives, including those without a chain transaction. API
-   * keys need the READ_FUNDING_FLOWS policy action. Each call reads a time
-   * range of at most 31 days, the last 7 days when the start is omitted;
-   * cursors page within it.
+   * keys need the READ_FUNDING_FLOWS policy action. In last-activity order
+   * without a start the list covers the whole flow history, and its page
+   * tokens lead through all of it. With a start the range is at most 31 days
+   * and its page tokens stay inside it; started-at order without a start
+   * reads the last 7 days.
    *
    * @generated from rpc chain.lifecycle.v1.LifecycleReadService.ListAccountFlows
    */

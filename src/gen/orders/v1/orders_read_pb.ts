@@ -1262,10 +1262,12 @@ export type GetOrderHistoryRequest = Message<"orders.v1.GetOrderHistoryRequest">
 
   /**
    * Inclusive lower bound on the order's terminal time (terminal_ts_ns, when
-   * it ended), in nanoseconds since epoch (UTC). Omit or 0 for 7 days before
-   * the end. The range from start to end is at most 31 days; a longer one is
-   * refused with ERROR_CODE_TIME_RANGE_TOO_LONG. Every filter, including
-   * trigger_id and lineage_id, reads within this range.
+   * it ended), in nanoseconds since epoch (UTC). Omit or 0 for no lower
+   * bound: the list then covers the whole order history up to the end, and
+   * page_token leads through all of it. When set, the range from start to
+   * end is at most 31 days; a longer one is refused with
+   * ERROR_CODE_TIME_RANGE_TOO_LONG. Every filter, including trigger_id and
+   * lineage_id, reads within the range.
    *
    * @generated from field: optional uint64 start_ts_ns = 10;
    */
@@ -1291,9 +1293,10 @@ export type GetOrderHistoryRequest = Message<"orders.v1.GetOrderHistoryRequest">
   /**
    * Opaque keyset cursor from a previous response. The cursor is exclusive and
    * bound to the authenticated account, sub-account scope, filters, time range,
-   * and sort order. It keeps the time range of the first page, so its pages
-   * stay in that range even when the range was omitted. Cursors page within
-   * the range; to read further back, call again with an older range.
+   * and sort order. Send each next_page_token back until it comes back empty:
+   * with start_ts_ns omitted the pages lead through the whole history, and
+   * with start_ts_ns set they stay inside the range. The end is the first
+   * page's, so an omitted end_ts_ns stays the time of the first page.
    * At most 512 characters. A token that cannot continue this request fails
    * with invalid_argument (PAGE_TOKEN_INVALID).
    *
@@ -1361,7 +1364,7 @@ export type GetOrderHistoryResponse = Message<"orders.v1.GetOrderHistoryResponse
   /**
    * Opaque cursor for the next page. A page may hold fewer orders than
    * requested, or none; continue while this token is non-empty. Empty when no
-   * more results exist.
+   * more results exist: only an empty token ends the list.
    *
    * @generated from field: string next_page_token = 2;
    */
@@ -1406,10 +1409,11 @@ export type GetUserTradesRequest = Message<"orders.v1.GetUserTradesRequest"> & {
 
   /**
    * Inclusive start of the time range, in nanoseconds since epoch (UTC).
-   * Omit or 0 for 7 days before the end. The range from start to end is at
-   * most 31 days; a longer one is refused with ERROR_CODE_TIME_RANGE_TOO_LONG.
-   * Every filter, including order_id, lineage_id and after_match_id, reads
-   * within this range: a catch-up after more than 7 days must pass a start.
+   * Omit or 0 for no lower bound: the list then covers the whole trade
+   * history up to the end, and page_token leads through all of it. When set,
+   * the range from start to end is at most 31 days; a longer one is refused
+   * with ERROR_CODE_TIME_RANGE_TOO_LONG. Every filter, including order_id,
+   * lineage_id and after_match_id, reads within the range.
    *
    * @generated from field: optional uint64 start_ts_ns = 10;
    */
@@ -1435,9 +1439,10 @@ export type GetUserTradesRequest = Message<"orders.v1.GetUserTradesRequest"> & {
   /**
    * Opaque keyset cursor from a previous response. The cursor is exclusive and
    * bound to the authenticated account, sub-account scope, filters, time range,
-   * and sort order. It keeps the time range of the first page, so its pages
-   * stay in that range even when the range was omitted. Cursors page within
-   * the range; to read further back, call again with an older range.
+   * and sort order. Send each next_page_token back until it comes back empty:
+   * with start_ts_ns omitted the pages lead through the whole history, and
+   * with start_ts_ns set they stay inside the range. The end is the first
+   * page's, so an omitted end_ts_ns stays the time of the first page.
    * At most 512 characters. A token that cannot continue this request fails
    * with invalid_argument (PAGE_TOKEN_INVALID).
    *
@@ -1519,7 +1524,9 @@ export type GetUserTradesResponse = Message<"orders.v1.GetUserTradesResponse"> &
   trades: UserTrade[];
 
   /**
-   * Opaque cursor for the next page. Empty when no more results exist.
+   * Opaque cursor for the next page. Empty when no more results exist: only
+   * an empty token ends the list. A page can hold fewer trades than limit,
+   * or none, and still be followed by another.
    *
    * @generated from field: string next_page_token = 2;
    */
@@ -2468,8 +2475,9 @@ export const OrdersReadService: GenService<{
   /**
    * Retrieve terminal order history for an account.
    * Supports optional subaccount, trigger, logical-order, symbol, side, status, and time-range filters with cursor pagination.
-   * Each call reads a time range of at most 31 days, the last 7 days when the
-   * start is omitted; cursors page within it.
+   * Without a start the list covers the whole order history, newest creation
+   * time first, and its page tokens lead through all of it. With one, the
+   * range is at most 31 days and its page tokens stay inside it.
    * While the current state of an order on the page is temporarily unavailable, the call
    * fails with a retryable UNAVAILABLE rather than returning a stale state; retry the
    * same request.
@@ -2487,8 +2495,9 @@ export const OrdersReadService: GenService<{
    * Retrieve per-user trade fills for an account.
    * Supports exact physical-order or logical-lineage scope, an inclusive generation
    * cutoff, and subaccount, symbol, side and time filters with cursor pagination.
-   * Each call reads a time range of at most 31 days, the last 7 days when the
-   * start is omitted; cursors page within it.
+   * Without a start the list covers the whole trade history, and its page
+   * tokens lead through all of it. With one, the range is at most 31 days and
+   * its page tokens stay inside it.
    * Costs two units of the account's trading read limit per 100 rows the
    * limit asks for, rounded up.
    *
@@ -2503,8 +2512,8 @@ export const OrdersReadService: GenService<{
    * Retrieve order state and a bounded page of its lineage executions by order or client order ID.
    * Use GetUserTrades for paginated execution history and optional settlement
    * legs: start a fresh listing there with lineage_id = order.lineage.id,
-   * through_generation = order.lineage.generation and a time range of at
-   * most 31 days; a GetOrder execution cursor does not continue it.
+   * through_generation = order.lineage.generation, and no start or a time
+   * range of at most 31 days; a GetOrder execution cursor does not continue it.
    * Recent accepted orders may wait briefly for read availability; retry UNAVAILABLE with the same lookup key.
    * The successor of a BatchReplaceOrders item refused when it applied reads
    * REJECTED with the refusal's code, at version 1, for 90 seconds from the

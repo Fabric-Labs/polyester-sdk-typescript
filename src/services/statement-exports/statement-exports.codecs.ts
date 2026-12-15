@@ -77,21 +77,24 @@ export const StatementExportTypeCodec = {
     } satisfies ProtoToOutput<Proto.StatementExportType, StatementExportType>,
 } as const;
 
-export const STATEMENT_EXPORT_FORMAT_VALUES = ["csv", "pdf"] as const;
+export const STATEMENT_EXPORT_FORMAT_VALUES = ["csv", "xlsx", "pdf"] as const;
 /**
- * File format an export produces: `csv` for every type, or `pdf` for `account_statement` only
- * (at most 20,000 rows, period starting inside the account history).
+ * File format an export produces: `csv` or `xlsx` (one worksheet, every field stored as text, at
+ * most 1,048,575 data rows) for every type, or `pdf` for `account_statement` only (landscape, at
+ * most 20,000 rows, period starting inside the account history).
  */
 export type StatementExportFormat = (typeof STATEMENT_EXPORT_FORMAT_VALUES)[number];
 
 export const StatementExportFormatCodec = {
     inputToProto: {
         csv: Proto.StatementExportFormat.CSV,
+        xlsx: Proto.StatementExportFormat.XLSX,
         pdf: Proto.StatementExportFormat.PDF,
     } satisfies InputToProto<StatementExportFormat, Proto.StatementExportFormat>,
     protoToOutput: {
         [Proto.StatementExportFormat.STATEMENT_EXPORT_FORMAT_UNSPECIFIED]: "unspecified",
         [Proto.StatementExportFormat.CSV]: "csv",
+        [Proto.StatementExportFormat.XLSX]: "xlsx",
         [Proto.StatementExportFormat.PDF]: "pdf",
     } satisfies ProtoToOutput<Proto.StatementExportFormat, StatementExportFormat>,
 } as const;

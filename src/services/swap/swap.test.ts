@@ -545,6 +545,23 @@ describe("SwapService", () => {
             { service: "swap", code: "AMOUNT_OUT_OF_RANGE", minAmount: "0.001", maxAmount: "25" },
         ],
         [
+            Code.InvalidArgument,
+            {
+                code: Proto.ErrorCode.SLICE_COUNT_EXCEEDS_DEPTH,
+                maxAmountE18: toU128(25n * E18),
+                minSliceAmountE18: toU128(5n * E18),
+                maxSlices: 0,
+            },
+            ValidationError,
+            {
+                service: "swap",
+                code: "SLICE_COUNT_EXCEEDS_DEPTH",
+                maxAmount: "25",
+                minSliceAmount: "5",
+                maxSlices: 0,
+            },
+        ],
+        [
             Code.FailedPrecondition,
             { code: Proto.ErrorCode.QUOTE_EXPIRED },
             PreconditionFailedError,

@@ -177,6 +177,8 @@ export const TRIGGER_FAILURE_REASON_LABEL_VALUES = [
     "child_order_inconsistent",
     "index_price_unavailable",
     "trigger_would_trigger_immediately",
+    "pair_cancel_only",
+    "pair_reduce_only",
     "max_open_orders_per_pair",
     "account_repairing",
     "self_trade_prevented",
@@ -397,6 +399,8 @@ export const TriggerFailureReasonCodec = {
         [Proto.TriggerFailureReason.INDEX_PRICE_UNAVAILABLE]: "index_price_unavailable",
         [Proto.TriggerFailureReason.TRIGGER_WOULD_TRIGGER_IMMEDIATELY]:
             "trigger_would_trigger_immediately",
+        [Proto.TriggerFailureReason.PAIR_CANCEL_ONLY]: "pair_cancel_only",
+        [Proto.TriggerFailureReason.PAIR_REDUCE_ONLY]: "pair_reduce_only",
         [Proto.TriggerFailureReason.MAX_OPEN_ORDERS_PER_PAIR]: "max_open_orders_per_pair",
         [Proto.TriggerFailureReason.ACCOUNT_REPAIRING]: "account_repairing",
         [Proto.TriggerFailureReason.SELF_TRADE_PREVENTED]: "self_trade_prevented",

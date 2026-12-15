@@ -24,6 +24,8 @@ export function decode(raw: ConnectErrorDetail): PolyesterErrorDetail | undefine
             ? { maxAmount: scaledToDecimal(fromU128(swap.maxAmountE18), 18) }
             : {}),
         ...(swap.maxOpenSwaps ? { maxOpenSwaps: swap.maxOpenSwaps } : {}),
+        // 0 is meaningful here (below one slice's minimum), so key on the code, not the value.
+        ...(code === "SLICE_COUNT_EXCEEDS_DEPTH" ? { maxSlices: swap.maxSlices } : {}),
         ...(swap.minSliceAmountE18
             ? { minSliceAmount: scaledToDecimal(fromU128(swap.minSliceAmountE18), 18) }
             : {}),

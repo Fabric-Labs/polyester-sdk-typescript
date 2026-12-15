@@ -685,6 +685,29 @@ describe("connectErrorToPolyesterError", () => {
         });
     });
 
+    it("maps SDK_VERSION_UNSUPPORTED to PreconditionFailedError with the server's message", () => {
+        const mapped = connectErrorToPolyesterError(
+            new ConnectError(
+                "Update @polyester/sdk to 0.40.0 or later.",
+                Code.FailedPrecondition,
+                undefined,
+                [
+                    {
+                        desc: RequestErrorDetailSchema,
+                        value: create(RequestErrorDetailSchema, {
+                            code: RequestErrorCode.SDK_VERSION_UNSUPPORTED,
+                        }),
+                    },
+                ],
+            ),
+        );
+
+        expect(mapped).toBeInstanceOf(PreconditionFailedError);
+        expect(mapped).not.toBeInstanceOf(RequestTooLargeError);
+        expect(mapped.message).toBe("Update @polyester/sdk to 0.40.0 or later.");
+        expect(mapped.detail).toEqual({ service: "request", code: "SDK_VERSION_UNSUPPORTED" });
+    });
+
     it("keeps a resource_exhausted with an unknown RequestErrorDetail code a rate limit", () => {
         const mapped = connectErrorToPolyesterError(
             new ConnectError("slow down", Code.ResourceExhausted, undefined, [
