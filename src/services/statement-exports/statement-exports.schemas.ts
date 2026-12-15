@@ -45,7 +45,7 @@ export const CreateStatementExportInputSchema = v.pipe(
          */
         type: v.picklist(STATEMENT_EXPORT_TYPE_VALUES),
         /**
-         * File format to produce: `csv` (default when omitted) or `pdf` (valid only with
+         * File format to produce: `csv` (default when omitted), `xlsx`, or `pdf` (valid only with
          * `type: "account_statement"`).
          */
         format: v.optional(v.picklist(STATEMENT_EXPORT_FORMAT_VALUES)),
@@ -155,7 +155,7 @@ export const StatementExportSchema = v.pipe(
         exportId: statement.exportId,
         /** The file the export produces, as requested; `unspecified` for a type this build doesn't know. */
         type: statement.type,
-        /** The file format the export produces (`csv` or `pdf`); `unspecified` for a format this build doesn't know. */
+        /** The file format the export produces (`csv`, `xlsx` or `pdf`); `unspecified` for a format this build doesn't know. */
         format: statement.format,
         /** Reporting currency the file's rows are valued in, e.g. `"USD"`; null when none. */
         reportingCurrency: statement.reportingCurrency || null,
@@ -220,8 +220,8 @@ export const StatementExportDownloadUrlSchema = v.object({
     expiresAt: TimestampMsSchema,
     /**
      * Name the download saves the file as, by the export's type and format:
-     * `account-statement-<exportId>.csv`, `ledger-<exportId>.csv`, `balances-<exportId>.csv`,
-     * or `account-statement-<exportId>.pdf`.
+     * `account-statement-<exportId>.csv`, `ledger-<exportId>.csv`, `balances-<exportId>.csv`
+     * (`.xlsx` for XLSX), or `account-statement-<exportId>.pdf`.
      */
     filename: v.string(),
 });

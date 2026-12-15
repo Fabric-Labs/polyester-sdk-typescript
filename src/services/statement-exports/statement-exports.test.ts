@@ -185,6 +185,21 @@ describe("StatementExportsService", () => {
         });
     });
 
+    it("creates an XLSX ledger export", async () => {
+        const { transport, service } = serviceWith({
+            export: rawExport({
+                type: Proto.StatementExportType.LEDGER,
+                format: Proto.StatementExportFormat.XLSX,
+            }),
+        });
+        const result = await service.create({ ...createInput, type: "ledger", format: "xlsx" });
+        expect(transport.lastCall()?.message).toMatchObject({
+            type: Proto.StatementExportType.LEDGER,
+            format: Proto.StatementExportFormat.XLSX,
+        });
+        expect(result).toMatchObject({ type: "ledger", format: "xlsx" });
+    });
+
     it("keeps an export of a type or format this build doesn't know", async () => {
         const { service } = serviceWith({ export: rawExport({ type: 99, format: 99 }) });
         await expect(
@@ -283,7 +298,7 @@ describe("StatementExportsService", () => {
         ["an asset ID over uint32", { assetId: 2 ** 32 }],
         ["a missing type", { type: undefined }],
         ["an unknown type", { type: "trades" }],
-        ["an unknown format", { format: "xlsx" }],
+        ["an unknown format", { format: "xls" }],
         ["PDF format with ledger type", { type: "ledger", format: "pdf" }],
         ["PDF format with balances type", { type: "balances", format: "pdf" }],
     ])("rejects %s before sending", async (_name, overrides) => {

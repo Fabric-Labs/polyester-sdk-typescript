@@ -188,7 +188,11 @@ describe("makeFetch response body limit", () => {
 
         const rejection = expect(makeFetch(async () => res)("https://api.test")).rejects;
         await rejection.toBeInstanceOf(PreconditionFailedError);
-        await rejection.toMatchObject({ message: detail, status: 400 });
+        await rejection.toMatchObject({
+            message: detail,
+            status: 400,
+            detail: { service: "request", code: "SDK_VERSION_UNSUPPORTED" },
+        });
     });
 
     it.each([

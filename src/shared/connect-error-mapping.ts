@@ -276,7 +276,7 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
 
     // Not a rate limit: the same request is refused again, so it must not read as retryable.
     if (
-        detail?.service === "request" ||
+        (detail?.service === "request" && detail.code === "REQUEST_TOO_LARGE") ||
         (ce.code === Code.ResourceExhausted &&
             !detail &&
             ce.rawMessage === REQUEST_TOO_LARGE_MESSAGE)

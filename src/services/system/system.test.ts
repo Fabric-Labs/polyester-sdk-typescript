@@ -1,3 +1,4 @@
+import { create } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
 import { unaryTransport } from "../../testing/service-harness.js";
 import * as Proto from "../../gen/system/v1/system_pb.js";
@@ -6,17 +7,21 @@ import { SystemService } from "./system.js";
 
 describe("SystemService", () => {
     it("returns the build version on the public API", async () => {
-        const publicApi = unaryTransport({
-            version: "0.10.0-12-g4e21a2f09670",
-            commit: "4e21a2f0967000000000000000000000000000ab",
-            environment: "devnet",
-        });
+        const publicApi = unaryTransport(
+            create(Proto.GetVersionResponseSchema, {
+                version: "0.10.0-12-g4e21a2f09670",
+                commit: "4e21a2f0967000000000000000000000000000ab",
+                environment: "devnet",
+                sdks: [{ language: "typescript", minimum: "0.40.0", latest: "0.95.0" }],
+            }),
+        );
         const service = new SystemService({ publicApi: publicApi.transport });
 
         await expect(service.getVersion()).resolves.toEqual({
             version: "0.10.0-12-g4e21a2f09670",
             commit: "4e21a2f0967000000000000000000000000000ab",
             environment: "devnet",
+            sdks: [{ language: "typescript", minimum: "0.40.0", latest: "0.95.0" }],
         });
         expect(publicApi.lastCall()?.method.name).toBe("GetVersion");
     });

@@ -110,6 +110,7 @@ describe("LendingService", () => {
                     create(LendingReadProto.RatePointSchema, {
                         startTime: ts(1_700_000_000),
                         borrowAprPercent: "5.25",
+                        lenderAprPercent: "1.89",
                         utilizationPercent: "40",
                         suppliedE18: e18(1000n),
                         borrowedE18: e18(400n),
@@ -159,6 +160,7 @@ describe("LendingService", () => {
                 {
                     startTime: 1_700_000_000_000,
                     borrowAprPercent: "5.25",
+                    lenderAprPercent: "1.89",
                     utilizationPercent: "40",
                     supplied: "1000",
                     borrowed: "400",

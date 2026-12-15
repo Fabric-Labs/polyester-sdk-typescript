@@ -325,6 +325,7 @@ export const RatePointSchema = v.pipe(
     v.object({
         startTime: OptionalTimestampMsSchema,
         borrowAprPercent: v.string(),
+        lenderAprPercent: v.optional(v.string(), ""),
         utilizationPercent: v.string(),
         suppliedE18: U128DecimalSchema,
         borrowedE18: U128DecimalSchema,
@@ -332,6 +333,11 @@ export const RatePointSchema = v.pipe(
     v.transform((point) => ({
         startTime: point.startTime ?? null,
         borrowAprPercent: point.borrowAprPercent,
+        /**
+         * Lender APR in force for the next interval, in percent: a simple annual rate, not
+         * compounded like `lenderApyPercent`. Empty when no lender APR is recorded for the interval.
+         */
+        lenderAprPercent: point.lenderAprPercent,
         utilizationPercent: point.utilizationPercent,
         supplied: point.suppliedE18,
         borrowed: point.borrowedE18,

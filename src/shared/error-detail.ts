@@ -136,10 +136,16 @@ export type PolyesterErrorDetail =
           /** With `OPEN_SWAP_LIMIT`: maximum number of concurrent open swaps per funding account. */
           maxOpenSwaps?: number;
           /**
-           * With `AMOUNT_OUT_OF_RANGE` on a multi-slice TWAP: the smallest amount one slice
-           * currently accepts for the refused request's terms, as a decimal of the source asset.
+           * With `AMOUNT_OUT_OF_RANGE` on a multi-slice TWAP, and always with
+           * `SLICE_COUNT_EXCEEDS_DEPTH`: the smallest amount one slice currently accepts for the
+           * refused request's terms, as a decimal of the source asset.
            */
           minSliceAmount?: string;
+          /**
+           * With `SLICE_COUNT_EXCEEDS_DEPTH`: a slice count to quote again with, for the amount
+           * capped at `maxAmount`. Below 2, quote a market swap instead.
+           */
+          maxSlices?: number;
           /**
            * With `MIN_AMOUNT_OUT_BELOW_ROUTE_MINIMUM`: the smallest `minAmountOut` the route
            * currently accepts, as a decimal of the destination asset.
@@ -237,6 +243,8 @@ export type PolyesterErrorDetail =
       }
     /** A request over the API's size limit; `limitBytes` is the limit it exceeded. */
     | { service: "request"; code: "REQUEST_TOO_LARGE"; limitBytes: number }
+    /** The SDK sending the request is older than the oldest version the environment accepts. */
+    | { service: "request"; code: "SDK_VERSION_UNSUPPORTED" }
     /** A service's quota refusal sent as a bare `RateLimitDetail`, e.g. wallet sign-in. */
     | { service: "rate_limit"; code: "RATE_LIMIT_EXCEEDED"; rateLimit: RateLimitDetail };
 

@@ -25,6 +25,13 @@ export interface SystemVersion {
     commit: string;
     /** `"devnet"`, `"testnet"`, `"mainnet"`, or `"local"` for a development stack. */
     environment: "devnet" | "testnet" | "mainnet" | "local" | (string & {});
+    /**
+     * Official SDKs the environment checks, one per language (`"typescript"`, `"go"`, ...).
+     * Requests from an SDK below `minimum` are refused with `PreconditionFailedError`
+     * (`SDK_VERSION_UNSUPPORTED`). Each version is empty when not set; the list is empty when the
+     * environment checks none.
+     */
+    sdks: { language: string; minimum: string; latest: string }[];
 }
 
 /** The server clock. */
@@ -47,11 +54,16 @@ export class SystemService {
 
     /** Returns the version and source revision of the build the environment serves. */
     async getVersion(options?: PolyesterRequestOptions): Promise<SystemVersion> {
-        const { version, commit, environment } = await this.#client.getVersion(
+        const { version, commit, environment, sdks } = await this.#client.getVersion(
             {},
             toConnectCallOptions(options),
         );
-        return { version, commit, environment };
+        return {
+            version,
+            commit,
+            environment,
+            sdks: sdks.map(({ language, minimum, latest }) => ({ language, minimum, latest })),
+        };
     }
 
     /** Returns the server time. Answers are never cached. */
