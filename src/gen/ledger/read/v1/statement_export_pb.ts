@@ -13,14 +13,18 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file ledger/read/v1/statement_export.proto.
  */
 export const file_ledger_read_v1_statement_export: GenFile = /*@__PURE__*/
-  fileDesc("CiVsZWRnZXIvcmVhZC92MS9zdGF0ZW1lbnRfZXhwb3J0LnByb3RvEg5sZWRnZXIucmVhZC52MSKEBgoPU3RhdGVtZW50RXhwb3J0EhMKCWV4cG9ydF9pZBgBIAEoBkIAEhwKDXN1YmFjY291bnRfaWQYAiABKAZCAEgAiAEBEi4KCnN0YXJ0X3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGVuZF90aW1lGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghhc3NldF9pZBgFIAEoDRIXCg9pZGVtcG90ZW5jeV9rZXkYBiABKAkSNQoGc3RhdHVzGAcgASgOMiUubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0U3RhdHVzEjQKEGNvbXBsZXRlX3Rocm91Z2gYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCW1vdmVtZW50cxgJIAEoBBINCgVieXRlcxgKIAEoBBIuCgpjcmVhdGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghyZWFkeV9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKZXhwaXJlc19hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASRAoOZmFpbHVyZV9yZWFzb24YDiABKA4yLC5sZWRnZXIucmVhZC52MS5TdGF0ZW1lbnRFeHBvcnRGYWlsdXJlUmVhc29uEjUKBmZvcm1hdBgSIAEoDjIlLmxlZGdlci5yZWFkLnYxLlN0YXRlbWVudEV4cG9ydEZvcm1hdBIxCgR0eXBlGA8gASgOMiMubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0VHlwZRI6ChZoaXN0b3J5X2F2YWlsYWJsZV9mcm9tGBAgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIaChJyZXBvcnRpbmdfY3VycmVuY3kYESABKAlCEAoOX3N1YmFjY291bnRfaWQi6wIKHENyZWF0ZVN0YXRlbWVudEV4cG9ydFJlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESMAoKc3RhcnRfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCABIuCghlbmRfdGltZRgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCABIQCghhc3NldF9pZBgEIAEoDRIZCg9pZGVtcG90ZW5jeV9rZXkYBSABKAlCABI3CgZmb3JtYXQYCCABKA4yJS5sZWRnZXIucmVhZC52MS5TdGF0ZW1lbnRFeHBvcnRGb3JtYXRCABIzCgR0eXBlGAYgASgOMiMubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0VHlwZUIAEhwKEnJlcG9ydGluZ19jdXJyZW5jeRgHIAEoCUIAOgBCEAoOX3N1YmFjY291bnRfaWQiUAodQ3JlYXRlU3RhdGVtZW50RXhwb3J0UmVzcG9uc2USLwoGZXhwb3J0GAEgASgLMh8ubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0IjAKGUdldFN0YXRlbWVudEV4cG9ydFJlcXVlc3QSEwoJZXhwb3J0X2lkGAEgASgGQgAiTQoaR2V0U3RhdGVtZW50RXhwb3J0UmVzcG9uc2USLwoGZXhwb3J0GAEgASgLMh8ubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0IjsKJEdldFN0YXRlbWVudEV4cG9ydERvd25sb2FkVXJsUmVxdWVzdBITCglleHBvcnRfaWQYASABKAZCACJ2CiVHZXRTdGF0ZW1lbnRFeHBvcnREb3dubG9hZFVybFJlc3BvbnNlEgsKA3VybBgBIAEoCRIuCgpleHBpcmVzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghmaWxlbmFtZRgDIAEoCSIzChxDYW5jZWxTdGF0ZW1lbnRFeHBvcnRSZXF1ZXN0EhMKCWV4cG9ydF9pZBgBIAEoBkIAIlAKHUNhbmNlbFN0YXRlbWVudEV4cG9ydFJlc3BvbnNlEi8KBmV4cG9ydBgBIAEoCzIfLmxlZGdlci5yZWFkLnYxLlN0YXRlbWVudEV4cG9ydCJ0ChtMaXN0U3RhdGVtZW50RXhwb3J0c1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESDwoFbGltaXQYAiABKA1CABIUCgpwYWdlX3Rva2VuGAMgASgJQgBCEAoOX3N1YmFjY291bnRfaWQiqQEKHExpc3RTdGF0ZW1lbnRFeHBvcnRzUmVzcG9uc2USMAoHZXhwb3J0cxgBIAMoCzIfLmxlZGdlci5yZWFkLnYxLlN0YXRlbWVudEV4cG9ydBIZCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlCABIbChNpbl9wcm9ncmVzc19leHBvcnRzGAMgASgNEh8KF21heF9pbl9wcm9ncmVzc19leHBvcnRzGAQgASgNIhwKGkdldFN0YXRlbWVudEhpc3RvcnlSZXF1ZXN0IlkKG0dldFN0YXRlbWVudEhpc3RvcnlSZXNwb25zZRI6ChZoaXN0b3J5X2F2YWlsYWJsZV9mcm9tGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCptChNTdGF0ZW1lbnRFeHBvcnRUeXBlEiUKIVNUQVRFTUVOVF9FWFBPUlRfVFlQRV9VTlNQRUNJRklFRBAAEhUKEUFDQ09VTlRfU1RBVEVNRU5UEAESCgoGTEVER0VSEAISDAoIQkFMQU5DRVMQAypSChVTdGF0ZW1lbnRFeHBvcnRGb3JtYXQSJwojU1RBVEVNRU5UX0VYUE9SVF9GT1JNQVRfVU5TUEVDSUZJRUQQABIHCgNDU1YQARIHCgNQREYQAiqeAgoVU3RhdGVtZW50RXhwb3J0U3RhdHVzEicKI1NUQVRFTUVOVF9FWFBPUlRfU1RBVFVTX1VOU1BFQ0lGSUVEEAASIgoeU1RBVEVNRU5UX0VYUE9SVF9TVEFUVVNfUVVFVUVEEAESJgoiU1RBVEVNRU5UX0VYUE9SVF9TVEFUVVNfUFJPQ0VTU0lORxACEiEKHVNUQVRFTUVOVF9FWFBPUlRfU1RBVFVTX1JFQURZEAMSIgoeU1RBVEVNRU5UX0VYUE9SVF9TVEFUVVNfRkFJTEVEEAQSIwofU1RBVEVNRU5UX0VYUE9SVF9TVEFUVVNfRVhQSVJFRBAFEiQKIFNUQVRFTUVOVF9FWFBPUlRfU1RBVFVTX0NBTkNFTEVEEAYq6AEKHFN0YXRlbWVudEV4cG9ydEZhaWx1cmVSZWFzb24SLworU1RBVEVNRU5UX0VYUE9SVF9GQUlMVVJFX1JFQVNPTl9VTlNQRUNJRklFRBAAEi0KKVNUQVRFTUVOVF9FWFBPUlRfRkFJTFVSRV9SRUFTT05fVE9PX0xBUkdFEAESLworU1RBVEVNRU5UX0VYUE9SVF9GQUlMVVJFX1JFQVNPTl9VTkFWQUlMQUJMRRACEjcKM1NUQVRFTUVOVF9FWFBPUlRfRkFJTFVSRV9SRUFTT05fSElTVE9SWV9VTkFWQUlMQUJMRRADMoAGChZTdGF0ZW1lbnRFeHBvcnRTZXJ2aWNlEnYKFUNyZWF0ZVN0YXRlbWVudEV4cG9ydBIsLmxlZGdlci5yZWFkLnYxLkNyZWF0ZVN0YXRlbWVudEV4cG9ydFJlcXVlc3QaLS5sZWRnZXIucmVhZC52MS5DcmVhdGVTdGF0ZW1lbnRFeHBvcnRSZXNwb25zZSIAEnAKEkdldFN0YXRlbWVudEV4cG9ydBIpLmxlZGdlci5yZWFkLnYxLkdldFN0YXRlbWVudEV4cG9ydFJlcXVlc3QaKi5sZWRnZXIucmVhZC52MS5HZXRTdGF0ZW1lbnRFeHBvcnRSZXNwb25zZSIDkAIBEpEBCh1HZXRTdGF0ZW1lbnRFeHBvcnREb3dubG9hZFVybBI0LmxlZGdlci5yZWFkLnYxLkdldFN0YXRlbWVudEV4cG9ydERvd25sb2FkVXJsUmVxdWVzdBo1LmxlZGdlci5yZWFkLnYxLkdldFN0YXRlbWVudEV4cG9ydERvd25sb2FkVXJsUmVzcG9uc2UiA5ACARJ5ChVDYW5jZWxTdGF0ZW1lbnRFeHBvcnQSLC5sZWRnZXIucmVhZC52MS5DYW5jZWxTdGF0ZW1lbnRFeHBvcnRSZXF1ZXN0Gi0ubGVkZ2VyLnJlYWQudjEuQ2FuY2VsU3RhdGVtZW50RXhwb3J0UmVzcG9uc2UiA5ACAhJ2ChRMaXN0U3RhdGVtZW50RXhwb3J0cxIrLmxlZGdlci5yZWFkLnYxLkxpc3RTdGF0ZW1lbnRFeHBvcnRzUmVxdWVzdBosLmxlZGdlci5yZWFkLnYxLkxpc3RTdGF0ZW1lbnRFeHBvcnRzUmVzcG9uc2UiA5ACARJzChNHZXRTdGF0ZW1lbnRIaXN0b3J5EioubGVkZ2VyLnJlYWQudjEuR2V0U3RhdGVtZW50SGlzdG9yeVJlcXVlc3QaKy5sZWRnZXIucmVhZC52MS5HZXRTdGF0ZW1lbnRIaXN0b3J5UmVzcG9uc2UiA5ACARoAQkdaRWdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vbGVkZ2VyL3JlYWQvdjE7bGVkZ2VycmR2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_polyester_api_options]);
+  fileDesc("CiVsZWRnZXIvcmVhZC92MS9zdGF0ZW1lbnRfZXhwb3J0LnByb3RvEg5sZWRnZXIucmVhZC52MSKEBgoPU3RhdGVtZW50RXhwb3J0EhMKCWV4cG9ydF9pZBgBIAEoBkIAEhwKDXN1YmFjY291bnRfaWQYAiABKAZCAEgAiAEBEi4KCnN0YXJ0X3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGVuZF90aW1lGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghhc3NldF9pZBgFIAEoDRIXCg9pZGVtcG90ZW5jeV9rZXkYBiABKAkSNQoGc3RhdHVzGAcgASgOMiUubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0U3RhdHVzEjQKEGNvbXBsZXRlX3Rocm91Z2gYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCW1vdmVtZW50cxgJIAEoBBINCgVieXRlcxgKIAEoBBIuCgpjcmVhdGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghyZWFkeV9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKZXhwaXJlc19hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASRAoOZmFpbHVyZV9yZWFzb24YDiABKA4yLC5sZWRnZXIucmVhZC52MS5TdGF0ZW1lbnRFeHBvcnRGYWlsdXJlUmVhc29uEjUKBmZvcm1hdBgSIAEoDjIlLmxlZGdlci5yZWFkLnYxLlN0YXRlbWVudEV4cG9ydEZvcm1hdBIxCgR0eXBlGA8gASgOMiMubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0VHlwZRI6ChZoaXN0b3J5X2F2YWlsYWJsZV9mcm9tGBAgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIaChJyZXBvcnRpbmdfY3VycmVuY3kYESABKAlCEAoOX3N1YmFjY291bnRfaWQi6wIKHENyZWF0ZVN0YXRlbWVudEV4cG9ydFJlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESMAoKc3RhcnRfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCABIuCghlbmRfdGltZRgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCABIQCghhc3NldF9pZBgEIAEoDRIZCg9pZGVtcG90ZW5jeV9rZXkYBSABKAlCABI3CgZmb3JtYXQYCCABKA4yJS5sZWRnZXIucmVhZC52MS5TdGF0ZW1lbnRFeHBvcnRGb3JtYXRCABIzCgR0eXBlGAYgASgOMiMubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0VHlwZUIAEhwKEnJlcG9ydGluZ19jdXJyZW5jeRgHIAEoCUIAOgBCEAoOX3N1YmFjY291bnRfaWQiUAodQ3JlYXRlU3RhdGVtZW50RXhwb3J0UmVzcG9uc2USLwoGZXhwb3J0GAEgASgLMh8ubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0IjAKGUdldFN0YXRlbWVudEV4cG9ydFJlcXVlc3QSEwoJZXhwb3J0X2lkGAEgASgGQgAiTQoaR2V0U3RhdGVtZW50RXhwb3J0UmVzcG9uc2USLwoGZXhwb3J0GAEgASgLMh8ubGVkZ2VyLnJlYWQudjEuU3RhdGVtZW50RXhwb3J0IjsKJEdldFN0YXRlbWVudEV4cG9ydERvd25sb2FkVXJsUmVxdWVzdBITCglleHBvcnRfaWQYASABKAZCACJ2CiVHZXRTdGF0ZW1lbnRFeHBvcnREb3dubG9hZFVybFJlc3BvbnNlEgsKA3VybBgBIAEoCRIuCgpleHBpcmVzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghmaWxlbmFtZRgDIAEoCSIzChxDYW5jZWxTdGF0ZW1lbnRFeHBvcnRSZXF1ZXN0EhMKCWV4cG9ydF9pZBgBIAEoBkIAIlAKHUNhbmNlbFN0YXRlbWVudEV4cG9ydFJlc3BvbnNlEi8KBmV4cG9ydBgBIAEoCzIfLmxlZGdlci5yZWFkLnYxLlN0YXRlbWVudEV4cG9ydCJ0ChtMaXN0U3RhdGVtZW50RXhwb3J0c1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESDwoFbGltaXQYAiABKA1CABIUCgpwYWdlX3Rva2VuGAMgASgJQgBCEAoOX3N1YmFjY291bnRfaWQiqQEKHExpc3RTdGF0ZW1lbnRFeHBvcnRzUmVzcG9uc2USMAoHZXhwb3J0cxgBIAMoCzIfLmxlZGdlci5yZWFkLnYxLlN0YXRlbWVudEV4cG9ydBIZCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlCABIbChNpbl9wcm9ncmVzc19leHBvcnRzGAMgASgNEh8KF21heF9pbl9wcm9ncmVzc19leHBvcnRzGAQgASgNIhwKGkdldFN0YXRlbWVudEhpc3RvcnlSZXF1ZXN0IlkKG0dldFN0YXRlbWVudEhpc3RvcnlSZXNwb25zZRI6ChZoaXN0b3J5X2F2YWlsYWJsZV9mcm9tGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCptChNTdGF0ZW1lbnRFeHBvcnRUeXBlEiUKIVNUQVRFTUVOVF9FWFBPUlRfVFlQRV9VTlNQRUNJRklFRBAAEhUKEUFDQ09VTlRfU1RBVEVNRU5UEAESCgoGTEVER0VSEAISDAoIQkFMQU5DRVMQAypcChVTdGF0ZW1lbnRFeHBvcnRGb3JtYXQSJwojU1RBVEVNRU5UX0VYUE9SVF9GT1JNQVRfVU5TUEVDSUZJRUQQABIHCgNDU1YQARIHCgNQREYQAhIICgRYTFNYEAMqngIKFVN0YXRlbWVudEV4cG9ydFN0YXR1cxInCiNTVEFURU1FTlRfRVhQT1JUX1NUQVRVU19VTlNQRUNJRklFRBAAEiIKHlNUQVRFTUVOVF9FWFBPUlRfU1RBVFVTX1FVRVVFRBABEiYKIlNUQVRFTUVOVF9FWFBPUlRfU1RBVFVTX1BST0NFU1NJTkcQAhIhCh1TVEFURU1FTlRfRVhQT1JUX1NUQVRVU19SRUFEWRADEiIKHlNUQVRFTUVOVF9FWFBPUlRfU1RBVFVTX0ZBSUxFRBAEEiMKH1NUQVRFTUVOVF9FWFBPUlRfU1RBVFVTX0VYUElSRUQQBRIkCiBTVEFURU1FTlRfRVhQT1JUX1NUQVRVU19DQU5DRUxFRBAGKugBChxTdGF0ZW1lbnRFeHBvcnRGYWlsdXJlUmVhc29uEi8KK1NUQVRFTUVOVF9FWFBPUlRfRkFJTFVSRV9SRUFTT05fVU5TUEVDSUZJRUQQABItCilTVEFURU1FTlRfRVhQT1JUX0ZBSUxVUkVfUkVBU09OX1RPT19MQVJHRRABEi8KK1NUQVRFTUVOVF9FWFBPUlRfRkFJTFVSRV9SRUFTT05fVU5BVkFJTEFCTEUQAhI3CjNTVEFURU1FTlRfRVhQT1JUX0ZBSUxVUkVfUkVBU09OX0hJU1RPUllfVU5BVkFJTEFCTEUQAzKABgoWU3RhdGVtZW50RXhwb3J0U2VydmljZRJ2ChVDcmVhdGVTdGF0ZW1lbnRFeHBvcnQSLC5sZWRnZXIucmVhZC52MS5DcmVhdGVTdGF0ZW1lbnRFeHBvcnRSZXF1ZXN0Gi0ubGVkZ2VyLnJlYWQudjEuQ3JlYXRlU3RhdGVtZW50RXhwb3J0UmVzcG9uc2UiABJwChJHZXRTdGF0ZW1lbnRFeHBvcnQSKS5sZWRnZXIucmVhZC52MS5HZXRTdGF0ZW1lbnRFeHBvcnRSZXF1ZXN0GioubGVkZ2VyLnJlYWQudjEuR2V0U3RhdGVtZW50RXhwb3J0UmVzcG9uc2UiA5ACARKRAQodR2V0U3RhdGVtZW50RXhwb3J0RG93bmxvYWRVcmwSNC5sZWRnZXIucmVhZC52MS5HZXRTdGF0ZW1lbnRFeHBvcnREb3dubG9hZFVybFJlcXVlc3QaNS5sZWRnZXIucmVhZC52MS5HZXRTdGF0ZW1lbnRFeHBvcnREb3dubG9hZFVybFJlc3BvbnNlIgOQAgESeQoVQ2FuY2VsU3RhdGVtZW50RXhwb3J0EiwubGVkZ2VyLnJlYWQudjEuQ2FuY2VsU3RhdGVtZW50RXhwb3J0UmVxdWVzdBotLmxlZGdlci5yZWFkLnYxLkNhbmNlbFN0YXRlbWVudEV4cG9ydFJlc3BvbnNlIgOQAgISdgoUTGlzdFN0YXRlbWVudEV4cG9ydHMSKy5sZWRnZXIucmVhZC52MS5MaXN0U3RhdGVtZW50RXhwb3J0c1JlcXVlc3QaLC5sZWRnZXIucmVhZC52MS5MaXN0U3RhdGVtZW50RXhwb3J0c1Jlc3BvbnNlIgOQAgEScwoTR2V0U3RhdGVtZW50SGlzdG9yeRIqLmxlZGdlci5yZWFkLnYxLkdldFN0YXRlbWVudEhpc3RvcnlSZXF1ZXN0GisubGVkZ2VyLnJlYWQudjEuR2V0U3RhdGVtZW50SGlzdG9yeVJlc3BvbnNlIgOQAgEaAEJHWkVnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL2xlZGdlci9yZWFkL3YxO2xlZGdlcnJkdjFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_polyester_api_options]);
 
 /**
  * StatementExport is a whole-period account statement, ledger or balances
- * file produced in the background as one CSV file, or an account statement
- * as one PDF file (format).
+ * file produced in the background as CSV or XLSX, or as PDF for an account
+ * statement.
  *
- * The file is RFC 4180 CSV in UTF-8 with CRLF line endings: the header row,
+ * CSV uses RFC 4180 in UTF-8 with CRLF line endings. XLSX has one worksheet
+ * with the same fields in the same order, all stored as text to preserve
+ * identifiers, decimal precision and timestamps. Its bold header is frozen
+ * and filterable. The worksheet holds at most 1,048,575 data rows.
+ * Both formats contain the header row,
  * then the rows of the period up to complete_through. ACCOUNT_STATEMENT and
  * LEDGER rows come oldest first, and a period without movements yields the
  * header row alone. Every type reads the same ledger movements of the
@@ -153,12 +157,14 @@ export const file_ledger_read_v1_statement_export: GenFile = /*@__PURE__*/
  *   for 60 seconds from signing that needs no credentials, so a browser can
  *   save the file straight to disk.
  * - An authenticated `GET /v1/statements/exports/{exportId}/file` returns the
- *   file as `text/csv`, or `application/pdf` for a PDF, and supports HTTP
+ *   file as `text/csv`, `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`
+ *   for XLSX, or `application/pdf` for PDF, and supports HTTP
  *   `Range` requests.
  *
  * Both save the file as `account-statement-<exportId>.csv`,
- * `ledger-<exportId>.csv` or `balances-<exportId>.csv`, by type, or
- * `account-statement-<exportId>.pdf` for a PDF. Before the file is READY
+ * `ledger-<exportId>.csv` or `balances-<exportId>.csv`, by type. XLSX uses
+ * the same names ending in `.xlsx`. PDF uses `account-statement-<exportId>.pdf`.
+ * Before the file is READY
  * both answer FAILED_PRECONDITION with STATEMENT_EXPORT_NOT_READY, REST
  * `409 Conflict`; a FAILED export answers STATEMENT_EXPORT_FAILED, REST `409`;
  * an EXPIRED export, or a file already deleted, answers
@@ -171,22 +177,27 @@ export const file_ledger_read_v1_statement_export: GenFile = /*@__PURE__*/
  * for an export the caller cannot read, and `503 UPSTREAM_ERROR`, with
  * `Retry-After`, when the request can be retried.
  *
- * A PDF file (format PDF) is an ACCOUNT_STATEMENT as a printable statement.
- * Its movements are the rows of the CSV file of the same export, in the same
- * order: each row's time to the second, type, account bucket, asset, amount,
- * fee and balance, with `entry_id` as its reference, and with the row's price
- * and value when the export has a reporting_currency. A balance summary comes
+ * A PDF file (format PDF) is an ACCOUNT_STATEMENT as a printable statement,
+ * on landscape A4 pages. Its activity is the rows of the CSV file of the same
+ * export, entry by entry in the same order. An entry, the rows that share an
+ * `entry_id`, is one line of the activity: its time to the second, its type,
+ * one sentence saying what it did, and `entry_id` as its reference. Under it,
+ * each of its rows shows its product, which the row's type and account bucket
+ * name, its asset, amount, fee and balance, every figure as the CSV file
+ * holds it. A trade's rows come base asset first, then quote. The activity
+ * shows no price or value. A portfolio summary and the opening balances come
  * first: the BALANCES rows of the same period, each account bucket and asset
- * with its opening balance, its closing balance and the change between them,
+ * with its closing balance, its opening balance and the change between them,
  * and with their prices and values when the export has a reporting_currency.
  * The summary's totals are empty when an asset has no price, never a sum of
  * the priced assets only. The statement names the account by its public
- * account ID, and its subaccount by its public subaccount ID. A PDF period
- * must start inside the account history, as a BALANCES period must. A PDF
- * file holds at most 20,000 rows: an export with more fails with
+ * account ID, by its smart account address and its root account's username
+ * when it has them, and its subaccount by its public subaccount ID. A PDF
+ * period must start inside the account history, as a BALANCES period must. A
+ * PDF file holds at most 20,000 rows: an export with more fails with
  * STATEMENT_EXPORT_FAILURE_REASON_TOO_LARGE, and a CSV export, or a shorter
- * period, gets its rows. An export's PDF file is the same bytes whenever it is
- * produced.
+ * period, gets its rows. An export's PDF file is the same bytes for the same
+ * records and account names.
  *
  * An export belongs to the root account whose session or API key created it.
  * Any session or API key of that root that may read the export's account can
@@ -305,7 +316,7 @@ export type StatementExport = Message<"ledger.read.v1.StatementExport"> & {
   failureReason: StatementExportFailureReason;
 
   /**
-   * File format the export produces, as requested: CSV or PDF; CSV for an
+   * File format the export produces, as requested: CSV, XLSX or PDF. CSV for an
    * export created without one.
    *
    * @generated from field: ledger.read.v1.StatementExportFormat format = 18;
@@ -397,7 +408,8 @@ export type CreateStatementExportRequest = Message<"ledger.read.v1.CreateStateme
   idempotencyKey: string;
 
   /**
-   * File format to produce: CSV when unset, or PDF for an ACCOUNT_STATEMENT;
+   * CSV (the default) and XLSX are available for every type. XLSX holds
+   * up to 1,048,575 data rows. PDF is available only for ACCOUNT_STATEMENT.
    * PDF with another type is INVALID_ARGUMENT. A PDF file holds at most
    * 20,000 rows, and an export with more fails with
    * STATEMENT_EXPORT_FAILURE_REASON_TOO_LARGE; its period must start inside
@@ -547,7 +559,8 @@ export type GetStatementExportDownloadUrlResponse = Message<"ledger.read.v1.GetS
   /**
    * Name the download saves the file as, `account-statement-<exportId>.csv`,
    * `ledger-<exportId>.csv` or `balances-<exportId>.csv`, by the export's
-   * type, or `account-statement-<exportId>.pdf` for a PDF.
+   * type. XLSX uses the same names ending in `.xlsx`. PDF uses
+   * `account-statement-<exportId>.pdf`.
    *
    * @generated from field: string filename = 3;
    */
@@ -715,7 +728,7 @@ export type GetStatementHistoryResponse = Message<"ledger.read.v1.GetStatementHi
    * same instant CreateStatementExport refuses an earlier start with, as
    * STATEMENT_HISTORY_UNAVAILABLE with history_available_from. Unset while no
    * balance history is available yet; such an export is then accepted and
-   * waits for it. ACCOUNT_STATEMENT and LEDGER CSV exports may start earlier.
+   * waits for it. ACCOUNT_STATEMENT and LEDGER CSV or XLSX exports may start earlier.
    *
    * This is the value at the time of the read. CreateStatementExport checks
    * the period again, and stays the authority: if the start moves later
@@ -807,6 +820,13 @@ export enum StatementExportFormat {
    * @generated from enum value: PDF = 2;
    */
   PDF = 2,
+
+  /**
+   * One worksheet for any type, with every CSV field stored as text.
+   *
+   * @generated from enum value: XLSX = 3;
+   */
+  XLSX = 3,
 }
 
 /**
@@ -899,7 +919,8 @@ export enum StatementExportFailureReason {
    * operation's movements before the asset's rows are selected. Split the
    * period into shorter exports. A PDF export also fails so when its file
    * would hold more than 20,000 rows, or more than a PDF can print: create
-   * a CSV export, or split the period.
+   * a CSV export, or split the period. XLSX permits 1,048,575 data rows
+   * plus the header.
    *
    * @generated from enum value: STATEMENT_EXPORT_FAILURE_REASON_TOO_LARGE = 1;
    */
@@ -932,8 +953,8 @@ export const StatementExportFailureReasonSchema: GenEnum<StatementExportFailureR
 /**
  * StatementExportService is the account statement API. A statement covers
  * one account, optionally one asset, for a period of at most 366 days, and is
- * produced in the background as one CSV file, an account statement, a ledger
- * or the account's balances, or as one PDF account statement: create an
+ * produced in the background as CSV or XLSX for any type, or as PDF for
+ * an account statement. Create an
  * export, poll it with
  * GetStatementExport until it is READY, then download its file (see
  * StatementExport). API keys need the READ_STATEMENTS policy action. A root

@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file system/v1/system.proto.
  */
 export const file_system_v1_system: GenFile = /*@__PURE__*/
-  fileDesc("ChZzeXN0ZW0vdjEvc3lzdGVtLnByb3RvEglzeXN0ZW0udjEiEwoRR2V0VmVyc2lvblJlcXVlc3QiUAoSR2V0VmVyc2lvblJlc3BvbnNlEhEKB3ZlcnNpb24YASABKAlCABIQCgZjb21taXQYAiABKAlCABIVCgtlbnZpcm9ubWVudBgDIAEoCUIAIhAKDkdldFRpbWVSZXF1ZXN0IikKD0dldFRpbWVSZXNwb25zZRIWCg5zZXJ2ZXJfdGltZV9tcxgBIAEoAyJgChFTdGF0dXNFdmVudFVwZGF0ZRIKCgJpZBgBIAEoDRIPCgdtZXNzYWdlGAIgASgJEi4KCmNyZWF0ZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIqcECgtTdGF0dXNFdmVudBIMCgJpZBgBIAEoBkIAEigKBGtpbmQYAiABKA4yGi5zeXN0ZW0udjEuU3RhdHVzRXZlbnRLaW5kEioKBXN0YXRlGAMgASgOMhsuc3lzdGVtLnYxLlN0YXR1c0V2ZW50U3RhdGUSDQoFdGl0bGUYBCABKAkSDwoHbWVzc2FnZRgFIAEoCRIuCgpzdGFydF90aW1lGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghlbmRfdGltZRgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIc2VydmljZXMYCCADKA4yGi5zeXN0ZW0udjEuQWZmZWN0ZWRTZXJ2aWNlEg8KB21hcmtldHMYCSADKAkSLgoKdXBkYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoGaW1wYWN0GAsgASgOMhwuc3lzdGVtLnYxLlN0YXR1c0V2ZW50SW1wYWN0Eg4KBmFzc2V0cxgMIAMoCRIwCgxjYW5jZWxsZWRfYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi0KB3VwZGF0ZXMYDiADKAsyHC5zeXN0ZW0udjEuU3RhdHVzRXZlbnRVcGRhdGUSGAoLZGV0YWlsc191cmwYDyABKAlIAIgBAUIOCgxfZGV0YWlsc191cmwinAEKF0xpc3RTdGF0dXNFdmVudHNSZXF1ZXN0Ei0KBnN0YXRlcxgBIAMoDjIbLnN5c3RlbS52MS5TdGF0dXNFdmVudFN0YXRlQgASKwoFa2luZHMYAiADKA4yGi5zeXN0ZW0udjEuU3RhdHVzRXZlbnRLaW5kQgASDwoFbGltaXQYAyABKA1CABIUCgpwYWdlX3Rva2VuGAQgASgJQgAiWwoYTGlzdFN0YXR1c0V2ZW50c1Jlc3BvbnNlEiYKBmV2ZW50cxgBIAMoCzIWLnN5c3RlbS52MS5TdGF0dXNFdmVudBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkqRgoPU3RhdHVzRXZlbnRLaW5kEhQKEEtJTkRfVU5TUEVDSUZJRUQQABIPCgtNQUlOVEVOQU5DRRABEgwKCElOQ0lERU5UEAIqZwoQU3RhdHVzRXZlbnRTdGF0ZRIVChFTVEFURV9VTlNQRUNJRklFRBAAEg0KCVNDSEVEVUxFRBABEg8KC0lOX1BST0dSRVNTEAISDQoJQ09NUExFVEVEEAMSDQoJQ0FOQ0VMTEVEEAQqXwoRU3RhdHVzRXZlbnRJbXBhY3QSFgoSSU1QQUNUX1VOU1BFQ0lGSUVEEAASDAoIREVHUkFERUQQARISCg5QQVJUSUFMX09VVEFHRRACEhAKDE1BSk9SX09VVEFHRRADKqUBCg9BZmZlY3RlZFNlcnZpY2USFwoTU0VSVklDRV9VTlNQRUNJRklFRBAAEgsKB1RSQURJTkcQARIPCgtNQVJLRVRfREFUQRACEgwKCERFUE9TSVRTEAMSDwoLV0lUSERSQVdBTFMQBBINCglUUkFOU0ZFUlMQBRIMCghBQ0NPVU5UUxAGEgcKA0FQSRAHEg0KCVFVSUNLU1dBUBAIEgcKA0FQUBAJMooCCg1TeXN0ZW1TZXJ2aWNlEk4KCkdldFZlcnNpb24SHC5zeXN0ZW0udjEuR2V0VmVyc2lvblJlcXVlc3QaHS5zeXN0ZW0udjEuR2V0VmVyc2lvblJlc3BvbnNlIgOQAgESRQoHR2V0VGltZRIZLnN5c3RlbS52MS5HZXRUaW1lUmVxdWVzdBoaLnN5c3RlbS52MS5HZXRUaW1lUmVzcG9uc2UiA5ACARJgChBMaXN0U3RhdHVzRXZlbnRzEiIuc3lzdGVtLnYxLkxpc3RTdGF0dXNFdmVudHNSZXF1ZXN0GiMuc3lzdGVtLnYxLkxpc3RTdGF0dXNFdmVudHNSZXNwb25zZSIDkAIBGgBCQFo+Z2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9zeXN0ZW0vdjE7c3lzdGVtdjFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_polyester_api_options]);
+  fileDesc("ChZzeXN0ZW0vdjEvc3lzdGVtLnByb3RvEglzeXN0ZW0udjEiEwoRR2V0VmVyc2lvblJlcXVlc3QidQoSR2V0VmVyc2lvblJlc3BvbnNlEhEKB3ZlcnNpb24YASABKAlCABIQCgZjb21taXQYAiABKAlCABIVCgtlbnZpcm9ubWVudBgDIAEoCUIAEiMKBHNka3MYBCADKAsyFS5zeXN0ZW0udjEuU0RLVmVyc2lvbiI/CgpTREtWZXJzaW9uEhAKCGxhbmd1YWdlGAEgASgJEg8KB21pbmltdW0YAiABKAkSDgoGbGF0ZXN0GAMgASgJIhAKDkdldFRpbWVSZXF1ZXN0IikKD0dldFRpbWVSZXNwb25zZRIWCg5zZXJ2ZXJfdGltZV9tcxgBIAEoAyJgChFTdGF0dXNFdmVudFVwZGF0ZRIKCgJpZBgBIAEoDRIPCgdtZXNzYWdlGAIgASgJEi4KCmNyZWF0ZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIqcECgtTdGF0dXNFdmVudBIMCgJpZBgBIAEoBkIAEigKBGtpbmQYAiABKA4yGi5zeXN0ZW0udjEuU3RhdHVzRXZlbnRLaW5kEioKBXN0YXRlGAMgASgOMhsuc3lzdGVtLnYxLlN0YXR1c0V2ZW50U3RhdGUSDQoFdGl0bGUYBCABKAkSDwoHbWVzc2FnZRgFIAEoCRIuCgpzdGFydF90aW1lGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghlbmRfdGltZRgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIc2VydmljZXMYCCADKA4yGi5zeXN0ZW0udjEuQWZmZWN0ZWRTZXJ2aWNlEg8KB21hcmtldHMYCSADKAkSLgoKdXBkYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoGaW1wYWN0GAsgASgOMhwuc3lzdGVtLnYxLlN0YXR1c0V2ZW50SW1wYWN0Eg4KBmFzc2V0cxgMIAMoCRIwCgxjYW5jZWxsZWRfYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi0KB3VwZGF0ZXMYDiADKAsyHC5zeXN0ZW0udjEuU3RhdHVzRXZlbnRVcGRhdGUSGAoLZGV0YWlsc191cmwYDyABKAlIAIgBAUIOCgxfZGV0YWlsc191cmwinAEKF0xpc3RTdGF0dXNFdmVudHNSZXF1ZXN0Ei0KBnN0YXRlcxgBIAMoDjIbLnN5c3RlbS52MS5TdGF0dXNFdmVudFN0YXRlQgASKwoFa2luZHMYAiADKA4yGi5zeXN0ZW0udjEuU3RhdHVzRXZlbnRLaW5kQgASDwoFbGltaXQYAyABKA1CABIUCgpwYWdlX3Rva2VuGAQgASgJQgAiWwoYTGlzdFN0YXR1c0V2ZW50c1Jlc3BvbnNlEiYKBmV2ZW50cxgBIAMoCzIWLnN5c3RlbS52MS5TdGF0dXNFdmVudBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkqRgoPU3RhdHVzRXZlbnRLaW5kEhQKEEtJTkRfVU5TUEVDSUZJRUQQABIPCgtNQUlOVEVOQU5DRRABEgwKCElOQ0lERU5UEAIqZwoQU3RhdHVzRXZlbnRTdGF0ZRIVChFTVEFURV9VTlNQRUNJRklFRBAAEg0KCVNDSEVEVUxFRBABEg8KC0lOX1BST0dSRVNTEAISDQoJQ09NUExFVEVEEAMSDQoJQ0FOQ0VMTEVEEAQqXwoRU3RhdHVzRXZlbnRJbXBhY3QSFgoSSU1QQUNUX1VOU1BFQ0lGSUVEEAASDAoIREVHUkFERUQQARISCg5QQVJUSUFMX09VVEFHRRACEhAKDE1BSk9SX09VVEFHRRADKqUBCg9BZmZlY3RlZFNlcnZpY2USFwoTU0VSVklDRV9VTlNQRUNJRklFRBAAEgsKB1RSQURJTkcQARIPCgtNQVJLRVRfREFUQRACEgwKCERFUE9TSVRTEAMSDwoLV0lUSERSQVdBTFMQBBINCglUUkFOU0ZFUlMQBRIMCghBQ0NPVU5UUxAGEgcKA0FQSRAHEg0KCVFVSUNLU1dBUBAIEgcKA0FQUBAJMooCCg1TeXN0ZW1TZXJ2aWNlEk4KCkdldFZlcnNpb24SHC5zeXN0ZW0udjEuR2V0VmVyc2lvblJlcXVlc3QaHS5zeXN0ZW0udjEuR2V0VmVyc2lvblJlc3BvbnNlIgOQAgESRQoHR2V0VGltZRIZLnN5c3RlbS52MS5HZXRUaW1lUmVxdWVzdBoaLnN5c3RlbS52MS5HZXRUaW1lUmVzcG9uc2UiA5ACARJgChBMaXN0U3RhdHVzRXZlbnRzEiIuc3lzdGVtLnYxLkxpc3RTdGF0dXNFdmVudHNSZXF1ZXN0GiMuc3lzdGVtLnYxLkxpc3RTdGF0dXNFdmVudHNSZXNwb25zZSIDkAIBGgBCQFo+Z2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9zeXN0ZW0vdjE7c3lzdGVtdjFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_polyester_api_options]);
 
 /**
  * GetVersionRequest takes no parameters.
@@ -62,6 +62,15 @@ export type GetVersionResponse = Message<"system.v1.GetVersionResponse"> & {
    * @generated from field: string environment = 3;
    */
   environment: string;
+
+  /**
+   * Official SDKs this environment checks, one entry per language, in
+   * ascending order of `language`. Empty when the environment checks none,
+   * or when it cannot read them at the moment.
+   *
+   * @generated from field: repeated system.v1.SDKVersion sdks = 4;
+   */
+  sdks: SDKVersion[];
 };
 
 /**
@@ -70,6 +79,48 @@ export type GetVersionResponse = Message<"system.v1.GetVersionResponse"> & {
  */
 export const GetVersionResponseSchema: GenMessage<GetVersionResponse> = /*@__PURE__*/
   messageDesc(file_system_v1_system, 1);
+
+/**
+ * SDKVersion is how this environment treats the versions of one official
+ * SDK. An SDK sends its language and version in the Polyester-SDK request
+ * header. A request from a version below `minimum` is refused with
+ * SDK_VERSION_UNSUPPORTED. An answer to a version below `latest` carries
+ * `latest` in the Polyester-SDK-Latest response header.
+ *
+ * @generated from message system.v1.SDKVersion
+ */
+export type SDKVersion = Message<"system.v1.SDKVersion"> & {
+  /**
+   * SDK language, as the SDK names it in the Polyester-SDK header, such as
+   * "go", "python" or "rust".
+   *
+   * @generated from field: string language = 1;
+   */
+  language: string;
+
+  /**
+   * Oldest version this environment accepts, in the version scheme of the
+   * language. Empty when every version is accepted.
+   *
+   * @generated from field: string minimum = 2;
+   */
+  minimum: string;
+
+  /**
+   * Version SDK users should be on, in the version scheme of the language.
+   * Empty when not known.
+   *
+   * @generated from field: string latest = 3;
+   */
+  latest: string;
+};
+
+/**
+ * Describes the message system.v1.SDKVersion.
+ * Use `create(SDKVersionSchema)` to create a new message.
+ */
+export const SDKVersionSchema: GenMessage<SDKVersion> = /*@__PURE__*/
+  messageDesc(file_system_v1_system, 2);
 
 /**
  * GetTimeRequest takes no parameters.
@@ -84,7 +135,7 @@ export type GetTimeRequest = Message<"system.v1.GetTimeRequest"> & {
  * Use `create(GetTimeRequestSchema)` to create a new message.
  */
 export const GetTimeRequestSchema: GenMessage<GetTimeRequest> = /*@__PURE__*/
-  messageDesc(file_system_v1_system, 2);
+  messageDesc(file_system_v1_system, 3);
 
 /**
  * GetTimeResponse carries the server clock.
@@ -107,7 +158,7 @@ export type GetTimeResponse = Message<"system.v1.GetTimeResponse"> & {
  * Use `create(GetTimeResponseSchema)` to create a new message.
  */
 export const GetTimeResponseSchema: GenMessage<GetTimeResponse> = /*@__PURE__*/
-  messageDesc(file_system_v1_system, 3);
+  messageDesc(file_system_v1_system, 4);
 
 /**
  * StatusEventUpdate is one progress note posted on a status event. Notes are
@@ -144,7 +195,7 @@ export type StatusEventUpdate = Message<"system.v1.StatusEventUpdate"> & {
  * Use `create(StatusEventUpdateSchema)` to create a new message.
  */
 export const StatusEventUpdateSchema: GenMessage<StatusEventUpdate> = /*@__PURE__*/
-  messageDesc(file_system_v1_system, 4);
+  messageDesc(file_system_v1_system, 5);
 
 /**
  * StatusEvent is one scheduled maintenance or incident.
@@ -273,7 +324,7 @@ export type StatusEvent = Message<"system.v1.StatusEvent"> & {
  * Use `create(StatusEventSchema)` to create a new message.
  */
 export const StatusEventSchema: GenMessage<StatusEvent> = /*@__PURE__*/
-  messageDesc(file_system_v1_system, 5);
+  messageDesc(file_system_v1_system, 6);
 
 /**
  * ListStatusEventsRequest selects status events. Filters on different fields
@@ -321,7 +372,7 @@ export type ListStatusEventsRequest = Message<"system.v1.ListStatusEventsRequest
  * Use `create(ListStatusEventsRequestSchema)` to create a new message.
  */
 export const ListStatusEventsRequestSchema: GenMessage<ListStatusEventsRequest> = /*@__PURE__*/
-  messageDesc(file_system_v1_system, 6);
+  messageDesc(file_system_v1_system, 7);
 
 /**
  * ListStatusEventsResponse returns matching status events.
@@ -350,7 +401,7 @@ export type ListStatusEventsResponse = Message<"system.v1.ListStatusEventsRespon
  * Use `create(ListStatusEventsResponseSchema)` to create a new message.
  */
 export const ListStatusEventsResponseSchema: GenMessage<ListStatusEventsResponse> = /*@__PURE__*/
-  messageDesc(file_system_v1_system, 7);
+  messageDesc(file_system_v1_system, 8);
 
 /**
  * StatusEventKind classifies a status event.
