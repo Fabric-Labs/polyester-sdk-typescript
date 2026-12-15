@@ -3,6 +3,7 @@ import { createClient, type Client } from "@connectrpc/connect";
 import { parse } from "../../shared/validation.js";
 import { CatalogLookupError } from "../../catalogs/types.js";
 import { isDev } from "../../utils/is-dev.js";
+import { safeWarn } from "../../utils/safe-warn.js";
 import type { PolyesterRealtime } from "../../realtime/types.js";
 import { snapshotThenStream } from "../../realtime/snapshot-then-stream.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
@@ -133,7 +134,7 @@ export class MarketOverviewService {
             }
         }
         if (skipped.length > 0 && isDev()) {
-            console.warn(
+            safeWarn(
                 `[market-overview] skipped ${skipped.length} row(s) with unknown symbolId: ${skipped.join(", ")}`,
             );
         }

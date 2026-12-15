@@ -49,4 +49,14 @@ describe("withSdkVersion", () => {
 
         expect(warn).not.toHaveBeenCalled();
     });
+
+    it("returns the response and counts the warning as shown when console.warn throws", async () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {
+            throw new Error("console.warn is not allowed");
+        });
+        const wrapped = withSdkVersion(latest("9.9.9"), { header: true, updateWarning: true })!;
+        await expect(wrapped("https://api.test")).resolves.toBeInstanceOf(Response);
+        await expect(wrapped("https://api.test")).resolves.toBeInstanceOf(Response);
+        expect(warn).toHaveBeenCalledTimes(1);
+    });
 });

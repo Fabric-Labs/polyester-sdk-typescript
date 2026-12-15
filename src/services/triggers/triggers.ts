@@ -406,7 +406,8 @@ export class TriggersService {
     subscribeEvents(input: SubscribeTriggerEventsInput): () => void {
         const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
         const channel = `private:spot:triggers:events:${accountId}:proto`;
-        return connectReadyGatedProtoChannel(this.#realtime, {
+        let open = true;
+        const stop = connectReadyGatedProtoChannel(this.#realtime, {
             channel,
             schema: Proto.TriggerEventBatchSchema,
             ready: () => this.#scales.ready(),
@@ -416,10 +417,15 @@ export class TriggersService {
                     batch.events,
                     (event) => input.onEvent(parse(this.#triggerEventSchema, event)),
                     input.onError,
+                    () => open,
                 ),
             onConnected: () => input.onOpen?.(),
             onDisconnected: () => input.onClose?.(),
             onError: input.onError,
         });
+        return () => {
+            open = false;
+            stop();
+        };
     }
 }

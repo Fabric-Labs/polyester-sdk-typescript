@@ -45,4 +45,11 @@ describe("enumLabel", () => {
         expect(parse(enumLabelSchema(mappingB), 99)).toBe("unspecified");
         expect(warn).toHaveBeenCalledTimes(3);
     });
+
+    it("still falls back to unspecified when console.warn throws", () => {
+        vi.spyOn(console, "warn").mockImplementation(() => {
+            throw new Error("console.warn is not allowed");
+        });
+        expect(enumLabel({ 1: "approve" } as const, 77)).toBe("unspecified");
+    });
 });

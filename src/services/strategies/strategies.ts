@@ -671,6 +671,8 @@ export class StrategiesService {
             },
             // Each update is a whole view, so they need no snapshot to apply.
             snapshotFailureMode: "live",
+            // A late snapshot older than a delivered update is dropped in applySnapshot.
+            liveDuringSnapshotRetry: true,
             fetchSnapshot: () => this.getBot({ botId }),
             readPublication: (update) => [formatBotUpdate(update)],
             // One update per bot is lossless: each is a whole view. Keep the highest version,

@@ -10,7 +10,7 @@ import {
     type WidePublicIdKind,
 } from "../utils/public-id.js";
 import { parseOptionalUint64DecimalStrict, toBpsOrZero } from "../utils/numbers.js";
-import { tsNsToMs, tsObjToMs } from "../utils/time.js";
+import { tsNsToMs, tsObjToMs, tsObjToMsCeil } from "../utils/time.js";
 import type { JsonObject } from "@bufbuild/protobuf";
 import { PROTOBUF_UINT32_MAX } from "./wire-bounds.js";
 
@@ -38,6 +38,12 @@ export const TimestampMsSchema = v.pipe(
 export const OptionalTimestampMsSchema = v.pipe(
     v.optional(TimestampSchema),
     v.transform((value) => tsObjToMs(value)),
+);
+
+/** For a lower bound the server compares at full precision: a sub-millisecond part rounds up. */
+export const OptionalTimestampMsCeilSchema = v.pipe(
+    v.optional(TimestampSchema),
+    v.transform((value) => tsObjToMsCeil(value)),
 );
 
 export const OptionalNumberDefaultNullSchema = v.optional(v.nullable(v.number()), null);

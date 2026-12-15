@@ -380,4 +380,28 @@ describe("StatementExportsService", () => {
             historyAvailableFrom: null,
         });
     });
+
+    it("rounds a sub-millisecond history start up so an export starting at it is accepted", async () => {
+        const start = { seconds: 1_797_341_459n, nanos: 874_928_000 };
+        const { service } = serviceWith({ historyAvailableFrom: start });
+        await expect(service.getHistory()).resolves.toEqual({
+            historyAvailableFrom: 1_797_341_459_875,
+        });
+
+        const error = new ConnectError("rejected", Code.FailedPrecondition, undefined, [
+            {
+                desc: ErrorDetailSchema,
+                value: create(ErrorDetailSchema, {
+                    code: ErrorCode.STATEMENT_HISTORY_UNAVAILABLE,
+                    historyAvailableFrom: start,
+                }),
+            },
+        ]);
+        const rejecting = new StatementExportsService({
+            authApi: createErrorMappingTransport(rejectingUnaryTransport(error)),
+        });
+        await expect(rejecting.create({ ...createInput, type: "balances" })).rejects.toMatchObject({
+            detail: { historyAvailableFrom: 1_797_341_459_875 },
+        });
+    });
 });

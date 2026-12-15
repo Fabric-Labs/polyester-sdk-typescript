@@ -1046,6 +1046,34 @@ describe("TriggersService", () => {
         expect(onEvent.mock.calls[1]?.[0]).toMatchObject({ eventType: "unspecified" });
     });
 
+    it("does not call onError after the event handler unsubscribes and then throws", async () => {
+        const realtime = realtimeClientStub();
+        const service = new TriggersService(
+            { authApi: unaryTransportByMethod({}).transport },
+            realtime.realtime,
+            undefined,
+            testScales(),
+        );
+        const onError = vi.fn();
+        const onEvent = vi.fn(() => {
+            stop();
+            throw new Error("handler fixture");
+        });
+        const stop = service.subscribeEvents({
+            accountId: formatPublicId("account", 1n),
+            onEvent,
+            onError,
+        });
+
+        realtime.params?.onPublication(
+            create(Proto.TriggerEventBatchSchema, { events: [triggerEvent(), triggerEvent()] }),
+        );
+        await flushAsync();
+
+        expect(onEvent).toHaveBeenCalledOnce();
+        expect(onError).not.toHaveBeenCalled();
+    });
+
     it("rejects invalid create input and maps unknown trigger status to unspecified", async () => {
         const transport = unaryTransportByMethod({
             getTrigger: {

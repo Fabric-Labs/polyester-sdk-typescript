@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { safeWarn } from "../utils/safe-warn.js";
 import type { UnspecifiedEnumValue } from "../utils/types.js";
 
 const warnedUnknownEnumValues = new WeakMap<object, Set<number>>();
@@ -11,7 +12,7 @@ function warnUnknownEnumValue(mapping: object, value: number): void {
     }
     if (seen.has(value)) return;
     seen.add(value);
-    globalThis.console?.warn?.(
+    safeWarn(
         `[@polyester/sdk] Unknown protobuf enum value ${value} fell back to "unspecified"; this SDK build may be behind the backend schema.`,
     );
 }

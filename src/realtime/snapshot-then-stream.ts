@@ -34,6 +34,12 @@ export interface SnapshotThenStreamInput<TSchema extends DescMessage, TSnapshot,
         maxDelayMs?: number;
     };
     snapshotFailureMode?: "wait" | "live" | ((error: unknown) => "wait" | "live");
+    /**
+     * After a failed snapshot fell back to `live`, keep delivering live while the retry is in
+     * flight instead of buffering. Only for callers whose `applySnapshot` drops a snapshot older
+     * than what was already delivered.
+     */
+    liveDuringSnapshotRetry?: boolean;
     snapshotErrorLog?: string;
     fetchSnapshot: () => Promise<TSnapshot>;
     readPublication: (message: MessageShape<TSchema>) => readonly TPublication[];
@@ -174,7 +180,7 @@ export function snapshotThenStream<TSchema extends DescMessage, TSnapshot, TPubl
         if (resetRetries) retryAttempts = 0;
 
         const generation = ++refreshGeneration;
-        ready = false;
+        if (resetRetries || !params.liveDuringSnapshotRetry) ready = false;
 
         Promise.resolve()
             .then(async () => {

@@ -45,18 +45,23 @@ export function publicationHandlerErrorContext(
 
 /**
  * Delivers every event of one batch publication in order. A failing event is
- * reported on its own, so it does not drop the rest of the batch.
+ * reported on its own, so it does not drop the rest of the batch. Once `isOpen`
+ * turns false (the consumer unsubscribed mid-batch, even from its own handler),
+ * nothing more of the batch is delivered or reported.
  */
 export function deliverBatch<T>(
     channel: string,
     events: readonly T[],
     deliver: (event: T) => void,
     onError: ((error: SdkSubscriptionErrorContext) => void) | undefined,
+    isOpen: () => boolean = () => true,
 ): void {
     for (const event of events) {
+        if (!isOpen()) return;
         try {
             deliver(event);
         } catch (error) {
+            if (!isOpen()) return;
             try {
                 onError?.(publicationHandlerErrorContext(channel, error));
             } catch {

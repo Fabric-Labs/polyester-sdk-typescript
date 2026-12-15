@@ -48,8 +48,8 @@ export class PriceAlertsService {
      * `ServiceUnavailableError` when the market has no current price yet (nothing was created).
      * An active alert with the same market, direction, price source and price throws
      * `PriceAlertAlreadyExistsError` naming it in `existingAlertId`. `OutcomeUnknownError`
-     * (`SERVICE_UNAVAILABLE`) means the alert may have been created: resend with the same
-     * `idempotencyKey`, or `list` the alerts. API keys need `manage-price-alerts`.
+     * (`SERVICE_UNAVAILABLE`, a timeout or a dropped connection) means the alert may have been
+     * created: resend with the same `idempotencyKey`, or `list` the alerts. API keys need `manage-price-alerts`.
      */
     async create(
         input: CreatePriceAlertInput,
@@ -84,8 +84,8 @@ export class PriceAlertsService {
      * when Telegram is not linked or not available, throws `PreconditionFailedError`. An update
      * that would match another active alert's market, direction, price source and price changes
      * nothing and throws `PriceAlertAlreadyExistsError` naming that alert in `existingAlertId`.
-     * `OutcomeUnknownError` (`SERVICE_UNAVAILABLE`) means the update may have been applied: resend
-     * with the same `idempotencyKey`, or `list` the alerts. API keys need `manage-price-alerts`.
+     * `OutcomeUnknownError` (`SERVICE_UNAVAILABLE`, a timeout or a dropped connection) means the
+     * update may have been applied: resend with the same `idempotencyKey`, or `list` the alerts. API keys need `manage-price-alerts`.
      */
     async update(
         input: UpdatePriceAlertInput,
