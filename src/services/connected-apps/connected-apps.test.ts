@@ -40,6 +40,7 @@ describe("ConnectedAppsService", () => {
             redirectHost: "claude.ai",
             redirectLoopback: false,
             expiresAt: 1_700_000_600_000,
+            lendingPositionsConsentVersion: "",
         });
     });
 
@@ -56,6 +57,7 @@ describe("ConnectedAppsService", () => {
                 redirectHost: "127.0.0.1:4321",
                 redirectLoopback: true,
                 expiresAt: ts(1_700_000_600),
+                lendingPositionsConsentVersion: "lending-positions-v1",
             },
         });
         await expect(service.getConnectionRequest({ requestId: "req-mcp" })).resolves.toEqual({
@@ -69,6 +71,7 @@ describe("ConnectedAppsService", () => {
             redirectHost: "127.0.0.1:4321",
             redirectLoopback: true,
             expiresAt: 1_700_000_600_000,
+            lendingPositionsConsentVersion: "lending-positions-v1",
         });
     });
 
@@ -80,11 +83,23 @@ describe("ConnectedAppsService", () => {
         );
 
         expect(transport.lastCall()?.method.name).toBe("ApproveAppConnectionRequest");
-        expect(transport.lastCall()?.message).toEqual({ requestId: "req-1" });
+        expect(transport.lastCall()?.message).toEqual({
+            requestId: "req-1",
+            lendingPositionsConsentVersion: "",
+        });
         expect(new Headers(transport.lastCall()?.headers).get(AUTH_STEP_UP_HEADER_NAME)).toBe(
             "fresh",
         );
         expect(result).toEqual({ redirectUrl: "https://claude.ai/cb?code=c" });
+
+        await service.approveConnectionRequest(
+            { requestId: "req-1", lendingPositionsConsentVersion: "lending-positions-v1" },
+            { stepUpToken: "fresh" },
+        );
+        expect(transport.lastCall()?.message).toEqual({
+            requestId: "req-1",
+            lendingPositionsConsentVersion: "lending-positions-v1",
+        });
     });
 
     it("denies and returns the redirect", async () => {
@@ -119,11 +134,12 @@ describe("ConnectedAppsService", () => {
                 expiresAt: 1_702_592_000_000,
                 redirectHost: "",
                 redirectLoopback: false,
+                lendingPositionsGranted: false,
             },
         ]);
     });
 
-    it("preserves clientIdHost, redirectHost, and redirectLoopback when listing connected apps", async () => {
+    it("preserves clientIdHost, redirectHost, redirectLoopback, and lendingPositionsGranted when listing connected apps", async () => {
         const { service } = serviceWith({
             apps: [
                 {
@@ -139,6 +155,7 @@ describe("ConnectedAppsService", () => {
                     expiresAt: ts(1_702_592_000),
                     redirectHost: "127.0.0.1:51234",
                     redirectLoopback: true,
+                    lendingPositionsGranted: true,
                 },
             ],
         });
@@ -157,6 +174,7 @@ describe("ConnectedAppsService", () => {
                 expiresAt: 1_702_592_000_000,
                 redirectHost: "127.0.0.1:51234",
                 redirectLoopback: true,
+                lendingPositionsGranted: true,
             },
         ]);
     });

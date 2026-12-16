@@ -19,11 +19,14 @@ export const PRODUCT_POLICY_ACTION_LABELS = [
     "convert-dust",
     "read-funding-flows",
     "read-pnl",
-    "read-lending",
+    "read-lending-settings",
+    "read-lending-positions",
     "manage-lending-settings",
     "enable-margin",
     "lending-supply",
     "lending-withdraw",
+    "export-order-history",
+    "export-trade-history",
 ] as const;
 
 /**
@@ -152,11 +155,14 @@ export const PolicyActionCodec = {
         [Proto.PolicyAction.RETURN_STRATEGY_BOT_FUNDS]: "return-strategy-bot-funds",
         [Proto.PolicyAction.RESUME_STRATEGY_BOTS]: "resume-strategy-bots",
         [Proto.PolicyAction.READ_INTEGRATOR_FEE_APPROVALS]: "read-integrator-fee-approvals",
-        [Proto.PolicyAction.READ_LENDING]: "read-lending",
+        [Proto.PolicyAction.READ_LENDING_SETTINGS]: "read-lending-settings",
+        [Proto.PolicyAction.READ_LENDING_POSITIONS]: "read-lending-positions",
         [Proto.PolicyAction.MANAGE_LENDING_SETTINGS]: "manage-lending-settings",
         [Proto.PolicyAction.ENABLE_MARGIN]: "enable-margin",
         [Proto.PolicyAction.LENDING_SUPPLY]: "lending-supply",
         [Proto.PolicyAction.LENDING_WITHDRAW]: "lending-withdraw",
+        [Proto.PolicyAction.EXPORT_ORDER_HISTORY]: "export-order-history",
+        [Proto.PolicyAction.EXPORT_TRADE_HISTORY]: "export-trade-history",
     } satisfies ProtoToOutput<Proto.PolicyAction, PolicyActionLabel>,
     inputToProto: {
         "trade-spot": Proto.PolicyAction.TRADE_SPOT,
@@ -209,11 +215,14 @@ export const PolicyActionCodec = {
         "return-strategy-bot-funds": Proto.PolicyAction.RETURN_STRATEGY_BOT_FUNDS,
         "resume-strategy-bots": Proto.PolicyAction.RESUME_STRATEGY_BOTS,
         "read-integrator-fee-approvals": Proto.PolicyAction.READ_INTEGRATOR_FEE_APPROVALS,
-        "read-lending": Proto.PolicyAction.READ_LENDING,
+        "read-lending-settings": Proto.PolicyAction.READ_LENDING_SETTINGS,
+        "read-lending-positions": Proto.PolicyAction.READ_LENDING_POSITIONS,
         "manage-lending-settings": Proto.PolicyAction.MANAGE_LENDING_SETTINGS,
         "enable-margin": Proto.PolicyAction.ENABLE_MARGIN,
         "lending-supply": Proto.PolicyAction.LENDING_SUPPLY,
         "lending-withdraw": Proto.PolicyAction.LENDING_WITHDRAW,
+        "export-order-history": Proto.PolicyAction.EXPORT_ORDER_HISTORY,
+        "export-trade-history": Proto.PolicyAction.EXPORT_TRADE_HISTORY,
     } satisfies Record<PolicyActionLabel, Proto.PolicyAction>,
 } as const;
 

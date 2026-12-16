@@ -461,10 +461,14 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").AppConnectionRequest>(appConnectionRequest);
     expectType<string>(appConnectionRequest.client.clientIdHost);
     expectType<boolean>(appConnectionRequest.redirectLoopback);
+    expectType<string>(appConnectionRequest.lendingPositionsConsentVersion);
     expectNotAny(appConnectionRequest, true);
     expectType<import("@polyester/sdk").AppConnectionRequestRedirect>(
         await client.connectedApps.approveConnectionRequest(
-            { requestId: "request" },
+            {
+                requestId: "request",
+                lendingPositionsConsentVersion: "lending-positions-v1",
+            } satisfies import("@polyester/sdk").ApproveAppConnectionRequestInput,
             { stepUpToken: "step-up" },
         ),
     );
@@ -474,6 +478,7 @@ async function verifyServiceInference(): Promise<void> {
     expectType<number | null | undefined>(connectedApps[0]?.lastUsedAt);
     expectType<string | undefined>(connectedApps[0]?.redirectHost);
     expectType<boolean | undefined>(connectedApps[0]?.redirectLoopback);
+    expectType<boolean | undefined>(connectedApps[0]?.lendingPositionsGranted);
     await client.connectedApps.revoke({
         connectedAppId: "P",
     } satisfies import("@polyester/sdk").RevokeConnectedAppInput);
@@ -878,6 +883,7 @@ async function verifyServiceInference(): Promise<void> {
     expectType<string | null>(statementExport.reportingCurrency);
     expectType<string | null>(statementExport.subaccountId);
     expectType<import("@polyester/sdk").StatementExportType | "unspecified">(statementExport.type);
+    expectType<number>(statementExport.symbolId);
     expectType<number | null>(statementExport.historyAvailableFrom);
     expectType<import("@polyester/sdk").StatementExport>(
         await client.statementExports.get({
@@ -1113,11 +1119,13 @@ async function verifyServiceInference(): Promise<void> {
     );
     expectType<import("@polyester/sdk").AssistantKey[]>(await client.assistant.listKeys());
     expectType<string>((await client.assistant.listKeys({ view: "full" }))[0]!.label);
-    expectType<import("@polyester/sdk").TelegramApprovalLimits>(
-        await client.assistant.setTelegramApprovalLimits({
-            dailyUsd: "1000",
-        } satisfies import("@polyester/sdk").SetTelegramApprovalLimitsInput),
-    );
+    const telegramApprovalLimits = await client.assistant.setTelegramApprovalLimits({
+        expectedRevision: "0",
+        dailyUsd: "1000",
+        perApprovalUsd: null,
+    } satisfies import("@polyester/sdk").SetTelegramApprovalLimitsInput);
+    expectType<import("@polyester/sdk").TelegramApprovalLimits>(telegramApprovalLimits);
+    expectType<string>(telegramApprovalLimits.revision);
     expectType<import("@polyester/sdk").ApiKey[]>(await client.apiKeys.listAssistantKeys());
     expectType<import("@polyester/sdk").StrategyBotAccess>(
         await client.apiKeys.setStrategyBotAccess({

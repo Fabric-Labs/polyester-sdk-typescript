@@ -2,6 +2,7 @@ export type {
     AppConnectionRequest,
     AppConnectionRequestInput,
     AppConnectionRequestRedirect,
+    ApproveAppConnectionRequestInput,
     ConnectedApp,
     ConnectedAppClient,
     RevokeConnectedAppInput,

@@ -62,11 +62,14 @@ const policyActionCases = [
     [Proto.PolicyAction.FORK_STRATEGIES, "fork-strategies"],
     [Proto.PolicyAction.RETURN_STRATEGY_BOT_FUNDS, "return-strategy-bot-funds"],
     [Proto.PolicyAction.RESUME_STRATEGY_BOTS, "resume-strategy-bots"],
-    [Proto.PolicyAction.READ_LENDING, "read-lending"],
+    [Proto.PolicyAction.READ_LENDING_SETTINGS, "read-lending-settings"],
+    [Proto.PolicyAction.READ_LENDING_POSITIONS, "read-lending-positions"],
     [Proto.PolicyAction.MANAGE_LENDING_SETTINGS, "manage-lending-settings"],
     [Proto.PolicyAction.ENABLE_MARGIN, "enable-margin"],
     [Proto.PolicyAction.LENDING_SUPPLY, "lending-supply"],
     [Proto.PolicyAction.LENDING_WITHDRAW, "lending-withdraw"],
+    [Proto.PolicyAction.EXPORT_ORDER_HISTORY, "export-order-history"],
+    [Proto.PolicyAction.EXPORT_TRADE_HISTORY, "export-trade-history"],
 ] as const;
 
 describe("PolicyMarketScopeCodec", () => {

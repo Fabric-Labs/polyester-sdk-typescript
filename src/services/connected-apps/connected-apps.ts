@@ -11,11 +11,13 @@ import {
     AppConnectionRequestInputSchema,
     AppConnectionRequestRedirectSchema,
     AppConnectionRequestSchema,
+    ApproveAppConnectionRequestInputSchema,
     ConnectedAppsSchema,
     RevokeConnectedAppInputSchema,
     type AppConnectionRequest,
     type AppConnectionRequestInput,
     type AppConnectionRequestRedirect,
+    type ApproveAppConnectionRequestInput,
     type ConnectedApp,
     type RevokeConnectedAppInput,
 } from "./connected-apps.schemas.js";
@@ -59,10 +61,10 @@ export class ConnectedAppsService {
      * (`AUTH_CONNECTED_APP_LIMIT_REACHED`).
      */
     async approveConnectionRequest(
-        input: AppConnectionRequestInput,
+        input: ApproveAppConnectionRequestInput,
         options?: PolyesterMutationOptions,
     ): Promise<AppConnectionRequestRedirect> {
-        const request = parse(AppConnectionRequestInputSchema, input);
+        const request = parse(ApproveAppConnectionRequestInputSchema, input);
         const response = await this.#client.approveAppConnectionRequest(
             request,
             toConnectCallOptions(options),

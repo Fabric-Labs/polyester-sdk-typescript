@@ -763,6 +763,7 @@ describe("StrategiesService", () => {
                     },
                 ],
                 errors: [{ time: ts(1_700_000_060), event: "on_fill", message: "boom" }],
+                settingsRevision: 0n,
             }),
         });
 
@@ -773,8 +774,10 @@ describe("StrategiesService", () => {
             "errors",
             "moneyCard",
             "settings",
+            "settingsRevision",
             "version",
         ]);
+        expect(details.settingsRevision).toBe("0");
         expect(details.bot).not.toHaveProperty("profitAndLoss");
         expect(details.bot.activity).toEqual([]);
         expect(details.decisions).toEqual([
@@ -1761,6 +1764,12 @@ describe("StrategiesService", () => {
                         status: Proto.Bot_Status.PAUSED,
                         pauseReason: Proto.Bot_PauseReason.START_FAILED,
                     }),
+                    create(Proto.BotSchema, {
+                        botId: 10n,
+                        subaccountId: 4n,
+                        status: Proto.Bot_Status.PAUSED,
+                        pauseReason: Proto.Bot_PauseReason.MISSING_EXIT_ORDER,
+                    }),
                 ],
                 nextPageToken: "",
                 statusCounts: [],
@@ -1783,6 +1792,7 @@ describe("StrategiesService", () => {
             { status: "paused", pauseReason: "replaced_order_untracked" },
             { status: "paused", pauseReason: "order_update_unreadable" },
             { status: "paused", pauseReason: "start_failed" },
+            { status: "paused", pauseReason: "missing_exit_order" },
         ]);
         await expect(
             pauseAndBacktest.service.getCommunity({ listingId: formatPublicId("listing", 10n) }),
@@ -2293,6 +2303,8 @@ describe("StrategiesService", () => {
             completedAt: ts(1_700_000_005),
             totalBudgetBefore: { asset: "USDT", amount: "200" },
             totalBudgetRequested: { asset: "USDT", amount: "450" },
+            totalBudgetApplied: { asset: "USDT", amount: "450" },
+            settingsRevision: 3n,
         });
         const { transport, service } = serviceWith({
             addBotFunds: create(Proto.AddBotFundsResponseSchema, {
@@ -2312,6 +2324,22 @@ describe("StrategiesService", () => {
                         refusal: Proto.BotFundingChange_Refusal.SOURCE_INSUFFICIENT_FUNDS,
                         delivery: Proto.BotFundingChange_Delivery.DELIVERY_UNSPECIFIED,
                         funding: [{ asset: "USDT", amount: "500" }],
+                    }),
+                    create(Proto.BotFundingChangeSchema, {
+                        changeId: 93n,
+                        botId: 12n,
+                        status: Proto.BotFundingChange_Status.FUNDING_CHANGE_COMPLETED,
+                        delivery: Proto.BotFundingChange_Delivery.DELIVERED,
+                        totalBudgetBefore: { asset: "USDT", amount: "200" },
+                        totalBudgetRequested: { asset: "USDT", amount: "900" },
+                        totalBudgetApplied: { asset: "USDT", amount: "200" },
+                        settingsRevision: 0n,
+                        budgetDeclineReason: Proto.ErrorCode.SETTINGS_INVALID,
+                    }),
+                    create(Proto.BotFundingChangeSchema, {
+                        changeId: 94n,
+                        botId: 12n,
+                        budgetDeclineReason: 999 as Proto.ErrorCode,
                     }),
                 ],
                 nextPageToken: "next-ch",
@@ -2345,6 +2373,9 @@ describe("StrategiesService", () => {
                 delivery: "delivered",
                 totalBudgetBefore: { asset: "USDT", amount: "200" },
                 totalBudgetRequested: { asset: "USDT", amount: "450" },
+                totalBudgetApplied: { asset: "USDT", amount: "450" },
+                settingsRevision: "3",
+                budgetDeclineReason: null,
             },
             requiredFunding: { asset: "USDT", amount: "252.5" },
         });
@@ -2399,7 +2430,16 @@ describe("StrategiesService", () => {
             delivery: "unspecified",
             totalBudgetBefore: null,
             totalBudgetRequested: null,
+            totalBudgetApplied: null,
+            settingsRevision: null,
+            budgetDeclineReason: null,
         });
+        expect(list.changes[2]).toMatchObject({
+            totalBudgetApplied: { asset: "USDT", amount: "200" },
+            settingsRevision: "0",
+            budgetDeclineReason: "SETTINGS_INVALID",
+        });
+        expect(list.changes[3]?.budgetDeclineReason).toBe("UNSPECIFIED");
     });
 
     it("formats strategy templates with versionId, scenario tallies, and strategy explanation films across auth and public transports", async () => {

@@ -91,6 +91,7 @@ export const STRATEGY_BOT_PAUSE_REASON_VALUES = [
     "replaced_order_untracked",
     "order_update_unreadable",
     "start_failed",
+    "missing_exit_order",
 ] as const;
 export type StrategyBotPauseReason = (typeof STRATEGY_BOT_PAUSE_REASON_VALUES)[number];
 
@@ -104,6 +105,7 @@ export const BotPauseReasonCodec = {
         [Proto.Bot_PauseReason.REPLACED_ORDER_UNTRACKED]: "replaced_order_untracked",
         [Proto.Bot_PauseReason.ORDER_UPDATE_UNREADABLE]: "order_update_unreadable",
         [Proto.Bot_PauseReason.START_FAILED]: "start_failed",
+        [Proto.Bot_PauseReason.MISSING_EXIT_ORDER]: "missing_exit_order",
     } satisfies ProtoToOutput<Proto.Bot_PauseReason, StrategyBotPauseReason>,
 } as const;
 

@@ -39,7 +39,8 @@ export const CreateStatementExportInputSchema = v.pipe(
     v.strictObject({
         ...AccountScopeInputEntries,
         /**
-         * The file to produce: `account_statement`, `ledger` or `balances`. A `balances` or `pdf`
+         * The file to produce: `account_statement`, `ledger`, `balances`, `order_history` or
+         * `trade_history`. A `balances` or `pdf`
          * period must start at or after the account history's start, otherwise `create` throws
          * `PreconditionFailedError` (`STATEMENT_HISTORY_UNAVAILABLE`) whose detail's
          * `historyAvailableFrom` says where it starts.
@@ -52,7 +53,8 @@ export const CreateStatementExportInputSchema = v.pipe(
         format: v.optional(v.picklist(STATEMENT_EXPORT_FORMAT_VALUES)),
         /**
          * Optional reporting currency to value every row in: currently `"USD"`, or `""`/omitted for
-         * no valuation columns. Kept as a string as more ISO 4217 currencies may follow.
+         * no valuation columns. Kept as a string as more ISO 4217 currencies may follow. Omit for
+         * `order_history` and `trade_history`.
          */
         reportingCurrency: v.optional(v.string()),
         /** Period start, inclusive, in epoch milliseconds (UTC); after the epoch and not in the future. */
@@ -71,8 +73,16 @@ export const CreateStatementExportInputSchema = v.pipe(
             v.integer(),
             v.maxValue(LATEST_END_TIME_MS, "endTime must be by 2262-04-11T23:47:16Z."),
         ),
-        /** Ledger asset ID to cover only that asset; omit or `0` for every asset. */
+        /** Ledger asset ID to cover only that asset; omit or `0` for every asset. Omit for spot history. */
         assetId: v.optional(
+            v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(PROTOBUF_UINT32_MAX)),
+            0,
+        ),
+        /**
+         * Trading symbol ID to cover only that market in `order_history` or `trade_history`; omit
+         * or `0` for every symbol. Other types refuse a symbol.
+         */
+        symbolId: v.optional(
             v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(PROTOBUF_UINT32_MAX)),
             0,
         ),
@@ -127,7 +137,7 @@ export const ListStatementExportsInputSchema = v.pipe(
 
 export type ListStatementExportsInput = v.InferInput<typeof ListStatementExportsInputSchema>;
 
-/** A whole-period account statement, ledger or balances file being produced, ready, failed or expired. Times are epoch ms. */
+/** A whole-period account statement, ledger, balances or spot history file being produced, ready, failed or expired. Times are epoch ms. */
 export const StatementExportSchema = v.pipe(
     v.object({
         exportId: publicIdSchema("statementExport"),
@@ -135,6 +145,7 @@ export const StatementExportSchema = v.pipe(
         startTime: TimestampMsSchema,
         endTime: TimestampMsSchema,
         assetId: v.number(),
+        symbolId: v.optional(v.number(), 0),
         idempotencyKey: v.string(),
         status: enumLabelSchema(StatementExportStatusCodec.protoToOutput),
         completeThrough: TimestampMsSchema,
@@ -168,6 +179,8 @@ export const StatementExportSchema = v.pipe(
         endTime: statement.endTime,
         /** Ledger asset ID the statement is limited to; 0 for every asset. */
         assetId: statement.assetId,
+        /** Trading symbol ID a spot history file is limited to; 0 for every symbol or another type. */
+        symbolId: statement.symbolId,
         idempotencyKey: statement.idempotencyKey,
         status: statement.status,
         /**
@@ -175,7 +188,7 @@ export const StatementExportSchema = v.pipe(
          * was created. Every movement recorded before both is in the file.
          */
         completeThrough: statement.completeThrough,
-        /** Ledger movements written so far, as a uint64 decimal string; the total once ready. */
+        /** Ledger movements, orders or fills written so far, as a uint64 decimal string; the total once ready. */
         movements: statement.movements,
         /** Bytes written so far, as a uint64 decimal string; the file size once ready. */
         bytes: statement.bytes,

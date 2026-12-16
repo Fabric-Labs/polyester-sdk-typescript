@@ -380,6 +380,17 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
         );
     }
 
+    // Arrives as Aborted, which would otherwise map to a retryable TransientError.
+    if (
+        detail?.service === "assistant" &&
+        detail.code === "TELEGRAM_APPROVAL_LIMITS_REVISION_CONFLICT"
+    ) {
+        return new RevisionConflictError(
+            withFallback("Telegram approval limits changed since they were last read."),
+            options,
+        );
+    }
+
     if (detail?.service === "strategies" && detail.code === "DRAFT_REVISION_CONFLICT") {
         return new RevisionConflictError(
             withFallback("Strategy draft changed since it was last read."),

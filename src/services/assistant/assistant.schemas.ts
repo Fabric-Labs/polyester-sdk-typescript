@@ -4,11 +4,14 @@ import type * as Proto from "../../gen/ai/v1/assistant_pb.js";
 import { AccountSelection } from "../../gen/ai/v1/assistant_pb.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
 import {
+    bigintStringInputSchema,
     JsonObjectSchema,
     optionalSubaccountIdInputSchema,
     publicIdInputSchema,
 } from "../../shared/schemas.js";
+import { PROTOBUF_UINT64_MAX } from "../../shared/wire-bounds.js";
 import { formatOptionalPublicId, formatPublicIdOrEmpty } from "../../utils/public-id.js";
+import { buildProtoPatch, defineProtoPatchFields } from "../../utils/proto-patch.js";
 import { tsObjToMs } from "../../utils/time.js";
 import {
     ASSISTANT_ACCOUNT_SELECTION_VALUES,
@@ -566,12 +569,48 @@ const UsdLimitInputSchema = v.pipe(
     v.regex(/^\d+(\.\d{1,2})?$/, "limit must be US dollars with at most 2 decimal places"),
 );
 
-export const SetTelegramApprovalLimitsInputSchema = v.strictObject({
-    /** Largest notional value of one approval from Telegram. `"0"` allows none; omit for no limit. */
-    perApprovalUsd: v.optional(UsdLimitInputSchema),
-    /** Largest total notional value approved from Telegram in any rolling 24 hours; omit for no limit. */
-    dailyUsd: v.optional(UsdLimitInputSchema),
-});
+type TelegramApprovalLimitsPatch = {
+    perApprovalUsd?: string | null;
+    dailyUsd?: string | null;
+};
+
+const TELEGRAM_APPROVAL_LIMITS_PATCH_FIELDS = defineProtoPatchFields<TelegramApprovalLimitsPatch>()(
+    {
+        perApprovalUsd: {
+            path: "per_approval_usd",
+            encode: (perApprovalUsd) => (perApprovalUsd === null ? {} : { perApprovalUsd }),
+        },
+        dailyUsd: {
+            path: "daily_usd",
+            encode: (dailyUsd) => (dailyUsd === null ? {} : { dailyUsd }),
+        },
+    },
+);
+
+export const SetTelegramApprovalLimitsInputSchema = v.pipe(
+    v.strictObject({
+        /** The `revision` from the last read or save, `"0"` for limits that have never changed. */
+        expectedRevision: v.pipe(
+            bigintStringInputSchema("expectedRevision"),
+            v.maxValue(PROTOBUF_UINT64_MAX, "expectedRevision exceeds the uint64 range"),
+        ),
+        /** Largest notional value of one approval from Telegram. `"0"` allows none; `null` turns it off; omit to keep it. */
+        perApprovalUsd: v.optional(v.nullable(UsdLimitInputSchema)),
+        /** Largest total notional value approved from Telegram in any rolling 24 hours; `null` turns it off; omit to keep it. */
+        dailyUsd: v.optional(v.nullable(UsdLimitInputSchema)),
+    }),
+    v.check(
+        ({ perApprovalUsd, dailyUsd }) => perApprovalUsd !== undefined || dailyUsd !== undefined,
+        "At least one Telegram approval limit must be provided",
+    ),
+    v.transform(({ expectedRevision, ...fields }) => {
+        const { patch: limits, updateMask } = buildProtoPatch(
+            fields,
+            TELEGRAM_APPROVAL_LIMITS_PATCH_FIELDS,
+        );
+        return { expectedRevision, limits, updateMask };
+    }),
+);
 
 export type SetTelegramApprovalLimitsInput = v.InferInput<
     typeof SetTelegramApprovalLimitsInputSchema
@@ -581,13 +620,17 @@ export type SetTelegramApprovalLimitsInput = v.InferInput<
 export type TelegramApprovalLimits = {
     perApprovalUsd: string | null;
     dailyUsd: string | null;
+    /** Settings revision, `"0"` until the first change; send it as `expectedRevision` on the next save. */
+    revision: string;
 };
 
 export function formatTelegramApprovalLimits(
     limits: Proto.TelegramApprovalLimits | undefined,
+    revision: bigint,
 ): TelegramApprovalLimits {
     return {
         perApprovalUsd: limits?.perApprovalUsd ?? null,
         dailyUsd: limits?.dailyUsd ?? null,
+        revision: revision.toString(),
     };
 }

@@ -24,7 +24,7 @@ export const STATEMENT_EXPORT_FAILURE_REASON_VALUES = [
 ] as const;
 /**
  * `too_large`: the period holds more than 4,000,000 of the account's ledger movements (every
- * asset's counted even for an export limited to one asset), or a `pdf` export exceeds 20,000 rows;
+ * asset's counted even for an export limited to one asset) or matching orders or fills, or a `pdf` export exceeds 20,000 rows;
  * split it into shorter exports or use `csv`.
  * `unavailable`: the file could not be produced in time; create a new export.
  * `history_unavailable`: a `balances` or `pdf` export's period starts before the account history,
@@ -54,12 +54,20 @@ export const StatementExportFailureReasonCodec = {
     } satisfies ProtoToOutput<Proto.StatementExportFailureReason, StatementExportFailureReason>,
 } as const;
 
-export const STATEMENT_EXPORT_TYPE_VALUES = ["account_statement", "ledger", "balances"] as const;
+export const STATEMENT_EXPORT_TYPE_VALUES = [
+    "account_statement",
+    "ledger",
+    "balances",
+    "order_history",
+    "trade_history",
+] as const;
 /**
  * The file an export produces: `account_statement` has one row per entry, account bucket and
  * asset; `ledger` one row per ledger movement, each transfer leg on its own; `balances` one row
  * per account bucket and asset with its opening and closing balances, and its period must start
- * inside the account history.
+ * inside the account history; `order_history` one row per terminal spot order and
+ * `trade_history` one row per settled spot fill, which need the `export-order-history` or
+ * `export-trade-history` action plus `read-spot`.
  */
 export type StatementExportType = (typeof STATEMENT_EXPORT_TYPE_VALUES)[number];
 
@@ -68,19 +76,24 @@ export const StatementExportTypeCodec = {
         account_statement: Proto.StatementExportType.ACCOUNT_STATEMENT,
         ledger: Proto.StatementExportType.LEDGER,
         balances: Proto.StatementExportType.BALANCES,
+        order_history: Proto.StatementExportType.ORDER_HISTORY,
+        trade_history: Proto.StatementExportType.TRADE_HISTORY,
     } satisfies InputToProto<StatementExportType, Proto.StatementExportType>,
     protoToOutput: {
         [Proto.StatementExportType.STATEMENT_EXPORT_TYPE_UNSPECIFIED]: "unspecified",
         [Proto.StatementExportType.ACCOUNT_STATEMENT]: "account_statement",
         [Proto.StatementExportType.LEDGER]: "ledger",
         [Proto.StatementExportType.BALANCES]: "balances",
+        [Proto.StatementExportType.ORDER_HISTORY]: "order_history",
+        [Proto.StatementExportType.TRADE_HISTORY]: "trade_history",
     } satisfies ProtoToOutput<Proto.StatementExportType, StatementExportType>,
 } as const;
 
 export const STATEMENT_EXPORT_FORMAT_VALUES = ["csv", "xlsx", "pdf"] as const;
 /**
- * File format an export produces: `csv` or `xlsx` (one worksheet, every field stored as text, at
- * most 1,048,575 data rows) for every type, or `pdf` for `account_statement` only (landscape, at
+ * File format an export produces: `csv` (exact amounts and timestamps) or `xlsx` (one worksheet,
+ * amounts as numbers with up to 15 significant digits and times in milliseconds, at most
+ * 1,048,575 data rows) for every type, or `pdf` for `account_statement` only (landscape, at
  * most 20,000 rows, period starting inside the account history).
  */
 export type StatementExportFormat = (typeof STATEMENT_EXPORT_FORMAT_VALUES)[number];

@@ -15,6 +15,7 @@ import { createErrorMappingTransport } from "../../shared/connect-error-mapping.
 import type { SdkScales } from "../../shared/decimal-surface.js";
 import {
     PreconditionFailedError,
+    RevisionConflictError,
     ServiceUnavailableError,
     ValidationError,
 } from "../../shared/errors.js";
@@ -526,32 +527,72 @@ describe("AssistantService unary calls", () => {
         const { service } = serviceWith({
             limits: { dailyUsd: "1000" },
             approvedLast24hUsd: "250.50",
+            revision: 0n,
         });
 
         await expect(service.getTelegramApprovalLimits()).resolves.toEqual({
             perApprovalUsd: null,
             dailyUsd: "1000",
+            revision: "0",
             approvedLast24hUsd: "250.50",
         });
     });
 
-    it("replaces Telegram approval limits, sending only the limits given", async () => {
-        const { transport, service } = serviceWith({ limits: { perApprovalUsd: "0" } });
+    it("changes only the Telegram approval limits given, against the expected revision", async () => {
+        const { transport, service } = serviceWith({
+            limits: { perApprovalUsd: "0", dailyUsd: "500" },
+            revision: 4n,
+        });
 
-        await expect(service.setTelegramApprovalLimits({ perApprovalUsd: " 0 " })).resolves.toEqual(
-            { perApprovalUsd: "0", dailyUsd: null },
-        );
+        await expect(
+            service.setTelegramApprovalLimits({ expectedRevision: "0", perApprovalUsd: " 0 " }),
+        ).resolves.toEqual({ perApprovalUsd: "0", dailyUsd: "500", revision: "4" });
         expect(transport.lastCall()?.method.localName).toBe("setTelegramApprovalLimits");
-        expect(transport.lastCall()?.message).toEqual({ limits: { perApprovalUsd: "0" } });
+        expect(transport.lastCall()?.message).toEqual({
+            expectedRevision: 0n,
+            limits: { perApprovalUsd: "0" },
+            updateMask: { paths: ["per_approval_usd"] },
+        });
+
+        await service.setTelegramApprovalLimits({
+            expectedRevision: "3",
+            perApprovalUsd: null,
+            dailyUsd: null,
+        });
+        expect(transport.lastCall()?.message).toEqual({
+            expectedRevision: 3n,
+            limits: {},
+            updateMask: { paths: ["per_approval_usd", "daily_usd"] },
+        });
     });
 
     it("rejects Telegram approval limits that are not dollars with at most 2 decimals", async () => {
         const { service } = serviceWith({});
         for (const value of ["-1", "1.234", "1e3", "", "$5"]) {
             await expect(
-                service.setTelegramApprovalLimits({ dailyUsd: value }),
+                service.setTelegramApprovalLimits({ expectedRevision: "0", dailyUsd: value }),
             ).rejects.toBeInstanceOf(ValidationError);
         }
+        await expect(
+            service.setTelegramApprovalLimits({ expectedRevision: "0" }),
+        ).rejects.toBeInstanceOf(ValidationError);
+    });
+
+    it("maps a Telegram approval limits revision conflict to RevisionConflictError", async () => {
+        const detail = create(Proto.ErrorDetailSchema, {
+            code: Proto.ErrorCode.TELEGRAM_APPROVAL_LIMITS_REVISION_CONFLICT,
+        });
+        const error = new ConnectError("changed", Code.Aborted, undefined, [
+            { desc: Proto.ErrorDetailSchema, value: detail },
+        ]);
+        const service = new AssistantService(
+            { authApi: createErrorMappingTransport(rejectingUnaryTransport(error)) },
+            scales,
+        );
+
+        await expect(
+            service.setTelegramApprovalLimits({ expectedRevision: "1", dailyUsd: "500" }),
+        ).rejects.toBeInstanceOf(RevisionConflictError);
     });
 });
 
