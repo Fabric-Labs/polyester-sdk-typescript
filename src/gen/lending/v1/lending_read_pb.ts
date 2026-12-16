@@ -1567,7 +1567,8 @@ export const LendingReadService: GenService<{
    * EVIDENCE_PENDING: a request appears once its admission has reached the
    * read side, usually within seconds of its answer.
    *
-   * Needs the READ_LENDING action, which every role has, viewers included.
+   * Needs the READ_LENDING_POSITIONS action, which every role has, viewers
+   * included.
    * Errors: PERMISSION_DENIED when the caller may not read the account;
    * INVALID_ARGUMENT for a missing target or a malformed field.
    *
@@ -1582,7 +1583,8 @@ export const LendingReadService: GenService<{
    * List the account's lending requests, newest first, each with its terms
    * and where it stands.
    *
-   * Needs the READ_LENDING action, which every role has, viewers included.
+   * Needs the READ_LENDING_POSITIONS action, which every role has, viewers
+   * included.
    * Errors: PAGE_TOKEN_INVALID for a well-formed page_token that is not a
    * token of this request; PERMISSION_DENIED when the caller may not read
    * the account; INVALID_ARGUMENT for a malformed field.
@@ -1600,7 +1602,8 @@ export const LendingReadService: GenService<{
    * checkpoint. A request in progress is not netted out: see
    * ListLendingRequests.
    *
-   * Needs the READ_LENDING action, which every role has, viewers included.
+   * Needs the READ_LENDING_POSITIONS action, which every role has, viewers
+   * included.
    * Errors: PERMISSION_DENIED when the caller may not read the account;
    * INVALID_ARGUMENT for a malformed field.
    *

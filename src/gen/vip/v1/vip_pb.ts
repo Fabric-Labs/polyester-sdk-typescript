@@ -284,8 +284,18 @@ export type GetVIPStatusResponse = Message<"vip.v1.GetVIPStatusResponse"> & {
   policyEffectiveFrom?: Timestamp | undefined;
 
   /**
-   * UTC time from which the explicit VIP assignment is effective. Omitted
-   * while a new account is using the default VIP0 tier.
+   * UTC effective time recorded with the explicit VIP assignment. An hourly
+   * VIP evaluation that writes the assignment records the later of its
+   * top-of-hour cutoff and the previously recorded effective time, so it
+   * never moves backward. Applying an operator override change records the
+   * time it was applied. This is not the time fee rates change: a fill is
+   * priced with the assignment that is current when it is priced, and a new
+   * assignment reaches pricing only after it is written. That is normally
+   * shortly after the hourly evaluation completes, and typically within
+   * about two minutes of an operator override change taking effect. Fills
+   * priced before the update use the previous tier's rates, also after
+   * effective_from. Omitted while a new account is using the default VIP0
+   * tier.
    *
    * @generated from field: optional google.protobuf.Timestamp effective_from = 8;
    */

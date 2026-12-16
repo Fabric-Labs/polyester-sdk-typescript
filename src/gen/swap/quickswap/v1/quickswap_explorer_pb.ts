@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file swap/quickswap/v1/quickswap_explorer.proto.
  */
 export const file_swap_quickswap_v1_quickswap_explorer: GenFile = /*@__PURE__*/
-  fileDesc("Cipzd2FwL3F1aWNrc3dhcC92MS9xdWlja3N3YXBfZXhwbG9yZXIucHJvdG8SEXN3YXAucXVpY2tzd2FwLnYxIiUKEEV4cGxvcmVyUm91dGVMZWcSEQoJc3ltYm9sX2lkGAEgASgNIjMKD0V4cGxvcmVyRGVwb3NpdBIPCgd0eF9oYXNoGAEgASgJEg8KB2FkZHJlc3MYAiABKAkiNgoSRXhwbG9yZXJXaXRoZHJhd2FsEg8KB3R4X2hhc2gYASABKAkSDwoHYWRkcmVzcxgCIAEoCSLuBQoRRXhwbG9yZXJRdWlja1N3YXASEQoHc3dhcF9pZBgBIAEoBkIAEjAKDGNvbXBsZXRlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHgoWc291cmNlX3ppcHBlZF9hc3NldF9pZBgDIAEoDRIjChtkZXN0aW5hdGlvbl96aXBwZWRfYXNzZXRfaWQYBCABKA0SNQoNc291cmNlX2Ftb3VudBgFIAEoCzIeLnN3YXAucXVpY2tzd2FwLnYxLlRva2VuQW1vdW50EjoKEmRlc3RpbmF0aW9uX2Ftb3VudBgGIAEoCzIeLnN3YXAucXVpY2tzd2FwLnYxLlRva2VuQW1vdW50EjEKBGxlZ3MYByADKAsyIy5zd2FwLnF1aWNrc3dhcC52MS5FeHBsb3JlclJvdXRlTGVnEjQKCGRlcG9zaXRzGAggAygLMiIuc3dhcC5xdWlja3N3YXAudjEuRXhwbG9yZXJEZXBvc2l0EjoKC3dpdGhkcmF3YWxzGAkgAygLMiUuc3dhcC5xdWlja3N3YXAudjEuRXhwbG9yZXJXaXRoZHJhd2FsEjgKEHNvdXJjZV92YWx1ZV91c2QYCiABKAsyHi5zd2FwLnF1aWNrc3dhcC52MS5Ub2tlbkFtb3VudBI9ChVkZXN0aW5hdGlvbl92YWx1ZV91c2QYCyABKAsyHi5zd2FwLnF1aWNrc3dhcC52MS5Ub2tlbkFtb3VudBI7ChNkZXBvc2l0X25ldHdvcmtfZmVlGAwgASgLMh4uc3dhcC5xdWlja3N3YXAudjEuVG9rZW5BbW91bnQSPgoWd2l0aGRyYXdhbF9uZXR3b3JrX2ZlZRgNIAEoCzIeLnN3YXAucXVpY2tzd2FwLnYxLlRva2VuQW1vdW50EkEKGWRlc3RpbmF0aW9uX3ZhbHVlZF9hbW91bnQYDiABKAsyHi5zd2FwLnF1aWNrc3dhcC52MS5Ub2tlbkFtb3VudCKPAgoeTGlzdENvbXBsZXRlZFF1aWNrU3dhcHNSZXF1ZXN0EiEKF3NvdXJjZV96aXBwZWRfYXNzZXRfaWRzGAEgAygNQgASJgocZGVzdGluYXRpb25femlwcGVkX2Fzc2V0X2lkcxgCIAMoDUIAEg8KBWxpbWl0GAMgASgNQgASFAoKcGFnZV90b2tlbhgEIAEoCUIAEhoKEHNvdXJjZV9hc3NldF9pZHMYBSADKA1CABIfChVkZXN0aW5hdGlvbl9hc3NldF9pZHMYBiADKA1CABIeChRtaW5fc291cmNlX3ZhbHVlX3VzZBgHIAEoCUIAEh4KFG1heF9zb3VyY2VfdmFsdWVfdXNkGAggASgJQgAidQofTGlzdENvbXBsZXRlZFF1aWNrU3dhcHNSZXNwb25zZRI5CgtxdWlja19zd2FwcxgBIAMoCzIkLnN3YXAucXVpY2tzd2FwLnYxLkV4cGxvcmVyUXVpY2tTd2FwEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIxChxHZXRDb21wbGV0ZWRRdWlja1N3YXBSZXF1ZXN0EhEKB3N3YXBfaWQYASABKAZCACJZCh1HZXRDb21wbGV0ZWRRdWlja1N3YXBSZXNwb25zZRI4CgpxdWlja19zd2FwGAEgASgLMiQuc3dhcC5xdWlja3N3YXAudjEuRXhwbG9yZXJRdWlja1N3YXAiiAIKFFF1aWNrU3dhcFN0YXRzVG90YWxzEhIKCnN3YXBfY291bnQYASABKA0SFgoOdW52YWx1ZWRfY291bnQYAiABKA0SGQoRc291cmNlX3ZvbHVtZV91c2QYAyABKAkSHgoWZGVzdGluYXRpb25fdm9sdW1lX3VzZBgEIAEoCRIQCghmZWVzX3VzZBgFIAEoCRIVCg1zb3VyY2Vfdm9sdW1lGAYgAygJEhoKEmRlc3RpbmF0aW9uX3ZvbHVtZRgHIAMoCRIMCgRmZWVzGAggAygJEhkKEWZlZXNfdXNkX2J5X2Fzc2V0GAkgAygJEhsKE2ZlZXNfdW52YWx1ZWRfY291bnQYCiADKA0irQEKFVF1aWNrU3dhcFN0YXRzQnVja2V0cxISCgpzd2FwX2NvdW50GAEgAygNEhYKDnVudmFsdWVkX2NvdW50GAIgAygNEhkKEXNvdXJjZV92b2x1bWVfdXNkGAMgAygJEh4KFmRlc3RpbmF0aW9uX3ZvbHVtZV91c2QYBCADKAkSEAoIZmVlc191c2QYBSADKAkSGwoTZmVlc191bnZhbHVlZF9jb3VudBgGIAMoDSL3AQoUUXVpY2tTd2FwU3RhdHNSb3V0ZXMSHwoXc291cmNlX3ppcHBlZF9hc3NldF9pZHMYASADKA0SJAocZGVzdGluYXRpb25femlwcGVkX2Fzc2V0X2lkcxgCIAMoDRISCgpzd2FwX2NvdW50GAMgAygNEhYKDnVudmFsdWVkX2NvdW50GAQgAygNEhUKDXNvdXJjZV92b2x1bWUYBSADKAkSGgoSZGVzdGluYXRpb25fdm9sdW1lGAYgAygJEhkKEXNvdXJjZV92b2x1bWVfdXNkGAcgAygJEh4KFmRlc3RpbmF0aW9uX3ZvbHVtZV91c2QYCCADKAkiVQoYR2V0UXVpY2tTd2FwU3RhdHNSZXF1ZXN0EjkKBndpbmRvdxgBIAEoDjInLnN3YXAucXVpY2tzd2FwLnYxLlF1aWNrU3dhcFN0YXRzV2luZG93QgAi3gQKGUdldFF1aWNrU3dhcFN0YXRzUmVzcG9uc2USNwoGd2luZG93GAEgASgOMicuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNXaW5kb3cSLgoKc3RhcnRfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZW5kX3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEkAKC2J1Y2tldF9zaXplGAQgASgOMisuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNCdWNrZXRTaXplEhgKEHppcHBlZF9hc3NldF9pZHMYBSADKA0SHQoVemlwcGVkX2Fzc2V0X2RlY2ltYWxzGAYgAygNEhUKDWZlZV9hc3NldF9pZHMYByADKA0SNwoGdG90YWxzGAggASgLMicuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNUb3RhbHMSQAoPcHJldmlvdXNfdG90YWxzGAkgASgLMicuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNUb3RhbHMSOQoHYnVja2V0cxgKIAEoCzIoLnN3YXAucXVpY2tzd2FwLnYxLlF1aWNrU3dhcFN0YXRzQnVja2V0cxI3CgZyb3V0ZXMYCyABKAsyJy5zd2FwLnF1aWNrc3dhcC52MS5RdWlja1N3YXBTdGF0c1JvdXRlcxIpCgVhc19vZhgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAqjwEKFFF1aWNrU3dhcFN0YXRzV2luZG93EhwKGFNUQVRTX1dJTkRPV19VTlNQRUNJRklFRBAAEhEKDUxBU1RfMjRfSE9VUlMQARIPCgtMQVNUXzdfREFZUxACEhAKDExBU1RfMzBfREFZUxADEhAKDExBU1RfOTBfREFZUxAEEhEKDUxBU1RfMjZfV0VFS1MQBSpaChhRdWlja1N3YXBTdGF0c0J1Y2tldFNpemUSGwoXQlVDS0VUX1NJWkVfVU5TUEVDSUZJRUQQABIKCgZIT1VSTFkQARIJCgVEQUlMWRACEgoKBldFRUtMWRADMpEDChhRdWlja1N3YXBFeHBsb3JlclNlcnZpY2USggEKF0xpc3RDb21wbGV0ZWRRdWlja1N3YXBzEjEuc3dhcC5xdWlja3N3YXAudjEuTGlzdENvbXBsZXRlZFF1aWNrU3dhcHNSZXF1ZXN0GjIuc3dhcC5xdWlja3N3YXAudjEuTGlzdENvbXBsZXRlZFF1aWNrU3dhcHNSZXNwb25zZSIAEnwKFUdldENvbXBsZXRlZFF1aWNrU3dhcBIvLnN3YXAucXVpY2tzd2FwLnYxLkdldENvbXBsZXRlZFF1aWNrU3dhcFJlcXVlc3QaMC5zd2FwLnF1aWNrc3dhcC52MS5HZXRDb21wbGV0ZWRRdWlja1N3YXBSZXNwb25zZSIAEnAKEUdldFF1aWNrU3dhcFN0YXRzEisuc3dhcC5xdWlja3N3YXAudjEuR2V0UXVpY2tTd2FwU3RhdHNSZXF1ZXN0Giwuc3dhcC5xdWlja3N3YXAudjEuR2V0UXVpY2tTd2FwU3RhdHNSZXNwb25zZSIAGgBCS1pJZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9zd2FwL3F1aWNrc3dhcC92MTtxdWlja3N3YXB2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_polyester_api_options, file_swap_quickswap_v1_quickswap]);
+  fileDesc("Cipzd2FwL3F1aWNrc3dhcC92MS9xdWlja3N3YXBfZXhwbG9yZXIucHJvdG8SEXN3YXAucXVpY2tzd2FwLnYxIiUKEEV4cGxvcmVyUm91dGVMZWcSEQoJc3ltYm9sX2lkGAEgASgNIjMKD0V4cGxvcmVyRGVwb3NpdBIPCgd0eF9oYXNoGAEgASgJEg8KB2FkZHJlc3MYAiABKAkiNgoSRXhwbG9yZXJXaXRoZHJhd2FsEg8KB3R4X2hhc2gYASABKAkSDwoHYWRkcmVzcxgCIAEoCSLuBQoRRXhwbG9yZXJRdWlja1N3YXASEQoHc3dhcF9pZBgBIAEoBkIAEjAKDGNvbXBsZXRlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHgoWc291cmNlX3ppcHBlZF9hc3NldF9pZBgDIAEoDRIjChtkZXN0aW5hdGlvbl96aXBwZWRfYXNzZXRfaWQYBCABKA0SNQoNc291cmNlX2Ftb3VudBgFIAEoCzIeLnN3YXAucXVpY2tzd2FwLnYxLlRva2VuQW1vdW50EjoKEmRlc3RpbmF0aW9uX2Ftb3VudBgGIAEoCzIeLnN3YXAucXVpY2tzd2FwLnYxLlRva2VuQW1vdW50EjEKBGxlZ3MYByADKAsyIy5zd2FwLnF1aWNrc3dhcC52MS5FeHBsb3JlclJvdXRlTGVnEjQKCGRlcG9zaXRzGAggAygLMiIuc3dhcC5xdWlja3N3YXAudjEuRXhwbG9yZXJEZXBvc2l0EjoKC3dpdGhkcmF3YWxzGAkgAygLMiUuc3dhcC5xdWlja3N3YXAudjEuRXhwbG9yZXJXaXRoZHJhd2FsEjgKEHNvdXJjZV92YWx1ZV91c2QYCiABKAsyHi5zd2FwLnF1aWNrc3dhcC52MS5Ub2tlbkFtb3VudBI9ChVkZXN0aW5hdGlvbl92YWx1ZV91c2QYCyABKAsyHi5zd2FwLnF1aWNrc3dhcC52MS5Ub2tlbkFtb3VudBI7ChNkZXBvc2l0X25ldHdvcmtfZmVlGAwgASgLMh4uc3dhcC5xdWlja3N3YXAudjEuVG9rZW5BbW91bnQSPgoWd2l0aGRyYXdhbF9uZXR3b3JrX2ZlZRgNIAEoCzIeLnN3YXAucXVpY2tzd2FwLnYxLlRva2VuQW1vdW50EkEKGWRlc3RpbmF0aW9uX3ZhbHVlZF9hbW91bnQYDiABKAsyHi5zd2FwLnF1aWNrc3dhcC52MS5Ub2tlbkFtb3VudCKPAgoeTGlzdENvbXBsZXRlZFF1aWNrU3dhcHNSZXF1ZXN0EiEKF3NvdXJjZV96aXBwZWRfYXNzZXRfaWRzGAEgAygNQgASJgocZGVzdGluYXRpb25femlwcGVkX2Fzc2V0X2lkcxgCIAMoDUIAEg8KBWxpbWl0GAMgASgNQgASFAoKcGFnZV90b2tlbhgEIAEoCUIAEhoKEHNvdXJjZV9hc3NldF9pZHMYBSADKA1CABIfChVkZXN0aW5hdGlvbl9hc3NldF9pZHMYBiADKA1CABIeChRtaW5fc291cmNlX3ZhbHVlX3VzZBgHIAEoCUIAEh4KFG1heF9zb3VyY2VfdmFsdWVfdXNkGAggASgJQgAidQofTGlzdENvbXBsZXRlZFF1aWNrU3dhcHNSZXNwb25zZRI5CgtxdWlja19zd2FwcxgBIAMoCzIkLnN3YXAucXVpY2tzd2FwLnYxLkV4cGxvcmVyUXVpY2tTd2FwEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIxChxHZXRDb21wbGV0ZWRRdWlja1N3YXBSZXF1ZXN0EhEKB3N3YXBfaWQYASABKAZCACJZCh1HZXRDb21wbGV0ZWRRdWlja1N3YXBSZXNwb25zZRI4CgpxdWlja19zd2FwGAEgASgLMiQuc3dhcC5xdWlja3N3YXAudjEuRXhwbG9yZXJRdWlja1N3YXAiiAIKFFF1aWNrU3dhcFN0YXRzVG90YWxzEhIKCnN3YXBfY291bnQYASABKA0SFgoOdW52YWx1ZWRfY291bnQYAiABKA0SGQoRc291cmNlX3ZvbHVtZV91c2QYAyABKAkSHgoWZGVzdGluYXRpb25fdm9sdW1lX3VzZBgEIAEoCRIQCghmZWVzX3VzZBgFIAEoCRIVCg1zb3VyY2Vfdm9sdW1lGAYgAygJEhoKEmRlc3RpbmF0aW9uX3ZvbHVtZRgHIAMoCRIMCgRmZWVzGAggAygJEhkKEWZlZXNfdXNkX2J5X2Fzc2V0GAkgAygJEhsKE2ZlZXNfdW52YWx1ZWRfY291bnQYCiADKA0irQEKFVF1aWNrU3dhcFN0YXRzQnVja2V0cxISCgpzd2FwX2NvdW50GAEgAygNEhYKDnVudmFsdWVkX2NvdW50GAIgAygNEhkKEXNvdXJjZV92b2x1bWVfdXNkGAMgAygJEh4KFmRlc3RpbmF0aW9uX3ZvbHVtZV91c2QYBCADKAkSEAoIZmVlc191c2QYBSADKAkSGwoTZmVlc191bnZhbHVlZF9jb3VudBgGIAMoDSL3AQoUUXVpY2tTd2FwU3RhdHNSb3V0ZXMSHwoXc291cmNlX3ppcHBlZF9hc3NldF9pZHMYASADKA0SJAocZGVzdGluYXRpb25femlwcGVkX2Fzc2V0X2lkcxgCIAMoDRISCgpzd2FwX2NvdW50GAMgAygNEhYKDnVudmFsdWVkX2NvdW50GAQgAygNEhUKDXNvdXJjZV92b2x1bWUYBSADKAkSGgoSZGVzdGluYXRpb25fdm9sdW1lGAYgAygJEhkKEXNvdXJjZV92b2x1bWVfdXNkGAcgAygJEh4KFmRlc3RpbmF0aW9uX3ZvbHVtZV91c2QYCCADKAkiVQoYR2V0UXVpY2tTd2FwU3RhdHNSZXF1ZXN0EjkKBndpbmRvdxgBIAEoDjInLnN3YXAucXVpY2tzd2FwLnYxLlF1aWNrU3dhcFN0YXRzV2luZG93QgAi3gQKGUdldFF1aWNrU3dhcFN0YXRzUmVzcG9uc2USNwoGd2luZG93GAEgASgOMicuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNXaW5kb3cSLgoKc3RhcnRfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZW5kX3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEkAKC2J1Y2tldF9zaXplGAQgASgOMisuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNCdWNrZXRTaXplEhgKEHppcHBlZF9hc3NldF9pZHMYBSADKA0SHQoVemlwcGVkX2Fzc2V0X2RlY2ltYWxzGAYgAygNEhUKDWZlZV9hc3NldF9pZHMYByADKA0SNwoGdG90YWxzGAggASgLMicuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNUb3RhbHMSQAoPcHJldmlvdXNfdG90YWxzGAkgASgLMicuc3dhcC5xdWlja3N3YXAudjEuUXVpY2tTd2FwU3RhdHNUb3RhbHMSOQoHYnVja2V0cxgKIAEoCzIoLnN3YXAucXVpY2tzd2FwLnYxLlF1aWNrU3dhcFN0YXRzQnVja2V0cxI3CgZyb3V0ZXMYCyABKAsyJy5zd2FwLnF1aWNrc3dhcC52MS5RdWlja1N3YXBTdGF0c1JvdXRlcxIpCgVhc19vZhgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiLgocR2V0UmVmZXJyYWxDb2RlU3RhdHVzUmVxdWVzdBIOCgRjb2RlGAEgASgJQgAiVgodR2V0UmVmZXJyYWxDb2RlU3RhdHVzUmVzcG9uc2USNQoGc3RhdHVzGAEgASgOMiUuc3dhcC5xdWlja3N3YXAudjEuUmVmZXJyYWxDb2RlU3RhdHVzKo8BChRRdWlja1N3YXBTdGF0c1dpbmRvdxIcChhTVEFUU19XSU5ET1dfVU5TUEVDSUZJRUQQABIRCg1MQVNUXzI0X0hPVVJTEAESDwoLTEFTVF83X0RBWVMQAhIQCgxMQVNUXzMwX0RBWVMQAxIQCgxMQVNUXzkwX0RBWVMQBBIRCg1MQVNUXzI2X1dFRUtTEAUqWgoYUXVpY2tTd2FwU3RhdHNCdWNrZXRTaXplEhsKF0JVQ0tFVF9TSVpFX1VOU1BFQ0lGSUVEEAASCgoGSE9VUkxZEAESCQoFREFJTFkQAhIKCgZXRUVLTFkQAyqlAQoSUmVmZXJyYWxDb2RlU3RhdHVzEhsKF0NPREVfU1RBVFVTX1VOU1BFQ0lGSUVEEAASFQoRQ09ERV9TVEFUVVNfVkFMSUQQARIXChNDT0RFX1NUQVRVU19VTktOT1dOEAISHgoaQ09ERV9TVEFUVVNfSU5WQUxJRF9GT1JNQVQQAxIiCh5DT0RFX1NUQVRVU19QQVJUTkVSX05PVF9BQ1RJVkUQBDKPBAoYUXVpY2tTd2FwRXhwbG9yZXJTZXJ2aWNlEoIBChdMaXN0Q29tcGxldGVkUXVpY2tTd2FwcxIxLnN3YXAucXVpY2tzd2FwLnYxLkxpc3RDb21wbGV0ZWRRdWlja1N3YXBzUmVxdWVzdBoyLnN3YXAucXVpY2tzd2FwLnYxLkxpc3RDb21wbGV0ZWRRdWlja1N3YXBzUmVzcG9uc2UiABJ8ChVHZXRDb21wbGV0ZWRRdWlja1N3YXASLy5zd2FwLnF1aWNrc3dhcC52MS5HZXRDb21wbGV0ZWRRdWlja1N3YXBSZXF1ZXN0GjAuc3dhcC5xdWlja3N3YXAudjEuR2V0Q29tcGxldGVkUXVpY2tTd2FwUmVzcG9uc2UiABJwChFHZXRRdWlja1N3YXBTdGF0cxIrLnN3YXAucXVpY2tzd2FwLnYxLkdldFF1aWNrU3dhcFN0YXRzUmVxdWVzdBosLnN3YXAucXVpY2tzd2FwLnYxLkdldFF1aWNrU3dhcFN0YXRzUmVzcG9uc2UiABJ8ChVHZXRSZWZlcnJhbENvZGVTdGF0dXMSLy5zd2FwLnF1aWNrc3dhcC52MS5HZXRSZWZlcnJhbENvZGVTdGF0dXNSZXF1ZXN0GjAuc3dhcC5xdWlja3N3YXAudjEuR2V0UmVmZXJyYWxDb2RlU3RhdHVzUmVzcG9uc2UiABoAQktaSWdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vc3dhcC9xdWlja3N3YXAvdjE7cXVpY2tzd2FwdjFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_polyester_api_options, file_swap_quickswap_v1_quickswap]);
 
 /**
  * ExplorerRouteLeg is one market a completed QuickSwap traded on, in route
@@ -822,6 +822,51 @@ export const GetQuickSwapStatsResponseSchema: GenMessage<GetQuickSwapStatsRespon
   messageDesc(file_swap_quickswap_v1_quickswap_explorer, 12);
 
 /**
+ * GetReferralCodeStatusRequest checks one code from a referral link.
+ *
+ * @generated from message swap.quickswap.v1.GetReferralCodeStatusRequest
+ */
+export type GetReferralCodeStatusRequest = Message<"swap.quickswap.v1.GetReferralCodeStatusRequest"> & {
+  /**
+   * Input is case-insensitive and limited to 64 bytes. After trimming
+   * surrounding whitespace and lowercasing, a valid code has 4 to 16
+   * ASCII characters (a-z, 0-9 and single hyphens) and starts and ends
+   * with a letter or digit.
+   *
+   * @generated from field: string code = 1;
+   */
+  code: string;
+};
+
+/**
+ * Describes the message swap.quickswap.v1.GetReferralCodeStatusRequest.
+ * Use `create(GetReferralCodeStatusRequestSchema)` to create a new message.
+ */
+export const GetReferralCodeStatusRequestSchema: GenMessage<GetReferralCodeStatusRequest> = /*@__PURE__*/
+  messageDesc(file_swap_quickswap_v1_quickswap_explorer, 13);
+
+/**
+ * GetReferralCodeStatusResponse reports only the code's current usability.
+ *
+ * @generated from message swap.quickswap.v1.GetReferralCodeStatusResponse
+ */
+export type GetReferralCodeStatusResponse = Message<"swap.quickswap.v1.GetReferralCodeStatusResponse"> & {
+  /**
+   * Only CODE_STATUS_VALID means a visitor can be referred with this code.
+   *
+   * @generated from field: swap.quickswap.v1.ReferralCodeStatus status = 1;
+   */
+  status: ReferralCodeStatus;
+};
+
+/**
+ * Describes the message swap.quickswap.v1.GetReferralCodeStatusResponse.
+ * Use `create(GetReferralCodeStatusResponseSchema)` to create a new message.
+ */
+export const GetReferralCodeStatusResponseSchema: GenMessage<GetReferralCodeStatusResponse> = /*@__PURE__*/
+  messageDesc(file_swap_quickswap_v1_quickswap_explorer, 14);
+
+/**
  * QuickSwapStatsWindow is a statistics window ending at the end of the
  * current bucket, so the latest bucket is still filling. Each has its own
  * bucket size.
@@ -925,6 +970,54 @@ export const QuickSwapStatsBucketSizeSchema: GenEnum<QuickSwapStatsBucketSize> =
   enumDesc(file_swap_quickswap_v1_quickswap_explorer, 1);
 
 /**
+ * ReferralCodeStatus says whether a referral link can refer a visitor now.
+ *
+ * @generated from enum swap.quickswap.v1.ReferralCodeStatus
+ */
+export enum ReferralCodeStatus {
+  /**
+   * No answer. Never returned.
+   *
+   * @generated from enum value: CODE_STATUS_UNSPECIFIED = 0;
+   */
+  CODE_STATUS_UNSPECIFIED = 0,
+
+  /**
+   * The code can refer a visitor, even if the partner has replaced it.
+   *
+   * @generated from enum value: CODE_STATUS_VALID = 1;
+   */
+  CODE_STATUS_VALID = 1,
+
+  /**
+   * No referral partner has held this code.
+   *
+   * @generated from enum value: CODE_STATUS_UNKNOWN = 2;
+   */
+  CODE_STATUS_UNKNOWN = 2,
+
+  /**
+   * The code is empty or does not follow the referral code format.
+   *
+   * @generated from enum value: CODE_STATUS_INVALID_FORMAT = 3;
+   */
+  CODE_STATUS_INVALID_FORMAT = 3,
+
+  /**
+   * The partner cannot currently receive credit for a new referral.
+   *
+   * @generated from enum value: CODE_STATUS_PARTNER_NOT_ACTIVE = 4;
+   */
+  CODE_STATUS_PARTNER_NOT_ACTIVE = 4,
+}
+
+/**
+ * Describes the enum swap.quickswap.v1.ReferralCodeStatus.
+ */
+export const ReferralCodeStatusSchema: GenEnum<ReferralCodeStatus> = /*@__PURE__*/
+  enumDesc(file_swap_quickswap_v1_quickswap_explorer, 2);
+
+/**
  * QuickSwapExplorerService is the public, read-only view of QuickSwaps, over
  * ConnectRPC and REST. It needs no credentials and lists QuickSwaps of every
  * broker, Polyester's own QuickSwap app included.
@@ -944,6 +1037,8 @@ export const QuickSwapStatsBucketSizeSchema: GenEnum<QuickSwapStatsBucketSize> =
  *
  * QuickSwaps created before the Explorer launched are listed, but never
  * match an asset filter and are not counted in statistics.
+ *
+ * GetReferralCodeStatus checks a referral link over ConnectRPC.
  *
  * Calls are rate limited per client address: over the limit a call fails
  * with RESOURCE_EXHAUSTED and a Retry-After header.
@@ -991,7 +1086,8 @@ export const QuickSwapExplorerService: GenService<{
    * GetQuickSwapStats returns the activity of completed QuickSwaps of every
    * broker over a window: its totals and the previous window's, a time
    * series and every route's totals.
-   * Both windows count only QuickSwaps created after the most recent environment reset.
+   * Both windows count only QuickSwaps created after the most recent reset.
+   * Resets apply to Devnet only. Mainnet is never reset.
    *
    * Each window's outcome is shared for about a minute: an error too is
    * returned for up to a minute before the statistics are read again.
@@ -1009,6 +1105,22 @@ export const QuickSwapExplorerService: GenService<{
     methodKind: "unary";
     input: typeof GetQuickSwapStatsRequestSchema;
     output: typeof GetQuickSwapStatsResponseSchema;
+  },
+  /**
+   * GetReferralCodeStatus checks whether a code can refer a visitor before
+   * the app saves it. This check needs no quote and reserves nothing.
+   * A QuickSwap checks the code again when it is created.
+   *
+   * Errors:
+   * - INVALID_ARGUMENT: code longer than 64 bytes, or REFERRAL_NOT_SUPPORTED
+   *   when no referral program is active.
+   *
+   * @generated from rpc swap.quickswap.v1.QuickSwapExplorerService.GetReferralCodeStatus
+   */
+  getReferralCodeStatus: {
+    methodKind: "unary";
+    input: typeof GetReferralCodeStatusRequestSchema;
+    output: typeof GetReferralCodeStatusResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_swap_quickswap_v1_quickswap_explorer, 0);

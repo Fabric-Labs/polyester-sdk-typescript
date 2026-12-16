@@ -445,7 +445,10 @@ export const GetReferralPartnerResponseSchema: GenMessage<GetReferralPartnerResp
  */
 export type CheckReferralCodeRequest = Message<"swap.quickswap.v1.CheckReferralCodeRequest"> & {
   /**
-   * The code; letters are compared case-insensitively.
+   * Input is case-insensitive and limited to 64 characters. After trimming
+   * surrounding whitespace and lowercasing, a valid code has 4 to 16
+   * ASCII characters (a-z, 0-9 and single hyphens) and starts and ends
+   * with a letter or digit.
    *
    * @generated from field: string code = 1;
    */
@@ -495,9 +498,10 @@ export const CheckReferralCodeResponseSchema: GenMessage<CheckReferralCodeRespon
  */
 export type SetReferralCodeRequest = Message<"swap.quickswap.v1.SetReferralCodeRequest"> & {
   /**
-   * New code: 4 to 16 letters, digits and hyphens, starting and ending with
-   * a letter or digit, without two hyphens in a row. Letters are stored in
-   * lower case.
+   * Input is case-insensitive and limited to 64 characters. After trimming
+   * surrounding whitespace and lowercasing, a valid code has 4 to 16
+   * ASCII characters (a-z, 0-9 and single hyphens) and starts and ends
+   * with a letter or digit. Letters are stored in lower case.
    *
    * @generated from field: string code = 1;
    */
@@ -600,9 +604,11 @@ export const ReferralCreditSchema: GenMessage<ReferralCredit> = /*@__PURE__*/
 
 /**
  * ReferredQuickSwap is a QuickSwap the caller referred, as its referral
- * partner sees it. It carries no identity of the person who swapped and no
- * account, address, memo, transaction hash or flow ID. Amounts are exact;
- * every time is rounded down to the minute.
+ * partner sees it. This message omits the user's identity, account, addresses,
+ * memos, transaction hashes and flow IDs. Amounts are exact and times are
+ * rounded down to the minute. A completed QuickSwap is public on the Explorer.
+ * Anyone can use this swap_id with GetCompletedQuickSwap to see the deposit
+ * and payout addresses and transaction hashes.
  *
  * @generated from message swap.quickswap.v1.ReferredQuickSwap
  */
@@ -623,7 +629,8 @@ export type ReferredQuickSwap = Message<"swap.quickswap.v1.ReferredQuickSwap"> &
   status: QuickSwapStatus;
 
   /**
-   * True when status is terminal; a terminal status never changes.
+   * True when status is terminal. EXPIRED can become HELD if a dropped or
+   * replaced deposit confirms after all.
    *
    * @generated from field: bool is_terminal = 3;
    */
@@ -1385,9 +1392,9 @@ export const ReferralCommissionBasisSchema: GenEnum<ReferralCommissionBasis> = /
  *
  * Every RPC takes the caller's interactive session token and acts only on
  * the caller's own partner record; a broker API key is refused with
- * PERMISSION_DENIED / ACTION_DENIED. A person who has not enrolled gets
- * NOT_FOUND / REFERRAL_PARTNER_NOT_FOUND from every RPC but
- * EnrollReferralPartner.
+ * PERMISSION_DENIED / ACTION_DENIED. EnrollReferralPartner and
+ * SubmitPartnershipApplication require no prior enrollment. All other RPCs
+ * return NOT_FOUND / REFERRAL_PARTNER_NOT_FOUND if the caller has not enrolled.
  *
  * A partner's code can be changed while it is not disabled, up to 9 times.
  * The old code is reserved and never given to anyone else: links with it keep
@@ -1396,9 +1403,11 @@ export const ReferralCommissionBasisSchema: GenEnum<ReferralCommissionBasis> = /
  *
  * A partner reads the QuickSwaps it referred with ListReferredQuickSwaps
  * and GetReferredQuickSwap, never another partner's or a QuickSwap without
- * its referral. They return no identity of the person who swapped and no
- * account, address, memo, transaction hash or flow ID; amounts are exact and
- * times are rounded down to the minute.
+ * its referral. These responses omit the user's identity, account, addresses,
+ * memos, transaction hashes and flow IDs. Amounts are exact and times are
+ * rounded down to the minute. Once the QuickSwap is COMPLETED, the partner's
+ * swap_id links to its public Explorer record. GetCompletedQuickSwap returns
+ * the deposit and payout addresses and transaction hashes.
  *
  * Commissions are credited to the partner's earnings sub-account, which the
  * partner owns: its balance, payouts and payout addresses are managed like

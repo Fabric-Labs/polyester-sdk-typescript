@@ -245,7 +245,9 @@ export const LimitFokSchema: GenMessage<LimitFok> = /*@__PURE__*/
  * Derives a limit price once at entry. Available only with base quantity and
  * limit execution, without attached risk. The limit execution's price_ticks is
  * required: a BUY maximum price or SELL minimum price. A derived price beyond
- * that bound is rejected. The order never follows later book changes.
+ * that bound is rejected. A pegged order's minimum notional is checked at this
+ * bound, not at the price its peg sets. The order never follows later book
+ * changes.
  *
  * @generated from message orders.v1.StaticPeg
  */
@@ -437,7 +439,9 @@ export type OrderIntent = Message<"orders.v1.OrderIntent"> & {
 
   /**
    * Optional static peg. The selected limit execution still requires its price
-   * bound. Quote sizing, market execution and attached risk are invalid.
+   * bound. A pegged order's minimum notional is checked at this bound, not at
+   * the price its peg sets. Quote sizing, market execution and attached risk
+   * are invalid.
    *
    * @generated from field: orders.v1.StaticPeg peg = 31;
    */
@@ -1818,7 +1822,11 @@ export type CancelAllAfterRequest = Message<"orders.v1.CancelAllAfterRequest"> &
 
   /**
    * Optional symbol ID filter. When set, only orders on this symbol are
-   * canceled on expiry. When zero, all symbols are canceled.
+   * canceled on expiry. When zero, the switch covers every symbol the arming
+   * API key or session may trade: all symbols, or only the allowed symbols
+   * of an API key whose policy limits its markets. Such a key is refused
+   * API_KEY_MARKET_DENY when it arms a symbol outside its allowed markets,
+   * and when it refreshes, replaces or disables a switch that covers one.
    *
    * @generated from field: uint32 symbol_id = 3;
    */
@@ -1882,7 +1890,10 @@ export type DeadManSwitchScope = Message<"orders.v1.DeadManSwitchScope"> & {
   accountId: bigint;
 
   /**
-   * Symbol ID whose orders are canceled. Zero or omitted means all symbols.
+   * Symbol ID whose orders are canceled. When the switch covers exactly one
+   * symbol, this names that symbol, also when the request named none and the
+   * arming API key may trade only that one. Zero or omitted means every
+   * symbol the arming API key or session may trade.
    *
    * @generated from field: uint32 symbol_id = 2;
    */
@@ -4881,8 +4892,10 @@ export enum ErrorCode {
 
   /**
    * The time range of a list request is longer than 31 days. Nothing was
-   * read. Ask for at most 31 days per call, and step the range back to read
-   * older history.
+   * read. Ask for at most 31 days per call. A request with no start, its
+   * start_ts_ns omitted or 0, is never refused with it: GetOrderHistory and
+   * GetUserTrades, the lists that answer it, then cover the whole history,
+   * and page_token leads through all of it.
    *
    * @generated from enum value: ERROR_CODE_TIME_RANGE_TOO_LONG = 98;
    */

@@ -542,7 +542,8 @@ export const LendingSettingsService: GenService<{
    * Read the account's lending settings as saved and as in force, with the
    * fields not in force yet, and its auto-lend setting per pool.
    *
-   * Needs the READ_LENDING action, which every role has, viewers included.
+   * Needs the READ_LENDING_SETTINGS action, which every role has, viewers
+   * included.
    * Errors: PERMISSION_DENIED when the caller may not read the account.
    *
    * @generated from rpc lending.v1.LendingSettingsService.GetLendingSettings
