@@ -117,6 +117,8 @@ export type MarketTrade = Message<"marketdata.v1.MarketTrade"> & {
 
   /**
    * Stable trade id within the symbol, suitable for pagination and de-duplication.
+   * Trades in epoch e have contiguous ids starting at (e-1) * 2^47 + 1.
+   * The epoch is (match_id >> 47) + 1.
    *
    * @generated from field: uint64 match_id = 2;
    */
@@ -190,8 +192,8 @@ export const MarketTradeBatchSchema: GenMessage<MarketTradeBatch> = /*@__PURE__*
 
 /**
  * TradeEpochEnd reports where one epoch of a symbol's trade identifiers
- * ended. Trade identifiers of epoch e are greater than (e-1) * 2^40 and less
- * than e * 2^40; a later epoch's identifiers are greater than every earlier
+ * ended. Trade identifiers of epoch e are greater than (e-1) * 2^47 and less
+ * than e * 2^47; a later epoch's identifiers are greater than every earlier
  * epoch's.
  *
  * @generated from message marketdata.v1.TradeEpochEnd
@@ -205,7 +207,7 @@ export type TradeEpochEnd = Message<"marketdata.v1.TradeEpochEnd"> & {
   epoch: bigint;
 
   /**
-   * match_id of the epoch's last trade; (epoch-1) * 2^40 when the epoch
+   * match_id of the epoch's last trade; (epoch-1) * 2^47 when the epoch
    * ended without trades.
    *
    * @generated from field: uint64 last_trade_id = 2;

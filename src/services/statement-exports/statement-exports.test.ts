@@ -79,6 +79,7 @@ describe("StatementExportsService", () => {
             startTime: { seconds: 1n, nanos: 0 },
             endTime: { seconds: 2n, nanos: 500_000_000 },
             assetId: 2,
+            symbolId: 0,
             idempotencyKey: "q:1",
             type: Proto.StatementExportType.LEDGER,
         });
@@ -91,6 +92,7 @@ describe("StatementExportsService", () => {
             startTime: 1_700_000_000_000,
             endTime: 1_710_000_000_000,
             assetId: 2,
+            symbolId: 0,
             idempotencyKey: "q1-2026",
             status: "ready",
             completeThrough: 1_705_000_000_000,
@@ -124,6 +126,33 @@ describe("StatementExportsService", () => {
             readyAt: null,
             expiresAt: null,
         });
+    });
+
+    it("creates a trade history export for one symbol and reads its symbol back", async () => {
+        const { transport, service } = serviceWith({
+            export: rawExport({
+                type: Proto.StatementExportType.TRADE_HISTORY,
+                assetId: 0,
+                symbolId: 3,
+            }),
+        });
+        const result = await service.create({
+            ...createInput,
+            type: "trade_history",
+            symbolId: 3,
+        });
+        expect(transport.lastCall()?.message).toMatchObject({
+            type: Proto.StatementExportType.TRADE_HISTORY,
+            assetId: 0,
+            symbolId: 3,
+        });
+        expect(result).toMatchObject({ type: "trade_history", assetId: 0, symbolId: 3 });
+
+        await expect(
+            serviceWith({
+                export: rawExport({ type: Proto.StatementExportType.ORDER_HISTORY }),
+            }).service.create({ ...createInput, type: "order_history" }),
+        ).resolves.toMatchObject({ type: "order_history", symbolId: 0 });
     });
 
     it("gets an export by its public ID and decodes a failure reason", async () => {

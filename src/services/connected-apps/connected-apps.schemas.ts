@@ -14,6 +14,20 @@ export const AppConnectionRequestInputSchema = v.strictObject({
 
 export type AppConnectionRequestInput = v.InferInput<typeof AppConnectionRequestInputSchema>;
 
+/** Approves a pending app connection request. */
+export const ApproveAppConnectionRequestInputSchema = v.strictObject({
+    ...AppConnectionRequestInputSchema.entries,
+    /**
+     * The request's `lendingPositionsConsentVersion`, sent only after the owner opts in to that
+     * lending disclosure for this request; never copy it automatically. Omit for lending settings only.
+     */
+    lendingPositionsConsentVersion: v.optional(v.string(), ""),
+});
+
+export type ApproveAppConnectionRequestInput = v.InferInput<
+    typeof ApproveAppConnectionRequestInputSchema
+>;
+
 export const RevokeConnectedAppInputSchema = v.strictObject({
     /** `connectedAppId` from `connectedApps.list`. */
     connectedAppId: publicIdInputSchema("connectedApp", "connectedAppId"),
@@ -49,6 +63,7 @@ export const AppConnectionRequestSchema = v.pipe(
         redirectHost: v.string(),
         redirectLoopback: v.optional(v.boolean(), false),
         expiresAt: OptionalTimestampMsSchema,
+        lendingPositionsConsentVersion: v.optional(v.string(), ""),
     }),
     v.transform((request) => ({
         client: request.client,
@@ -62,6 +77,11 @@ export const AppConnectionRequestSchema = v.pipe(
         redirectLoopback: request.redirectLoopback,
         /** After this the request can no longer be approved or denied. */
         expiresAt: request.expiresAt ?? null,
+        /**
+         * Lending disclosure offered with `"account:read"`, e.g. `"lending-positions-v1"`; empty
+         * when none is offered. Show it off by default and send it on approval only if the owner opts in.
+         */
+        lendingPositionsConsentVersion: request.lendingPositionsConsentVersion,
     })),
 );
 
@@ -79,6 +99,7 @@ export const ConnectedAppSchema = v.pipe(
         expiresAt: OptionalTimestampMsSchema,
         redirectHost: v.optional(v.string(), ""),
         redirectLoopback: v.optional(v.boolean(), false),
+        lendingPositionsGranted: v.optional(v.boolean(), false),
     }),
     v.transform((app) => ({
         /** Pass to `connectedApps.revoke`. */
@@ -97,6 +118,8 @@ export const ConnectedAppSchema = v.pipe(
         redirectHost: app.redirectHost,
         /** Whether `redirectHost` is a loopback address on the user's own computer. */
         redirectLoopback: app.redirectLoopback,
+        /** Whether the app can read lending positions and history; `scopes` alone cover only lending settings. */
+        lendingPositionsGranted: app.lendingPositionsGranted,
     })),
 );
 

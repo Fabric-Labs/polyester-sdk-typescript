@@ -345,25 +345,26 @@ export class AssistantService {
             toConnectCallOptions(options),
         );
         return {
-            ...formatTelegramApprovalLimits(response.limits),
+            ...formatTelegramApprovalLimits(response.limits, response.revision),
             approvedLast24hUsd: response.approvedLast24hUsd,
         };
     }
 
     /**
-     * Replaces both Telegram approval limits: a limit left out is turned off. Only a signed-in
-     * session sets them; they apply to the next approval from Telegram. Returns the limits as
-     * recorded.
+     * Changes only the Telegram approval limits given, based on `expectedRevision` from the last
+     * read or save: a limit set to `null` is turned off, a limit left out is kept. Only a
+     * signed-in session sets them; they apply to the next approval from Telegram. Returns the
+     * limits as recorded. Fails with `RevisionConflictError` when the limits changed since that
+     * read; read them again and confirm the edit.
      */
     async setTelegramApprovalLimits(
         input: SetTelegramApprovalLimitsInput,
         options?: PolyesterRequestOptions,
     ): Promise<TelegramApprovalLimits> {
-        const limits = parse(SetTelegramApprovalLimitsInputSchema, input);
         const response = await this.#client.setTelegramApprovalLimits(
-            { limits: removeUndefined(limits) },
+            parse(SetTelegramApprovalLimitsInputSchema, input),
             toConnectCallOptions(options),
         );
-        return formatTelegramApprovalLimits(response.limits);
+        return formatTelegramApprovalLimits(response.limits, response.revision);
     }
 }

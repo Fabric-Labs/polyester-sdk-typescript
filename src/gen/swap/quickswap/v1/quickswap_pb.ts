@@ -668,8 +668,9 @@ export type DepositInstructions = Message<"swap.quickswap.v1.DepositInstructions
    * after this time never executes; it is RETURN_ONLY, and so is a deposit
    * observed after the address retired. For an unfunded address,
    * address_retires_at equals this time, so there is no separate scheduled
-   * return period. Send deposits well before this time. A devnet reset can
-   * end an unfunded QuickSwap early. This timestamp stays unchanged.
+   * return period. Send deposits well before this time. A reset can end an
+   * unfunded QuickSwap early without changing this timestamp.
+   * Resets apply to Devnet only. Mainnet is never reset.
    *
    * @generated from field: google.protobuf.Timestamp funding_expires_at = 5;
    */
@@ -684,8 +685,9 @@ export type DepositInstructions = Message<"swap.quickswap.v1.DepositInstructions
    * records it is not listed in deposits, and nothing on any QuickSwap
    * reports it or its return; report its transaction to Polyester broker
    * support with the swap_id. For an unfunded address it equals
-   * funding_expires_at. If a devnet reset retires the address early,
+   * funding_expires_at. If a reset retires the address early,
    * this field keeps its scheduled time and address_state is RETIRED.
+   * Resets apply to Devnet only. Mainnet is never reset.
    * After a deposit is accepted it is provisional, a lower bound, until
    * Polyester releases the deposit address, which can be shortly after the
    * QuickSwap becomes terminal; from then on it is at least 7 days after all
@@ -1034,8 +1036,9 @@ export type ExecutionProgress = Message<"swap.quickswap.v1.ExecutionProgress"> &
 
   /**
    * Destination amount acquired so far after service, broker and affiliate
-   * fees and before withdrawal network fees, in destination token units. Zero for a
-   * bridge: its destination withdrawal pays the credit less its fees.
+   * fees and before withdrawal network fees, in destination token units.
+   * The broker fee includes any referral commission (REFERRAL). Zero for
+   * a bridge, whose destination withdrawal pays the credit less its fees.
    *
    * @generated from field: swap.quickswap.v1.TokenAmount output_amount = 3;
    */
@@ -1666,18 +1669,25 @@ export type QuickSwap = Message<"swap.quickswap.v1.QuickSwap"> & {
   reason: QuickSwapReason;
 
   /**
-   * True when status is terminal; authoritative, including for status values
-   * added later. Polling can stop at a terminal status. A terminal status
-   * never changes. Shortly after it, address_retires_at can still move later,
-   * and withdrawal details can be corrected as documented on Withdrawal;
-   * another deposit reaching the address, before or after it retired, also
-   * shows as RETURN_ONLY. Such a deposit is returned directly, not through
-   * withdrawals: its direct_return reports the return, and RETURN_ONLY alone
-   * does not confirm a completed return.
-   * An EXPIRED QuickSwap whose dropped or replaced deposit confirms after all
-   * becomes HELD (see QuickSwapStatus.EXPIRED). Read again if the end user
-   * reports such a deposit or needs the final retirement time.
    * True when `status` is terminal.
+   * Authoritative even for status values added later. The only terminal
+   * status change is EXPIRED to HELD if a dropped or replaced deposit
+   * confirms after all. Then is_terminal becomes false.
+   *
+   * If the QuickSwap has a deposit address, keep reading it until
+   * address_retires_at has passed. Compare version and updated_at to detect
+   * the following changes.
+   * - address_retires_at can move later.
+   * - address_state can change to RETIRED.
+   * - Withdrawal tx_hash, amount and network_fee can be corrected for 24
+   *   hours after completion is recorded, at least 24 hours after terminal_at.
+   *   For the RETURN of a non-consuming deposit, corrections are possible
+   *   until that return settles instead.
+   * - New RETURN_ONLY deposits can appear even after address retirement.
+   *   Follow direct_return for each one. Only RETURN_COMPLETED confirms
+   *   the return, which is separate from withdrawals.
+   * - Confirmations on non-consuming deposits can rise even after 24 hours.
+   * - delivered_value_usd may first appear minutes after completion.
    *
    * @generated from field: bool is_terminal = 5;
    */
@@ -1906,8 +1916,9 @@ export type QuickSwap = Message<"swap.quickswap.v1.QuickSwap"> & {
 
   /**
    * USD value of the destination payout before its withdrawal network fee,
-   * after service, broker and affiliate fees, at the payout amount when the
-   * value was recorded: usually the DESTINATION withdrawal's
+   * after service, broker and affiliate fees. The broker fee includes any
+   * referral commission (REFERRAL). The amount valued is the payout amount
+   * when the value was recorded, usually the DESTINATION withdrawal's
    * Withdrawal.amount plus its Withdrawal.network_fee, up to rounding to the
    * token's smallest unit. A payout that did not pay and was sent again for
    * another amount after the value was recorded keeps the value of the
@@ -2052,8 +2063,11 @@ export type QuoteQuickSwapRequest = Message<"swap.quickswap.v1.QuoteQuickSwapReq
   affiliates: AffiliateShare[];
 
   /**
-   * Optional referral partner code, as CreateQuickSwapRequest.referral_code:
-   * at most 64 bytes.
+   * Optional referral partner code, as CreateQuickSwapRequest.referral_code.
+   * Input is case-insensitive and limited to 64 bytes. After trimming
+   * surrounding whitespace and lowercasing, a valid code has 4 to 16
+   * ASCII characters (a-z, 0-9 and single hyphens) and starts and ends
+   * with a letter or digit.
    *
    * @generated from field: string referral_code = 4;
    */
@@ -2278,9 +2292,13 @@ export type CreateQuickSwapRequest = Message<"swap.quickswap.v1.CreateQuickSwapR
   brokerBps: number;
 
   /**
-   * Optional referral partner code from a referral link, case-insensitive,
-   * at most 64 bytes; empty for none. Only a broker with a referral program may send one
-   * (REFERRAL_NOT_SUPPORTED otherwise), never with affiliates.
+   * Optional referral partner code from a referral link, empty for none.
+   * Input is case-insensitive and limited to 64 bytes. After trimming
+   * surrounding whitespace and lowercasing, a valid code has 4 to 16
+   * ASCII characters (a-z, 0-9 and single hyphens) and starts and ends
+   * with a letter or digit.
+   * Only a broker with a referral program may send one (REFERRAL_NOT_SUPPORTED
+   * otherwise), never with affiliates.
    * It must be a valid code (REFERRAL_CODE_INVALID) that is a partner's
    * code (REFERRAL_CODE_UNKNOWN), and the partner must be active
    * (REFERRAL_PARTNER_INACTIVE). A code the partner has since replaced with
@@ -2386,10 +2404,11 @@ export const GetQuickSwapResponseSchema: GenMessage<GetQuickSwapResponse> = /*@_
  * ErrorDetail is attached to QuickSwap errors. ConnectRPC clients receive it
  * as an error detail of type swap.quickswap.v1.ErrorDetail. REST clients
  * receive an application/problem+json body {type, title, status, detail,
- * code, swapId, minDepositAmount, maxDepositAmount, field,
- * routeMinimumAmountOut, destinationZippedAssetId} whose code is the
- * ErrorCode name, or the status name (for example INVALID_ARGUMENT) when no
- * ErrorCode applies; the members after code appear only when set.
+ * code, swapId, minDepositAmount, maxDepositAmount, fieldPath, maxLimit,
+ * field, routeMinimumAmountOut, destinationZippedAssetId}
+ * whose code is the ErrorCode name, or the status name (for example
+ * INVALID_ARGUMENT) when no ErrorCode applies. The members after code
+ * appear only when set.
  *
  * @generated from message swap.quickswap.v1.ErrorDetail
  */
@@ -2840,7 +2859,8 @@ export enum QuickSwapReason {
 
   /**
    * The funding window ended without an eligible deposit.
-   * A devnet reset can end the window early.
+   * A reset can end the window early. Resets apply to Devnet only.
+   * Mainnet is never reset.
    *
    * @generated from enum value: FUNDING_WINDOW_ENDED = 15;
    */
@@ -2912,7 +2932,10 @@ export enum QuickSwapReason {
   DEPOSIT_ADDRESS_RETIRED = 24,
 
   /**
-   * The address had not been issued when this deposit was observed; it never executes.
+   * The address had not been issued when this deposit was observed. The
+   * deposit never executes and normally appears on no QuickSwap. There is
+   * no automatic return because the address has no return_address. The
+   * sender should report the transaction to Polyester broker support.
    *
    * @generated from enum value: DEPOSIT_ADDRESS_NOT_ISSUED = 25;
    */
@@ -2982,8 +3005,12 @@ export enum QuickSwapReason {
   DESTINATION_BELOW_MINIMUM = 31,
 
   /**
-   * The swap was ended by a scheduled environment reset before it settled;
-   * any funds received stay on the account for recovery.
+   * Devnet only. Mainnet is never reset.
+   * A scheduled reset ended the QuickSwap before settlement.
+   * For an uncredited deposit marked RETURN_ONLY, only RETURN_COMPLETED
+   * in direct_return confirms a return to return_address. Polyester holds
+   * funds already credited. To recover them, contact Polyester broker
+   * support with the swap_id.
    *
    * @generated from enum value: ENVIRONMENT_RESET = 32;
    */
@@ -3153,8 +3180,9 @@ export enum WithdrawalState {
   /**
    * Final: no transaction was or will be made for this withdrawal, because
    * its amount was below the withdrawal minimum of its asset and network
-   * (DESTINATION_BELOW_MINIMUM or REFUND_BELOW_MINIMUM); unsent_amount is
-   * that amount in whole token units.
+   * (DESTINATION_BELOW_MINIMUM or REFUND_BELOW_MINIMUM). unsent_amount is
+   * a TokenAmount in base units with decimals, rounded down to the token's
+   * smallest unit.
    *
    * @generated from enum value: NOT_SENT = 5;
    */
@@ -3185,10 +3213,9 @@ export const WithdrawalStateSchema: GenEnum<WithdrawalState> = /*@__PURE__*/
  * that deposit. HELD can be
  * entered from any non-terminal status and is not terminal; a QuickSwap HELD
  * with SOURCE_SCREENING_BLOCKED can end CLOSED. The terminal statuses are
- * REJECTED, COMPLETED, REFUNDED, RETURNED, EXPIRED and CLOSED; a terminal status never
- * changes, except that EXPIRED becomes HELD when a dropped or replaced
- * deposit confirms after all (see EXPIRED). Accept status values added
- * later; is_terminal is authoritative.
+ * REJECTED, COMPLETED, REFUNDED, RETURNED, EXPIRED and CLOSED. Only EXPIRED
+ * can change, to HELD when a dropped or replaced deposit confirms after all.
+ * Accept status values added later. Use is_terminal to identify terminal statuses.
  *
  * @generated from enum swap.quickswap.v1.QuickSwapStatus
  */
@@ -3327,11 +3354,11 @@ export enum QuickSwapStatus {
    * (FUNDING_WINDOW_ENDED), or the QuickSwap never got a deposit address
    * (DEPOSIT_ADDRESS_CONFLICT). With FUNDING_WINDOW_ENDED, terminal_at is
    * funding_expires_at, including after a dropped or replaced deposit.
-   * If a devnet reset ends an unfunded QuickSwap early, terminal_at is the
-   * reset time and the address is RETIRED. If a dropped or replaced
-   * deposit confirms after all, its funds are held for review: the QuickSwap
-   * becomes HELD, with that deposit ON_HOLD, the one change of a terminal
-   * status.
+   * If that deposit confirms after all, the QuickSwap becomes HELD with
+   * the deposit ON_HOLD for review. This is the only terminal status change.
+   * If a reset ends an unfunded QuickSwap early, terminal_at is the reset
+   * time and the address is RETIRED. Resets apply to Devnet only.
+   * Mainnet is never reset.
    *
    * @generated from enum value: EXPIRED = 16;
    */
@@ -3343,7 +3370,12 @@ export enum QuickSwapStatus {
    * SOURCE_SCREENING_BLOCKED, Zipper's compliance team transferred the blocked
    * deposit to an address of its choosing on the deposit's network. Its one
    * withdrawal is that COMPLIANCE_TRANSFER, FINALIZED. With ENVIRONMENT_RESET,
-   * the swap ended before settlement and any funds received stay on the account for recovery.
+   * a scheduled reset ended the QuickSwap before settlement.
+   * Resets apply to Devnet only. Mainnet is never reset.
+   * For an uncredited deposit marked RETURN_ONLY, only RETURN_COMPLETED
+   * in direct_return confirms a return to return_address. Polyester holds
+   * funds already credited. To recover them, contact Polyester broker
+   * support with the swap_id.
    *
    * @generated from enum value: CLOSED = 17;
    */
@@ -3540,7 +3572,9 @@ export enum ErrorCode {
   VAULT_NOT_FOUND = 24,
 
   /**
-   * The broker has no API key with this ID, or it no longer works.
+   * The broker has no API key with this ID, or the key was already revoked.
+   * RotateKey also returns this for an expired key. RevokeKey still accepts
+   * an expired key that has not been revoked.
    *
    * @generated from enum value: KEY_NOT_FOUND = 25;
    */
@@ -3577,8 +3611,9 @@ export enum ErrorCode {
   ALREADY_MEMBER = 29,
 
   /**
-   * The Owner cannot be removed or given another role; transfer ownership
-   * instead.
+   * The Owner tried to leave, remove themselves or change their own role.
+   * Anyone else trying to remove the Owner or change the Owner's role gets
+   * ACTION_DENIED. Transfer ownership first.
    *
    * @generated from enum value: OWNER_IMMUTABLE = 30;
    */
@@ -3967,9 +4002,11 @@ export const ErrorCodeSchema: GenEnum<ErrorCode> = /*@__PURE__*/
  * rotate and revoke keys with QuickSwapBrokerService, and a key may rotate
  * itself.
  *
- * A QuickSwap's status advances as the deposit and execution progress; poll
- * GetQuickSwap to follow it, at most once every 5 seconds per QuickSwap while
- * it is not terminal. Polling can stop once is_terminal is true.
+ * Poll GetQuickSwap at most once every 5 seconds per non-terminal QuickSwap.
+ * If the QuickSwap has a deposit address, keep reading until address_retires_at
+ * has passed, even when is_terminal is true. Compare version and updated_at to
+ * detect changes. EXPIRED can become HELD if a dropped or replaced deposit
+ * confirms after all. See QuickSwap.is_terminal for other possible changes.
  *
  * REST errors are application/problem+json (see ErrorDetail) with these HTTP
  * statuses: 400 for INVALID_ARGUMENT and FAILED_PRECONDITION, 401 for

@@ -753,7 +753,7 @@ describe("NotificationsService", () => {
                             botId: 41n,
                             botName: "Grid BTC",
                             subaccountId: 7n,
-                            pauseReason: StrategiesProto.Bot_PauseReason.START_FAILED,
+                            pauseReason: StrategiesProto.Bot_PauseReason.MISSING_EXIT_ORDER,
                             pausedAt: ts(1_700_000_300),
                         },
                     },
@@ -809,7 +809,7 @@ describe("NotificationsService", () => {
                 refusals: null,
                 continuing: false,
                 resumedAt: null,
-                pauseReason: "start_failed",
+                pauseReason: "missing_exit_order",
                 pausedAt: 1_700_000_300_000,
             },
         });

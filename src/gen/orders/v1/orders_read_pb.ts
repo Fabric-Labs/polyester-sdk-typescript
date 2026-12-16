@@ -1067,6 +1067,7 @@ export type OrderTransfer = Message<"orders.v1.OrderTransfer"> & {
 
   /**
    * Product reason for this transfer leg.
+   * Example value: `TRADE_BASE`.
    *
    * @generated from field: ledger.v1.TransferCode transfer_code = 6;
    */
@@ -1074,6 +1075,7 @@ export type OrderTransfer = Message<"orders.v1.OrderTransfer"> & {
 
   /**
    * Account bucket affected by this transfer leg.
+   * Example value: `TRADING`.
    *
    * @generated from field: ledger.v1.AccountCode account_code = 7;
    */

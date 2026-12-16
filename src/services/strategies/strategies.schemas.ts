@@ -1,6 +1,8 @@
 import type { JsonObject } from "@bufbuild/protobuf";
 import * as v from "valibot";
 import type * as Proto from "../../gen/strategies/v1/strategies_pb.js";
+import { ErrorCode } from "../../gen/strategies/v1/strategies_pb.js";
+import { codeName } from "../../shared/error-detail.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
 import {
     WalletAddressSchema,
@@ -1467,6 +1469,11 @@ export function formatBotDetails(r: Proto.GetBotResponse) {
          * errors included) and never repeats. Compare with `isStrategyBotNewer`.
          */
         version: r.version.toString(),
+        /**
+         * Revision of `settings`, a decimal string; compare with a funding change's
+         * `settingsRevision` on the same bot. Null when unknown.
+         */
+        settingsRevision: r.settingsRevision?.toString() ?? null,
     };
 }
 export type StrategyBotDetails = ReturnType<typeof formatBotDetails>;
@@ -1541,8 +1548,25 @@ export function formatBotFundingChange(c: Proto.BotFundingChange) {
         delivery: enumLabel(BotFundingChangeDeliveryCodec.protoToOutput, c.delivery),
         /** The bot's total budget when the change was recorded; null when no budget raise was requested. */
         totalBudgetBefore: money(c.totalBudgetBefore),
-        /** The total budget the request asked for; read the running budget from `getBot`'s `settings`. */
+        /** The total budget the request asked for. */
         totalBudgetRequested: money(c.totalBudgetRequested),
+        /**
+         * The total budget in effect right after a delivered raise: `totalBudgetRequested` when
+         * accepted, `totalBudgetBefore` when declined. Null for balance-only, pending, refused or
+         * `not_delivered` changes, and unknown on older delivered raises.
+         */
+        totalBudgetApplied: money(c.totalBudgetApplied),
+        /** Settings revision at that decision, a decimal string; compare only within the same bot. Null when unknown. */
+        settingsRevision: c.settingsRevision?.toString() ?? null,
+        /**
+         * Why a delivered raise kept `totalBudgetBefore`, e.g. `"SETTINGS_INVALID"`; null when the
+         * raise was accepted or there was no decision. The credit still arrived: do not add funds again.
+         */
+        budgetDeclineReason:
+            c.budgetDeclineReason === undefined ||
+            c.budgetDeclineReason === ErrorCode.ERROR_UNSPECIFIED
+                ? null
+                : (codeName(ErrorCode, c.budgetDeclineReason) ?? "UNSPECIFIED"),
     };
 }
 /** One addition of funds to a running or paused bot from its owner's main account. */
