@@ -883,6 +883,36 @@ describe("MarketDataService.subscribePriceBand", () => {
         },
     );
 
+    it.each(["PRICE_BAND_STALE", "PRICE_BAND_UNKNOWN"])(
+        "emits unknown at once when the reconnect seed is refused %s, unless a newer band arrived",
+        async (code) => {
+            let refuse = false;
+            const { realtime, publish, emitted } = setup(() => {
+                if (refuse) throw new ServiceUnavailableError(code);
+                return response(band(3n, 41n));
+            });
+            realtime.params?.onConnected?.();
+            await settle();
+
+            refuse = true;
+            realtime.params?.onDisconnected?.();
+            realtime.params?.onConnected?.();
+            await settle();
+            expect(emitted()).toEqual([`active ${id(3, 41)}`, `unknown ${id(3, 41)}`]);
+
+            // A band the stream delivers during the refused seed is kept.
+            realtime.params?.onDisconnected?.();
+            realtime.params?.onConnected?.();
+            publish(band(3n, 42n));
+            await settle();
+            expect(emitted()).toEqual([
+                `active ${id(3, 41)}`,
+                `unknown ${id(3, 41)}`,
+                `active ${id(3, 42)}`,
+            ]);
+        },
+    );
+
     it("reports other seed failures and still delivers the stream", async () => {
         const { realtime, publish, emitted, onError } = setup(() => {
             throw new ResourceNotFoundError("UNKNOWN_SYMBOL");

@@ -50,6 +50,11 @@ import type { RateLimitDetail } from "./rate-limit.schemas.js";
 
 /** Backend code for API-key signatures whose timestamp is outside the skew window. */
 export const TIMESTAMP_SKEW_CODE = "TIMESTAMP_SKEW";
+/**
+ * Set by the SDK fetch on error responses. Connect drops the HTTP status when it reads a
+ * JSON error body, and keeps the response headers as the error's metadata.
+ */
+export const HTTP_STATUS_HEADER = "x-polyester-sdk-http-status";
 
 // The withdraw service has no structured code for this; match its message.
 const WITHDRAW_DEADLINE_EXPIRED_MESSAGE = "deadline_ts_sec has expired";
@@ -240,10 +245,13 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
             ? detail.reason
             : getNormalizedConnectMessage(ce);
     const httpStatus = /^HTTP (\d{3})$/u.exec(ce.rawMessage)?.[1];
+    const status = httpStatus ?? ce.metadata.get(HTTP_STATUS_HEADER);
+    // The server never sent it; keep it out of the metadata callers see.
+    ce.metadata.delete(HTTP_STATUS_HEADER);
     const options: PolyesterErrorOptions = {
         cause: ce,
         detail,
-        status: httpStatus ? Number(httpStatus) : responseStatusFromCode(ce),
+        status: status ? Number(status) : responseStatusFromCode(ce),
     };
     const withFallback = (fallback: string) => message || fallback;
 

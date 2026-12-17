@@ -1241,6 +1241,10 @@ describe("server timeouts on non-idempotent writes", () => {
         contentType: "application/json",
     };
     const edgePage = { body: "error code: 504", contentType: "text/plain" };
+    const jsonGateway = {
+        body: JSON.stringify({ message: "Gateway Timeout" }),
+        contentType: "application/json",
+    };
     const edge502Html = {
         body: "<html><body>502 Bad Gateway</body></html>",
         contentType: "text/html",
@@ -1268,6 +1272,7 @@ describe("server timeouts on non-idempotent writes", () => {
     it.each([
         ["deadline_exceeded", connectDeadline],
         ["an edge 504 page", edgePage],
+        ["a JSON 504 without a Connect code", jsonGateway],
     ] as const)("reports %s on CreateApiKey as an unknown outcome", async (_kind, response) => {
         const error = await answer504(response)
             .createApiKey({})
@@ -1275,6 +1280,11 @@ describe("server timeouts on non-idempotent writes", () => {
 
         expect(error).toBeInstanceOf(OutcomeUnknownError);
         expect((error as OutcomeUnknownError).retryable).toBe(false);
+        expect((error as OutcomeUnknownError).status).toBe(504);
+        const connectError = (error as OutcomeUnknownError).cause as {
+            cause?: { metadata?: Headers };
+        };
+        expect(connectError.cause?.metadata?.has("x-polyester-sdk-http-status")).toBe(false);
     });
 
     it.each([
