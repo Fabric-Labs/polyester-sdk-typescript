@@ -2,6 +2,7 @@ import { create } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
 import * as ProtoApiKeys from "../../gen/auth/v1/api_keys_pb.js";
 import * as ProtoPolicies from "../../gen/auth/v1/policies_pb.js";
+import * as ProtoSessions from "../../gen/auth/v1/sessions_pb.js";
 import * as Proto from "../../gen/auth/v1/subaccounts_pb.js";
 import { ValidationError } from "../../shared/errors.js";
 import { unaryTransport } from "../../testing/service-harness.js";
@@ -291,6 +292,32 @@ describe("AccountActivityService", () => {
         expect(page.events[0]?.actor).toMatchObject({
             kind: "system",
             systemReason: "strategy_bot_stopped",
+        });
+    });
+
+    it("decodes the sessions a sign-out or session end ended", async () => {
+        const { service } = serviceWith({
+            events: [
+                create(Proto.ActivityEventSchema, {
+                    entityKind: Proto.ActivityEntityKind.ACTIVITY_ENTITY_SESSION,
+                    details: {
+                        kind: {
+                            case: "session",
+                            value: {
+                                sessionsEnded: {
+                                    scope: ProtoSessions.SessionEndScope.OTHER_SESSIONS,
+                                    endedSessionCount: 2,
+                                },
+                            },
+                        },
+                    },
+                }),
+            ],
+        });
+        const page = await service.list();
+        expect(page.events[0]?.details).toMatchObject({
+            type: "session",
+            sessionsEnded: { scope: "other_sessions", endedSessionCount: 2 },
         });
     });
 

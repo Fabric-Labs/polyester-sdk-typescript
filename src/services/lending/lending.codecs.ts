@@ -157,9 +157,8 @@ export const LendingRequestAnswerCodec = {
 export const LENDING_UNRESOLVED_REASON_VALUES = [
     "deadline_not_passed",
     "terms_required",
-    "evidence_pending",
-    "history_gap",
-    "window_not_proved",
+    "confirmation_pending",
+    "confirmation_blocked",
     "request_id_reused",
 ] as const;
 export type LendingUnresolvedReason = (typeof LENDING_UNRESOLVED_REASON_VALUES)[number];
@@ -170,9 +169,8 @@ export const LendingUnresolvedReasonCodec = {
         [LendingReadProto.UnresolvedReason.UNRESOLVED_REASON_UNSPECIFIED]: "unspecified",
         [LendingReadProto.UnresolvedReason.DEADLINE_NOT_PASSED]: "deadline_not_passed",
         [LendingReadProto.UnresolvedReason.TERMS_REQUIRED]: "terms_required",
-        [LendingReadProto.UnresolvedReason.EVIDENCE_PENDING]: "evidence_pending",
-        [LendingReadProto.UnresolvedReason.HISTORY_GAP]: "history_gap",
-        [LendingReadProto.UnresolvedReason.WINDOW_NOT_PROVED]: "window_not_proved",
+        [LendingReadProto.UnresolvedReason.CONFIRMATION_PENDING]: "confirmation_pending",
+        [LendingReadProto.UnresolvedReason.CONFIRMATION_BLOCKED]: "confirmation_blocked",
         [LendingReadProto.UnresolvedReason.REQUEST_ID_REUSED]: "request_id_reused",
     } satisfies ProtoToOutput<LendingReadProto.UnresolvedReason, LendingUnresolvedReason>,
 } as const;
@@ -211,8 +209,8 @@ export const POOL_REFUSAL_VALUES = [
     "supply_not_settled",
     "withdrawal_pays_nothing",
     "pool_changed",
-    "shares_reissued",
-    "not_taken_after_restart",
+    "position_outdated",
+    "not_processed",
     "pool_queue_full",
 ] as const;
 export type PoolRefusal = (typeof POOL_REFUSAL_VALUES)[number];
@@ -233,8 +231,8 @@ export const PoolRefusalCodec = {
         [LendingReadProto.PoolRefusal.SUPPLY_NOT_SETTLED]: "supply_not_settled",
         [LendingReadProto.PoolRefusal.WITHDRAWAL_PAYS_NOTHING]: "withdrawal_pays_nothing",
         [LendingReadProto.PoolRefusal.POOL_CHANGED]: "pool_changed",
-        [LendingReadProto.PoolRefusal.SHARES_REISSUED]: "shares_reissued",
-        [LendingReadProto.PoolRefusal.NOT_TAKEN_AFTER_RESTART]: "not_taken_after_restart",
+        [LendingReadProto.PoolRefusal.POSITION_OUTDATED]: "position_outdated",
+        [LendingReadProto.PoolRefusal.NOT_PROCESSED]: "not_processed",
         [LendingReadProto.PoolRefusal.POOL_QUEUE_FULL]: "pool_queue_full",
     } satisfies ProtoToOutput<LendingReadProto.PoolRefusal, PoolRefusal>,
 } as const;

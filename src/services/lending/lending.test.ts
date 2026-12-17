@@ -63,7 +63,7 @@ function rawPool(overrides: Record<string, unknown> = {}) {
             pendingLossE18: e18(12n),
             nextCutDecisionTime: ts(1_700_003_600),
         },
-        position: { epoch: 4n, sequence: 99n },
+        version: "R42XHbwHXH6AJtq7MS5LnQ",
         ...overrides,
     });
 }
@@ -139,7 +139,7 @@ describe("LendingService", () => {
             withdrawalQueueEntries: "2",
             lenderRatio: "1.000000000000000000123456789",
             covering: { pendingLoss: "12", nextCutDecisionTime: 1_700_003_600_000 },
-            position: { epoch: "4", sequence: "99" },
+            version: "R42XHbwHXH6AJtq7MS5LnQ",
         });
 
         const pool = await service.getPool({ assetId: 2, poolKind: "regular" });
@@ -395,7 +395,7 @@ describe("LendingService", () => {
                         spreadSharePercent: "10",
                         coveringLossId: 41n,
                         valueUsdE18: undefined,
-                        position: { epoch: 1n, sequence: 2n },
+                        poolVersion: "v-fund",
                     }),
                 ],
                 totalValueUsdE18: e18(0n),
@@ -412,7 +412,7 @@ describe("LendingService", () => {
         expect(summary.funds[0]).toMatchObject({
             coveringLossId: lossId,
             valueUsd: null,
-            position: { epoch: "1", sequence: "2" },
+            poolVersion: "v-fund",
         });
         expect(summary.unvaluedCount).toBe(1);
 
@@ -431,7 +431,7 @@ describe("LendingService", () => {
         );
     });
 
-    it("reads lending requests and positions over authApi", async () => {
+    it("reads lending requests and the lending account over authApi", async () => {
         const rawRequest = create(LendingReadProto.LendingRequestSchema, {
             lendingRequestId: 7n,
             terms: {
@@ -463,15 +463,18 @@ describe("LendingService", () => {
                     }),
                 ],
                 nextPageToken: "YWJjZA",
+                version: "q0l1hF0y5mV3x2cXJ8mM2g",
                 positions: [
                     create(LendingReadProto.LendingPositionSchema, {
                         assetId: 2,
                         poolKind: LendingProto.PoolKind.REGULAR,
-                        shares: toU128(1234n),
-                        valueE18: e18(105n),
-                        principalE18: e18(100n),
-                        interestE18: e18(5n),
-                        position: { epoch: 1n, sequence: 2n },
+                        suppliedE18: e18(105n),
+                        suppliedPrincipalE18: e18(100n),
+                        suppliedInterestE18: e18(5n),
+                        supplyShares: toU128(1234n),
+                        borrowedE18: e18(7n),
+                        borrowedUnbookedE18: e18(2n),
+                        poolVersion: "R42XHbwHXH6AJtq7MS5LnQ",
                     }),
                 ],
             },
@@ -549,19 +552,25 @@ describe("LendingService", () => {
             poolRefusal: "unspecified",
         });
 
-        const positions = await service.listPositions();
-        expect(authApi.lastCall()?.method.name).toBe("ListLendingPositions");
-        expect(positions).toEqual([
-            {
-                assetId: 2,
-                poolKind: "regular",
-                shares: "1234",
-                value: "105",
-                principal: "100",
-                interest: "5",
-                position: { epoch: "1", sequence: "2" },
-            },
-        ]);
+        const account = await service.getAccount({ account: "main" });
+        expect(authApi.lastCall()?.method.name).toBe("GetLendingAccount");
+        expect(authApi.lastCall()?.message).toEqual({});
+        expect(account).toEqual({
+            version: "q0l1hF0y5mV3x2cXJ8mM2g",
+            positions: [
+                {
+                    assetId: 2,
+                    poolKind: "regular",
+                    supplied: "105",
+                    suppliedPrincipal: "100",
+                    suppliedInterest: "5",
+                    supplyShares: "1234",
+                    borrowed: "7",
+                    borrowedUnbooked: "2",
+                    poolVersion: "R42XHbwHXH6AJtq7MS5LnQ",
+                },
+            ],
+        });
     });
 
     it("supplies, withdraws and cancels with a request ID and a 10-minute default deadline", async () => {
@@ -704,6 +713,16 @@ describe("LendingService", () => {
                 LendingProto.ErrorCode.SETTINGS_FROZEN,
             ).updateSettings({ expectedRevision: "1", maxBorrowAprPercent: "10" }),
         ).rejects.toMatchObject({ retryable: false, detail: { code: "SETTINGS_FROZEN" } });
+
+        await expect(
+            rejectingSettingsService(
+                Code.Unavailable,
+                LendingProto.ErrorCode.ACCOUNT_STATE_UNAVAILABLE,
+            ).getAccount(),
+        ).rejects.toMatchObject({
+            retryable: true,
+            detail: { code: "ACCOUNT_STATE_UNAVAILABLE" },
+        });
 
         await expect(
             rejectingSettingsService(Code.NotFound, LendingProto.ErrorCode.POOL_NOT_FOUND).getPool({

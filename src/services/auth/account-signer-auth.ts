@@ -49,6 +49,12 @@ export interface LoginOptions {
     /** Browser origin requesting the signature; defaults to location.origin in browsers. Required outside browsers. */
     uri?: string;
     loginMethod?: AuthLoginMethod | null;
+    /**
+     * Stable identifier this install stores and sends on every sign-in, so `auth.listSessions`
+     * groups its sessions as one device. Remembered for `refreshSession`; omit to list each
+     * session on its own.
+     */
+    installationId?: string;
 }
 
 export interface CreateSubaccountParams {
@@ -105,6 +111,8 @@ export class AccountSignerAuthService extends AuthService {
     #walletProvider: SessionData["provider"] | undefined = undefined;
     #loginMethod: AuthLoginMethod | null = null;
     #challengeUri: string | undefined = undefined;
+    /** Install-scoped, so it outlives logout; `refreshSession` signs in with it again. */
+    #installationId: string | undefined = undefined;
     #environmentFingerprint: string;
     #tokenStorage: AuthTokenStorage;
     #sessionStore: AuthSessionStore;
@@ -212,6 +220,7 @@ export class AccountSignerAuthService extends AuthService {
         const ownerAddress = accountSigner.ownerAddress ?? accountSigner.accountAddress;
 
         const uri = resolveChallengeUri(options.uri ?? this.#challengeUri);
+        const installationId = options.installationId ?? this.#installationId;
         const { message } = await this.createWalletChallenge({
             smartAccountAddress,
             signerAddress: ownerAddress,
@@ -224,6 +233,7 @@ export class AccountSignerAuthService extends AuthService {
             message,
             signature,
             walletProvider: provider,
+            installationId,
         });
 
         if (!this.#isCurrentAuthOperation(generation, startingToken)) {
@@ -261,6 +271,7 @@ export class AccountSignerAuthService extends AuthService {
         this.#walletProvider = provider;
         this.#loginMethod = resolvedLoginMethod;
         this.#challengeUri = uri;
+        this.#installationId = installationId;
         this.#accountSigner = accountSigner;
         this.#accountIdentity = this.#identityFromSigner(accountSigner);
 

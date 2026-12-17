@@ -220,15 +220,6 @@ export const GetPoolRateHistoryInputSchema = v.pipe(
 
 export type GetPoolRateHistoryInput = v.InferInput<typeof GetPoolRateHistoryInputSchema>;
 
-export const PoolRecordPositionSchema = v.object({
-    /** Epoch of the pool's record as a uint64 decimal string. */
-    epoch: BigIntStringSchema,
-    /** Sequence within the epoch as a uint64 decimal string. */
-    sequence: BigIntStringSchema,
-});
-
-export type PoolRecordPosition = v.InferOutput<typeof PoolRecordPositionSchema>;
-
 export const PoolCurveSchema = v.object({
     baseBorrowAprPercent: v.string(),
     kinkUtilizationPercent: v.string(),
@@ -278,7 +269,7 @@ export const LendingPoolSchema = v.pipe(
         curve: v.optional(PoolCurveSchema),
         interestChargedUndistributedE18: U128DecimalSchema,
         covering: v.optional(PoolCoveringSchema),
-        position: v.optional(PoolRecordPositionSchema),
+        version: v.string(),
     }),
     v.transform((p) => ({
         assetId: p.assetId,
@@ -311,7 +302,11 @@ export const LendingPoolSchema = v.pipe(
         interestChargedUndistributed: p.interestChargedUndistributedE18,
         /** Present while the pool is covering a loss; null otherwise. */
         covering: p.covering ?? null,
-        position: p.position ?? null,
+        /**
+         * Opaque version of the pool's figures. Two reads with the same version carry the same
+         * figures; compare for equality only, never for order.
+         */
+        version: p.version,
     })),
 );
 
@@ -633,7 +628,7 @@ export const EmergencyFundSchema = v.pipe(
         spreadSharePercent: v.string(),
         coveringLossId: optionalPublicIdSchema("lendingLoss"),
         valueUsdE18: OptionalU128DecimalNullSchema,
-        position: v.optional(PoolRecordPositionSchema),
+        poolVersion: v.string(),
     }),
     v.transform((fund) => ({
         assetId: fund.assetId,
@@ -649,7 +644,8 @@ export const EmergencyFundSchema = v.pipe(
         coveringLossId: fund.coveringLossId ?? null,
         /** Display-only USD value of `cash` at `valuedAt`; null when the asset had no current price. */
         valueUsd: fund.valueUsdE18 ?? null,
-        position: fund.position ?? null,
+        /** The pool's `version` the fund's figures are reconciled up to; compare for equality only. */
+        poolVersion: fund.poolVersion,
     })),
 );
 
@@ -883,21 +879,19 @@ export const ListLendingRequestsInputSchema = v.pipe(
 
 export type ListLendingRequestsInput = v.InferInput<typeof ListLendingRequestsInputSchema>;
 
-export const ListLendingPositionsInputSchema = v.pipe(
+export const GetLendingAccountInputSchema = v.pipe(
     v.strictObject({
         ...AccountScopeInputEntries,
     }),
     v.transform(
-        ({
-            account,
-        }): MessageInitShape<typeof LendingReadProto.ListLendingPositionsRequestSchema> => {
+        ({ account }): MessageInitShape<typeof LendingReadProto.GetLendingAccountRequestSchema> => {
             const subaccountId = accountScopeToSubaccountId(account);
             return subaccountId !== undefined ? { subaccountId } : {};
         },
     ),
 );
 
-export type ListLendingPositionsInput = v.InferInput<typeof ListLendingPositionsInputSchema>;
+export type GetLendingAccountInput = v.InferInput<typeof GetLendingAccountInputSchema>;
 
 /** Maps an enum that is unset (0) to null, otherwise to its label. */
 function optionalEnumLabelSchema<TOutput>(mapping: Readonly<Partial<Record<number, TOutput>>>) {
@@ -1008,32 +1002,46 @@ export const LendingPositionSchema = v.pipe(
     v.object({
         assetId: v.number(),
         poolKind: enumLabelSchema(PoolKindCodec.protoToOutput),
-        shares: v.optional(U128Schema, { hi: 0n, lo: 0n }),
-        valueE18: U128DecimalSchema,
-        principalE18: U128DecimalSchema,
-        interestE18: U128DecimalSchema,
-        position: v.optional(PoolRecordPositionSchema),
+        suppliedE18: U128DecimalSchema,
+        suppliedPrincipalE18: U128DecimalSchema,
+        suppliedInterestE18: U128DecimalSchema,
+        supplyShares: v.optional(U128Schema, { hi: 0n, lo: 0n }),
+        borrowedE18: U128DecimalSchema,
+        borrowedUnbookedE18: U128DecimalSchema,
+        poolVersion: v.string(),
     }),
     v.transform((p) => ({
         assetId: p.assetId,
         poolKind: p.poolKind,
-        /** Supply shares held, a decimal string of whole shares. */
-        shares: fromU128(p.shares).toString(),
-        /** What the shares can claim, less any loss share: `principal` plus `interest`. */
-        value: p.valueE18,
+        /** What the account can claim now, less any loss share: `suppliedPrincipal` plus `suppliedInterest`. */
+        supplied: p.suppliedE18,
         /** Supplied and not withdrawn. */
-        principal: p.principalE18,
-        interest: p.interestE18,
-        /** Pool record position every figure was read at; null when absent. */
-        position: p.position ?? null,
+        suppliedPrincipal: p.suppliedPrincipalE18,
+        suppliedInterest: p.suppliedInterestE18,
+        /** Supply shares held, a decimal string of whole shares. */
+        supplyShares: fromU128(p.supplyShares).toString(),
+        /** What the account owes the pool now, interest charged to date included. */
+        borrowed: p.borrowedE18,
+        /** The part of `borrowed` that fills have drawn and the pool has not booked yet. */
+        borrowedUnbooked: p.borrowedUnbookedE18,
+        /** The pool's `version` this row was valued on; compare for equality only. */
+        poolVersion: p.poolVersion,
     })),
 );
 
 export type LendingPosition = v.InferOutput<typeof LendingPositionSchema>;
 
-export const ListLendingPositionsResultSchema = v.object({
+export const LendingAccountSchema = v.object({
+    /**
+     * Opaque version of the figures. Two answers with the same version carry the same figures;
+     * compare for equality only, never for order.
+     */
+    version: v.string(),
+    /** Every pool the account has supplied to or borrowed from, by asset ID then pool kind. */
     positions: v.optional(v.array(LendingPositionSchema), []),
 });
+
+export type LendingAccount = v.InferOutput<typeof LendingAccountSchema>;
 
 // ---------------------------------------------------------------------------
 // LendingService (supply, withdraw, cancel) inputs & outputs

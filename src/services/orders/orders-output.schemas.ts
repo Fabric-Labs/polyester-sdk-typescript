@@ -1,5 +1,6 @@
 import { OrderLineageSchema } from "./order-lineage.schemas.js";
 import { orderErrorCodeName } from "./order-errors.schemas.js";
+import { OrderListMembershipSchema } from "./orders-list.schemas.js";
 import * as v from "valibot";
 import { tsNsToMs, tsObjToMs } from "../../utils/time.js";
 import type * as ProtoRead from "../../gen/orders/v1/orders_read_pb.js";
@@ -92,13 +93,14 @@ const OrderFieldsSchema = v.object({
     submittedMaxQuoteDebitScaled: v.optional(v.bigint()),
     submittedQuoteProceedsScaled: v.optional(v.bigint()),
     expireAt: OptionalTimestampMsSchema,
+    orderList: v.optional(OrderListMembershipSchema),
 });
 
 type OrderFields = v.InferOutput<typeof OrderFieldsSchema>;
 /** Fields whose schemas transform or range-check, so the fast path still converts them. */
 type OrderNestedFields = Pick<
     OrderFields,
-    "status" | "lineage" | "attachedRisk" | "origin" | "expireAt"
+    "status" | "lineage" | "attachedRisk" | "origin" | "expireAt" | "orderList"
 >;
 
 // `o` and `n` are separate so the fast path can pass a proto message without copying it:
@@ -207,6 +209,8 @@ function toOrder(
                   ),
               }),
         ...(n.expireAt === undefined ? {} : { expireAt: n.expireAt }),
+        // Order list members only: the list (`ol_…`) and whether this is its working or pending order.
+        ...(n.orderList === undefined ? {} : { orderList: n.orderList }),
         version: o.version,
     };
 }
@@ -230,6 +234,7 @@ export function formatOrder(scales: SdkScales, o: ProtoRead.Order): Order {
         attachedRisk: o.attachedRisk && parse(ReadAttachedRiskSchema, o.attachedRisk),
         origin: o.origin && parse(ReadOrderOriginSchema, o.origin),
         expireAt: tsObjToMs(o.expireAt),
+        orderList: o.orderList && parse(OrderListMembershipSchema, o.orderList),
     });
 }
 

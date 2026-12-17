@@ -2871,6 +2871,7 @@ describe("StrategiesService", () => {
         for (const [wireCode, expectedCode] of [
             [Proto.BotRefusalCode.SHARE_BASIS_UNKNOWN, "share_basis_unknown"],
             [Proto.BotRefusalCode.SHARE_TOO_SMALL, "share_too_small"],
+            [Proto.BotRefusalCode.QUANTITY_BELOW_STEP, "quantity_below_step"],
         ] as const) {
             const { service } = serviceWith({
                 getBot: create(Proto.GetBotResponseSchema, {

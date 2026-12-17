@@ -24,6 +24,8 @@ import {
     TriggerDirectionCodec,
     LadderDistributionCodec,
     LadderOutcomeCodec,
+    type LadderDistributionValue,
+    type TriggerSideValue,
     type LadderOutcomeValue,
     TriggerSideCodec,
     TriggerEventTypeCodec,
@@ -34,8 +36,6 @@ import {
 type TriggerPriceSourceLabel = "last" | "index" | "mark" | "unspecified";
 
 type TriggerDirectionLabel = "above" | "below" | "unspecified";
-
-type LadderDistributionLabel = "linear" | "geometric" | "weighted_favorable" | "unspecified";
 
 const TriggerResultStatusSchema = enumLabelSchema(TriggerStatusCodec.protoToOutput);
 const BatchCountSchema = v.pipe(v.number(), v.integer(), v.minValue(0));
@@ -227,14 +227,6 @@ const TwapConfigurationRawSchema = v.object({
     ]),
 });
 
-const LadderConfigurationRawSchema = v.object({
-    side: v.number(),
-    priceMinTicks: v.bigint(),
-    priceMaxTicks: v.bigint(),
-    levels: v.number(),
-    postOnly: v.boolean(),
-});
-
 const PovConfigurationRawSchema = v.object({
     side: v.number(),
     limitPriceTicks: v.bigint(),
@@ -247,7 +239,6 @@ const TriggerConfigurationRawSchema = v.variant("case", [
     v.object({ case: v.literal("takeProfit"), value: ConditionalConfigurationRawSchema }),
     v.object({ case: v.literal("trailingStop"), value: TrailingConfigurationRawSchema }),
     v.object({ case: v.literal("twap"), value: TwapConfigurationRawSchema }),
-    v.object({ case: v.literal("ladder"), value: LadderConfigurationRawSchema }),
     v.object({ case: v.literal("pov"), value: PovConfigurationRawSchema }),
     v.object({ case: v.undefined(), value: v.optional(v.undefined()) }),
 ]);
@@ -370,15 +361,6 @@ function transformTriggerConfiguration(
                             } as const)
                           : ({ type: "unspecified" } as const),
             };
-        case "ladder":
-            return {
-                type: "ladder" as const,
-                side: enumLabel(TriggerSideCodec.protoToOutput, configuration.value.side),
-                priceMin: scaledToDecimalOutput(configuration.value.priceMinTicks, scales.price()),
-                priceMax: scaledToDecimalOutput(configuration.value.priceMaxTicks, scales.price()),
-                levels: configuration.value.levels,
-                postOnly: configuration.value.postOnly,
-            };
         case "pov":
             return {
                 type: "pov" as const,
@@ -471,6 +453,9 @@ const LadderDetailsRawSchema = v.object({
     rejectedLevels: v.number(),
     canceledLevels: v.number(),
     outcome: v.number(),
+    customPrices: v.boolean(),
+    postOnly: v.boolean(),
+    side: v.number(),
 });
 
 const PovDetailsRawSchema = v.object({
@@ -525,10 +510,18 @@ export type TwapDetailsOutput = {
 
 export type LadderDetailsOutput = {
     case: "ladder";
+    /** Side shared by every level. */
+    side: TriggerSideValue | "unspecified";
+    /** Lowest level price. */
     ladderPriceMin: string;
+    /** Highest level price. */
     ladderPriceMax: string;
     ladderLevels: number;
-    ladderDistribution: LadderDistributionLabel;
+    ladderDistribution: LadderDistributionValue | "unspecified";
+    /** `true` when the levels were priced one by one (`prices`); read the child orders for each price. */
+    customPrices: boolean;
+    /** Whether every level is maker-only. */
+    postOnly: boolean;
     /** Cumulative filled child-order base quantity. */
     executedQty: string;
     /** Number of ladder levels with at least one fill. */
@@ -647,6 +640,7 @@ function transformTriggerDetails(
         case "ladderState":
             return {
                 case: "ladder",
+                side: enumLabel(TriggerSideCodec.protoToOutput, details.value.side),
                 ladderPriceMin: scaledToDecimalOutput(
                     details.value.ladderPriceMinTicks,
                     scales.price(),
@@ -670,6 +664,8 @@ function transformTriggerDetails(
                 rejectedLevels: details.value.rejectedLevels,
                 canceledLevels: details.value.canceledLevels,
                 outcome: enumLabel(LadderOutcomeCodec.protoToOutput, details.value.outcome),
+                customPrices: details.value.customPrices,
+                postOnly: details.value.postOnly,
             };
         case "povState": {
             const baseScale = scales.baseQty(symbolId);

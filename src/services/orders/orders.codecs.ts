@@ -307,3 +307,74 @@ export const BatchReplacePhaseCodec = {
         [ProtoRead.BatchReplacePhase.TERMINAL]: "terminal",
     } satisfies ProtoToOutput<ProtoRead.BatchReplacePhase, BatchReplacePhaseValue>,
 } as const;
+
+export const ORDER_LIST_PHASE_VALUES = [
+    "waiting_working",
+    "waiting_settlement",
+    "pending_submitted",
+    "failed",
+    "canceled",
+    "ended",
+] as const;
+/** Where a linked order list stands, apart from each member order's own status. */
+export type OrderListPhaseValue = (typeof ORDER_LIST_PHASE_VALUES)[number];
+
+export const OrderListPhaseCodec = {
+    inputToProto: {
+        waiting_working: ProtoWrite.OrderListPhase.WAITING_WORKING,
+        waiting_settlement: ProtoWrite.OrderListPhase.WAITING_SETTLEMENT,
+        pending_submitted: ProtoWrite.OrderListPhase.PENDING_SUBMITTED,
+        failed: ProtoWrite.OrderListPhase.LIST_FAILED,
+        canceled: ProtoWrite.OrderListPhase.LIST_CANCELED,
+        ended: ProtoWrite.OrderListPhase.LIST_ENDED,
+    } satisfies InputToProto<OrderListPhaseValue, ProtoWrite.OrderListPhase>,
+    protoToOutput: {
+        [ProtoWrite.OrderListPhase.LIST_PHASE_UNSPECIFIED]: "unspecified",
+        [ProtoWrite.OrderListPhase.WAITING_WORKING]: "waiting_working",
+        [ProtoWrite.OrderListPhase.WAITING_SETTLEMENT]: "waiting_settlement",
+        [ProtoWrite.OrderListPhase.PENDING_SUBMITTED]: "pending_submitted",
+        [ProtoWrite.OrderListPhase.LIST_FAILED]: "failed",
+        [ProtoWrite.OrderListPhase.LIST_CANCELED]: "canceled",
+        [ProtoWrite.OrderListPhase.LIST_ENDED]: "ended",
+    } satisfies ProtoToOutput<ProtoWrite.OrderListPhase, OrderListPhaseValue>,
+} as const;
+
+export const ORDER_LIST_ROLE_VALUES = ["working", "pending"] as const;
+/** Which member of a linked order list an order is. */
+export type OrderListRoleValue = (typeof ORDER_LIST_ROLE_VALUES)[number];
+
+export const OrderListRoleCodec = {
+    protoToOutput: {
+        [ProtoRead.OrderListRole.LIST_ROLE_UNSPECIFIED]: "unspecified",
+        [ProtoRead.OrderListRole.LIST_WORKING]: "working",
+        [ProtoRead.OrderListRole.LIST_PENDING]: "pending",
+    } satisfies ProtoToOutput<ProtoRead.OrderListRole, OrderListRoleValue>,
+} as const;
+
+export const ORDER_LIST_FAILURE_STAGE_VALUES = [
+    "working_refused",
+    "activation_refused",
+    "pending_refused",
+] as const;
+/** Which step of a linked order list was refused. */
+export type OrderListFailureStageValue = (typeof ORDER_LIST_FAILURE_STAGE_VALUES)[number];
+
+export const OrderListFailureStageCodec = {
+    protoToOutput: {
+        [ProtoRead.OrderListFailureStage.LIST_FAILURE_UNSPECIFIED]: "unspecified",
+        [ProtoRead.OrderListFailureStage.LIST_WORKING_REFUSED]: "working_refused",
+        [ProtoRead.OrderListFailureStage.LIST_ACTIVATION_REFUSED]: "activation_refused",
+        [ProtoRead.OrderListFailureStage.LIST_PENDING_REFUSED]: "pending_refused",
+    } satisfies ProtoToOutput<ProtoRead.OrderListFailureStage, OrderListFailureStageValue>,
+} as const;
+
+export const ORDER_LIST_FUNDING_POLICY_VALUES = ["on_activation"] as const;
+/** When the pending member of a linked order list locks its funds. */
+export type OrderListFundingPolicyValue = (typeof ORDER_LIST_FUNDING_POLICY_VALUES)[number];
+
+export const OrderListFundingPolicyCodec = {
+    protoToOutput: {
+        [ProtoRead.OrderListFundingPolicy.LIST_FUNDING_UNSPECIFIED]: "unspecified",
+        [ProtoRead.OrderListFundingPolicy.ON_ACTIVATION]: "on_activation",
+    } satisfies ProtoToOutput<ProtoRead.OrderListFundingPolicy, OrderListFundingPolicyValue>,
+} as const;

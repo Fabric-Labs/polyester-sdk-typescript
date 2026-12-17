@@ -1,4 +1,13 @@
 export type {
+    CancelOrderListInput,
+    CancelOrderListResult,
+    CreateOrderListInput,
+    CreateOrderListResult,
+    GetOrderListInput,
+    ListOrderListsInput,
+    OrderList,
+    OrderListMembership,
+    OrderListsPage,
     BatchCancelOrderInput,
     BatchCancelOrderResult,
     BatchCancelOrdersInput,
@@ -40,4 +49,10 @@ export type {
     TakeProfitInput,
     TrailingStopInput,
 } from "./orders.schemas.js";
-export type { ModifyOrderResultPhaseValue } from "./orders.codecs.js";
+export type {
+    ModifyOrderResultPhaseValue,
+    OrderListFailureStageValue,
+    OrderListFundingPolicyValue,
+    OrderListPhaseValue,
+    OrderListRoleValue,
+} from "./orders.codecs.js";

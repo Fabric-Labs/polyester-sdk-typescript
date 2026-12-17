@@ -67,6 +67,7 @@ const AUTH_DESCRIPTORS = [
     "gen/auth/v1/auth_pb.ts",
     "gen/auth/v1/mfa_pb.ts",
     "gen/auth/v1/profile_pb.ts",
+    "gen/auth/v1/sessions_pb.ts",
     "gen/polyester/api/options_pb.ts",
 ];
 

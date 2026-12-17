@@ -195,15 +195,15 @@ export type TriggerFailureReasonLabelValue = (typeof TRIGGER_FAILURE_REASON_LABE
 export const TRIGGER_DIRECTION_VALUES = ["above", "below"] as const;
 export type TriggerDirectionValue = (typeof TRIGGER_DIRECTION_VALUES)[number];
 
-export const LADDER_DISTRIBUTION_VALUES = ["linear"] as const;
-export type LadderDistributionValue = (typeof LADDER_DISTRIBUTION_VALUES)[number];
-
-export const LADDER_DISTRIBUTION_LABEL_VALUES = [
-    "linear",
-    "geometric",
-    "weighted_favorable",
+export const LADDER_DISTRIBUTION_VALUES = [
+    "even",
+    "linear_increasing",
+    "linear_decreasing",
+    "exponential",
+    "custom",
 ] as const;
-export type LadderDistributionLabelValue = (typeof LADDER_DISTRIBUTION_LABEL_VALUES)[number];
+/** How a ladder splits its quantity over its levels, in ascending price order. */
+export type LadderDistributionValue = (typeof LADDER_DISTRIBUTION_VALUES)[number];
 
 export const LADDER_OUTCOME_VALUES = [
     "all_admitted",
@@ -444,14 +444,20 @@ export const TriggerDirectionCodec = {
 
 export const LadderDistributionCodec = {
     inputToProto: {
-        linear: Proto.LadderDistribution.LINEAR,
+        even: Proto.LadderDistribution.EVEN,
+        linear_increasing: Proto.LadderDistribution.LINEAR_INCREASING,
+        linear_decreasing: Proto.LadderDistribution.LINEAR_DECREASING,
+        exponential: Proto.LadderDistribution.EXPONENTIAL,
+        custom: Proto.LadderDistribution.CUSTOM,
     } satisfies InputToProto<LadderDistributionValue, Proto.LadderDistribution>,
     protoToOutput: {
         [Proto.LadderDistribution.LADDER_DISTRIBUTION_UNSPECIFIED]: "unspecified",
-        [Proto.LadderDistribution.LINEAR]: "linear",
-        [Proto.LadderDistribution.GEOMETRIC]: "geometric",
-        [Proto.LadderDistribution.WEIGHTED_FAVORABLE]: "weighted_favorable",
-    } satisfies ProtoToOutput<Proto.LadderDistribution, LadderDistributionLabelValue>,
+        [Proto.LadderDistribution.EVEN]: "even",
+        [Proto.LadderDistribution.LINEAR_INCREASING]: "linear_increasing",
+        [Proto.LadderDistribution.LINEAR_DECREASING]: "linear_decreasing",
+        [Proto.LadderDistribution.EXPONENTIAL]: "exponential",
+        [Proto.LadderDistribution.CUSTOM]: "custom",
+    } satisfies ProtoToOutput<Proto.LadderDistribution, LadderDistributionValue>,
 } as const;
 
 export const LadderOutcomeCodec = {

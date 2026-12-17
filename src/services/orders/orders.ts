@@ -84,6 +84,23 @@ import {
     createBatchCreateOrdersInputSchema,
     createBatchReplaceOrdersInputSchema,
 } from "./orders.schemas.js";
+import {
+    CancelOrderListInputSchema,
+    CancelOrderListResultSchema,
+    CreateOrderListResultSchema,
+    GetOrderListInputSchema,
+    ListOrderListsInputSchema,
+    createCreateOrderListInputSchema,
+    formatOrderList,
+    type CancelOrderListInput,
+    type CancelOrderListResult,
+    type CreateOrderListInput,
+    type CreateOrderListResult,
+    type GetOrderListInput,
+    type ListOrderListsInput,
+    type OrderList,
+    type OrderListsPage,
+} from "./orders-list.schemas.js";
 
 const MISCLASSIFIED_ORDER_NOT_FOUND_MESSAGE = "order not found";
 
@@ -491,6 +508,89 @@ export class OrdersService {
             toConnectCallOptions(options),
         );
         return parse(CancelAllAfterResultSchema, response);
+    }
+
+    /**
+     * Links two GTC limits on one pair: `working` is placed and funded now, and `pendingOrder` is
+     * submitted, and funded, only once `working` has fully executed and settled. A refused
+     * activation leaves the working trade intact. Members cannot be modified; cancel the list
+     * and create a new one. `clientListId` is the idempotency key and is generated when omitted:
+     * pass your own and resend identical terms to recover the original receipt after an
+     * ambiguous outcome. Read each member's fills with `getDetails`.
+     */
+    async createOrderList(
+        input: CreateOrderListInput,
+        options?: PolyesterMutationOptions,
+    ): Promise<CreateOrderListResult> {
+        const callOptions = await readyCallOptions(this.#scales, options);
+        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const request = parse(createCreateOrderListInputSchema(this.#scales), resolved);
+        const response = await this.#writeClient.createOrderList(request, callOptions);
+        return parse(CreateOrderListResultSchema, response);
+    }
+
+    /**
+     * Stops a list's pending activation and requests cancellation of its live member. Executions
+     * already committed can still settle. Repeating it returns the list's current state.
+     */
+    async cancelOrderList(
+        input: CancelOrderListInput,
+        options?: PolyesterMutationOptions,
+    ): Promise<CancelOrderListResult> {
+        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const request = parse(CancelOrderListInputSchema, resolved);
+        const response = await this.#writeClient.cancelOrderList(
+            request,
+            toConnectCallOptions(options),
+        );
+        return parse(CancelOrderListResultSchema, response);
+    }
+
+    /**
+     * Reads one order list by `orderListId`, readable after it ends, or the latest list created
+     * under a `clientListId`; null when no list matches. While history catches up after a list
+     * ends it throws a retryable `ServiceUnavailableError`: retry the same request.
+     */
+    async getOrderList(
+        input: GetOrderListInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<OrderList | null> {
+        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
+        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const request = parse(GetOrderListInputSchema, resolved);
+        let response: ProtoRead.GetOrderListResponse;
+        try {
+            response = await this.#readClient.getOrderList(request, callOptions);
+        } catch (error) {
+            // Injected transports skip SDK error mapping, so load the detail decoder here.
+            await loadErrorDetailDecoders(error);
+            if (isOrderNotFoundError(error)) return null;
+            throw error;
+        }
+        const list = response.orderList;
+        return list ? read(() => formatOrderList(this.#scales, list)) : null;
+    }
+
+    /**
+     * Lists the account's order lists, newest creation first, through its whole history. A page
+     * may hold fewer lists than `limit`, or none, and still have a `nextPageToken`: keep calling
+     * with it and unchanged filters until it is empty. `startTime` bounds the range to at most 31
+     * days. Retry a `ServiceUnavailableError` with the same request.
+     */
+    async listOrderLists(
+        input: ListOrderListsInput = {},
+        options?: PolyesterRequestOptions,
+    ): Promise<OrderListsPage> {
+        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
+        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const request = parse(ListOrderListsInputSchema, resolved);
+        const response = await this.#readClient.listOrderLists(request, callOptions);
+        return {
+            orderLists: await read(() =>
+                response.orderLists.map((list) => formatOrderList(this.#scales, list)),
+            ),
+            nextPageToken: response.nextPageToken,
+        };
     }
 
     /**

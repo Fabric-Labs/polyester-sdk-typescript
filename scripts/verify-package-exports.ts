@@ -990,7 +990,10 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").LendingRequestsPage>(
         await client.lending.listRequests({ limit: 10 }),
     );
-    expectType<import("@polyester/sdk").LendingPosition[]>(await client.lending.listPositions());
+    const lendingAccount = await client.lending.getAccount({ account: "main" });
+    expectType<import("@polyester/sdk").LendingAccount>(lendingAccount);
+    expectType<import("@polyester/sdk").LendingPosition[]>(lendingAccount.positions);
+    expectType<string>(lendingAccount.version);
     expectType<"lrq">(publicIdPrefixes.lendingRequest);
     expectNotAny(lendingPb.PoolKind, true);
     expectNotAny(lendingReadPb.LendingReadService, true);
@@ -1178,6 +1181,19 @@ async function verifyServiceInference(): Promise<void> {
         );
     }
     await client.orders.getDetails({ orderId: "P", includeExecutionHistory: false });
+    const orderList = await client.orders.createOrderList({
+        symbolId: 1,
+        working: { side: "buy", qty: "1", price: "100" },
+        pendingOrder: { side: "sell", qty: "1", price: "110" },
+    });
+    expectType<string>(orderList.orderListId);
+    const listCancel = await client.orders.cancelOrderList({ orderListId: orderList.orderListId });
+    expectType<import("@polyester/sdk").OrderListPhaseValue | "unspecified">(listCancel.phase);
+    const fetchedList = await client.orders.getOrderList({ clientListId: orderList.clientListId });
+    expectType<import("@polyester/sdk").OrderList | null>(fetchedList);
+    const listsPage = await client.orders.listOrderLists({ openOnly: true });
+    expectType<import("@polyester/sdk").OrderListsPage>(listsPage);
+    expectType<"working" | "pending" | "unspecified" | undefined>(gtdOrders.orders[0]?.orderList?.role);
     const executions = await client.trades.list({ lineageId: "P", throughGeneration: 2, includeTransfers: true });
     expectType<import("@polyester/sdk").OrderTransfer[]>(executions.transfers);
     expectType<number | undefined>(executions.trades[0]?.lineage?.generation);
@@ -1214,6 +1230,14 @@ async function verifyServiceInference(): Promise<void> {
     expectType<string | undefined>(conversion.fiat?.rates[0]?.unitsPerUsd);
     expectType<string | undefined>(conversion.stablecoins[0]?.usdPerUnit);
     expectType<void>(await client.auth.acceptTerms());
+    const sessionsPage = await client.auth.listSessions({ limit: 20 });
+    expectType<import("@polyester/sdk").SessionsPage>(sessionsPage);
+    expectType<number | undefined>(sessionsPage.devices[0]?.sessions[0]?.lastActiveAt);
+    const sessionsEnded = await client.auth.endSessions({ scope: "other_sessions" });
+    expectType<import("@polyester/sdk").SessionEndAcknowledgement>(sessionsEnded);
+    expectType<boolean>((await client.auth.signOut()).currentSessionEnded);
+    // @ts-expect-error Sign-out is its own call, not an endSessions scope.
+    client.auth.endSessions({ scope: "sign_out" });
     expectType<boolean>((await client.auth.profile.get()).currentTermsAccepted);
     const termsDetail: Extract<PolyesterErrorDetail, { service: "auth" }> = {
         service: "auth", code: "AUTH_TERMS_NOT_ACCEPTED", message: "Accept terms",
@@ -1312,6 +1336,10 @@ async function verifyServiceInference(): Promise<void> {
 
     expectType<string>(ladderDetails.executedQty);
     expectType<number>(ladderDetails.executedLevels);
+    expectType<boolean>(ladderDetails.customPrices);
+    expectType<"even" | "linear_increasing" | "linear_decreasing" | "exponential" | "custom" | "unspecified">(
+        ladderDetails.ladderDistribution,
+    );
     const triggerEvents = await client.triggers.listEvents({ triggerId: "T", eventType: "activated" });
     expectType<"fired" | "canceled" | "updated" | "failed" | "activated" | "armed" | "fire_refused" | "exit_modified" | "unspecified" | undefined>(
         triggerEvents.events[0]?.eventType,

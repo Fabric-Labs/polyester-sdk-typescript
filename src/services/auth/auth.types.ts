@@ -12,3 +12,12 @@ export type {
     WalletChallenge,
     CreateWalletChallengeInput,
 } from "./auth.js";
+export type {
+    EndSessionsInput,
+    ListSessionsInput,
+    SessionDevice,
+    SessionEndAcknowledgement,
+    SessionEndScopeValue,
+    SessionsPage,
+    SignedInSession,
+} from "./sessions.schemas.js";

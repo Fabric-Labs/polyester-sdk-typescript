@@ -317,9 +317,16 @@ describe("TriggersService", () => {
                     case: "ladder",
                     value: {
                         side: ProtoOrders.Side.BUY,
-                        priceMinTicks: 99_000_000_000n,
-                        priceMaxTicks: 101_000_000_000n,
-                        levels: 5,
+                        prices: {
+                            case: "range",
+                            value: {
+                                priceMinTicks: 99_000_000_000n,
+                                priceMaxTicks: 101_000_000_000n,
+                                levels: 5,
+                            },
+                        },
+                        sizeDistribution: Proto.LadderDistribution.EVEN,
+                        weightsBps: [],
                         postOnly: true,
                     },
                 },
