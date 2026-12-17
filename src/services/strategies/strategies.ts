@@ -650,6 +650,8 @@ export class StrategiesService {
         };
         const deliverUpdates = (updates: readonly StrategyBotUpdate[]) => {
             for (const update of updates) {
+                // The consumer may unsubscribe from inside onEvent.
+                if (stream.isDisposed()) return;
                 const held = delivered.get(update.bot.botId);
                 if (
                     held !== undefined &&

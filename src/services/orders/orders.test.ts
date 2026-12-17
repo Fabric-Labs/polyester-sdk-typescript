@@ -1820,6 +1820,46 @@ describe("OrdersService", () => {
         expect(onRemoved.mock.calls).toEqual([[[formatPublicId("order", 1n)]]]);
     });
 
+    it.each(["unit", "snapshot"] as const)(
+        "calls no onRemoved after the consumer unsubscribes inside onEvent (%s)",
+        async (kind) => {
+            const realtime = realtimeClientStub();
+            const service = new OrdersService(
+                { authApi: unaryTransportByMethod({}).transport },
+                realtime.realtime,
+                undefined,
+                testScales(),
+            );
+            const calls: string[] = [];
+            let armed = kind === "unit";
+            const stop = service.subscribe({
+                accountId: formatPublicId("account", 3n),
+                onEvent: (o) => {
+                    calls.push(`event ${o.orderId}`);
+                    if (armed) stop();
+                },
+                onRemoved: (ids) => calls.push(`removed ${ids}`),
+            });
+            const params = realtime.privateOrdersParams!;
+            const order7 = protoOrder({ orderId: 7n, version: 2 });
+            if (kind === "unit") {
+                params.onEvent({
+                    type: "unit",
+                    unit: create(PrivateWs.UnitSchema, { orders: [order7], removedOrderIds: [9n] }),
+                });
+            } else {
+                params.onEvent({ type: "snapshot", orders: [protoOrder({ orderId: 9n }), order7] });
+                await flushAsync();
+                calls.length = 0;
+                armed = true;
+                params.onEvent({ type: "snapshot", orders: [order7] });
+            }
+            await flushAsync();
+
+            expect(calls).toEqual([`event ${formatPublicId("order", 7n)}`]);
+        },
+    );
+
     it("refreshes the catalog once for an unknown pair in reads, then throws if it is still unknown", async () => {
         const { scales, refresh } = scalesListingPairOnRefresh();
         const transport = unaryTransportByMethod({

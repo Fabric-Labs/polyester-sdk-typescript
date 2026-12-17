@@ -1752,4 +1752,49 @@ describe("PrivateOrderStream SWAPS channel", () => {
         await Promise.resolve();
         expect(ws.closed).toMatchObject({ code: 1000 });
     });
+
+    it("catches a late consumer up newest first, including swaps created after the snapshot", async () => {
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async () => Response.json({ token: "token" })),
+        );
+        const client = new RealtimeClient({
+            wsUrl: "wss://api.test",
+            tokenEndpoint: "https://api.test/v1/rt/token",
+            subscribeEndpoint: "https://api.test/v1/rt/subscribe",
+            privateWsUrl: "wss://api.test/v1/ws/private",
+            hasAuth: () => true,
+        });
+        const stop = client.connectPrivateSwaps({ accountId: ACCOUNT, onEvent: () => {} });
+        await vi.waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
+        const ws = FakeWebSocket.instances[0]!;
+        ws.open();
+        await vi.waitFor(() => expect(ws.ops("subscribe")).toHaveLength(1));
+        const { id } = ws.ops("subscribe")[0] as { id: string };
+        const swap = (swapId: bigint, seconds: bigint, version = 1n) =>
+            create(SwapSchema, { swapId, version, createdAt: { seconds } });
+
+        ws.receive("sw1", 0n, { case: "subscribed", value: { id, account: 42n } });
+        ws.receive("sw1", 1n, { case: "snapshotBegin", value: { epoch: 0n } });
+        ws.receive("sw1", 2n, {
+            case: "snapshotPage",
+            value: { swaps: [swap(2n, 60n), swap(1n, 0n)] },
+        });
+        ws.receive("sw1", 3n, { case: "snapshotEnd", value: { cursor: "c1", count: 2 } });
+        ws.receive("sw1", 4n, {
+            case: "unit",
+            value: { nextCursor: "c2", swaps: [swap(3n, 120n), swap(2n, 60n, 2n)] },
+        });
+
+        const late: Array<{ type: string; swaps?: Array<{ swapId: bigint }> }> = [];
+        const stopLate = client.connectPrivateSwaps({
+            accountId: ACCOUNT,
+            onEvent: (event) => late.push(event),
+        });
+        await Promise.resolve();
+        expect(late[0]?.swaps?.map((s) => s.swapId)).toEqual([3n, 2n, 1n]);
+
+        stopLate();
+        stop();
+    });
 });

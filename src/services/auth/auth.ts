@@ -1,6 +1,8 @@
 import { createClient, type Client } from "@connectrpc/connect";
+import { parseSiweMessage } from "viem/siwe";
 import * as Proto from "../../gen/auth/v1/auth_pb.js";
 import * as v from "valibot";
+import { ValidationError } from "../../shared/errors.js";
 import { parse } from "../../shared/validation.js";
 import { ProfileService } from "./profile/profile.js";
 import { enumLabelSchema } from "../../shared/proto-enum-codec.js";
@@ -131,19 +133,22 @@ export class AuthService {
      * Polyester chain in Resources. Do not send a chain ID or rewrite either binding.
      * Wallet adapters must select Ethereum mainnet before signing if required by the wallet.
      * Subaccount creation uses `subaccounts.createChallenge` instead.
+     * Throws `ValidationError` when the message is not a sign-in to `uri` as `signerAddress`.
      */
     async createWalletChallenge(
         input: CreateWalletChallengeInput,
         options?: PolyesterRequestOptions,
     ): Promise<WalletChallenge> {
         const validated = parse(CreateWalletChallengeInputSchema, input);
-        return parse(
+        const challenge = parse(
             WalletChallengeSchema,
             await this.#publicClient.createWalletChallenge(
                 { ...validated, purpose: Proto.WalletChallengePurpose.LOGIN },
                 toConnectCallOptions(options),
             ),
         );
+        assertSignInFor(challenge.message, validated);
+        return challenge;
     }
 
     /**
@@ -159,5 +164,33 @@ export class AuthService {
             toConnectCallOptions(options),
         );
         return parse(LoginWithWalletResponseSchema, res);
+    }
+}
+
+/**
+ * Refuses a server-issued message that would sign the wallet in to another site or as
+ * another address (EIP-4361 domain binding), so embedded signers never sign one. Expiry,
+ * nonce and chain stay the server's to enforce: a skewed local clock must not block login.
+ */
+function assertSignInFor(message: string, { signerAddress, uri }: CreateWalletChallengeInput) {
+    const siwe = parseSiweMessage(message);
+    const { origin, protocol } = new URL(uri);
+    if (
+        siwe.address?.toLowerCase() !== signerAddress.toLowerCase() ||
+        originOf(`${siwe.scheme ?? protocol.slice(0, -1)}://${siwe.domain}`) !== origin ||
+        originOf(siwe.uri) !== origin
+    ) {
+        throw new ValidationError(
+            `Wallet challenge is not a sign-in to ${origin} as ${signerAddress}; refusing to sign it.`,
+        );
+    }
+}
+
+/** Normalized origin (case, default port) of a URL, or undefined when it does not parse. */
+function originOf(url: string | undefined): string | undefined {
+    try {
+        return url === undefined ? undefined : new URL(url).origin;
+    } catch {
+        return undefined;
     }
 }

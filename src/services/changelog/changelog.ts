@@ -57,10 +57,11 @@ export class ChangelogService {
     }
 
     /**
-     * Returns one post at its current revision, with every section and change. A slug is the post's coverage cutoff date,
-     * `YYYY-MM-DD`, with `-2`, `-3` for later posts on the same day. An unknown slug throws a
-     * not-found error. Large posts can hold hundreds of changes; page them with `listChanges`
-     * and `postSlug` instead.
+     * Returns one post at its current revision, with every section and change. A release post's
+     * slug is `v` and its `releaseVersion`, such as `v0.92.9`; other posts use their coverage
+     * cutoff date, `YYYY-MM-DD`, with `-2`, `-3` for later posts on the same day. An unknown slug
+     * throws a not-found error. Large posts can hold hundreds of changes; page them with
+     * `listChanges` and `postSlug` instead.
      */
     async getPost(
         input: GetChangelogPostInput,

@@ -118,8 +118,9 @@ describe("AuthService", () => {
     });
 
     it("returns a JSON-safe epoch-millisecond challenge expiry", async () => {
+        const message = siweMessage();
         const transport = unaryTransport({
-            message: "server message",
+            message,
             expiresAt: { seconds: 1_785_940_604n, nanos: 369_342_000 },
         });
         const service = new AuthService(
@@ -127,26 +128,47 @@ describe("AuthService", () => {
             realtimeClientStub().realtime,
         );
 
-        const challenge = await service.createWalletChallenge({
-            smartAccountAddress: "0x1111111111111111111111111111111111111111",
-            signerAddress: "0x1111111111111111111111111111111111111111",
-            uri: "https://app.example",
-        });
+        const challenge = await service.createWalletChallenge(challengeInput);
 
-        expect(challenge).toEqual({ message: "server message", expiresAt: 1_785_940_604_369 });
+        expect(challenge).toEqual({ message, expiresAt: 1_785_940_604_369 });
         expectTypeOf(challenge.expiresAt).toEqualTypeOf<number | undefined>();
         expect(new Date(challenge.expiresAt ?? NaN).getTime()).toBe(1_785_940_604_369);
         expect(JSON.stringify(challenge)).toBe(
-            '{"message":"server message","expiresAt":1785940604369}',
+            JSON.stringify({ message, expiresAt: 1785940604369 }),
         );
     });
 });
 
 const challengeInput = {
     smartAccountAddress: "0x1111111111111111111111111111111111111111",
-    signerAddress: "0x1111111111111111111111111111111111111111",
+    signerAddress: "0x2222222222222222222222222222222222222222",
     uri: "https://app.example:8443",
 };
+
+/** An EIP-4361 login message as the backend issues it for `challengeInput`. */
+function siweMessage({
+    domain = "app.example:8443",
+    address = challengeInput.signerAddress,
+    statement = "Sign in to Polyester.",
+    uri = challengeInput.uri,
+    nonce = "abcdef123456",
+} = {}): string {
+    return [
+        `${domain} wants you to sign in with your Ethereum account:`,
+        address,
+        "",
+        statement,
+        "",
+        `URI: ${uri}`,
+        "Version: 1",
+        "Chain ID: 1",
+        `Nonce: ${nonce}`,
+        "Issued At: 2026-09-21T14:00:00.000Z",
+        "Expiration Time: 2026-09-21T14:05:00.000Z",
+        "Resources:",
+        `- urn:polyester:888168:login:${challengeInput.smartAccountAddress}`,
+    ].join("\n");
+}
 
 function challengeService(response: Parameters<typeof unaryTransport>[0]) {
     const publicApi = unaryTransport(response);
@@ -160,7 +182,7 @@ function challengeService(response: Parameters<typeof unaryTransport>[0]) {
 
 describe("wallet challenges", () => {
     it("maps login challenges through the public transport and preserves exact message bytes", async () => {
-        const message = "  server SIWE message ☃\nwith final newline\n";
+        const message = `${siweMessage({ statement: "Sign in ☃ " })}\n`;
         const { service, publicApi, authApi } = challengeService({ message });
         const signal = new AbortController().signal;
         await expect(service.createWalletChallenge(challengeInput, { signal })).resolves.toEqual({
@@ -202,7 +224,9 @@ describe("wallet challenges", () => {
     });
 
     it("enforces the 4096-byte message bound for responses and both consuming inputs", async () => {
-        const atLimit = "é".repeat(2048);
+        const statement = "é".repeat(1500);
+        const unpadded = new TextEncoder().encode(siweMessage({ statement, nonce: "" })).length;
+        const atLimit = siweMessage({ statement, nonce: "a".repeat(4096 - unpadded) });
         const overLimit = atLimit + "a";
         const { service } = challengeService((_call, index) => ({
             message: index === 0 ? atLimit : overLimit,
@@ -271,11 +295,42 @@ describe("wallet challenges", () => {
         const failure = new ServiceUnavailableError("temporarily unavailable");
         const { service } = challengeService((_call, index) => {
             if (index === 0) throw failure;
-            return { message: "fresh challenge" };
+            return { message: siweMessage({ nonce: "fresh" }) };
         });
         await expect(service.createWalletChallenge(challengeInput)).rejects.toBe(failure);
         await expect(service.createWalletChallenge(challengeInput)).resolves.toMatchObject({
-            message: "fresh challenge",
+            message: siweMessage({ nonce: "fresh" }),
         });
+    });
+
+    it.each([
+        ["another site", siweMessage({ domain: "evil.example" })],
+        ["another port", siweMessage({ domain: "app.example" })],
+        ["another scheme", `http://${siweMessage()}`],
+        ["another URI", siweMessage({ uri: "https://evil.example" })],
+        ["another signer", siweMessage({ address: challengeInput.smartAccountAddress })],
+        ["no sign-in at all", "Approve transfer of all funds"],
+    ])("refuses a challenge for %s", async (_case, message) => {
+        const { service } = challengeService({ message });
+        await expect(service.createWalletChallenge(challengeInput)).rejects.toThrow(
+            /not a sign-in to https:\/\/app\.example:8443/,
+        );
+    });
+
+    it("accepts the requested origin and signer whatever their case, default port or URI path", async () => {
+        const signerAddress = "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd";
+        const message = siweMessage({
+            domain: "App.Example:443",
+            address: `0x${signerAddress.slice(2).toUpperCase()}`,
+            uri: "https://APP.example:443/login",
+        });
+        const { service } = challengeService({ message });
+        await expect(
+            service.createWalletChallenge({
+                ...challengeInput,
+                signerAddress,
+                uri: "https://app.example",
+            }),
+        ).resolves.toEqual({ message });
     });
 });

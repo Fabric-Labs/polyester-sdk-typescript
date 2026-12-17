@@ -8,7 +8,10 @@ export interface BaseSubscribeInput<T> {
      * a successful resubscription.
      */
     onOpen?: () => void;
-    /** Called when an active channel subscription closes. */
+    /**
+     * Called when an active channel subscription closes, including when its socket drops;
+     * onOpen follows if it resubscribes.
+     */
     onClose?: () => void;
     /**
      * Called when the subscription or an event handler reports an error. When omitted,

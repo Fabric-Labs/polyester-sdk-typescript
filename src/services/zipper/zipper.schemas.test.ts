@@ -100,6 +100,41 @@ describe("DepositWithdrawConfigSchema", () => {
         });
     });
 
+    it.each([
+        [0, true],
+        [18, true],
+        [1.5, false],
+        [-1, false],
+        [19, false],
+        [2 ** 32 - 1, false],
+    ])("accepts quantityScale %d only within 0..18", (quantityScale, valid) => {
+        const parse = () =>
+            v.parse(DepositWithdrawConfigSchema, {
+                chains: [],
+                assets: [
+                    {
+                        asset: "USDT",
+                        ledgerId: 1,
+                        name: "Tether USD",
+                        icon: "usdt.svg",
+                        quantityScale,
+                        quantityDisplayDecimals: 6,
+                        variants: [
+                            {
+                                zippedAssetId: 1,
+                                chainId: 1,
+                                supplyQ: 1n,
+                                supplyStatus: SupplyStatus.AVAILABLE,
+                            },
+                        ],
+                    },
+                ],
+                tsSec: 1_700_000_000n,
+            });
+        if (valid) expect(parse().assets[0]?.variants[0]?.supply).toBeTypeOf("string");
+        else expect(parse).toThrow(v.ValiError);
+    });
+
     it("requires bigint snapshot timestamps", () => {
         expect(() =>
             v.parse(DepositWithdrawConfigSchema, {

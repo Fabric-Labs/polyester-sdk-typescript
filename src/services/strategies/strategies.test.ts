@@ -2291,6 +2291,37 @@ describe("StrategiesService", () => {
         expect(events).toEqual([`snapshot ${bot} 10`, `update ${bot} 12`, `update ${other} 3`]);
     });
 
+    it("subscribeBot delivers no buffered update after the consumer unsubscribes from the snapshot", async () => {
+        const transport = unaryTransportSequence([
+            create(Proto.GetBotResponseSchema, {
+                bot: { botId: 12n, subaccountId: 5n },
+                version: 1n,
+            }),
+        ]);
+        const realtime = realtimeClientStub();
+        const service = new StrategiesService(
+            { authApi: transport.transport, publicApi: transport.transport },
+            realtime.realtime,
+        );
+        const events: string[] = [];
+        const stop = service.subscribeBot({
+            botId: formatPublicId("bot", 12n),
+            subaccountId: formatPublicId("account", 5n),
+            onEvent: (e) => {
+                events.push(`${e.kind} ${e.version}`);
+                stop();
+            },
+        });
+        const params = realtime.params!;
+        params.onConnected?.();
+        params.onPublication(
+            create(Proto.BotUpdateSchema, { bot: { botId: 12n, subaccountId: 5n }, version: 2n }),
+        );
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+        expect(events).toEqual(["snapshot 1"]);
+    });
+
     it("adds bot funds, validates idempotency rules, and reads bot funding changes", async () => {
         const changeProto = create(Proto.BotFundingChangeSchema, {
             changeId: 91n,

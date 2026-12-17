@@ -280,7 +280,8 @@ export class SwapService {
                     return;
                 }
                 deliver(event.swaps);
-                if (removed.length > 0) {
+                // The consumer may unsubscribe from inside onEvent.
+                if (open && removed.length > 0) {
                     input.onRemoved?.(removed.map((id) => formatPublicIdOrEmpty("swap", id)));
                 }
                 return;
@@ -296,7 +297,7 @@ export class SwapService {
             }
             for (const id of unit.removedSwapIds) live.delete(id);
             if (changed.length > 0) deliver(changed);
-            if (unit.removedSwapIds.length > 0) {
+            if (open && unit.removedSwapIds.length > 0) {
                 input.onRemoved?.(
                     unit.removedSwapIds.map((id) => formatPublicIdOrEmpty("swap", id)),
                 );

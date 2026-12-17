@@ -139,7 +139,8 @@ export const ZipperAssetConfigSchema = v.pipe(
         ledgerId: v.number(),
         name: v.string(),
         icon: v.string(),
-        quantityScale: v.number(),
+        /** Protocol-bounded to 0..18; checked before it formats any supply. */
+        quantityScale: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(18)),
         quantityDisplayDecimals: v.number(),
         variants: v.array(ZipperAssetChainVariantWireSchema),
         uAssetId: v.optional(v.string(), ""),

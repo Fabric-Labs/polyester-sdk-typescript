@@ -43,7 +43,8 @@ export class ClaimsService {
      * names a subaccount the root account owns. The destination is fixed by the first claim of the
      * day; retrying returns the same claim and destination. A `ClaimOutcomeUnknownError` means the
      * claim is recorded and its payout submitted but not yet confirmed: show it as pending, then
-     * poll `getDailyClaimStatus` until its `claimId` is `claimed`, or retry this call.
+     * poll `getDailyClaimStatus` until its `claimId` matches and its `state` is `claimed`, or
+     * retry this call.
      */
     async claimDailyReward(
         input: ClaimDailyRewardInput = {},
