@@ -301,6 +301,29 @@ describe("AccountSignerAuthService", () => {
         expect(auth.getState().isAuthenticated).toBe(true);
     });
 
+    it("never asks the signer to sign a challenge for another site", async () => {
+        const accountSigner = signer();
+        const message = [
+            "evil.example wants you to sign in with your Ethereum account:",
+            accountSigner.ownerAddress,
+            "",
+            "URI: https://evil.example",
+            "Version: 1",
+            "Chain ID: 1",
+            "Nonce: abcdef123456",
+            "Issued At: 2026-09-21T14:00:00.000Z",
+        ].join("\n");
+        const publicApi = unaryTransport({ message });
+        const { auth } = authFixture(accountSigner, undefined, publicApi.transport);
+
+        await expect(
+            auth.login({ uri: "https://app.example", provider: "other" }),
+        ).rejects.toBeInstanceOf(ValidationError);
+        expect(accountSigner.signMessage).not.toHaveBeenCalled();
+        expect(publicApi.calls).toHaveLength(1);
+        expect(auth.getState().isAuthenticated).toBe(false);
+    });
+
     it("maps account signer fields to the backend wallet login payload", async () => {
         const accountSigner = signer();
         const auth = authService(accountSigner);

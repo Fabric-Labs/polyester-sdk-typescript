@@ -234,8 +234,9 @@ export const StatementExportDownloadUrlSchema = v.object({
     expiresAt: TimestampMsSchema,
     /**
      * Name the download saves the file as, by the export's type and format:
-     * `account-statement-<exportId>.csv`, `ledger-<exportId>.csv`, `balances-<exportId>.csv`
-     * (`.xlsx` for XLSX), or `account-statement-<exportId>.pdf`.
+     * `account-statement-<exportId>.csv`, `ledger-<exportId>.csv`, `balances-<exportId>.csv`,
+     * `order-history-<exportId>.csv` or `trade-history-<exportId>.csv` (`.xlsx` for XLSX), or
+     * `account-statement-<exportId>.pdf`.
      */
     filename: v.string(),
 });

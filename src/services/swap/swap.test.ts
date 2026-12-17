@@ -843,6 +843,42 @@ describe("SwapService", () => {
         expect(rt.unsubscribe).toHaveBeenCalledOnce();
     });
 
+    it.each(["unit", "snapshot"] as const)(
+        "calls no onRemoved after the consumer unsubscribes inside onEvent (%s)",
+        (kind) => {
+            const rt = realtimeClientStub();
+            const service = new SwapService(
+                { authApi: unaryTransport({}).transport },
+                undefined,
+                rt.realtime,
+            );
+            const calls: string[] = [];
+            let armed = kind === "unit";
+            const stop = service.subscribe({
+                accountId: formatPublicId("account", 3n),
+                onEvent: (s) => {
+                    calls.push(`event ${s.swapId}`);
+                    if (armed) stop();
+                },
+                onRemoved: (ids) => calls.push(`removed ${ids}`),
+            });
+            const params = rt.privateSwapsParams!;
+            const swap7 = rawSwap({ swapId: 7n, version: 2n });
+            if (kind === "unit") {
+                params.onEvent({
+                    type: "unit",
+                    unit: create(UnitSchema, { swaps: [swap7], removedSwapIds: [9n] }),
+                });
+            } else {
+                params.onEvent({ type: "snapshot", swaps: [rawSwap({ swapId: 9n }), swap7] });
+                calls.length = 0;
+                armed = true;
+                params.onEvent({ type: "snapshot", swaps: [swap7] });
+            }
+            expect(calls).toEqual([`event ${formatPublicId("swap", 7n)}`]);
+        },
+    );
+
     it("requires a realtime client and valid base58 accountId for subscribe", () => {
         const transport = unaryTransport({});
         const noRt = new SwapService({ authApi: transport.transport });

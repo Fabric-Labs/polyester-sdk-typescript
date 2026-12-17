@@ -189,6 +189,11 @@ function backoffMs(attempt: number, baseMs = BACKOFF_BASE_MS): number {
     return ceiling / 2 + Math.random() * (ceiling / 2);
 }
 
+function createdNs(swap: Swap): bigint {
+    const t = swap.createdAt;
+    return t ? t.seconds * 1_000_000_000n + BigInt(t.nanos) : 0n;
+}
+
 function isTerminalTokenError(error: unknown): boolean {
     return error instanceof PolyesterError && !error.retryable;
 }
@@ -404,7 +409,10 @@ export class PrivateOrderStream {
             if (s.ready) this.#deliverTo(s, c, () => params.onEvent({ type: "ready" }));
         } else {
             const params = (c as Consumer<ConnectPrivateSwapsParams>).params;
-            const swaps = s.swaps && [...s.swaps.values()];
+            // Units append new swaps at the end; replay in `list` order, newest first.
+            const swaps =
+                s.swaps &&
+                [...s.swaps.values()].sort((a, b) => Number(createdNs(b) - createdNs(a)));
             if (swaps) this.#deliverTo(s, c, () => params.onEvent({ type: "snapshot", swaps }));
             if (s.stale) {
                 this.#deliverTo(s, c, () => params.onEvent({ type: "stale", stale: true }));

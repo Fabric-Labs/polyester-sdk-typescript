@@ -617,7 +617,8 @@ export class OrdersService {
                     return;
                 }
                 deliver(event.orders);
-                if (removed.length > 0) {
+                // The consumer may unsubscribe from inside onEvent.
+                if (open && removed.length > 0) {
                     input.onRemoved?.(removed.map((id) => formatPublicIdOrEmpty("order", id)));
                 }
                 return;
@@ -626,7 +627,7 @@ export class OrdersService {
             for (const o of unit.orders) live.add(o.orderId);
             for (const id of unit.removedOrderIds) live.delete(id);
             deliver(unit.orders);
-            if (unit.removedOrderIds.length > 0) {
+            if (open && unit.removedOrderIds.length > 0) {
                 input.onRemoved?.(
                     unit.removedOrderIds.map((id) => formatPublicIdOrEmpty("order", id)),
                 );

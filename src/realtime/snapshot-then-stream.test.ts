@@ -86,6 +86,33 @@ describe("snapshotThenStream", () => {
         expect(applySnapshot).toHaveBeenCalledOnce();
     });
 
+    it("drops a snapshot and buffered publications that outlive a dropped connection", async () => {
+        const snapshot = deferred<number>();
+        const realtime = realtimeClientStub();
+        const calls: string[] = [];
+
+        snapshotThenStream({
+            realtime: realtime.realtime,
+            channel: "public:test",
+            schema: Proto.ZippedAssetSupplyBatchSchema,
+            fetchSnapshot: () => snapshot.promise,
+            readPublication: (batch) => batch.updates.map((update) => update.zippedAssetId),
+            applySnapshot: (value, buffered) => calls.push(`snapshot ${value} [${buffered}]`),
+            applyLivePublications: (ids) => calls.push(`live [${ids}]`),
+            onOpen: () => calls.push("open"),
+            onClose: () => calls.push("close"),
+        });
+
+        realtime.params?.onConnected?.();
+        realtime.params?.onPublication(publication(7));
+        await flushAsync();
+        realtime.params?.onDisconnected?.();
+        snapshot.resolve(1);
+        await flushAsync();
+
+        expect(calls).toEqual(["open", "close"]);
+    });
+
     it("captures one new snapshot for every subscribed epoch", async () => {
         const realtime = realtimeClientStub();
         const fetchSnapshot = vi.fn(async () => 1);

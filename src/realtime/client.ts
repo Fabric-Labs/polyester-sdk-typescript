@@ -139,7 +139,8 @@ interface SharedSubscription {
     publicationHandlers: Set<PublicationHandler>;
     subscribedHandlers: Set<(epoch: number) => void>;
     dropHandlers: Set<() => void>;
-    unsubscribedHandlers: Set<() => void>;
+    /** `interrupted`: the socket dropped and the subscription is retrying. */
+    unsubscribedHandlers: Set<(interrupted?: boolean) => void>;
     errorHandlers: Set<ErrorHandler>;
 }
 
@@ -592,6 +593,15 @@ export class RealtimeClient implements PolyesterRealtime {
                 if (shared.subscribedHandlers.has(handler)) handler(subscriptionEpoch);
             }
         });
+        // Code 0 is our own subscribe(). Any other code means a subscribed channel lost its
+        // socket or the server asked it to resubscribe: consumers see the gap as a close.
+        sub.on("subscribing", (ctx) => {
+            if (shared.sub !== sub || shared.attachmentEpoch !== attachmentEpoch) return;
+            if (ctx.code === 0) return;
+            for (const handler of Array.from(shared.unsubscribedHandlers)) {
+                if (shared.unsubscribedHandlers.has(handler)) handler(true);
+            }
+        });
         sub.on("unsubscribed", (ctx) => {
             if (shared.sub !== sub || shared.attachmentEpoch !== attachmentEpoch) return;
             // Codes from 100 are the server's: a refused (re)subscribe or a terminal unsubscribe
@@ -928,9 +938,12 @@ export class RealtimeClient implements PolyesterRealtime {
                   );
               }
             : undefined;
+        // The epoch a dropped socket closed for this consumer, so a terminal close does not repeat it.
+        let interruptedEpoch = -1;
         const onUnsubscribed = unsubscribedHandler
-            ? () => {
-                  if (closed) return;
+            ? (interrupted = false) => {
+                  if (closed || interruptedEpoch === shared.subscriptionEpoch) return;
+                  if (interrupted) interruptedEpoch = shared.subscriptionEpoch;
                   this.#callConsumerHandler(
                       channel,
                       "unsubscribed_handler",

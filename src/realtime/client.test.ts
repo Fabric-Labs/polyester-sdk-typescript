@@ -1384,32 +1384,59 @@ describe("RealtimeClient", () => {
         expect(client.activeChannels).toBe(0);
     });
 
-    it("preserves real reconnects and keeps caller teardown silent", async () => {
+    it("reports a real reconnect as a close then an open and keeps caller teardown silent", async () => {
         vi.useFakeTimers();
         useRealJsonCentrifuge();
         const client = createPublicRealtimeClient();
         const onError = vi.fn();
-        const onClose = vi.fn();
-        const onOpen = vi.fn();
+        const calls: string[] = [];
         const unsubscribe = client.subscribe("public:test", {
             onPublication: () => {},
-            onSubscribed: onOpen,
-            onUnsubscribed: onClose,
+            onSubscribed: () => calls.push("open"),
+            onUnsubscribed: () => calls.push("close"),
             onError,
         });
         await vi.dynamicImportSettled();
         await vi.advanceTimersByTimeAsync(0);
         JsonReplyWebSocket.instances[0]!.close(3000, "temporary interruption");
+        expect(calls).toEqual(["open", "close"]);
         await vi.advanceTimersByTimeAsync(4_001);
-        expect(onOpen).toHaveBeenCalledTimes(2);
+        expect(calls).toEqual(["open", "close", "open"]);
         expect(client.activeChannels).toBe(1);
         expect(onError).not.toHaveBeenCalled();
-        expect(onClose).not.toHaveBeenCalled();
         unsubscribe();
         await vi.advanceTimersByTimeAsync(0);
         expect(onError).not.toHaveBeenCalled();
-        expect(onClose).not.toHaveBeenCalled();
+        expect(calls).toEqual(["open", "close", "open"]);
         expect(client.activeChannels).toBe(0);
+    });
+
+    it("does not repeat a dropped socket's close when the subscription then ends", async () => {
+        vi.useFakeTimers();
+        useRealJsonCentrifuge();
+        const client = createPublicRealtimeClient();
+        const onError = vi.fn();
+        const onClose = vi.fn();
+        client.subscribe("public:test", {
+            onPublication: () => {},
+            onUnsubscribed: onClose,
+            onError,
+        });
+        await vi.dynamicImportSettled();
+        await vi.advanceTimersByTimeAsync(0);
+        JsonReplyWebSocket.subscribeError = { code: 103, message: "permission denied" };
+        try {
+            JsonReplyWebSocket.instances[0]!.close(3000, "temporary interruption");
+            await vi.advanceTimersByTimeAsync(4_001);
+        } finally {
+            JsonReplyWebSocket.subscribeError = null;
+        }
+        expect(onError).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ channel: "public:test", type: "unsubscribed" }),
+        );
+        expect(onClose).toHaveBeenCalledOnce();
+        expect(client.activeChannels).toBe(0);
+        client.disconnect();
     });
 
     it("tells every closed channel on a terminal close, but not consumers unsubscribed meanwhile", () => {
