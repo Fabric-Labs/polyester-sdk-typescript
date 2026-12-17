@@ -693,6 +693,8 @@ const BUN_SOCKET_CLOSED_MESSAGE_RE = /^the socket connection was closed unexpect
 
 const FETCH_NETWORK_ERROR_CODES = new Set([
     "UND_ERR_SOCKET",
+    // A body cut short on a `Connection: close` response (keep-alive reports UND_ERR_SOCKET).
+    "UND_ERR_RES_CONTENT_LENGTH_MISMATCH",
     "UND_ERR_BODY_TIMEOUT",
     "UND_ERR_CONNECT_TIMEOUT",
     "UND_ERR_HEADERS_TIMEOUT",
