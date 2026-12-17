@@ -1684,6 +1684,8 @@ export enum PolicyAction {
 
   /**
    * Create, list, download and cancel terminal spot order history exports with READ_SPOT.
+   * Like READ_PNL, it is part of every sub-account's read floor, so a
+   * sub-account policy never refuses it.
    *
    * @generated from enum value: EXPORT_ORDER_HISTORY = 60;
    */
@@ -1691,6 +1693,8 @@ export enum PolicyAction {
 
   /**
    * Create, list, download and cancel spot fill history exports with READ_SPOT.
+   * Like READ_PNL, it is part of every sub-account's read floor, so a
+   * sub-account policy never refuses it.
    *
    * @generated from enum value: EXPORT_TRADE_HISTORY = 61;
    */

@@ -892,6 +892,15 @@ describe("NotificationsService", () => {
                         },
                     },
                 }),
+                create(Proto.NotificationSchema, {
+                    ...base,
+                    type: Proto.NotificationType.BOT_MESSAGE,
+                    category: Proto.NotificationCategory.BOTS,
+                    detail: {
+                        case: "bot",
+                        value: { botId: 41n, message: "rebalanced", heldBackMessages: 2 },
+                    },
+                }),
             ],
             nextPageToken: "",
         });
@@ -956,6 +965,18 @@ describe("NotificationsService", () => {
                         recoveredAt: null,
                         latestError: "ZeroDivisionError",
                     },
+                    message: "",
+                    heldBackMessages: 0,
+                }),
+            ],
+            [
+                "bot_message",
+                "bots",
+                expect.objectContaining({
+                    type: "bot",
+                    botId: formatPublicId("bot", 41n),
+                    message: "rebalanced",
+                    heldBackMessages: 2,
                 }),
             ],
         ]);

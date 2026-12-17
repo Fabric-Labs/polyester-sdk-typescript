@@ -1019,8 +1019,10 @@ export const StatementExportFailureReasonSchema: GenEnum<StatementExportFailureR
  * GetStatementExport until it is READY, then download its file (see
  * StatementExport). ORDER_HISTORY requires EXPORT_ORDER_HISTORY and
  * TRADE_HISTORY requires EXPORT_TRADE_HISTORY. Both also require READ_SPOT
- * on the same account. A main-account key can export only its main account's
- * spot history. A subaccount key can export only its bound subaccount's.
+ * on the same account. A sub-account policy never refuses either export: both
+ * are part of every sub-account's read floor. A main-account key can export
+ * only its main account's spot history. A subaccount key can export only its
+ * bound subaccount's.
  * These checks apply to creation, listing, status, cancellation, file
  * downloads and download URLs. Lists only
  * include authorized files. Other types require READ_STATEMENTS. A root

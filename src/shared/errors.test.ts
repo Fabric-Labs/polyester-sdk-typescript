@@ -450,6 +450,16 @@ describe("connectErrorToPolyesterError", () => {
         expect(mapped.retryable).toBe(true);
     });
 
+    it("keeps an ended session a non-retryable authentication error", () => {
+        const raw = authDetailError("", Code.Unauthenticated, AuthErrorCode.AUTH_SESSION_ENDED);
+        const mapped = connectErrorToPolyesterError(raw);
+
+        expect(mapped).toBeInstanceOf(AuthenticationError);
+        expect(mapped.retryable).toBe(false);
+        expect(isRetryableError(raw)).toBe(false);
+        expect(mapped.detail).toMatchObject({ code: "AUTH_SESSION_ENDED" });
+    });
+
     it("keeps unstructured aborted errors transient", () => {
         const mapped = connectErrorToPolyesterError(new ConnectError("aborted", Code.Aborted));
 

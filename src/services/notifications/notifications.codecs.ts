@@ -22,6 +22,7 @@ export const NOTIFICATION_TYPE_VALUES = [
     "lending_pool_covering",
     "bot_calls_failing",
     "bot_calls_recovered",
+    "bot_message",
 ] as const;
 /** What a notification reports; each type belongs to one category. */
 export type NotificationType = (typeof NOTIFICATION_TYPE_VALUES)[number];
@@ -150,6 +151,7 @@ export const NotificationTypeCodec = {
         [Proto.NotificationType.LENDING_POOL_COVERING]: "lending_pool_covering",
         [Proto.NotificationType.BOT_CALLS_FAILING]: "bot_calls_failing",
         [Proto.NotificationType.BOT_CALLS_RECOVERED]: "bot_calls_recovered",
+        [Proto.NotificationType.BOT_MESSAGE]: "bot_message",
     } satisfies ProtoToOutput<Proto.NotificationType, NotificationType>,
 } as const;
 

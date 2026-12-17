@@ -16,11 +16,13 @@ import { resolveAccountScopedInput, type SubaccountResolver } from "../subaccoun
 import {
     CancelLendingWithdrawalInputSchema,
     EmergencyFundSummarySchema,
+    GetLendingAccountInputSchema,
     GetLendingPoolInputSchema,
     GetLendingRequestInputSchema,
     GetLendingSettingsInputSchema,
     GetPoolLossInputSchema,
     GetPoolRateHistoryInputSchema,
+    LendingAccountSchema,
     LendingCommandResultSchema,
     LendingPoolSchema,
     LendingRequestLookupSchema,
@@ -28,8 +30,6 @@ import {
     LendingSettingsStateSchema,
     ListLendingPoolsInputSchema,
     ListLendingPoolsResultSchema,
-    ListLendingPositionsInputSchema,
-    ListLendingPositionsResultSchema,
     ListLendingRequestsInputSchema,
     ListPoolLossesInputSchema,
     PoolLossesPageSchema,
@@ -43,19 +43,19 @@ import {
     WithdrawLendingInputSchema,
     type CancelLendingWithdrawalInput,
     type EmergencyFundSummary,
+    type GetLendingAccountInput,
     type GetLendingPoolInput,
     type GetLendingRequestInput,
     type GetLendingSettingsInput,
     type GetPoolLossInput,
     type GetPoolRateHistoryInput,
+    type LendingAccount,
     type LendingCommandResult,
     type LendingPool,
-    type LendingPosition,
     type LendingRequestLookup,
     type LendingRequestsPage,
     type LendingSettingsState,
     type ListLendingPoolsInput,
-    type ListLendingPositionsInput,
     type ListLendingRequestsInput,
     type ListPoolLossesInput,
     type PoolLoss,
@@ -71,12 +71,12 @@ import {
 
 /**
  * Reads public lending pool data and explorer records (emergency funds and pool losses), reads
- * an account's lending requests and positions, supplies to and withdraws from the pools, and
+ * an account's lending requests and its supplied and borrowed positions, supplies to and withdraws from the pools, and
  * manages per-account margin/lending and auto-lend settings.
  *
  * Public reads (`listPools`, `getPool`, `getPoolRateHistory`, `getEmergencyFund`,
  * `listPoolLosses`, `getPoolLoss`) use `publicApi` and need no auth. Account reads
- * (`getRequest`, `listRequests`, `listPositions`), commands (`supply`, `withdraw`,
+ * (`getRequest`, `listRequests`, `getAccount`), commands (`supply`, `withdraw`,
  * `cancelWithdrawal`) and settings (`getSettings`, `updateSettings`, `setAutoLend`) use
  * `authApi`; switching `marginEnabled` to `true` requires a session login and a fresh
  * `options.stepUpToken`.
@@ -160,7 +160,9 @@ export class LendingService {
      * for a request whose answer was lost. `admitted` carries the request and its result;
      * `no_effect` proves it was never taken; `unresolved` is never final, so do not send the
      * intent under a new `requestId` meanwhile. A request appears here within seconds of its
-     * answer; before that a public ID answers `unresolved` with `evidence_pending`.
+     * answer; before that a public ID answers `unresolved` with `confirmation_pending`. A
+     * `lendingRequestId` belongs to its account only: read it with the same `account` it was sent
+     * for, or the answer is `unresolved` with `confirmation_pending`.
      */
     async getRequest(
         input: GetLendingRequestInput,
@@ -188,19 +190,22 @@ export class LendingService {
     }
 
     /**
-     * Lists what the account has supplied to each pool, ordered by `assetId` then `poolKind`, as
-     * of each pool's last checkpoint. Requests in progress are not netted out.
+     * Reads the account's lending side at one point in time: what it has supplied to and borrowed
+     * from each pool, ordered by `assetId` then `poolKind`, with one opaque `version`. Requests in
+     * progress are not netted out. Just after a supply or withdrawal the figures can take a
+     * second to settle; meanwhile it throws a retryable `ServiceUnavailableError`
+     * (`ACCOUNT_STATE_UNAVAILABLE`).
      */
-    async listPositions(
-        input: ListLendingPositionsInput = {},
+    async getAccount(
+        input: GetLendingAccountInput = {},
         options?: PolyesterRequestOptions,
-    ): Promise<LendingPosition[]> {
-        const request = parse(ListLendingPositionsInputSchema, this.resolveInput(input));
-        const response = await this.#accountReadClient.listLendingPositions(
+    ): Promise<LendingAccount> {
+        const request = parse(GetLendingAccountInputSchema, this.resolveInput(input));
+        const response = await this.#accountReadClient.getLendingAccount(
             request,
             toConnectCallOptions(options),
         );
-        return parse(ListLendingPositionsResultSchema, response).positions;
+        return parse(LendingAccountSchema, response);
     }
 
     // --- LendingService (authenticated commands) ---

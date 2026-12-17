@@ -1132,7 +1132,8 @@ export type TransferRow = Message<"ledger.read.v1.TransferRow"> & {
   linkId: bigint;
 
   /**
-   * Public lifecycle flow ID when this transfer belongs to a chain lifecycle flow.
+   * Public lifecycle flow ID. REST omits this field when the transfer has no
+   * lifecycle flow, for example on trade settlements and system adjustments.
    *
    * @generated from field: string flow_id = 12;
    */

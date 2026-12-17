@@ -19,6 +19,16 @@ import {
     type PolyesterRequestOptions,
 } from "../../shared/request-options.js";
 import { MfaSessionInfoSchema } from "../mfa/mfa.schemas.js";
+import {
+    EndSessionsInputSchema,
+    ListSessionsInputSchema,
+    SessionEndResponseSchema,
+    SessionsPageSchema,
+    type EndSessionsInput,
+    type ListSessionsInput,
+    type SessionEndAcknowledgement,
+    type SessionsPage,
+} from "./sessions.schemas.js";
 import type { PolyesterRealtime } from "../../realtime/index.js";
 import type { AuthAndPublicApiTransports } from "../../shared/transports.js";
 
@@ -51,6 +61,11 @@ export const LoginWithWalletInputSchema = v.strictObject({
     userAgent: v.optional(v.string(), ""),
     ip: v.optional(v.string(), ""),
     walletProvider: v.optional(v.string(), ""),
+    /**
+     * Stable per-install identifier the client stores, so the session list groups this
+     * install's sessions as one device that `endSessions({ scope: "device" })` can end.
+     */
+    installationId: v.optional(v.string(), ""),
 });
 
 export type LoginWithWalletInput = v.InferInput<typeof LoginWithWalletInputSchema>;
@@ -124,6 +139,49 @@ export class AuthService {
      */
     async acceptTerms(options?: PolyesterMutationOptions): Promise<void> {
         await this.#authClient.acceptTerms({}, toConnectCallOptions(options));
+    }
+
+    /**
+     * Lists the caller's active sessions, grouped by device, for reviewing where the account
+     * is signed in. Requires an interactive session. Rejects with `NotImplementedError` where
+     * session management is off: hide session controls then.
+     */
+    async listSessions(
+        input: ListSessionsInput = {},
+        options?: PolyesterRequestOptions,
+    ): Promise<SessionsPage> {
+        const res = await this.#authClient.listSessions(
+            parse(ListSessionsInputSchema, input),
+            toConnectCallOptions(options),
+        );
+        return parse(SessionsPageSchema, res);
+    }
+
+    /**
+     * Ends the calling session on the server. Its credentials stop working; call `logout()`
+     * to clear them locally. Needs no MFA. Rejects with `NotImplementedError` where session
+     * management is off, and nothing is ended.
+     */
+    async signOut(options?: PolyesterMutationOptions): Promise<SessionEndAcknowledgement> {
+        const res = await this.#authClient.signOut({}, toConnectCallOptions(options));
+        return parse(SessionEndResponseSchema, res);
+    }
+
+    /**
+     * Ends one session, one device's sessions, every other session, or every session.
+     * API keys and connected apps are not affected. Needs a recent MFA check when the
+     * account has a factor. When `currentSessionEnded` is true, discard this session's
+     * credentials. Rejects with `NotImplementedError` where session management is off.
+     */
+    async endSessions(
+        input: EndSessionsInput,
+        options?: PolyesterMutationOptions,
+    ): Promise<SessionEndAcknowledgement> {
+        const res = await this.#authClient.endSessions(
+            parse(EndSessionsInputSchema, input),
+            toConnectCallOptions(options),
+        );
+        return parse(SessionEndResponseSchema, res);
     }
 
     /**

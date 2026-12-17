@@ -750,14 +750,72 @@ describe("CreateTriggerInputSchema", () => {
                     case: "ladder",
                     value: {
                         side: ProtoOrders.Side.BUY,
-                        priceMinTicks: 99_000_000_000n,
-                        priceMaxTicks: 101_000_000_000n,
-                        levels: 5,
+                        prices: {
+                            case: "range",
+                            value: {
+                                priceMinTicks: 99_000_000_000n,
+                                priceMaxTicks: 101_000_000_000n,
+                                levels: 5,
+                            },
+                        },
+                        sizeDistribution: Proto.LadderDistribution.EVEN,
                         postOnly: true,
                     },
                 },
             },
         });
+        expect(
+            v.parse(schema, {
+                triggerType: "ladder",
+                symbolId: 1,
+                side: "sell",
+                qty: "0.011",
+                prices: ["59000", "59900", "62000"],
+                sizeDistribution: "custom",
+                weightsBps: [5000, 3000, 2000],
+            }).trigger.strategy,
+        ).toEqual({
+            case: "ladder",
+            value: {
+                side: ProtoOrders.Side.SELL,
+                postOnly: false,
+                prices: {
+                    case: "customPrices",
+                    value: {
+                        priceTicks: [59_000_000_000_000n, 59_900_000_000_000n, 62_000_000_000_000n],
+                    },
+                },
+                sizeDistribution: Proto.LadderDistribution.CUSTOM,
+                weightsBps: [5000, 3000, 2000],
+            },
+        });
+        expect(
+            v.parse(schema, {
+                triggerType: "ladder",
+                symbolId: 1,
+                side: "buy",
+                qty: "1",
+                priceMin: "59000",
+                priceMax: "61000",
+                levels: 3,
+                sizeDistribution: "exponential",
+                ratioBps: 20_000,
+            }).trigger.strategy.value,
+        ).toMatchObject({
+            sizeDistribution: Proto.LadderDistribution.EXPONENTIAL,
+            ratioBps: 20_000,
+        });
+        // A range and custom prices are exclusive; the form is picked by `prices`.
+        expect(() =>
+            parse(schema, {
+                triggerType: "ladder",
+                symbolId: 1,
+                side: "buy",
+                qty: "1",
+                prices: ["99", "101"],
+                levels: 2,
+            }),
+        ).toThrow(ValidationError);
     });
 
     it("keeps TWAP market-slice slippage bounds distinct from omission", () => {
@@ -1362,23 +1420,17 @@ describe("Trigger result and output schemas", () => {
         const ladder = v.parse(
             schema,
             baseWireTrigger({
-                configuration: {
-                    case: "ladder",
-                    value: create(Proto.LadderTriggerSchema, {
-                        side: ProtoOrders.Side.SELL,
-                        priceMinTicks: 99_000_000_000n,
-                        priceMaxTicks: 101_000_000_000n,
-                        levels: 5,
-                        postOnly: true,
-                    }),
-                },
+                configuration: { case: undefined },
                 runtimeDetails: {
                     case: "ladderState",
                     value: create(Proto.LadderDetailsSchema, {
+                        side: ProtoOrders.Side.SELL,
+                        postOnly: true,
+                        customPrices: true,
                         ladderPriceMinTicks: 99_000_000_000n,
                         ladderPriceMaxTicks: 101_000_000_000n,
                         ladderLevels: 5,
-                        ladderDistribution: Proto.LadderDistribution.LINEAR,
+                        ladderDistribution: Proto.LadderDistribution.LINEAR_DECREASING,
                         executedQtyScaled: 25_000_000n,
                         executedLevels: 2,
                         requestedLevels: 5,
@@ -1408,20 +1460,16 @@ describe("Trigger result and output schemas", () => {
             },
         });
         expect(ladder).toMatchObject({
-            configuration: {
-                type: "ladder",
-                side: "sell",
-                priceMin: "99",
-                priceMax: "101",
-                levels: 5,
-                postOnly: true,
-            },
+            configuration: { type: "unspecified" },
             runtimeDetails: {
                 case: "ladder",
+                side: "sell",
+                postOnly: true,
+                customPrices: true,
                 ladderPriceMin: "99",
                 ladderPriceMax: "101",
                 ladderLevels: 5,
-                ladderDistribution: "linear",
+                ladderDistribution: "linear_decreasing",
                 executedQty: "0.25",
                 executedLevels: 2,
                 requestedLevels: 5,

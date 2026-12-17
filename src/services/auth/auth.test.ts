@@ -3,8 +3,11 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import {
     realtimeClientStub,
     unaryTransport,
+    unaryTransportByMethod,
     unaryTransportSequence,
 } from "../../testing/service-harness.js";
+import { create } from "@bufbuild/protobuf";
+import * as ProtoSessions from "../../gen/auth/v1/sessions_pb.js";
 import { formatPublicId } from "../../utils/public-id.js";
 import { WalletChallengePurpose } from "../../gen/auth/v1/auth_pb.js";
 import { SessionLevel } from "../../gen/auth/v1/mfa_pb.js";
@@ -136,6 +139,107 @@ describe("AuthService", () => {
         expect(JSON.stringify(challenge)).toBe(
             JSON.stringify({ message, expiresAt: 1785940604369 }),
         );
+    });
+
+    it("lists, ends and signs out sessions over the auth transport", async () => {
+        const acknowledgement = create(ProtoSessions.SessionEndAcknowledgementSchema, {
+            endedAt: { seconds: 1_700_000_000n, nanos: 5_000_000 },
+            endedSessionCount: 2,
+            currentSessionEnded: true,
+        });
+        const transport = unaryTransportByMethod({
+            listSessions: create(ProtoSessions.ListSessionsResponseSchema, {
+                devices: [
+                    {
+                        deviceId: "dev_1",
+                        current: true,
+                        sessions: [
+                            {
+                                sessionId: "s1",
+                                current: true,
+                                browser: "Chrome",
+                                maskedIp: "203.0.113.x",
+                                location: { countryCode: "CH", city: "Zurich" },
+                                authenticationMethods: ["wallet"],
+                                signedInAt: { seconds: 1_700_000_000n, nanos: 0 },
+                            },
+                        ],
+                    },
+                ],
+                nextPageToken: "next",
+            }),
+            endSessions: create(ProtoSessions.EndSessionsResponseSchema, { acknowledgement }),
+            signOut: create(ProtoSessions.SignOutResponseSchema, { acknowledgement }),
+        });
+        const publicTransport = unaryTransport({});
+        const service = new AuthService(
+            { publicApi: publicTransport.transport, authApi: transport.transport },
+            realtimeClientStub().realtime,
+        );
+
+        await expect(service.listSessions({ limit: 10, pageToken: "p" })).resolves.toEqual({
+            devices: [
+                {
+                    deviceId: "dev_1",
+                    current: true,
+                    sessions: [
+                        {
+                            sessionId: "s1",
+                            current: true,
+                            browser: "Chrome",
+                            os: "",
+                            maskedIp: "203.0.113.x",
+                            location: { countryCode: "CH", city: "Zurich" },
+                            authenticationMethods: ["wallet"],
+                            signedInAt: 1_700_000_000_000,
+                            lastActiveAt: undefined,
+                            expiresAt: undefined,
+                            mfaAt: undefined,
+                        },
+                    ],
+                },
+            ],
+            nextPageToken: "next",
+        });
+        expect(transport.lastCall()?.message).toEqual({ limit: 10, pageToken: "p" });
+
+        const ended = {
+            endedAt: 1_700_000_000_005,
+            endedSessionCount: 2,
+            currentSessionEnded: true,
+            replayed: false,
+        };
+        await expect(
+            service.endSessions({ scope: "device", targetId: "dev_1", idempotencyKey: "k1" }),
+        ).resolves.toEqual(ended);
+        expect(transport.lastCall()?.message).toEqual({
+            idempotencyKey: "k1",
+            scope: ProtoSessions.SessionEndScope.DEVICE,
+            targetId: "dev_1",
+        });
+
+        await service.endSessions({ scope: "other_sessions" });
+        expect(transport.lastCall()?.message).toMatchObject({
+            idempotencyKey: expect.stringMatching(/.+/),
+            scope: ProtoSessions.SessionEndScope.OTHER_SESSIONS,
+            targetId: "",
+        });
+
+        await expect(service.signOut()).resolves.toEqual(ended);
+        expect(transport.lastCall()).toMatchObject({ method: { localName: "signOut" } });
+        expect(publicTransport.calls).toHaveLength(0);
+    });
+
+    it("refuses a session end scope endSessions does not take", async () => {
+        const transport = unaryTransport({});
+        const service = new AuthService(
+            { publicApi: transport.transport, authApi: transport.transport },
+            realtimeClientStub().realtime,
+        );
+        await expect(
+            service.endSessions({ scope: "sign_out" as "session" }),
+        ).rejects.toBeInstanceOf(ValidationError);
+        expect(transport.calls).toHaveLength(0);
     });
 });
 

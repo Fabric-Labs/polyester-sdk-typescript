@@ -1670,6 +1670,252 @@ describe("OrdersService", () => {
         });
     });
 
+    it("creates and cancels linked order lists", async () => {
+        const transport = unaryTransportByMethod({
+            createOrderList: create(ProtoWrite.CreateOrderListResponseSchema, {
+                orderListId: 7n,
+                clientListId: "plan-73",
+                symbolId: 1,
+                workingOrderId: 11n,
+                acceptedAtTsNs: 1_250_000_000n,
+            }),
+            cancelOrderList: create(ProtoWrite.CancelOrderListResponseSchema, {
+                orderListId: 7n,
+                revision: 3,
+                phase: ProtoWrite.OrderListPhase.LIST_CANCELED,
+                drained: false,
+                workingOrderId: 11n,
+                symbolId: 1,
+                updatedAtTsNs: 2_000_000_000n,
+                clientListId: "plan-73",
+            }),
+        });
+        const service = new OrdersService(
+            { authApi: transport.transport },
+            realtimeClientStub().realtime,
+            undefined,
+            testScales(),
+        );
+
+        await expect(
+            service.createOrderList({
+                account: "main",
+                symbolId: 1,
+                clientListId: "plan-73",
+                working: { side: "buy", qty: "0.01", price: "1" },
+                pendingOrder: {
+                    side: "sell",
+                    qty: "0.01",
+                    price: "1.1",
+                    postOnly: true,
+                    feeAsset: "quote",
+                },
+                selfTradePreventionMode: "expire_taker",
+            }),
+        ).resolves.toEqual({
+            orderListId: formatPublicId("orderList", 7n),
+            clientListId: "plan-73",
+            symbolId: 1,
+            workingOrderId: formatPublicId("order", 11n),
+            acceptedAt: 1_250,
+            acceptedAtNs: "1250000000",
+        });
+        expect(transport.lastCall()?.message).toEqual({
+            symbolId: 1,
+            clientListId: "plan-73",
+            working: {
+                side: ProtoWrite.Side.BUY,
+                baseQtyScaled: 1_000_000n,
+                priceTicks: 1_000_000_000n,
+                postOnly: false,
+            },
+            pendingOrder: {
+                side: ProtoWrite.Side.SELL,
+                baseQtyScaled: 1_000_000n,
+                priceTicks: 1_100_000_000n,
+                postOnly: true,
+                feeAsset: ProtoWrite.FeeAsset.QUOTE,
+            },
+            stpMode: ProtoWrite.SelfTradePreventionMode.EXPIRE_TAKER,
+        });
+
+        // The idempotency key is generated when omitted.
+        await service.createOrderList({
+            symbolId: 1,
+            working: { side: "buy", qty: "0.01", price: "1" },
+            pendingOrder: { side: "sell", qty: "0.01", price: "1.1" },
+        });
+        expect(transport.lastCall()?.message).toMatchObject({
+            clientListId: expect.stringMatching(/.+/),
+        });
+
+        await expect(
+            service.cancelOrderList({
+                account: "main",
+                orderListId: formatPublicId("orderList", 7n),
+            }),
+        ).resolves.toEqual({
+            orderListId: formatPublicId("orderList", 7n),
+            revision: 3,
+            phase: "canceled",
+            drained: false,
+            workingOrderId: formatPublicId("order", 11n),
+            symbolId: 1,
+            updatedAt: 2_000,
+            updatedAtNs: "2000000000",
+            clientListId: "plan-73",
+        });
+        expect(transport.lastCall()?.message).toEqual({ orderListId: 7n });
+    });
+
+    it("reads order lists by ID or client key and pages through them", async () => {
+        const list = create(ProtoRead.OrderListSchema, {
+            orderListId: 7n,
+            clientListId: "plan-73",
+            symbolId: 1,
+            createdAtTsNs: 1_000_000_000n,
+            updatedAtTsNs: 2_000_000_000n,
+            revision: 2,
+            phase: ProtoWrite.OrderListPhase.PENDING_SUBMITTED,
+            working: {
+                side: ProtoWrite.Side.BUY,
+                baseQtyScaled: 1_000_000n,
+                priceTicks: 1_000_000_000n,
+                feeAsset: ProtoWrite.FeeAsset.QUOTE,
+            },
+            pendingOrder: {
+                side: ProtoWrite.Side.SELL,
+                baseQtyScaled: 1_000_000n,
+                priceTicks: 1_100_000_000n,
+                postOnly: true,
+                feeAsset: ProtoWrite.FeeAsset.QUOTE,
+            },
+            workingOrderId: 11n,
+            pendingOrderId: 12n,
+            stpMode: ProtoWrite.SelfTradePreventionMode.EXPIRE_MAKER,
+            fundingPolicy: ProtoRead.OrderListFundingPolicy.ON_ACTIVATION,
+        });
+        const failed = create(ProtoRead.OrderListSchema, {
+            orderListId: 8n,
+            symbolId: 1,
+            phase: ProtoWrite.OrderListPhase.LIST_FAILED,
+            workingOrderId: 13n,
+            failure: ProtoWrite.ErrorCode.ORDER_LIST_NOT_SUPPORTED,
+            failureStage: ProtoRead.OrderListFailureStage.LIST_ACTIVATION_REFUSED,
+        });
+        const transport = unaryTransportByMethod({
+            getOrderList: create(ProtoRead.GetOrderListResponseSchema, { orderList: list }),
+            listOrderLists: create(ProtoRead.ListOrderListsResponseSchema, {
+                orderLists: [list, failed],
+                nextPageToken: "next",
+            }),
+        });
+        const service = new OrdersService(
+            { authApi: transport.transport },
+            realtimeClientStub().realtime,
+            undefined,
+            testScales(),
+        );
+
+        await expect(service.getOrderList({ clientListId: "plan-73" })).resolves.toEqual({
+            orderListId: formatPublicId("orderList", 7n),
+            clientListId: "plan-73",
+            symbolId: 1,
+            createdAt: 1_000,
+            createdAtNs: "1000000000",
+            updatedAt: 2_000,
+            updatedAtNs: "2000000000",
+            revision: 2,
+            phase: "pending_submitted",
+            drained: false,
+            working: { side: "buy", qty: "0.01", price: "1", postOnly: false, feeAsset: "quote" },
+            pendingOrder: {
+                side: "sell",
+                qty: "0.01",
+                price: "1.1",
+                postOnly: true,
+                feeAsset: "quote",
+            },
+            workingOrderId: formatPublicId("order", 11n),
+            pendingOrderId: formatPublicId("order", 12n),
+            selfTradePreventionMode: "expire_maker",
+            failure: undefined,
+            failureStage: undefined,
+            canceledByCancelAll: false,
+            fundingPolicy: "on_activation",
+        });
+        expect(transport.lastCall()?.message).toEqual({
+            selector: { case: "clientListId", value: "plan-73" },
+        });
+        await service.getOrderList({ orderListId: formatPublicId("orderList", 7n) });
+        expect(transport.lastCall()?.message).toEqual({
+            selector: { case: "orderListId", value: 7n },
+        });
+        await expect(service.getOrderList({})).rejects.toBeInstanceOf(ValidationError);
+
+        const page = await service.listOrderLists({
+            symbolId: 1,
+            phase: "failed",
+            openOnly: true,
+            startTime: 1_700_000_000_000,
+            limit: 50,
+            pageToken: "tok",
+        });
+        expect(transport.lastCall()?.message).toMatchObject({
+            symbolId: 1,
+            phase: ProtoWrite.OrderListPhase.LIST_FAILED,
+            openOnly: true,
+            startTime: { seconds: 1_700_000_000n, nanos: 0 },
+            limit: 50,
+            pageToken: "tok",
+        });
+        expect(page.nextPageToken).toBe("next");
+        expect(page.orderLists[1]).toMatchObject({
+            orderListId: formatPublicId("orderList", 8n),
+            phase: "failed",
+            pendingOrder: null,
+            pendingOrderId: undefined,
+            failure: "ORDER_LIST_NOT_SUPPORTED",
+            failureStage: "activation_refused",
+        });
+    });
+
+    it("returns null when no order list matches", async () => {
+        const service = new OrdersService(
+            { authApi: rejectingUnaryTransport(new ConnectError("missing", Code.NotFound)) },
+            realtimeClientStub().realtime,
+            undefined,
+            testScales(),
+        );
+
+        await expect(
+            service.getOrderList({ orderListId: formatPublicId("orderList", 7n) }),
+        ).resolves.toBeNull();
+    });
+
+    it("reads an order's list membership on details and order pages", async () => {
+        const member = protoOrder({
+            orderList: { orderListId: 7n, role: ProtoRead.OrderListRole.LIST_PENDING },
+        });
+        const transport = unaryTransportByMethod({
+            getOrder: { order: member, trades: [], transfers: [], nextPageToken: "" },
+            getOpenOrders: { orders: [member, protoOrder()], nextPageToken: "" },
+        });
+        const service = new OrdersService(
+            { authApi: transport.transport },
+            realtimeClientStub().realtime,
+            undefined,
+            testScales(),
+        );
+        const membership = { orderListId: formatPublicId("orderList", 7n), role: "pending" };
+
+        const details = await service.getDetails({ orderId: formatPublicId("order", 11n) });
+        expect(details?.order.orderList).toEqual(membership);
+        const open = await service.listOpen();
+        expect(open.orders[0]?.orderList).toEqual(membership);
+        expect(open.orders[1]).not.toHaveProperty("orderList");
+    });
+
     it("keeps orders without lineage metadata compatible with older responses", async () => {
         const transport = unaryTransportByMethod({
             getOrder: { order: protoOrder(), trades: [], transfers: [], nextPageToken: "" },

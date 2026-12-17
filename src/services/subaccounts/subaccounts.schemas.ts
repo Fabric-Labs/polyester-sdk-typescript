@@ -55,6 +55,7 @@ import {
     AssistantKeyPresetCodec,
 } from "../api-keys/api-keys.codecs.js";
 import { MfaChallengePurposeCodec, MfaFactorTypeCodec } from "../mfa/mfa.codecs.js";
+import { SessionEndScopeCodec } from "../auth/sessions.schemas.js";
 import { buildProtoPatch, defineProtoPatchFields } from "../../utils/proto-patch.js";
 
 const SUBACCOUNT_ROLE_VALUES = [
@@ -584,6 +585,12 @@ function formatActivityDetails(details: Proto.ActivityDetails | undefined) {
                     ActivityElevatedActionCodec.protoToOutput,
                     d.elevatedAction,
                 ),
+                /** Sessions a sign-out or `endSessions` ended; `undefined` for other session events. */
+                sessionsEnded: d.sessionsEnded && {
+                    scope: enumLabel(SessionEndScopeCodec.protoToOutput, d.sessionsEnded.scope),
+                    /** Ended sessions that were still active; `0` when each had already expired. */
+                    endedSessionCount: d.sessionsEnded.endedSessionCount,
+                },
             };
         }
         case "apiKey":

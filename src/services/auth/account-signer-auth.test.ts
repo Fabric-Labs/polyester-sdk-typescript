@@ -270,7 +270,11 @@ describe("AccountSignerAuthService", () => {
         const { auth } = authFixture(accountSigner, undefined, publicApi.transport);
 
         expect(POLYESTER_DEVNET_ENVIRONMENT.chain.id).not.toBe(1);
-        await auth.login({ uri: "https://app.example", provider: "phantom" });
+        await auth.login({
+            uri: "https://app.example",
+            provider: "phantom",
+            installationId: "install-1",
+        });
         await auth.refreshSession();
 
         expect(accountSigner.signMessage).toHaveBeenCalledTimes(2);
@@ -290,6 +294,7 @@ describe("AccountSignerAuthService", () => {
                     smartAccountAddress: accountSigner.accountAddress,
                     message,
                     walletProvider: "phantom",
+                    installationId: "install-1",
                 });
             }
         }

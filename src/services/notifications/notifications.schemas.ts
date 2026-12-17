@@ -348,7 +348,7 @@ function formatDetail(detail: Proto.Notification["detail"]) {
         case "bot": {
             const notice = detail.value;
             return {
-                /** Trading bot refusal, recovery or pause notice. */
+                /** Trading bot refusal, recovery, pause or message notice. */
                 type: "bot" as const,
                 /** Public bot ID (`bot_…`). */
                 botId: formatPublicIdOrEmpty("bot", notice.botId),
@@ -397,6 +397,13 @@ function formatDetail(detail: Proto.Notification["detail"]) {
                           latestError: notice.callFailures.latestError,
                       }
                     : null,
+                /**
+                 * `bot_message` only: the bot author's own words, untrusted. Render it as plain
+                 * text apart from the title and text, never as markup or a link; empty otherwise.
+                 */
+                message: notice.message,
+                /** `bot_message` only: earlier messages of the bot held back unsent; 0 when none. */
+                heldBackMessages: notice.heldBackMessages,
             };
         }
         case "marginRestricted": {

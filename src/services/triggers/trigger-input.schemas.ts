@@ -15,6 +15,8 @@ import {
     parseOptionalPositiveIntLike,
 } from "../../utils/numbers.js";
 import {
+    LADDER_DISTRIBUTION_VALUES,
+    LadderDistributionCodec,
     TRIGGER_EVENT_TYPE_VALUES,
     TRIGGER_STATUS_FILTER_VALUES,
     TRIGGER_TYPE_VALUES,
@@ -23,7 +25,12 @@ import {
     TriggerTypeCodec,
     TriggerStatusCodec,
 } from "./triggers.codecs.js";
-import { BpsStringOrNumberInputSchema, NoneInputSchema, SymbolIdInputSchema } from "../shared.js";
+import {
+    BpsStringOrNumberInputSchema,
+    NoneInputSchema,
+    PositiveUint32InputSchema,
+    SymbolIdInputSchema,
+} from "../shared.js";
 import { TriggerPriceSourceInputSchema } from "../orders/order-enums.codecs.js";
 import { attachedTriggerInputSchema } from "../orders/orders-risk.schemas.js";
 import {
@@ -336,26 +343,75 @@ function createTwapTriggerInputSchema(scales: SdkScales) {
     );
 }
 
+const LadderLevelsInputSchema = v.pipe(
+    v.union([v.pipe(v.string(), v.trim()), v.pipe(v.number(), v.integer())]),
+    v.transform((value) => {
+        const levels = parseOptionalPositiveIntLike(value);
+        if (!levels || levels < 2 || levels > 100) {
+            throw new ValidationError("levels must be between 2 and 100");
+        }
+        return levels;
+    }),
+);
+
+function ladderPrices(
+    input: { priceMin: string; priceMax: string; levels: number } | { prices: readonly string[] },
+    scales: SdkScales,
+) {
+    if ("prices" in input) {
+        return {
+            case: "customPrices",
+            value: {
+                priceTicks: input.prices.map((price, index) =>
+                    positiveDecimalInputToScaled(`prices[${index}]`, price, scales.price()),
+                ),
+            },
+        } as const;
+    }
+    const priceMinTicks = positiveDecimalInputToScaled("priceMin", input.priceMin, scales.price());
+    const priceMaxTicks = positiveDecimalInputToScaled("priceMax", input.priceMax, scales.price());
+    if (priceMinTicks >= priceMaxTicks) {
+        throw new ValidationError("priceMin must be less than priceMax");
+    }
+    return {
+        case: "range",
+        value: { priceMinTicks, priceMaxTicks, levels: input.levels },
+    } as const;
+}
+
 function createLadderTriggerInputSchema(scales: SdkScales) {
+    const sharedEntries = {
+        ...BaseTriggerFieldsSchema.entries,
+        triggerType: v.literal("ladder"),
+        side: TriggerSideInputSchema,
+        /**
+         * How the quantity splits over the levels, in ascending price order; defaults to `"even"`.
+         * Each level gets whole `stepSize` lots by weight, rounded down, then the remaining lots go
+         * to the largest remainders, higher price first on ties.
+         */
+        sizeDistribution: v.optional(v.picklist(LADDER_DISTRIBUTION_VALUES), "even"),
+        /** `"exponential"` only: each level's weight over the one below it, in basis points. */
+        ratioBps: v.optional(PositiveUint32InputSchema),
+        /** `"custom"` only: one weight per level in ascending price order, in basis points totaling 10000. */
+        weightsBps: v.optional(v.array(PositiveUint32InputSchema)),
+        postOnly: v.optional(v.boolean(), false),
+    };
+    // A generated range (`priceMin`, `priceMax`, `levels`, both ends included) or every level's
+    // price (`prices`, strictly increasing): picked by `prices` so errors name the chosen form.
+    const rangeSchema = v.strictObject({
+        ...sharedEntries,
+        priceMin: DecimalInputStringSchema,
+        priceMax: DecimalInputStringSchema,
+        levels: LadderLevelsInputSchema,
+    });
+    const customPricesSchema = v.strictObject({
+        ...sharedEntries,
+        prices: v.array(DecimalInputStringSchema),
+    });
     return v.pipe(
-        v.strictObject({
-            ...BaseTriggerFieldsSchema.entries,
-            triggerType: v.literal("ladder"),
-            side: TriggerSideInputSchema,
-            priceMin: DecimalInputStringSchema,
-            priceMax: DecimalInputStringSchema,
-            levels: v.pipe(
-                v.union([v.pipe(v.string(), v.trim()), v.pipe(v.number(), v.integer())]),
-                v.transform((value) => {
-                    const levels = parseOptionalPositiveIntLike(value);
-                    if (!levels || levels < 2 || levels > 100) {
-                        throw new ValidationError("levels must be between 2 and 100");
-                    }
-                    return levels;
-                }),
-            ),
-            postOnly: v.optional(v.boolean(), false),
-        }),
+        v.lazy((input) =>
+            fieldOf(input, "prices") === undefined ? rangeSchema : customPricesSchema,
+        ),
         v.check(
             (input) =>
                 input.side !== ProtoOrders.Side.SELL ||
@@ -372,29 +428,17 @@ function createLadderTriggerInputSchema(scales: SdkScales) {
                         case: "ladder",
                         value: {
                             side: input.side,
-                            priceMinTicks: positiveDecimalInputToScaled(
-                                "priceMin",
-                                input.priceMin,
-                                scales.price(),
-                            ),
-                            priceMaxTicks: positiveDecimalInputToScaled(
-                                "priceMax",
-                                input.priceMax,
-                                scales.price(),
-                            ),
-                            levels: input.levels,
                             postOnly: input.postOnly,
+                            prices: ladderPrices(input, scales),
+                            sizeDistribution:
+                                LadderDistributionCodec.inputToProto[input.sizeDistribution],
+                            ...(input.ratioBps !== undefined ? { ratioBps: input.ratioBps } : {}),
+                            weightsBps: input.weightsBps ?? [],
                         },
                     } as const,
                 },
             };
         }),
-        v.check(
-            (output) =>
-                output.trigger.strategy.value.priceMinTicks <
-                output.trigger.strategy.value.priceMaxTicks,
-            "priceMin must be less than priceMax",
-        ),
     );
 }
 

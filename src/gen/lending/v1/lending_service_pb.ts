@@ -95,7 +95,8 @@ export const SupplyRequestSchema: GenMessage<SupplyRequest> = /*@__PURE__*/
 export type SupplyResponse = Message<"lending.v1.SupplyResponse"> & {
   /**
    * Public ID of this request, one per request taken. Unique within the
-   * account only: read the request with it, naming the same account.
+   * account only: read the request with it, naming the same account. Under
+   * another account, the caller's own included, it names no request.
    *
    * @generated from field: fixed64 lending_request_id = 1;
    */
@@ -216,7 +217,8 @@ export type WithdrawResponse = Message<"lending.v1.WithdrawResponse"> & {
   /**
    * Public ID of this request, one per request taken. Unique within the
    * account only: read the request and cancel a queued withdrawal with it,
-   * naming the same account.
+   * naming the same account. Under another account, the caller's own
+   * included, it names no request.
    *
    * @generated from field: fixed64 lending_request_id = 1;
    */
@@ -255,7 +257,8 @@ export type CancelWithdrawalRequest = Message<"lending.v1.CancelWithdrawalReques
   /**
    * Public ID of the withdrawal, from WithdrawResponse or the request
    * lookup, of the account named above: an ID is unique within its account
-   * only. A request_id is never enough to cancel.
+   * only, and names no withdrawal of another account. A request_id is never
+   * enough to cancel.
    *
    * @generated from field: fixed64 lending_request_id = 2;
    */
@@ -366,9 +369,14 @@ export const LendingService: GenService<{
    * is not the position's revision (ErrorDetail carries the current one);
    * INSUFFICIENT_FUNDS when the position's free part does not cover the
    * amount, or a withdrawal of everything finds nothing free;
-   * POOL_STATE_BEHIND when a withdrawal by amount cannot be priced yet
-   * because the pool's state is older than the position: send the same
-   * request again.
+   * POOL_STATE_BEHIND when the withdrawal cannot be judged yet: a
+   * withdrawal by amount cannot be priced because the pool's state is
+   * older than the position, or a withdrawal by amount or of everything
+   * cannot be covered because a supply of the account into the same pool
+   * has not reached the position yet, which can last a moment after that
+   * supply reads DONE. After either refusal the request stays alive until
+   * its not_after: send the same request_id and terms again, and do not
+   * send the intent under a new request_id before then.
    *
    * @generated from rpc lending.v1.LendingService.Withdraw
    */

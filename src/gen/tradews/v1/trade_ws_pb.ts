@@ -8,7 +8,7 @@ import type { ErrorDetail as ErrorDetail$1 } from "../../lending/v1/lending_pb.j
 import { file_lending_v1_lending } from "../../lending/v1/lending_pb.js";
 import type { SupplyRequest, SupplyResponse, WithdrawRequest, WithdrawResponse } from "../../lending/v1/lending_service_pb.js";
 import { file_lending_v1_lending_service } from "../../lending/v1/lending_service_pb.js";
-import type { BatchCancelOrdersRequest, BatchCancelOrdersResponse, BatchCreateOrdersRequest, BatchCreateOrdersResponse, BatchReplaceOrdersRequest, BatchReplaceOrdersResponse, CancelAllAfterRequest, CancelAllAfterResponse, CancelAllOrdersRequest, CancelAllOrdersResponse, CancelOrderRequest, CancelOrderResponse, CreateOrderRequest, CreateOrderResponse, ErrorDetail, ModifyOrderRequest, ModifyOrderResponse } from "../../orders/v1/orders_pb.js";
+import type { BatchCancelOrdersRequest, BatchCancelOrdersResponse, BatchCreateOrdersRequest, BatchCreateOrdersResponse, BatchReplaceOrdersRequest, BatchReplaceOrdersResponse, CancelAllAfterRequest, CancelAllAfterResponse, CancelAllOrdersRequest, CancelAllOrdersResponse, CancelOrderListRequest, CancelOrderListResponse, CancelOrderRequest, CancelOrderResponse, CreateOrderListRequest, CreateOrderListResponse, CreateOrderRequest, CreateOrderResponse, ErrorDetail, ModifyOrderRequest, ModifyOrderResponse } from "../../orders/v1/orders_pb.js";
 import { file_orders_v1_orders } from "../../orders/v1/orders_pb.js";
 import type { CancelOcoRequest, CancelOcoResponse, CreateOcoRequest, CreateOcoResponse } from "../../triggers/v1/triggers_pb.js";
 import { file_triggers_v1_triggers } from "../../triggers/v1/triggers_pb.js";
@@ -18,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tradews/v1/trade_ws.proto.
  */
 export const file_tradews_v1_trade_ws: GenFile = /*@__PURE__*/
-  fileDesc("Chl0cmFkZXdzL3YxL3RyYWRlX3dzLnByb3RvEgp0cmFkZXdzLnYxIs0GCgtDbGllbnRGcmFtZRILCgNzZXEYASABKAQSFgoOY29ycmVsYXRpb25faWQYAiABKAkSFAoMdGltZXN0YW1wX21zGAMgASgDEhYKDnJlY3Zfd2luZG93X21zGAQgASgNEicKBHBpbmcYCiABKAsyFy50cmFkZXdzLnYxLlBpbmdSZXF1ZXN0SAASNQoMY3JlYXRlX29yZGVyGAsgASgLMh0ub3JkZXJzLnYxLkNyZWF0ZU9yZGVyUmVxdWVzdEgAEjUKDGNhbmNlbF9vcmRlchgMIAEoCzIdLm9yZGVycy52MS5DYW5jZWxPcmRlclJlcXVlc3RIABI1Cgxtb2RpZnlfb3JkZXIYDSABKAsyHS5vcmRlcnMudjEuTW9kaWZ5T3JkZXJSZXF1ZXN0SAASPgoRY2FuY2VsX2FsbF9vcmRlcnMYDiABKAsyIS5vcmRlcnMudjEuQ2FuY2VsQWxsT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NyZWF0ZV9vcmRlcnMYDyABKAsyIy5vcmRlcnMudjEuQmF0Y2hDcmVhdGVPcmRlcnNSZXF1ZXN0SAASRAoUYmF0Y2hfcmVwbGFjZV9vcmRlcnMYECABKAsyJC5vcmRlcnMudjEuQmF0Y2hSZXBsYWNlT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NhbmNlbF9vcmRlcnMYESABKAsyIy5vcmRlcnMudjEuQmF0Y2hDYW5jZWxPcmRlcnNSZXF1ZXN0SAASPAoQY2FuY2VsX2FsbF9hZnRlchgSIAEoCzIgLm9yZGVycy52MS5DYW5jZWxBbGxBZnRlclJlcXVlc3RIABIzCgpjcmVhdGVfb2NvGBMgASgLMh0udHJpZ2dlcnMudjEuQ3JlYXRlT2NvUmVxdWVzdEgAEjMKCmNhbmNlbF9vY28YFCABKAsyHS50cmlnZ2Vycy52MS5DYW5jZWxPY29SZXF1ZXN0SAASKwoGc3VwcGx5GBUgASgLMhkubGVuZGluZy52MS5TdXBwbHlSZXF1ZXN0SAASLwoId2l0aGRyYXcYFiABKAsyGy5sZW5kaW5nLnYxLldpdGhkcmF3UmVxdWVzdEgAQgkKB3BheWxvYWQiHgoLUGluZ1JlcXVlc3QSDwoHcGF5bG9hZBgBIAEoDCKkAgoLU2VydmVyRnJhbWUSCwoDc2VxGAEgASgEEhYKDmNvcnJlbGF0aW9uX2lkGAIgASgJEigKBHBvbmcYCiABKAsyGC50cmFkZXdzLnYxLlBvbmdSZXNwb25zZUgAEiYKA2FjaxgLIAEoCzIXLnRyYWRld3MudjEuQWNrUmVzcG9uc2VIABIrCgZyZWplY3QYDCABKAsyGS50cmFkZXdzLnYxLkNvbW1hbmRSZWplY3RIABIwCghvdmVybG9hZBgNIAEoCzIcLnRyYWRld3MudjEuT3ZlcmxvYWRSZXNwb25zZUgAEjQKCHRlcm1pbmFsGA4gASgLMiAudHJhZGV3cy52MS5UZXJtaW5hbFNlc3Npb25FdmVudEgAQgkKB3BheWxvYWQiHwoMUG9uZ1Jlc3BvbnNlEg8KB3BheWxvYWQYASABKAwi3AUKC0Fja1Jlc3BvbnNlEjYKDGNyZWF0ZV9vcmRlchgBIAEoCzIeLm9yZGVycy52MS5DcmVhdGVPcmRlclJlc3BvbnNlSAASNgoMY2FuY2VsX29yZGVyGAIgASgLMh4ub3JkZXJzLnYxLkNhbmNlbE9yZGVyUmVzcG9uc2VIABI2Cgxtb2RpZnlfb3JkZXIYAyABKAsyHi5vcmRlcnMudjEuTW9kaWZ5T3JkZXJSZXNwb25zZUgAEj8KEWNhbmNlbF9hbGxfb3JkZXJzGAQgASgLMiIub3JkZXJzLnYxLkNhbmNlbEFsbE9yZGVyc1Jlc3BvbnNlSAASQwoTYmF0Y2hfY3JlYXRlX29yZGVycxgFIAEoCzIkLm9yZGVycy52MS5CYXRjaENyZWF0ZU9yZGVyc1Jlc3BvbnNlSAASRQoUYmF0Y2hfcmVwbGFjZV9vcmRlcnMYBiABKAsyJS5vcmRlcnMudjEuQmF0Y2hSZXBsYWNlT3JkZXJzUmVzcG9uc2VIABJDChNiYXRjaF9jYW5jZWxfb3JkZXJzGAcgASgLMiQub3JkZXJzLnYxLkJhdGNoQ2FuY2VsT3JkZXJzUmVzcG9uc2VIABI9ChBjYW5jZWxfYWxsX2FmdGVyGAggASgLMiEub3JkZXJzLnYxLkNhbmNlbEFsbEFmdGVyUmVzcG9uc2VIABI0CgpjcmVhdGVfb2NvGAkgASgLMh4udHJpZ2dlcnMudjEuQ3JlYXRlT2NvUmVzcG9uc2VIABI0CgpjYW5jZWxfb2NvGAogASgLMh4udHJpZ2dlcnMudjEuQ2FuY2VsT2NvUmVzcG9uc2VIABIsCgZzdXBwbHkYCyABKAsyGi5sZW5kaW5nLnYxLlN1cHBseVJlc3BvbnNlSAASMAoId2l0aGRyYXcYDCABKAsyHC5sZW5kaW5nLnYxLldpdGhkcmF3UmVzcG9uc2VIAEIICgZyZXN1bHQikwEKDUNvbW1hbmRSZWplY3QSDAoEY29kZRgBIAEoCRIOCgZkZXRhaWwYAiABKAkSJQoFZXJyb3IYAyABKAsyFi5vcmRlcnMudjEuRXJyb3JEZXRhaWwSDQoFdHNfbnMYBCABKAMSLgoNbGVuZGluZ19lcnJvchgFIAEoCzIXLmxlbmRpbmcudjEuRXJyb3JEZXRhaWwiMAoQT3ZlcmxvYWRSZXNwb25zZRIMCgRjb2RlGAEgASgJEg4KBmRldGFpbBgCIAEoCSI0ChRUZXJtaW5hbFNlc3Npb25FdmVudBIMCgRjb2RlGAEgASgJEg4KBmRldGFpbBgCIAEoCUJCWkBnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL3RyYWRld3MvdjE7dHJhZGV3c3YxYgZwcm90bzM=", [file_lending_v1_lending, file_lending_v1_lending_service, file_orders_v1_orders, file_triggers_v1_triggers]);
+  fileDesc("Chl0cmFkZXdzL3YxL3RyYWRlX3dzLnByb3RvEgp0cmFkZXdzLnYxIs0HCgtDbGllbnRGcmFtZRILCgNzZXEYASABKAQSFgoOY29ycmVsYXRpb25faWQYAiABKAkSFAoMdGltZXN0YW1wX21zGAMgASgDEhYKDnJlY3Zfd2luZG93X21zGAQgASgNEicKBHBpbmcYCiABKAsyFy50cmFkZXdzLnYxLlBpbmdSZXF1ZXN0SAASNQoMY3JlYXRlX29yZGVyGAsgASgLMh0ub3JkZXJzLnYxLkNyZWF0ZU9yZGVyUmVxdWVzdEgAEjUKDGNhbmNlbF9vcmRlchgMIAEoCzIdLm9yZGVycy52MS5DYW5jZWxPcmRlclJlcXVlc3RIABI1Cgxtb2RpZnlfb3JkZXIYDSABKAsyHS5vcmRlcnMudjEuTW9kaWZ5T3JkZXJSZXF1ZXN0SAASPgoRY2FuY2VsX2FsbF9vcmRlcnMYDiABKAsyIS5vcmRlcnMudjEuQ2FuY2VsQWxsT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NyZWF0ZV9vcmRlcnMYDyABKAsyIy5vcmRlcnMudjEuQmF0Y2hDcmVhdGVPcmRlcnNSZXF1ZXN0SAASRAoUYmF0Y2hfcmVwbGFjZV9vcmRlcnMYECABKAsyJC5vcmRlcnMudjEuQmF0Y2hSZXBsYWNlT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NhbmNlbF9vcmRlcnMYESABKAsyIy5vcmRlcnMudjEuQmF0Y2hDYW5jZWxPcmRlcnNSZXF1ZXN0SAASPAoQY2FuY2VsX2FsbF9hZnRlchgSIAEoCzIgLm9yZGVycy52MS5DYW5jZWxBbGxBZnRlclJlcXVlc3RIABIzCgpjcmVhdGVfb2NvGBMgASgLMh0udHJpZ2dlcnMudjEuQ3JlYXRlT2NvUmVxdWVzdEgAEjMKCmNhbmNlbF9vY28YFCABKAsyHS50cmlnZ2Vycy52MS5DYW5jZWxPY29SZXF1ZXN0SAASKwoGc3VwcGx5GBUgASgLMhkubGVuZGluZy52MS5TdXBwbHlSZXF1ZXN0SAASLwoId2l0aGRyYXcYFiABKAsyGy5sZW5kaW5nLnYxLldpdGhkcmF3UmVxdWVzdEgAEj4KEWNyZWF0ZV9vcmRlcl9saXN0GBggASgLMiEub3JkZXJzLnYxLkNyZWF0ZU9yZGVyTGlzdFJlcXVlc3RIABI+ChFjYW5jZWxfb3JkZXJfbGlzdBgZIAEoCzIhLm9yZGVycy52MS5DYW5jZWxPcmRlckxpc3RSZXF1ZXN0SABCCQoHcGF5bG9hZCIeCgtQaW5nUmVxdWVzdBIPCgdwYXlsb2FkGAEgASgMIqQCCgtTZXJ2ZXJGcmFtZRILCgNzZXEYASABKAQSFgoOY29ycmVsYXRpb25faWQYAiABKAkSKAoEcG9uZxgKIAEoCzIYLnRyYWRld3MudjEuUG9uZ1Jlc3BvbnNlSAASJgoDYWNrGAsgASgLMhcudHJhZGV3cy52MS5BY2tSZXNwb25zZUgAEisKBnJlamVjdBgMIAEoCzIZLnRyYWRld3MudjEuQ29tbWFuZFJlamVjdEgAEjAKCG92ZXJsb2FkGA0gASgLMhwudHJhZGV3cy52MS5PdmVybG9hZFJlc3BvbnNlSAASNAoIdGVybWluYWwYDiABKAsyIC50cmFkZXdzLnYxLlRlcm1pbmFsU2Vzc2lvbkV2ZW50SABCCQoHcGF5bG9hZCIfCgxQb25nUmVzcG9uc2USDwoHcGF5bG9hZBgBIAEoDCLeBgoLQWNrUmVzcG9uc2USNgoMY3JlYXRlX29yZGVyGAEgASgLMh4ub3JkZXJzLnYxLkNyZWF0ZU9yZGVyUmVzcG9uc2VIABI2CgxjYW5jZWxfb3JkZXIYAiABKAsyHi5vcmRlcnMudjEuQ2FuY2VsT3JkZXJSZXNwb25zZUgAEjYKDG1vZGlmeV9vcmRlchgDIAEoCzIeLm9yZGVycy52MS5Nb2RpZnlPcmRlclJlc3BvbnNlSAASPwoRY2FuY2VsX2FsbF9vcmRlcnMYBCABKAsyIi5vcmRlcnMudjEuQ2FuY2VsQWxsT3JkZXJzUmVzcG9uc2VIABJDChNiYXRjaF9jcmVhdGVfb3JkZXJzGAUgASgLMiQub3JkZXJzLnYxLkJhdGNoQ3JlYXRlT3JkZXJzUmVzcG9uc2VIABJFChRiYXRjaF9yZXBsYWNlX29yZGVycxgGIAEoCzIlLm9yZGVycy52MS5CYXRjaFJlcGxhY2VPcmRlcnNSZXNwb25zZUgAEkMKE2JhdGNoX2NhbmNlbF9vcmRlcnMYByABKAsyJC5vcmRlcnMudjEuQmF0Y2hDYW5jZWxPcmRlcnNSZXNwb25zZUgAEj0KEGNhbmNlbF9hbGxfYWZ0ZXIYCCABKAsyIS5vcmRlcnMudjEuQ2FuY2VsQWxsQWZ0ZXJSZXNwb25zZUgAEjQKCmNyZWF0ZV9vY28YCSABKAsyHi50cmlnZ2Vycy52MS5DcmVhdGVPY29SZXNwb25zZUgAEjQKCmNhbmNlbF9vY28YCiABKAsyHi50cmlnZ2Vycy52MS5DYW5jZWxPY29SZXNwb25zZUgAEiwKBnN1cHBseRgLIAEoCzIaLmxlbmRpbmcudjEuU3VwcGx5UmVzcG9uc2VIABIwCgh3aXRoZHJhdxgMIAEoCzIcLmxlbmRpbmcudjEuV2l0aGRyYXdSZXNwb25zZUgAEj8KEWNyZWF0ZV9vcmRlcl9saXN0GA4gASgLMiIub3JkZXJzLnYxLkNyZWF0ZU9yZGVyTGlzdFJlc3BvbnNlSAASPwoRY2FuY2VsX29yZGVyX2xpc3QYDyABKAsyIi5vcmRlcnMudjEuQ2FuY2VsT3JkZXJMaXN0UmVzcG9uc2VIAEIICgZyZXN1bHQikwEKDUNvbW1hbmRSZWplY3QSDAoEY29kZRgBIAEoCRIOCgZkZXRhaWwYAiABKAkSJQoFZXJyb3IYAyABKAsyFi5vcmRlcnMudjEuRXJyb3JEZXRhaWwSDQoFdHNfbnMYBCABKAMSLgoNbGVuZGluZ19lcnJvchgFIAEoCzIXLmxlbmRpbmcudjEuRXJyb3JEZXRhaWwiMAoQT3ZlcmxvYWRSZXNwb25zZRIMCgRjb2RlGAEgASgJEg4KBmRldGFpbBgCIAEoCSI0ChRUZXJtaW5hbFNlc3Npb25FdmVudBIMCgRjb2RlGAEgASgJEg4KBmRldGFpbBgCIAEoCUJCWkBnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL3RyYWRld3MvdjE7dHJhZGV3c3YxYgZwcm90bzM=", [file_lending_v1_lending, file_lending_v1_lending_service, file_orders_v1_orders, file_triggers_v1_triggers]);
 
 /**
  * ClientFrame is the protobuf write-websocket envelope. Its payloads reuse the
@@ -242,12 +242,27 @@ export type ClientFrame = Message<"tradews.v1.ClientFrame"> & {
      * Withdraw command using the public Lending API request contract, as
      * supply is, and in no set order with other commands, as supply.
      *
-     * 23 is held for cancel_withdrawal, which returns in a later release.
-     *
      * @generated from field: lending.v1.WithdrawRequest withdraw = 22;
      */
     value: WithdrawRequest;
     case: "withdraw";
+  } | {
+    /**
+     * 23 is held for cancel_withdrawal, which returns in a later release.
+     * Admit two sequential limit orders.
+     *
+     * @generated from field: orders.v1.CreateOrderListRequest create_order_list = 24;
+     */
+    value: CreateOrderListRequest;
+    case: "createOrderList";
+  } | {
+    /**
+     * Fence activation and cancel any live member.
+     *
+     * @generated from field: orders.v1.CancelOrderListRequest cancel_order_list = 25;
+     */
+    value: CancelOrderListRequest;
+    case: "cancelOrderList";
   } | { case: undefined; value?: undefined };
 };
 
@@ -485,12 +500,27 @@ export type AckResponse = Message<"tradews.v1.AckResponse"> & {
      * Taken withdrawal: its lending_request_id. The outcome is read with the
      * request lookup.
      *
-     * 13 is held for cancel_withdrawal, which returns in a later release.
-     *
      * @generated from field: lending.v1.WithdrawResponse withdraw = 12;
      */
     value: WithdrawResponse;
     case: "withdraw";
+  } | {
+    /**
+     * 13 is held for cancel_withdrawal, which returns in a later release.
+     * List admission receipt.
+     *
+     * @generated from field: orders.v1.CreateOrderListResponse create_order_list = 14;
+     */
+    value: CreateOrderListResponse;
+    case: "createOrderList";
+  } | {
+    /**
+     * Current list state after cancellation.
+     *
+     * @generated from field: orders.v1.CancelOrderListResponse cancel_order_list = 15;
+     */
+    value: CancelOrderListResponse;
+    case: "cancelOrderList";
   } | { case: undefined; value?: undefined };
 };
 
