@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file lending/v1/lending.proto.
  */
 export const file_lending_v1_lending: GenFile = /*@__PURE__*/
-  fileDesc("ChhsZW5kaW5nL3YxL2xlbmRpbmcucHJvdG8SCmxlbmRpbmcudjEiVQoLRXJyb3JEZXRhaWwSIwoEY29kZRgBIAEoDjIVLmxlbmRpbmcudjEuRXJyb3JDb2RlEiEKGWN1cnJlbnRfcG9zaXRpb25fcmV2aXNpb24YAiABKAYqMgoIUG9vbEtpbmQSGQoVUE9PTF9LSU5EX1VOU1BFQ0lGSUVEEAASCwoHUkVHVUxBUhABKvgFCglFcnJvckNvZGUSFQoRRVJST1JfVU5TUEVDSUZJRUQQABISCg5QT09MX05PVF9GT1VORBABEhYKElBBR0VfVE9LRU5fSU5WQUxJRBACEh4KGlNFVFRJTkdTX1JFVklTSU9OX0NPTkZMSUNUEAMSGQoVUkFOS0lOR19BU1NFVF9VTktOT1dOEAQSGQoVQVVUT19MRU5EX1VOQVZBSUxBQkxFEAUSFAoQU1RFUF9VUF9SRVFVSVJFRBAGEhUKEVJFQ0VJUFRfTk9UX0ZPVU5EEAcSEgoOTE9TU19OT1RfRk9VTkQQCBIRCg1MT1RfTk9UX0ZPVU5EEAkSGwoXU0VUVElOR1NfQ0hBTkdFX1BFTkRJTkcQChIVChFBQ0NPVU5UX05PVF9SRUFEWRALEhYKEk5PVF9BRlRFUl9SRVFVSVJFRBAMEhUKEU5PVF9BRlRFUl9UT09fRkFSEA0SEwoPUkVRVUVTVF9FWFBJUkVEEA4SFQoRUkVRVUVTVF9JRF9JTl9VU0UQDxIXChNSRVFVRVNUX0lEX0NPTkZMSUNUEBASFAoQUE9TSVRJT05fQ0hBTkdFRBAREh8KG1BPU0lUSU9OX1JFVklTSU9OX0VYSEFVU1RFRBASEhQKEFBPT0xfVU5BVkFJTEFCTEUQExIWChJJTlNVRkZJQ0lFTlRfRlVORFMQFBIeChpSRVFVRVNUX1JFQ0VJUFRTX0VYSEFVU1RFRBAVEhIKDlBPU0lUSU9OU19GVUxMEBYSFwoTUkVRVUVTVF9JTl9QUk9HUkVTUxAXEg4KCk9WRVJMT0FERUQQGBITCg9PVVRDT01FX1VOS05PV04QGRIXChNSQVRFX0xJTUlUX0VYQ0VFREVEEB0SFwoTU1lTVEVNX1JBVEVfTElNSVRFRBAeEiEKHVJBVEVfTElNSVRfUE9MSUNZX1VOQVZBSUxBQkxFEB8SEwoPU0VUVElOR1NfRlJPWkVOECASFQoRUE9PTF9TVEFURV9CRUhJTkQQIUJCWkBnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL2xlbmRpbmcvdjE7bGVuZGluZ3YxYgZwcm90bzM=");
+  fileDesc("ChhsZW5kaW5nL3YxL2xlbmRpbmcucHJvdG8SCmxlbmRpbmcudjEiVQoLRXJyb3JEZXRhaWwSIwoEY29kZRgBIAEoDjIVLmxlbmRpbmcudjEuRXJyb3JDb2RlEiEKGWN1cnJlbnRfcG9zaXRpb25fcmV2aXNpb24YAiABKAYqMgoIUG9vbEtpbmQSGQoVUE9PTF9LSU5EX1VOU1BFQ0lGSUVEEAASCwoHUkVHVUxBUhABKpcGCglFcnJvckNvZGUSFQoRRVJST1JfVU5TUEVDSUZJRUQQABISCg5QT09MX05PVF9GT1VORBABEhYKElBBR0VfVE9LRU5fSU5WQUxJRBACEh4KGlNFVFRJTkdTX1JFVklTSU9OX0NPTkZMSUNUEAMSGQoVUkFOS0lOR19BU1NFVF9VTktOT1dOEAQSGQoVQVVUT19MRU5EX1VOQVZBSUxBQkxFEAUSFAoQU1RFUF9VUF9SRVFVSVJFRBAGEhUKEVJFQ0VJUFRfTk9UX0ZPVU5EEAcSEgoOTE9TU19OT1RfRk9VTkQQCBIRCg1MT1RfTk9UX0ZPVU5EEAkSGwoXU0VUVElOR1NfQ0hBTkdFX1BFTkRJTkcQChIVChFBQ0NPVU5UX05PVF9SRUFEWRALEhYKEk5PVF9BRlRFUl9SRVFVSVJFRBAMEhUKEU5PVF9BRlRFUl9UT09fRkFSEA0SEwoPUkVRVUVTVF9FWFBJUkVEEA4SFQoRUkVRVUVTVF9JRF9JTl9VU0UQDxIXChNSRVFVRVNUX0lEX0NPTkZMSUNUEBASFAoQUE9TSVRJT05fQ0hBTkdFRBAREh8KG1BPU0lUSU9OX1JFVklTSU9OX0VYSEFVU1RFRBASEhQKEFBPT0xfVU5BVkFJTEFCTEUQExIWChJJTlNVRkZJQ0lFTlRfRlVORFMQFBIeChpSRVFVRVNUX1JFQ0VJUFRTX0VYSEFVU1RFRBAVEhIKDlBPU0lUSU9OU19GVUxMEBYSFwoTUkVRVUVTVF9JTl9QUk9HUkVTUxAXEg4KCk9WRVJMT0FERUQQGBITCg9PVVRDT01FX1VOS05PV04QGRIXChNSQVRFX0xJTUlUX0VYQ0VFREVEEB0SFwoTU1lTVEVNX1JBVEVfTElNSVRFRBAeEiEKHVJBVEVfTElNSVRfUE9MSUNZX1VOQVZBSUxBQkxFEB8SEwoPU0VUVElOR1NfRlJPWkVOECASFQoRUE9PTF9TVEFURV9CRUhJTkQQIRIdChlBQ0NPVU5UX1NUQVRFX1VOQVZBSUxBQkxFECJCQlpAZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9sZW5kaW5nL3YxO2xlbmRpbmd2MWIGcHJvdG8z");
 
 /**
  * ErrorDetail is attached to every lending error that has a domain code.
@@ -270,8 +270,12 @@ export enum ErrorCode {
   /**
    * The free balance does not cover the supply, or the free part of the
    * position does not cover the withdrawal, or a withdrawal of everything
-   * found nothing free. The request stays alive until its not_after.
-   * FailedPrecondition.
+   * found nothing free. A withdrawal is answered POOL_STATE_BEHIND instead
+   * while a supply of the account into the same pool has not reached its
+   * position yet. Nothing was taken, and the refusal is not final: the
+   * request stays alive until its not_after, and a later delivery of it can
+   * still take effect. Send the same request_id and terms again, and do not
+   * send the intent under a new request_id before then. FailedPrecondition.
    *
    * @generated from enum value: INSUFFICIENT_FUNDS = 20;
    */
@@ -363,15 +367,31 @@ export enum ErrorCode {
   SETTINGS_FROZEN = 32,
 
   /**
-   * The pool's state the account is priced on is older than the account's
-   * own position, so a withdrawal by amount cannot be priced yet. Nothing
-   * was taken; the request stays alive until its not_after, and the same
-   * request may be sent again. It clears once the pool publishes its next
-   * state, usually within one accrual interval. Unavailable.
+   * The withdrawal cannot be judged yet, for one of two reasons. The
+   * pool's state the account is priced on is older than the account's own
+   * position, so a withdrawal by amount cannot be priced yet. Or a supply
+   * of the account into the same pool has not reached its position yet,
+   * which can last a moment after that supply reads DONE, so a withdrawal
+   * by amount or of everything cannot be covered yet. Nothing was taken;
+   * the request stays alive until its not_after. Send the same request_id
+   * and terms again, and do not send the intent under a new request_id
+   * before then: both could take effect. The condition clears once the
+   * pool publishes its next state, usually within one accrual interval, or
+   * once the supply has reached the position. The request is then judged
+   * again, and is taken or refused on what the position holds.
+   * Unavailable.
    *
    * @generated from enum value: POOL_STATE_BEHIND = 33;
    */
   POOL_STATE_BEHIND = 33,
+
+  /**
+   * The account's lending figures cannot be read at one point in time right
+   * now. Nothing is wrong with the account. Ask again shortly. Unavailable.
+   *
+   * @generated from enum value: ACCOUNT_STATE_UNAVAILABLE = 34;
+   */
+  ACCOUNT_STATE_UNAVAILABLE = 34,
 }
 
 /**

@@ -1268,9 +1268,8 @@ export type OrderEvent = Message<"privatews.v1.OrderEvent"> & {
   rejectReason: ErrorCode;
 
   /**
-   * For CANCELED, and for the REPLACED of the order a replace ended: why the
-   * order ended, as the order's cancel_reason. Not set otherwise, including
-   * the REPLACED that installs the successor; the JSON encoding then omits it.
+   * For CANCELED and REPLACED: why the order ended, as the order's
+   * cancel_reason. Not set otherwise; the JSON encoding then omits it.
    *
    * @generated from field: orders.v1.CancelReason cancel_reason = 8;
    */
@@ -1340,7 +1339,9 @@ export enum OrderEvent_Kind {
   REJECTED = 4,
 
   /**
-   * A replace ended the order, or created it as the successor.
+   * A replace ended the order: replacement_order_id names its successor.
+   * The successor's own ACCEPTED event follows it, in the same unit or a
+   * later one.
    *
    * @generated from enum value: REPLACED = 5;
    */

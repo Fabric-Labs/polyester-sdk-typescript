@@ -16,6 +16,7 @@ export * as mfaPb from "./auth/v1/mfa_pb.js";
 export * as policiesPb from "./auth/v1/policies_pb.js";
 export * as profilePb from "./auth/v1/profile_pb.js";
 export * as resolvePb from "./auth/v1/resolve_pb.js";
+export * as sessionsPb from "./auth/v1/sessions_pb.js";
 export * as socialVerificationPb from "./auth/v1/social_verification_pb.js";
 export * as subaccountsPb from "./auth/v1/subaccounts_pb.js";
 export * as analyticsReadPb from "./chain/analytics/v1/analytics_read_pb.js";
