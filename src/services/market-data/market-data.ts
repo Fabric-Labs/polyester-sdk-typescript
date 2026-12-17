@@ -219,7 +219,8 @@ export class MarketDataService {
             snapshotFailureMode: "live",
             fetchSnapshot: () =>
                 this.getPriceBand({ symbolId }).catch((error: unknown) => {
-                    if (isPriceBandUnknownError(error)) return unknownBand();
+                    // After a reconnect, a refusal must unseat the band already emitted.
+                    if (isPriceBandUnknownError(error)) return unknownBand(current);
                     throw error;
                 }),
             readPublication: (res) => (res.band ? [res.band] : []),

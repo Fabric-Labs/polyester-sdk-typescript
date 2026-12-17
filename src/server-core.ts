@@ -16,7 +16,11 @@ import {
     type ServerSessionCookieOptions,
 } from "./services/auth/session.js";
 import type { CookieGetter } from "./utils/cookies.js";
-import type { JwtAuthProvider, ApiKeyEd25519AuthProvider } from "./shared/transports.js";
+import {
+    isJwtProviderFailure,
+    type JwtAuthProvider,
+    type ApiKeyEd25519AuthProvider,
+} from "./shared/transports.js";
 import type { SubaccountResolver } from "./services/subaccount-resolver.js";
 import { isJwtValid } from "./utils/jwt.js";
 import type { Me } from "./services/auth/auth.js";
@@ -136,7 +140,9 @@ export class PolyesterServerCore extends PolyesterCore {
             return await this.auth.me();
         } catch (error) {
             const mappedError = toPolyesterError(error);
-            if (mappedError instanceof AuthenticationError) return null;
+            if (mappedError instanceof AuthenticationError && !isJwtProviderFailure(mappedError)) {
+                return null;
+            }
             throw mappedError;
         }
     }

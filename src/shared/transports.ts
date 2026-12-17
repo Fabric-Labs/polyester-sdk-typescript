@@ -1,7 +1,11 @@
 import { createConnectTransport } from "@connectrpc/connect-web";
 import type { Transport, Interceptor } from "@connectrpc/connect";
 import { toBinary, toJsonString } from "@bufbuild/protobuf";
-import { createErrorMappingTransport, TIMESTAMP_SKEW_CODE } from "./connect-error-mapping.js";
+import {
+    createErrorMappingTransport,
+    HTTP_STATUS_HEADER,
+    TIMESTAMP_SKEW_CODE,
+} from "./connect-error-mapping.js";
 import {
     AuthenticationError,
     ConfigurationError,
@@ -132,8 +136,10 @@ export function makeFetch(
                 // the stream is complete before Connect aborts.
                 if (res?.body && !isConnectResponse(res)) {
                     const body = await readAtMost(res.body, maxBodyBytes);
-                    if (body) res = new Response(body, res);
-                    else tooLarge = true;
+                    if (body) {
+                        res = new Response(body, res);
+                        if (!res.ok) res.headers.set(HTTP_STATUS_HEADER, String(res.status));
+                    } else tooLarge = true;
                 }
             } catch (err) {
                 if (isAbortError(err)) throw err;
@@ -483,6 +489,13 @@ export async function createApiKeyEd25519AuthHeaders(
     };
 }
 
+const jwtProviderFailures = new WeakSet<AuthenticationError>();
+
+/** True for the error thrown when a JWT provider throws: an outage, not a rejected credential. */
+export function isJwtProviderFailure(error: unknown): boolean {
+    return error instanceof AuthenticationError && jwtProviderFailures.has(error);
+}
+
 /**
  * Resolves a JWT credential and translates provider failures or invalid values
  * into stable SDK errors.
@@ -501,7 +514,9 @@ export async function resolveJwtToken(
     } catch (cause) {
         if (signal?.aborted) throw abortReason(signal);
         if (cause instanceof PolyesterError) throw cause;
-        throw new AuthenticationError("JWT token provider failed", { cause });
+        const error = new AuthenticationError("JWT token provider failed", { cause });
+        jwtProviderFailures.add(error);
+        throw error;
     }
     throwIfAborted(signal);
     if (token !== null && typeof token !== "string") {

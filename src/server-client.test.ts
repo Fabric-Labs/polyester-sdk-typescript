@@ -715,6 +715,31 @@ describe.each([
             await expect(client.verifySession()).rejects.toBe(failure);
         });
 
+        it.each(["synchronous", "asynchronous"] as const)(
+            "rethrows a %s JWT provider failure instead of reporting a logout",
+            async (provider) => {
+                const cause = new Error("credential store unavailable");
+                const fetchSpy = vi.spyOn(globalThis, "fetch");
+                const client = new ServerClient({
+                    environment: POLYESTER_DEVNET_ENVIRONMENT,
+                    auth: {
+                        kind: "jwt",
+                        getToken: () => {
+                            if (provider === "asynchronous") return Promise.reject(cause);
+                            throw cause;
+                        },
+                    },
+                    realtimeClient: realtimeClientStub().realtime,
+                });
+
+                await expect(client.verifySession()).rejects.toMatchObject({
+                    name: "AuthenticationError",
+                    cause,
+                });
+                expect(fetchSpy).not.toHaveBeenCalled();
+            },
+        );
+
         it("maps and rethrows other raw injected transport failures", async () => {
             const transport = rejectingUnaryTransport(
                 new ConnectError("backend unavailable", Code.Unavailable),
