@@ -599,6 +599,12 @@ describe("createTransports", () => {
         const undiciSocket = new TypeError("terminated", {
             cause: Object.assign(new Error("other side closed"), { code: "UND_ERR_SOCKET" }),
         });
+        const undiciTruncated = new TypeError("terminated", {
+            cause: Object.assign(
+                new Error("Response body length does not match content-length header"),
+                { code: "UND_ERR_RES_CONTENT_LENGTH_MISMATCH" },
+            ),
+        });
         const bunReset = Object.assign(
             new TypeError("ECONNRESET: The socket connection was closed unexpectedly."),
             { code: "ECONNRESET" },
@@ -610,7 +616,7 @@ describe("createTransports", () => {
         const bunClosedNoCode = new Error(
             "The socket connection was closed unexpectedly. For more information, pass `verbose: true`",
         );
-        for (const cause of [undiciSocket, bunReset, bunClosed, bunClosedNoCode]) {
+        for (const cause of [undiciSocket, undiciTruncated, bunReset, bunClosed, bunClosedNoCode]) {
             const mapped = toPolyesterError(ConnectError.from(cause));
             expect(mapped).toBeInstanceOf(NetworkError);
             expect((mapped as NetworkError).retryable).toBe(true);
