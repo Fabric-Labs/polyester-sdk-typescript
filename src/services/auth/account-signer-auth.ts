@@ -490,6 +490,8 @@ export class AccountSignerAuthService extends AuthService {
         uri?: string;
         provider?: SessionData["provider"];
         loginMethod?: AuthLoginMethod | null;
+        /** Overrides the installation id remembered from login; pass it after a reload, which forgets it. */
+        installationId?: string;
     }): Promise<LoginResult> {
         if (!this.#isAuthenticated) {
             throw new AuthenticationError("Must be authenticated to refresh session");
@@ -514,6 +516,7 @@ export class AccountSignerAuthService extends AuthService {
                 provider: this.#resolveRefreshProvider(params?.provider),
                 uri: params?.uri,
                 loginMethod: params?.loginMethod ?? this.#loginMethod,
+                installationId: params?.installationId,
             },
             activeAccount,
         );
