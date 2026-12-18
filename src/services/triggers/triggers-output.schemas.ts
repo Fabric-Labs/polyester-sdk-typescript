@@ -9,7 +9,7 @@ import {
 } from "../../shared/schemas.js";
 import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
 import { scaledToDecimalOutput, type SdkScales } from "../../shared/decimal-surface.js";
-import { tsNsToMs, tsObjToMs } from "../../utils/time.js";
+import { tsNsToMs, tsObjToMs, tsObjToNsString } from "../../utils/time.js";
 import { formatOptionalPublicId, formatPublicIdOrEmpty } from "../../utils/public-id.js";
 import { fromU128 } from "../../utils/u128.js";
 import { OrderErrorDetailSchema } from "../orders/order-errors.schemas.js";
@@ -554,6 +554,8 @@ export type PovDetailsOutput = {
     beyondLimit: boolean;
     /** When the POV's duration ends (epoch ms). */
     expiresAt: number | undefined;
+    /** Exact POV expiry time in Unix nanoseconds, as a decimal string. */
+    expiresAtNs?: string;
 };
 
 export type TriggerDetailsOutput =
@@ -679,6 +681,8 @@ function transformTriggerDetails(
                 slicesPlaced: details.value.slicesPlaced,
                 beyondLimit: details.value.beyondLimit,
                 expiresAt: details.value.expiresAt ? tsObjToMs(details.value.expiresAt) : undefined,
+                /** Exact POV expiry time in Unix nanoseconds, as a decimal string. */
+                expiresAtNs: tsObjToNsString(details.value.expiresAt),
             };
         }
         default:
@@ -730,9 +734,17 @@ export function createTriggerSchema(scales: SdkScales) {
             /** The `clientListId` the leg's OCO was created with; empty for any other trigger. */
             clientListId: t.clientListId,
             createdTs: t.createdAt ? tsObjToMs(t.createdAt) : undefined,
+            /** Exact creation time in Unix nanoseconds, as a decimal string. */
+            createdTsNs: tsObjToNsString(t.createdAt),
             updatedTs: t.updatedAt ? tsObjToMs(t.updatedAt) : undefined,
+            /** Exact last update time in Unix nanoseconds, as a decimal string. */
+            updatedTsNs: tsObjToNsString(t.updatedAt),
             armedTs: t.armedAt ? tsObjToMs(t.armedAt) : undefined,
+            /** Exact armed time in Unix nanoseconds, as a decimal string. */
+            armedTsNs: tsObjToNsString(t.armedAt),
             completedTs: t.completedAt ? tsObjToMs(t.completedAt) : undefined,
+            /** Exact completion time in Unix nanoseconds, as a decimal string. */
+            completedTsNs: tsObjToNsString(t.completedAt),
             ...transformTerminalReason(t.terminalReason),
             runtimeDetails: transformTriggerDetails(t.runtimeDetails, scales, t.symbolId),
             version: t.version,
