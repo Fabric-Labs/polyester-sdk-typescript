@@ -1,7 +1,9 @@
 import type * as Proto from "../../gen/strategies/v1/strategies_pb.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
 import { tsObjToMs } from "../../utils/time.js";
+import { TimeframeCodec } from "../candles/candles.codecs.js";
 import { StrategyOrderSideCodec } from "./strategies.codecs.js";
+import { formatStrategyEvent } from "./strategy-events.schemas.js";
 import {
     FilmLevelEndCodec,
     FilmLevelKindCodec,
@@ -39,9 +41,9 @@ function formatFilmDrawn(d: Proto.FilmDrawn | undefined) {
 function formatFilmStretch(s: Proto.FilmStretch | undefined) {
     if (!s) return null;
     return {
-        fromTsSec: Number(s.fromTsSec),
+        startTime: ms(s.startTime),
         fromValue: s.fromValue,
-        toTsSec: Number(s.toTsSec),
+        endTime: ms(s.endTime),
         toValue: s.toValue,
     };
 }
@@ -57,6 +59,41 @@ function formatFilmTapeCounts(c: Proto.FilmTapeCounts | undefined) {
     };
 }
 
+/** One tape slot: its quotes' range and the lots traded, prices in ticks from `baseTicks`. */
+function formatFilmBucket(b: Proto.FilmBucket) {
+    return {
+        slot: b.slot,
+        bidLow: b.bidLow,
+        bidHigh: b.bidHigh,
+        askLow: b.askLow,
+        askHigh: b.askHigh,
+        spreadMin: b.spreadMin,
+        spreadMax: b.spreadMax,
+        boughtLots: b.boughtLots,
+        soldLots: b.soldLots,
+    };
+}
+
+function formatFilmCall(c: Proto.FilmCall) {
+    return {
+        /** Milliseconds from the close-up's `startTime`. */
+        offsetMs: c.offsetMs,
+        /** What woke the bot: a trade by `tradeId` or a quote update by `updateId`. */
+        wokenBy:
+            c.wokenBy.case === "tradeId"
+                ? { type: "trade" as const, tradeId: c.wokenBy.value }
+                : c.wokenBy.case === "updateId"
+                  ? { type: "quote" as const, updateId: c.wokenBy.value }
+                  : { type: "unspecified" as const },
+        replaced: c.replaced,
+        dropped: c.dropped,
+    };
+}
+
+/**
+ * A fast bot's tick tape. Ticks and lots are sint64/uint64 as `bigint`, prices in ticks from
+ * `baseTicks` (a snapshot's in absolute ticks); update and trade IDs are tape sequence numbers.
+ */
 function formatFilmTape(t: Proto.FilmTape | undefined) {
     if (!t) return null;
     return {
@@ -68,21 +105,30 @@ function formatFilmTape(t: Proto.FilmTape | undefined) {
         settlementDelayMs: t.settlementDelayMs,
         intervalMs: t.intervalMs,
         counts: formatFilmTapeCounts(t.counts),
-        /** Packed sint64 rows, 9 numbers each: slot, loBid, hiBid, loAsk, hiAsk, minSpread, maxSpread, boughtLots, soldLots. */
-        tape: t.tape,
+        buckets: t.buckets.map(formatFilmBucket),
         closeUps: t.closeUps.map((c) => ({
             stepId: c.stepId,
-            startMs: Number(c.startMs),
-            endMs: Number(c.endMs),
+            startTime: ms(c.startTime),
+            endTime: ms(c.endTime),
             counts: formatFilmTapeCounts(c.counts),
-            /** Packed sint64 rows, 6 numbers each: offsetMs, updateId, bidTicks, askTicks, bidLots, askLots. */
-            quotes: c.quotes,
-            /** Packed sint64 rows, 4 numbers each: offsetMs, tradeId, priceTicks, signedLots. */
-            trades: c.trades,
-            /** Packed sint64 rows, 4 numbers each: offsetMs, wakingEventId, replaced, dropped. */
-            calls: c.calls,
-            /** Packed sint64 rows as `tape`, with 50 ms slots, when too busy for quotes/trades. */
-            slots: c.slots,
+            quotes: c.quotes.map((q) => ({
+                offsetMs: q.offsetMs,
+                updateId: q.updateId,
+                bid: q.bid,
+                ask: q.ask,
+                bidLots: q.bidLots,
+                askLots: q.askLots,
+            })),
+            /** `lots` is positive bought, negative sold. */
+            trades: c.trades.map((tr) => ({
+                offsetMs: tr.offsetMs,
+                tradeId: tr.tradeId,
+                price: tr.price,
+                lots: tr.lots,
+            })),
+            calls: c.calls.map(formatFilmCall),
+            /** 50 ms slots, when too busy for `quotes` and `trades`. */
+            buckets: c.buckets.map(formatFilmBucket),
             callStepIds: c.callStepIds,
             readings: c.readings.map((r) => ({
                 callIndex: r.callIndex,
@@ -91,35 +137,50 @@ function formatFilmTape(t: Proto.FilmTape | undefined) {
         })),
         moments: t.moments.map((m) => ({
             stepId: m.stepId,
-            atMs: Number(m.atMs),
+            decidedAt: ms(m.decidedAt),
             reason: m.reason,
-            fillMs: Number(m.fillMs),
+            /** Null when it didn't fill. */
+            filledAt: ms(m.filledAt),
             fillPrice: m.fillPrice,
             fillQty: m.fillQty,
             limitPrice: m.limitPrice,
             arrivalTouch: m.arrivalTouch,
             outcome: m.outcome,
             levelId: m.levelId,
-            settledMs: Number(m.settledMs),
+            /** Null when the fill didn't settle within the window. */
+            settledAt: ms(m.settledAt),
         })),
         levels: t.levels.map((l) => ({
             levelId: l.levelId,
-            installedMs: Number(l.installedMs),
-            firedMs: Number(l.firedMs),
-            endedMs: Number(l.endedMs),
+            installedAt: ms(l.installedAt),
+            firedAt: ms(l.firedAt),
+            endedAt: ms(l.endedAt),
         })),
         markOffsetMs: t.markOffsetMs,
         stepOffsetMs: t.stepOffsetMs,
-        startMs: Number(t.startMs),
-        endMs: Number(t.endMs),
+        startTime: ms(t.startTime),
+        endTime: ms(t.endTime),
         settings: t.settings.map((s) => ({ name: s.name, kind: s.kind, value: s.value })),
         tradesRead: t.tradesRead,
         snapshots: t.snapshots.map((s) => ({
             stepId: s.stepId,
-            /** 6 sint64 numbers: ageMs, updateId, bidAbsTicks, askAbsTicks, bidLots, askLots. */
-            quote: s.quote,
-            /** Packed sint64 rows, 4 numbers each: ageMs, tradeId, priceAbsTicks, signedLots. */
-            trades: s.trades,
+            /** Null when no two-sided quote was visible. */
+            quote: s.quote
+                ? {
+                      ageMs: s.quote.ageMs,
+                      updateId: s.quote.updateId,
+                      bid: s.quote.bid,
+                      ask: s.quote.ask,
+                      bidLots: s.quote.bidLots,
+                      askLots: s.quote.askLots,
+                  }
+                : null,
+            trades: s.trades.map((tr) => ({
+                ageMs: tr.ageMs,
+                tradeId: tr.tradeId,
+                price: tr.price,
+                lots: tr.lots,
+            })),
         })),
         plotKeys: t.plotKeys,
     };
@@ -128,8 +189,8 @@ function formatFilmTape(t: Proto.FilmTape | undefined) {
 function formatFilmData(d: Proto.FilmData | undefined) {
     if (!d) return null;
     return {
-        startTsSec: Number(d.startTsSec),
-        endTsSec: Number(d.endTsSec),
+        startTime: ms(d.startTime),
+        endTime: ms(d.endTime),
         slots: d.slots,
         markets: d.markets,
         charts: d.charts.map((c) => ({ id: c.id, lineIds: c.lineIds })),
@@ -139,7 +200,8 @@ function formatFilmData(d: Proto.FilmData | undefined) {
             chartId: l.chartId,
             market: l.market,
             indicator: l.indicator,
-            timeframe: l.timeframe,
+            /** `unspecified` for a line that isn't an indicator. */
+            timeframe: enumLabel(TimeframeCodec.protoToOutput, l.timeframe),
             parameters: l.parameters,
             extra: l.extra,
             drawn: formatFilmDrawn(l.drawn),
@@ -154,21 +216,21 @@ function formatFilmData(d: Proto.FilmData | undefined) {
             above: l.above,
             chartId: l.chartId,
             reason: l.reason,
-            placedTsSec: Number(l.placedTsSec),
+            placedAt: ms(l.placedAt),
             spans: l.spans.map((s) => ({
-                fromTsSec: Number(s.fromTsSec),
-                toTsSec: Number(s.toTsSec),
+                startTime: ms(s.startTime),
+                endTime: ms(s.endTime),
                 price: s.price,
             })),
             moving: formatFilmDrawn(l.moving),
             end: enumLabel(FilmLevelEndCodec.protoToOutput, l.end),
-            endTsSec: Number(l.endTsSec),
+            endedAt: ms(l.endedAt),
             lineId: l.lineId,
             condition: l.condition,
         })),
         levelsLeftOut: d.levelsLeftOut,
         marks: d.marks.map((m) => ({
-            tsSec: Number(m.tsSec),
+            time: ms(m.time),
             market: m.market,
             side: enumLabel(StrategyOrderSideCodec.protoToOutput, m.side),
             price: m.price,
@@ -184,8 +246,8 @@ function formatFilmData(d: Proto.FilmData | undefined) {
         steps: d.steps.map((s) => ({
             id: s.id,
             kind: enumLabel(FilmStepKindCodec.protoToOutput, s.kind),
-            tsSec: Number(s.tsSec),
-            lastTsSec: Number(s.lastTsSec),
+            time: ms(s.time),
+            lastTime: ms(s.lastTime),
             actions: s.actions.map((a) => ({
                 side: enumLabel(StrategyOrderSideCodec.protoToOutput, a.side),
                 market: a.market,
@@ -239,19 +301,19 @@ function formatFilmData(d: Proto.FilmData | undefined) {
             sentence: r.sentence,
         })),
         coins: d.coins.map((c) => ({ asset: c.asset, market: c.market })),
-        checks: d.checks,
+        checks: d.checks.map(formatStrategyEvent),
         notShown: d.notShown.map((n) => ({ label: n.label })),
         tape: formatFilmTape(d.tape),
         /** Consecutive candle runs per market; prices are exact decimal strings. */
         bars: (d.bars ?? []).map((b) => ({
             market: b.market,
-            firstTsSec: Number(b.firstTsSec),
+            firstOpenTime: ms(b.firstOpenTime),
             barSec: b.barSec,
             opens: b.opens,
             highs: b.highs,
             lows: b.lows,
             closes: b.closes,
-            timeframe: b.timeframe,
+            timeframe: enumLabel(TimeframeCodec.protoToOutput, b.timeframe),
         })),
     };
 }
