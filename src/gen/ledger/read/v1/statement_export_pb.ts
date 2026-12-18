@@ -299,6 +299,7 @@ export type StatementExport = Message<"ledger.read.v1.StatementExport"> & {
   /**
    * Ledger movements, orders or fills written so far; the file's total when
    * READY.
+   * Omitted when `status` is `STATEMENT_EXPORT_STATUS_QUEUED`.
    *
    * @generated from field: uint64 movements = 9;
    */
@@ -306,6 +307,7 @@ export type StatementExport = Message<"ledger.read.v1.StatementExport"> & {
 
   /**
    * Bytes written to the file so far; the file's size when READY.
+   * Omitted when `status` is `STATEMENT_EXPORT_STATUS_QUEUED`.
    *
    * @generated from field: uint64 bytes = 10;
    */
@@ -359,8 +361,8 @@ export type StatementExport = Message<"ledger.read.v1.StatementExport"> & {
 
   /**
    * Earliest instant whose balances the account history holds, which a
-   * BALANCES or PDF export's period must start at or after. Set only when
-   * failure_reason is STATEMENT_EXPORT_FAILURE_REASON_HISTORY_UNAVAILABLE.
+   * BALANCES or PDF export's period must start at or after.
+   * Set only when `failure_reason` is `STATEMENT_EXPORT_FAILURE_REASON_HISTORY_UNAVAILABLE`.
    *
    * @generated from field: google.protobuf.Timestamp history_available_from = 16;
    */
@@ -376,6 +378,7 @@ export type StatementExport = Message<"ledger.read.v1.StatementExport"> & {
 
   /**
    * Trading symbol ID for a filtered history file, otherwise zero.
+   * Set only when `type` is `ORDER_HISTORY` or `TRADE_HISTORY`.
    *
    * @generated from field: uint32 symbol_id = 19;
    */

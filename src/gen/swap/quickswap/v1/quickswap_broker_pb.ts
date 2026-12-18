@@ -3077,12 +3077,15 @@ export type PayoutConversion = Message<"swap.quickswap.v1.PayoutConversion"> & {
    * it into the payout asset), below_minimum, above_maximum,
    * source_below_reserve (nothing above the source reserve), source_cap_zero
    * (the per-run limit is zero), dust (rounding left nothing to sell),
-   * conversion_unavailable (the route's depth cannot meet the conversion's
-   * slippage protection now), price_unavailable (no current price valued
+   * conversion_unavailable (the conversion could not be quoted or placed
+   * within its window, for example because the market lacked enough
+   * depth to meet the slippage protection), price_unavailable (no current price valued
    * it), conversion_refused, conversion_not_planned, source_cap_exceeded,
    * reserve_input_mismatch, rule_superseded or policy_denied (the rule's
    * author may no longer convert or withdraw from the vault). Empty
-   * otherwise. Its balance stays in the vault.
+   * otherwise. Its balance stays in the vault. The placement window starts
+   * when the run sizes the conversion and lasts for the rule's TWAP duration
+   * (five minutes by default), even for a market conversion.
    * New values may be added. Treat any unknown value as a generic reason.
    *
    * @generated from field: string skip_reason = 12;
@@ -3594,9 +3597,10 @@ export type UpcomingPayoutConversion = Message<"swap.quickswap.v1.UpcomingPayout
   /**
    * Why the asset would not be converted now: route_unsupported (no route
    * converts it into the payout asset), below_minimum, above_maximum,
-   * conversion_unavailable (the route's depth cannot meet the conversion's
-   * slippage protection now), price_unavailable (no current price values
-   * it), source_below_reserve, source_cap_zero or dust; empty when it would. Its balance stays in the vault.
+   * conversion_unavailable (the conversion cannot be quoted now, for example
+   * because the market lacks enough depth to meet the slippage protection),
+   * price_unavailable (no current price values it), source_below_reserve,
+   * source_cap_zero or dust; empty when it would. Its balance stays in the vault.
    * New values may be added.
    * Clients must treat any unknown value as a generic reason.
    *

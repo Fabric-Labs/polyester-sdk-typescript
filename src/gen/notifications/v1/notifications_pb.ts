@@ -1673,15 +1673,16 @@ export type AutoWithdrawNotice = Message<"notifications.v1.AutoWithdrawNotice"> 
   ruleId: bigint;
 
   /**
-   * The rule version: the version the run executed, or the version that
-   * paused.
+   * The rule version that ran or paused. For a skip without a run, this is
+   * the version checked at the scheduled time.
    *
    * @generated from field: uint32 rule_version = 5;
    */
   ruleVersion: number;
 
   /**
-   * Public ID of the run; 0 for a pause no payout caused.
+   * Public ID of the run. Zero for a rule pause or for a fixed payout
+   * skipped at its scheduled check before a run started.
    *
    * @generated from field: fixed64 run_id = 6;
    */

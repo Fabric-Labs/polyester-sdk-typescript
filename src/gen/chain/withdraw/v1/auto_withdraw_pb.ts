@@ -1020,6 +1020,7 @@ export type AutoWithdrawRun = Message<"chain.withdraw.v1.AutoWithdrawRun"> & {
    * (the available balance fell below a payable amount) or
    * conversion_credit_pending (the balance read had yet to include all credits); for a failed run that paid nothing because a
    * conversion failed, conversion_failed; empty otherwise.
+   * Empty when `state` is `RUN_PLANNED`.
    *
    * @generated from field: string reason = 5;
    */
@@ -1027,7 +1028,7 @@ export type AutoWithdrawRun = Message<"chain.withdraw.v1.AutoWithdrawRun"> & {
 
   /**
    * One step per destination of the rule version, ordered by asset_id.
-   * Empty while the run is planned.
+   * Empty when `state` is `RUN_PLANNED`.
    *
    * @generated from field: repeated chain.withdraw.v1.AutoWithdrawStep steps = 6;
    */
@@ -1041,7 +1042,8 @@ export type AutoWithdrawRun = Message<"chain.withdraw.v1.AutoWithdrawRun"> & {
   createdAt?: Timestamp | undefined;
 
   /**
-   * When the run ended; unset while it is in progress.
+   * When the run ended.
+   * Omitted when `state` is `RUN_PLANNED` or `RUN_CONVERTING` or `RUN_PAYING`.
    *
    * @generated from field: google.protobuf.Timestamp finished_at = 8;
    */
@@ -1049,6 +1051,7 @@ export type AutoWithdrawRun = Message<"chain.withdraw.v1.AutoWithdrawRun"> & {
 
   /**
    * Conversions into the rule's payout asset, ordered by source_asset_id; empty for an in-kind rule.
+   * Empty when `state` is `RUN_PLANNED`.
    *
    * @generated from field: repeated chain.withdraw.v1.AutoWithdrawConversion conversions = 9;
    */
@@ -1176,7 +1179,11 @@ export type AutoWithdrawConversion = Message<"chain.withdraw.v1.AutoWithdrawConv
    * above_maximum, source_below_reserve, source_cap_zero, dust, conversion_unavailable,
    * price_unavailable, conversion_not_planned, source_cap_exceeded, reserve_input_mismatch,
    * conversion_refused, rule_superseded or policy_denied); empty otherwise.
-   * Its balance stays on the account.
+   * conversion_unavailable means the conversion could not be quoted or
+   * placed within its window, for example because the market lacked enough
+   * depth to meet the slippage protection. The window starts when the run
+   * sizes the conversion and lasts for the rule's TWAP duration (five minutes
+   * by default), even for a market conversion. Its balance stays on the account.
    *
    * @generated from field: string skip_reason = 12;
    */
@@ -1921,7 +1928,12 @@ export type AutoWithdrawPreviewConversion = Message<"chain.withdraw.v1.AutoWithd
   execution?: Execution | undefined;
 
   /**
-   * Why the asset would not be converted now (source_below_reserve, source_cap_zero, dust, route_unsupported, below_minimum, above_maximum, conversion_unavailable, price_unavailable); empty when it would. Its balance stays on the account.
+   * Why the asset would not be converted now (source_below_reserve,
+   * source_cap_zero, dust, route_unsupported, below_minimum, above_maximum,
+   * conversion_unavailable, price_unavailable). Empty when it would.
+   * conversion_unavailable means the conversion cannot be quoted now, for
+   * example because the market lacks enough depth to meet the slippage
+   * protection. Its balance stays on the account.
    *
    * @generated from field: string skip_reason = 6;
    */
@@ -2331,8 +2343,10 @@ export enum AutoWithdrawConversionWaitReason {
   WAIT_REASON_UNSPECIFIED = 0,
 
   /**
-   * The funding account has reached its open Swap limit. Conversion retries
-   * automatically as capacity becomes available.
+   * The funding account has reached its open Swap limit. The conversion
+   * retries until a slot opens or its placement window closes. The window
+   * starts when the run sizes the conversion and lasts for the rule's TWAP
+   * duration (five minutes by default), even for a market conversion.
    *
    * @generated from enum value: OPEN_SWAP_LIMIT = 1;
    */
