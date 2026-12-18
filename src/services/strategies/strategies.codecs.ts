@@ -500,3 +500,38 @@ export const BotRefusalCodeCodec = {
         [Proto.BotRefusalCode.QUANTITY_BELOW_STEP]: "quantity_below_step",
     } satisfies ProtoToOutput<Proto.BotRefusalCode, StrategyBotRefusalCode>,
 } as const;
+
+export const STRATEGY_WEEKDAY_VALUES = [
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday",
+] as const;
+export type StrategyWeekday = (typeof STRATEGY_WEEKDAY_VALUES)[number];
+
+export const StrategyWeekdayCodec = {
+    protoToOutput: {
+        [Proto.Weekday.WEEKDAY_UNSPECIFIED]: "unspecified",
+        [Proto.Weekday.MONDAY]: "monday",
+        [Proto.Weekday.TUESDAY]: "tuesday",
+        [Proto.Weekday.WEDNESDAY]: "wednesday",
+        [Proto.Weekday.THURSDAY]: "thursday",
+        [Proto.Weekday.FRIDAY]: "friday",
+        [Proto.Weekday.SATURDAY]: "saturday",
+        [Proto.Weekday.SUNDAY]: "sunday",
+    } satisfies ProtoToOutput<Proto.Weekday, StrategyWeekday>,
+} as const;
+
+export const STRATEGY_CROSS_DIRECTION_VALUES = ["above", "below"] as const;
+export type StrategyCrossDirection = (typeof STRATEGY_CROSS_DIRECTION_VALUES)[number];
+
+export const StrategyCrossDirectionCodec = {
+    protoToOutput: {
+        [Proto.CrossDirection.CROSS_DIRECTION_UNSPECIFIED]: "unspecified",
+        [Proto.CrossDirection.ABOVE]: "above",
+        [Proto.CrossDirection.BELOW]: "below",
+    } satisfies ProtoToOutput<Proto.CrossDirection, StrategyCrossDirection>,
+} as const;

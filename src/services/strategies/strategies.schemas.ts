@@ -1,7 +1,9 @@
-import type { JsonObject } from "@bufbuild/protobuf";
+import { toJson, type JsonObject } from "@bufbuild/protobuf";
 import * as v from "valibot";
 import type * as Proto from "../../gen/strategies/v1/strategies_pb.js";
 import { ErrorCode } from "../../gen/strategies/v1/strategies_pb.js";
+import { OrderIntentSchema } from "../../gen/orders/v1/orders_pb.js";
+import { OcoIntentSchema, TriggerIntentSchema } from "../../gen/triggers/v1/triggers_pb.js";
 import { codeName } from "../../shared/error-detail.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
 import {
@@ -25,7 +27,11 @@ import {
 } from "../../utils/public-id.js";
 import { tsObjToMs } from "../../utils/time.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
+import { TimeframeCodec } from "../candles/candles.codecs.js";
+import { TimeInForceCodec, TriggerPriceSourceCodec } from "../orders/order-enums.codecs.js";
 import { orderErrorCodeName } from "../orders/order-errors.schemas.js";
+import { TriggerTypeCodec } from "../triggers/triggers.codecs.js";
+import { formatStrategyEvent } from "./strategy-events.schemas.js";
 import {
     BacktestStatusCodec,
     BotFundingChangeDeliveryCodec,
@@ -51,6 +57,7 @@ import {
     ScenarioTallyStateCodec,
     SettingFieldSpendCodec,
     StopModeCodec,
+    StrategyCrossDirectionCodec,
     StrategyOrderSideCodec,
     StrategyTagCodec,
 } from "./strategies.codecs.js";
@@ -583,8 +590,7 @@ function priceHistory(h: Proto.PriceHistory | undefined) {
         /** Each candle series an indicator reads, sorted by market, then timeframe. */
         series: h.series.map((s) => ({
             market: s.market,
-            /** e.g. `1d`, as manifests write it. */
-            timeframe: s.timeframe,
+            timeframe: enumLabel(TimeframeCodec.protoToOutput, s.timeframe),
             barsNeeded: s.barsNeeded,
             /** Counted up to `barsNeeded`; an estimate on a recently listed market. */
             barsAvailable: s.barsAvailable,
@@ -695,7 +701,8 @@ function moneyCard(c: Proto.MoneyCard | undefined) {
         /** Historical only: populated for versions deployed before removal; new manifests declaring it fail validation. */
         dailyLossThreshold: money(c.dailyLossThreshold),
         markets: c.markets,
-        events: c.events,
+        /** What calls the bot, in the manifest's order. */
+        events: c.events.map(formatStrategyEvent),
     };
 }
 /** The money rules a user approves when deploying a version. */
@@ -735,7 +742,8 @@ function flow(f: Proto.StrategyFlow | undefined) {
             /** 1-based, inclusive code lines; null when the node has no code. */
             span: n.span ? { startLine: n.span.startLine, endLine: n.span.endLine } : null,
             /** A trigger's manifest event, as the money card names it; else empty. */
-            event: n.event,
+            /** The trigger's event; null for a node that isn't a trigger. */
+            event: n.event ? formatStrategyEvent(n.event) : null,
             /** An action's kind, e.g. `BUY` or `LOG`; else empty. */
             action: n.action,
             settings: n.settings,
@@ -965,6 +973,139 @@ export function formatStrategyNotes(n: Proto.StrategyNotes) {
 /** The caller's notes about a strategy; never shown in a community listing, and a copy starts with none. */
 export type StrategyNotes = ReturnType<typeof formatStrategyNotes>;
 
+const optional = <T>(value: T | undefined) => value ?? null;
+const optionalLabel = <T>(
+    mapping: Readonly<Partial<Record<number, T>>>,
+    value: number | undefined,
+) => (value === undefined ? null : enumLabel(mapping, value));
+const optionalWide = (value: bigint | undefined) => (value === undefined ? null : value.toString());
+
+function formatScenarioOrder(o: Proto.ScenarioOrder) {
+    return {
+        market: o.market,
+        side: enumLabel(StrategyOrderSideCodec.protoToOutput, o.side),
+        /** Base quantity, exact decimal string; null when sized by `quote` or unknown (a refusal). */
+        qty: o.size.case === "qty" ? o.size.value : null,
+        /** Quote amount, exact decimal string; null when sized by `qty` or unknown (a refusal). */
+        quote: o.size.case === "quote" ? o.size.value : null,
+        limit: optional(o.limit),
+        timeInForce: optionalLabel(TimeInForceCodec.protoToOutput, o.timeInForce),
+        postOnly: optional(o.postOnly),
+        maxSlippageBps: optional(o.maxSlippageBps),
+    };
+}
+
+function formatScenarioTrigger(t: Proto.ScenarioTrigger) {
+    return {
+        market: t.market,
+        triggerType: enumLabel(TriggerTypeCodec.protoToOutput, t.type),
+        side: enumLabel(StrategyOrderSideCodec.protoToOutput, t.side),
+        qty: t.qty,
+        triggerPrice: optional(t.triggerPrice),
+        priceSource: optionalLabel(TriggerPriceSourceCodec.protoToOutput, t.priceSource),
+        limit: optional(t.limit),
+        timeInForce: optionalLabel(TimeInForceCodec.protoToOutput, t.timeInForce),
+        postOnly: optional(t.postOnly),
+        activationPrice: optional(t.activationPrice),
+        priceMin: optional(t.priceMin),
+        priceMax: optional(t.priceMax),
+        maxSlippageBps: optional(t.maxSlippageBps),
+        /** uint64 decimal string. */
+        maxSlippageTicks: optionalWide(t.maxSlippageTicks),
+        distanceBps: optional(t.distanceBps),
+        /** uint64 decimal string. */
+        distanceTicks: optionalWide(t.distanceTicks),
+        /** int64 decimal string. */
+        durationMs: optionalWide(t.durationMs),
+        /** int64 decimal string. */
+        sliceIntervalMs: optionalWide(t.sliceIntervalMs),
+        levels: optional(t.levels),
+    };
+}
+
+function formatScenarioOco(o: Proto.ScenarioOco) {
+    return {
+        market: o.market,
+        side: enumLabel(StrategyOrderSideCodec.protoToOutput, o.side),
+        qty: o.qty,
+        takeProfit: o.takeProfit,
+        stopLoss: o.stopLoss,
+        takeProfitLimit: optional(o.takeProfitLimit),
+        stopLossLimit: optional(o.stopLossLimit),
+        takeProfitPriceSource: optionalLabel(
+            TriggerPriceSourceCodec.protoToOutput,
+            o.takeProfitPriceSource,
+        ),
+        stopLossPriceSource: optionalLabel(
+            TriggerPriceSourceCodec.protoToOutput,
+            o.stopLossPriceSource,
+        ),
+    };
+}
+
+function formatScenarioAttempt(r: Proto.ScenarioRefusal) {
+    switch (r.attempted.case) {
+        case "order":
+            return { type: "order" as const, ...formatScenarioOrder(r.attempted.value) };
+        case "trigger":
+            return { type: "trigger" as const, ...formatScenarioTrigger(r.attempted.value) };
+        case "oco":
+            return { type: "oco" as const, ...formatScenarioOco(r.attempted.value) };
+        case "modify":
+            return { type: "modify" as const, market: r.attempted.value.market };
+        default:
+            return { type: "unspecified" as const };
+    }
+}
+
+/** One thing a behaviour example expects, or one thing the code did in it. */
+export function formatScenarioAction(a: Proto.ScenarioAction) {
+    switch (a.action.case) {
+        case "order":
+            return { type: "order" as const, ...formatScenarioOrder(a.action.value) };
+        case "trigger":
+            return { type: "trigger" as const, ...formatScenarioTrigger(a.action.value) };
+        case "oco":
+            return { type: "oco" as const, ...formatScenarioOco(a.action.value) };
+        case "cancel": {
+            const t = a.action.value.target;
+            return {
+                type: "cancel" as const,
+                /** The example's nth order, from 1; null when named otherwise. */
+                ordinal: t.case === "ordinal" ? t.value : null,
+                /** The bot's own client order ID; null when named otherwise. */
+                clientOrderId: t.case === "clientOrderId" ? t.value : null,
+                /** True when it names a trigger or OCO the example can't refer to. */
+                unresolved: t.case === "unresolved" && t.value,
+            };
+        }
+        case "watch":
+            return {
+                type: "watch" as const,
+                market: a.action.value.market,
+                direction: enumLabel(
+                    StrategyCrossDirectionCodec.protoToOutput,
+                    a.action.value.direction,
+                ),
+                level: a.action.value.level,
+            };
+        case "refused":
+            return {
+                type: "refused" as const,
+                attempted: formatScenarioAttempt(a.action.value),
+                code: enumLabel(BotRefusalCodeCodec.protoToOutput, a.action.value.code),
+                /** Exchange error code when `code` is `"exchange_refused"`; null otherwise. */
+                exchangeCode:
+                    a.action.value.exchangeCode === 0
+                        ? null
+                        : orderErrorCodeName(a.action.value.exchangeCode),
+            };
+        default:
+            return { type: "unspecified" as const };
+    }
+}
+export type StrategyScenarioAction = ReturnType<typeof formatScenarioAction>;
+
 export function formatRunScenariosResult(r: Proto.RunScenariosResponse) {
     return {
         versionId: r.versionId,
@@ -973,8 +1114,10 @@ export function formatRunScenariosResult(r: Proto.RunScenariosResponse) {
         results: r.results.map((s) => ({
             name: s.name,
             passed: s.passed,
-            expected: s.expected as JsonObject[],
-            actual: s.actual as JsonObject[],
+            /** What the example expects: orders, triggers, OCOs, cancels and watches. */
+            expected: s.expected.map(formatScenarioAction),
+            /** What the code did: orders, triggers, OCOs, cancels and refusals. */
+            actual: s.actual.map(formatScenarioAction),
             logs: s.logs,
             error: s.error,
         })),
@@ -1072,7 +1215,7 @@ function report(r: Proto.BacktestReport | undefined) {
         trades: r.trades.map(formatBacktestTrade),
         dataGaps: r.dataGaps.map((g) => ({
             market: g.market,
-            timeframe: g.timeframe,
+            timeframe: enumLabel(TimeframeCodec.protoToOutput, g.timeframe),
             window: window(g.window),
             /** True when the bot was exposed across the gap, so the result is less certain. */
             affected: g.affected,
@@ -1438,14 +1581,104 @@ export function formatBotVersion(b: Proto.BotVersion) {
 }
 export type StrategyBotVersion = ReturnType<typeof formatBotVersion>;
 
+/** The market an action names; its scales are null for a market the service doesn't know. */
+function formatBotActionMarket(m: Proto.BotActionMarket | undefined) {
+    return {
+        symbolId: m?.symbolId ?? 0,
+        /** e.g. `BTC-USDT`, or `market #<symbolId>` when the service doesn't know it. */
+        name: m?.name ?? "",
+        /** True when the service doesn't know the market: the intent's integers are unscaled. */
+        unscaled: m?.unscaled ?? false,
+        baseScale: m?.baseScale ?? null,
+        quoteScale: m?.quoteScale ?? null,
+        priceScale: m?.priceScale ?? null,
+    };
+}
+
+function formatBotCancelTarget(c: Proto.BotCancelAction) {
+    switch (c.target.case) {
+        case "clientOrderId":
+            return { type: "client_order_id" as const, clientOrderId: c.target.value };
+        case "orderId":
+            return { type: "order" as const, orderId: formatPublicId("order", c.target.value) };
+        case "triggerId":
+            return {
+                type: "trigger" as const,
+                triggerId: formatPublicId("trigger", c.target.value),
+            };
+        case "orderListId":
+            return {
+                type: "order_list" as const,
+                orderListId: formatPublicId("orderList", c.target.value),
+            };
+        default:
+            return { type: "unspecified" as const };
+    }
+}
+
+/**
+ * One thing a bot asked for in a call. An order, trigger or OCO carries the request it sent,
+ * as the protobuf JSON of `orders.v1.OrderIntent`, `triggers.v1.TriggerIntent` or
+ * `triggers.v1.OcoIntent` (scaled integers, 64-bit values as strings), with its market's scales.
+ */
+export function formatBotAction(a: Proto.BotAction) {
+    switch (a.action.case) {
+        case "order":
+            return {
+                type: "order" as const,
+                market: formatBotActionMarket(a.action.value.market),
+                intent: a.action.value.intent
+                    ? (toJson(OrderIntentSchema, a.action.value.intent) as JsonObject)
+                    : null,
+                reason: a.action.value.reason,
+            };
+        case "trigger":
+            return {
+                type: "trigger" as const,
+                market: formatBotActionMarket(a.action.value.market),
+                intent: a.action.value.intent
+                    ? (toJson(TriggerIntentSchema, a.action.value.intent) as JsonObject)
+                    : null,
+                reason: a.action.value.reason,
+            };
+        case "oco":
+            return {
+                type: "oco" as const,
+                market: formatBotActionMarket(a.action.value.market),
+                intent: a.action.value.intent
+                    ? (toJson(OcoIntentSchema, a.action.value.intent) as JsonObject)
+                    : null,
+                reason: a.action.value.reason,
+            };
+        case "cancel":
+            return { type: "cancel" as const, target: formatBotCancelTarget(a.action.value) };
+        case "refused":
+            return {
+                type: "refused" as const,
+                market: formatBotActionMarket(a.action.value.market),
+                clientOrderId: a.action.value.clientOrderId,
+                reason: a.action.value.reason,
+                code: enumLabel(BotRefusalCodeCodec.protoToOutput, a.action.value.code),
+                /** Exchange error code when `code` is `"exchange_refused"`; null otherwise. */
+                exchangeCode:
+                    a.action.value.exchangeCode === 0
+                        ? null
+                        : orderErrorCodeName(a.action.value.exchangeCode),
+            };
+        default:
+            return { type: "unspecified" as const };
+    }
+}
+export type StrategyBotAction = ReturnType<typeof formatBotAction>;
+
 const formatBotDecisions = (decisions: readonly Proto.BotDecision[]) =>
     decisions.map((d) => ({
         /** When the event that woke the bot reached it. */
         decidedAt: ms(d.decidedAt),
         /** The handler the event woke, e.g. `on_timer`. */
         event: d.event,
-        /** The orders it asked for, in the behaviour examples' shape; empty when it did nothing. */
-        orders: d.orders as JsonObject[],
+        /** What it asked for, in order; empty when it did nothing. */
+        actions: d.actions.map(formatBotAction),
         /** Its log lines from the call, oldest first: at most 20, shortened ones ending with `…`. */
         logs: d.logs,
         /** Unique, increasing call sequence number (uint64 decimal string; gaps are normal). */
