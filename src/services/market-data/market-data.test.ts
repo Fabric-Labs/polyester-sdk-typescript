@@ -958,4 +958,15 @@ describe("MarketDataService.subscribePriceBand", () => {
         expect(emitted()).toHaveLength(4);
         expect(realtime.unsubscribe).toHaveBeenCalledTimes(1);
     });
+
+    it("emits nothing after realtime.disconnect() drops the subscription", async () => {
+        const { realtime, emitted } = setup(() => response(band(3n, 41n)));
+        realtime.params?.onConnected?.();
+        await settle();
+
+        realtime.params?.onDropped?.();
+        await vi.advanceTimersByTimeAsync(10_000);
+
+        expect(emitted()).toEqual([`active ${id(3, 41)}`]);
+    });
 });

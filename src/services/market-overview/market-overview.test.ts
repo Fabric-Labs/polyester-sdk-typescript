@@ -1,6 +1,7 @@
 import { create } from "@bufbuild/protobuf";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as Proto from "../../gen/marketoverview/v1/marketoverview_pb.js";
+import * as MarketDataProto from "../../gen/marketdata/v1/marketdata_pb.js";
 import { createCatalogSdkScales } from "../../shared/decimal-surface.js";
 import { PolyesterError, ServiceUnavailableError, ValidationError } from "../../shared/errors.js";
 import { createTestCatalog } from "../../testing/catalog.js";
@@ -923,6 +924,49 @@ describe("MarketOverviewService", () => {
                 expect.objectContaining({ symbolId: 202, bestBid: "1999" }),
                 expect.objectContaining({ symbolId: 303, lastPrice: "303" }),
             ]);
+        } finally {
+            stop();
+        }
+    });
+
+    it("keeps the snapshot's newer price band over an equal-time buffered row", async () => {
+        const snapshot = deferred<Record<string, unknown>>();
+        const transport = unaryTransport(() => snapshot.promise);
+        const realtime = realtimeClientStub();
+        const onEvent = vi.fn();
+        const service = new MarketOverviewService(
+            { publicApi: transport.transport },
+            realtime.realtime,
+            createCatalogSdkScales(() =>
+                createTestCatalog({ assets: [BTC, USDT], pairs: [BTC_USDT] }),
+            ),
+        );
+        const band = (updateId: bigint) =>
+            create(MarketDataProto.LivePriceBandSchema, {
+                symbolId: 101,
+                state: MarketDataProto.PriceBandState.ACTIVE,
+                epoch: 7n,
+                updateId,
+                asOfTsNs: 1_700_000_000_000_000_000n + updateId,
+            });
+
+        const stop = service.subscribe({ onEvent });
+        try {
+            realtime.params?.onConnected?.();
+            await flushMicrotasks();
+            realtime.params?.onPublication(
+                create(Proto.MarketOverviewBatchSchema, {
+                    markets: [market({ bestBidTicks: 1_210_000_000n, priceBand: band(416n) })],
+                }),
+            );
+            snapshot.resolve({
+                markets: [market({ priceBand: band(519n) })],
+                nextPageToken: "",
+            });
+            await flushMicrotasks();
+
+            const [row] = onEvent.mock.calls[0]?.[0] ?? [];
+            expect(row).toMatchObject({ bestBid: "1.21", priceBand: { updateId: "519" } });
         } finally {
             stop();
         }

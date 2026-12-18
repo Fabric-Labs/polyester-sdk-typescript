@@ -512,6 +512,15 @@ export type AssetMarketValue = NonNullable<AssetMarketStats["marketCapUsd"]>;
 export const GetPriceBandInputSchema = v.strictObject({ symbolId: SymbolIdInputSchema });
 export type GetPriceBandInput = v.InferInput<typeof GetPriceBandInputSchema>;
 
+/** Newer by `epoch`, then `updateId`, then `asOfTsNs`; at an equal one, `unknown` replaces a band. */
+export function isNewerBand(band: LivePriceBand, than: LivePriceBand): boolean {
+    for (const key of ["epoch", "updateId", "asOfTsNs"] as const) {
+        const d = BigInt(band[key]) - BigInt(than[key]);
+        if (d !== 0n) return d > 0n;
+    }
+    return band.state === "unknown" && than.state !== "unknown";
+}
+
 /** Formats a live price band; prices are decimal strings and absent ones `null`, never `"0"`. */
 export function formatLivePriceBand(scales: SdkScales, b: Proto.LivePriceBand) {
     const price = (ticks: bigint | undefined) =>
