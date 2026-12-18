@@ -162,6 +162,29 @@ export const BotLogKindCodec = {
     } satisfies ProtoToOutput<Proto.BotLogEntry_Kind, StrategyBotLogKind>,
 } as const;
 
+export const STRATEGY_BOT_ORDER_DECISION_STATE_VALUES = [
+    "found",
+    "pending",
+    "unavailable",
+    "archived",
+] as const;
+/**
+ * Whether the decision behind a bot's order can be read: `found`; `pending` (retry shortly);
+ * `unavailable` (lost in a recovery, read the order from the exchange); `archived`.
+ */
+export type StrategyBotOrderDecisionState =
+    (typeof STRATEGY_BOT_ORDER_DECISION_STATE_VALUES)[number];
+
+export const BotOrderDecisionStateCodec = {
+    protoToOutput: {
+        [Proto.BotOrderDecisionState.DECISION_STATE_UNSPECIFIED]: "unspecified",
+        [Proto.BotOrderDecisionState.DECISION_FOUND]: "found",
+        [Proto.BotOrderDecisionState.DECISION_PENDING]: "pending",
+        [Proto.BotOrderDecisionState.DECISION_UNAVAILABLE]: "unavailable",
+        [Proto.BotOrderDecisionState.DECISION_ARCHIVED]: "archived",
+    } satisfies ProtoToOutput<Proto.BotOrderDecisionState, StrategyBotOrderDecisionState>,
+} as const;
+
 export const STRATEGY_EVIDENCE_GRADE_VALUES = ["not_enough", "low", "medium", "high"] as const;
 /** How much a backtest's result can be trusted, from `not_enough` to `high`. */
 export type StrategyEvidenceGrade = (typeof STRATEGY_EVIDENCE_GRADE_VALUES)[number];

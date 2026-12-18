@@ -30,7 +30,9 @@ import {
     OrderSideCodec,
     SELF_TRADE_PREVENTION_MODE_VALUES,
     SelfTradePreventionModeCodec,
+    TriggerPriceSourceCodec,
 } from "./orders.codecs.js";
+import { attachedTriggerInputSchema } from "./orders-risk.schemas.js";
 import type * as ProtoWrite from "../../gen/orders/v1/orders_pb.js";
 
 const DecimalInputStringSchema = v.pipe(v.string(), v.trim(), v.minLength(1));
@@ -73,6 +75,17 @@ function toOrderListLimit(
     };
 }
 
+function createOrderListOcoInputSchema(scales: SdkScales) {
+    return v.strictObject({
+        /** The side both exits trade: `"sell"` sells base, `"buy"` buys it back. */
+        side: SideSchema,
+        /** Base quantity, as a decimal string; at most the working order's. */
+        qty: DecimalInputStringSchema,
+        takeProfit: attachedTriggerInputSchema(scales, "takeProfit"),
+        stopLoss: attachedTriggerInputSchema(scales, "stopLoss"),
+    });
+}
+
 export function createCreateOrderListInputSchema(scales: SdkScales) {
     return v.pipe(
         v.strictObject({
@@ -88,12 +101,22 @@ export function createCreateOrderListInputSchema(scales: SdkScales) {
             working: OrderListLimitInputSchema,
             /**
              * The GTC limit submitted once `working` has fully executed and settled; funded only
-             * then. A partial fill alone never submits it.
+             * then. A partial fill alone never submits it. Give exactly one of `pendingOrder` or
+             * `pendingOco`.
              */
-            pendingOrder: OrderListLimitInputSchema,
+            pendingOrder: v.optional(OrderListLimitInputSchema),
+            /**
+             * A take-profit and stop-loss OCO over `qty`, placed once `working` has fully executed
+             * and settled (OTOCO). `working` then pays its fee in the quote asset.
+             */
+            pendingOco: v.optional(createOrderListOcoInputSchema(scales)),
             /** Shared by both members. Defaults to `"expire_maker"`; `"decrement"` is refused. */
             selfTradePreventionMode: v.optional(v.picklist(SELF_TRADE_PREVENTION_MODE_VALUES)),
         }),
+        v.check(
+            (input) => (input.pendingOrder === undefined) !== (input.pendingOco === undefined),
+            "Provide exactly one of pendingOrder or pendingOco",
+        ),
         v.transform(
             ({
                 account,
@@ -101,6 +124,7 @@ export function createCreateOrderListInputSchema(scales: SdkScales) {
                 clientListId,
                 working,
                 pendingOrder,
+                pendingOco,
                 selfTradePreventionMode,
             }): MessageInitShape<typeof ProtoWrite.CreateOrderListRequestSchema> => {
                 const subaccountId = accountScopeToSubaccountId(account);
@@ -109,7 +133,31 @@ export function createCreateOrderListInputSchema(scales: SdkScales) {
                     symbolId,
                     clientListId,
                     working: toOrderListLimit("working", working, symbolId, scales),
-                    pendingOrder: toOrderListLimit("pendingOrder", pendingOrder, symbolId, scales),
+                    pending:
+                        pendingOco === undefined
+                            ? {
+                                  case: "pendingOrder",
+                                  // The check above guarantees one of the two.
+                                  value: toOrderListLimit(
+                                      "pendingOrder",
+                                      pendingOrder as OrderListLimitInputValue,
+                                      symbolId,
+                                      scales,
+                                  ),
+                              }
+                            : {
+                                  case: "pendingOco",
+                                  value: {
+                                      side: OrderSideCodec.inputToProto[pendingOco.side],
+                                      baseQtyScaled: positiveDecimalInputToScaled(
+                                          "pendingOco.qty",
+                                          pendingOco.qty,
+                                          scales.baseQty(symbolId),
+                                      ),
+                                      takeProfit: pendingOco.takeProfit,
+                                      stopLoss: pendingOco.stopLoss,
+                                  },
+                              },
                     ...(selfTradePreventionMode === undefined
                         ? {}
                         : {
@@ -270,6 +318,44 @@ function formatOrderListLimit(
     };
 }
 
+function formatOrderListOcoLeg(
+    leg: ProtoWrite.TakeProfitPolicy | ProtoWrite.StopLossPolicy | undefined,
+    scales: SdkScales,
+) {
+    if (!leg) return null;
+    const execution = leg.child?.execution;
+    return {
+        triggerPrice: scaledToDecimalOutput(leg.triggerPriceTicks, scales.price()),
+        execution:
+            execution?.case === "limitGtc"
+                ? ({
+                      type: "limit_gtc",
+                      price: scaledToDecimalOutput(execution.value.priceTicks, scales.price()),
+                  } as const)
+                : execution?.case === "marketIoc"
+                  ? ({ type: "market_ioc" } as const)
+                  : null,
+        triggerPriceSource: enumLabel(
+            TriggerPriceSourceCodec.protoToOutput,
+            leg.triggerPriceSource,
+        ),
+    };
+}
+
+function formatOrderListOco(
+    oco: ProtoWrite.OrderListOco | undefined,
+    symbolId: number,
+    scales: SdkScales,
+) {
+    if (!oco) return null;
+    return {
+        side: enumLabel(OrderSideCodec.protoToOutput, oco.side),
+        qty: scaledToDecimalOutput(oco.baseQtyScaled, scales.baseQty(symbolId)),
+        takeProfit: formatOrderListOcoLeg(oco.takeProfit, scales),
+        stopLoss: formatOrderListOcoLeg(oco.stopLoss, scales),
+    };
+}
+
 /** Formats a decoded order list; quantities use the pair's base scale from the catalog. */
 export function formatOrderList(scales: SdkScales, list: ProtoRead.OrderList) {
     return {
@@ -286,11 +372,26 @@ export function formatOrderList(scales: SdkScales, list: ProtoRead.OrderList) {
         /** True once every obligation of the list has closed. */
         drained: list.drained,
         working: formatOrderListLimit(list.working, list.symbolId, scales),
-        pendingOrder: formatOrderListLimit(list.pendingOrder, list.symbolId, scales),
+        /** The pending limit's terms; null when the pending member is an OCO. */
+        pendingOrder: formatOrderListLimit(
+            list.pending.case === "pendingOrder" ? list.pending.value : undefined,
+            list.symbolId,
+            scales,
+        ),
+        /** The pending OCO's terms; null when the pending member is a limit. */
+        pendingOco: formatOrderListOco(
+            list.pending.case === "pendingOco" ? list.pending.value : undefined,
+            list.symbolId,
+            scales,
+        ),
         /** Read its fills with `getDetails`. */
         workingOrderId: formatPublicIdOrEmpty("order", list.workingOrderId),
-        /** Assigned once the pending member is submitted. */
+        /** Assigned once the pending limit is submitted. */
         pendingOrderId: formatOptionalPublicId("order", list.pendingOrderId),
+        /** Assigned once the pending OCO is submitted; read the leg with `triggers.get`. */
+        takeProfitTriggerId: formatOptionalPublicId("trigger", list.takeProfitTriggerId),
+        /** Assigned with `takeProfitTriggerId`. */
+        stopLossTriggerId: formatOptionalPublicId("trigger", list.stopLossTriggerId),
         selfTradePreventionMode: enumLabel(
             SelfTradePreventionModeCodec.protoToOutput,
             list.stpMode,
@@ -308,7 +409,7 @@ export function formatOrderList(scales: SdkScales, list: ProtoRead.OrderList) {
     };
 }
 
-/** A linked pair of GTC limits: the pending order is submitted once the working order has fully executed and settled. */
+/** A working GTC limit and a pending limit or OCO, submitted once the working order has fully executed and settled. */
 export type OrderList = ReturnType<typeof formatOrderList>;
 
 export type OrderListsPage = { orderLists: OrderList[]; nextPageToken: string };

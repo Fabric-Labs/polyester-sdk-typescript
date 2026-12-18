@@ -1729,15 +1729,62 @@ describe("OrdersService", () => {
                 priceTicks: 1_000_000_000n,
                 postOnly: false,
             },
-            pendingOrder: {
-                side: ProtoWrite.Side.SELL,
-                baseQtyScaled: 1_000_000n,
-                priceTicks: 1_100_000_000n,
-                postOnly: true,
-                feeAsset: ProtoWrite.FeeAsset.QUOTE,
+            pending: {
+                case: "pendingOrder",
+                value: {
+                    side: ProtoWrite.Side.SELL,
+                    baseQtyScaled: 1_000_000n,
+                    priceTicks: 1_100_000_000n,
+                    postOnly: true,
+                    feeAsset: ProtoWrite.FeeAsset.QUOTE,
+                },
             },
             stpMode: ProtoWrite.SelfTradePreventionMode.EXPIRE_TAKER,
         });
+
+        // OTOCO: the pending member is a take-profit and stop-loss OCO.
+        await service.createOrderList({
+            symbolId: 1,
+            clientListId: "plan-74",
+            working: { side: "buy", qty: "0.01", price: "1" },
+            pendingOco: {
+                side: "sell",
+                qty: "0.01",
+                takeProfit: { triggerPrice: "1.2", execution: { type: "market_ioc" } },
+                stopLoss: {
+                    triggerPrice: "0.9",
+                    execution: { type: "limit_gtc", price: "0.89" },
+                },
+            },
+        });
+        expect(transport.lastCall()?.message).toMatchObject({
+            clientListId: "plan-74",
+            pending: {
+                case: "pendingOco",
+                value: {
+                    side: ProtoWrite.Side.SELL,
+                    baseQtyScaled: 1_000_000n,
+                    takeProfit: {
+                        triggerPriceTicks: 1_200_000_000n,
+                        child: { execution: { case: "marketIoc" } },
+                    },
+                    stopLoss: {
+                        triggerPriceTicks: 900_000_000n,
+                        child: {
+                            execution: { case: "limitGtc", value: { priceTicks: 890_000_000n } },
+                        },
+                    },
+                },
+            },
+        });
+
+        // Exactly one pending member.
+        await expect(
+            service.createOrderList({
+                symbolId: 1,
+                working: { side: "buy", qty: "0.01", price: "1" },
+            }),
+        ).rejects.toBeInstanceOf(ValidationError);
 
         // The idempotency key is generated when omitted.
         await service.createOrderList({
@@ -1783,17 +1830,45 @@ describe("OrdersService", () => {
                 priceTicks: 1_000_000_000n,
                 feeAsset: ProtoWrite.FeeAsset.QUOTE,
             },
-            pendingOrder: {
-                side: ProtoWrite.Side.SELL,
-                baseQtyScaled: 1_000_000n,
-                priceTicks: 1_100_000_000n,
-                postOnly: true,
-                feeAsset: ProtoWrite.FeeAsset.QUOTE,
+            pending: {
+                case: "pendingOrder",
+                value: {
+                    side: ProtoWrite.Side.SELL,
+                    baseQtyScaled: 1_000_000n,
+                    priceTicks: 1_100_000_000n,
+                    postOnly: true,
+                    feeAsset: ProtoWrite.FeeAsset.QUOTE,
+                },
             },
             workingOrderId: 11n,
             pendingOrderId: 12n,
             stpMode: ProtoWrite.SelfTradePreventionMode.EXPIRE_MAKER,
             fundingPolicy: ProtoRead.OrderListFundingPolicy.ON_ACTIVATION,
+        });
+        const otoco = create(ProtoRead.OrderListSchema, {
+            orderListId: 9n,
+            symbolId: 1,
+            phase: ProtoWrite.OrderListPhase.PENDING_SUBMITTED,
+            workingOrderId: 14n,
+            pending: {
+                case: "pendingOco",
+                value: {
+                    side: ProtoWrite.Side.SELL,
+                    baseQtyScaled: 1_000_000n,
+                    takeProfit: {
+                        triggerPriceTicks: 1_200_000_000n,
+                        child: { execution: { case: "marketIoc", value: {} } },
+                    },
+                    stopLoss: {
+                        triggerPriceTicks: 900_000_000n,
+                        child: {
+                            execution: { case: "limitGtc", value: { priceTicks: 890_000_000n } },
+                        },
+                    },
+                },
+            },
+            takeProfitTriggerId: 21n,
+            stopLossTriggerId: 22n,
         });
         const failed = create(ProtoRead.OrderListSchema, {
             orderListId: 8n,
@@ -1806,7 +1881,7 @@ describe("OrdersService", () => {
         const transport = unaryTransportByMethod({
             getOrderList: create(ProtoRead.GetOrderListResponseSchema, { orderList: list }),
             listOrderLists: create(ProtoRead.ListOrderListsResponseSchema, {
-                orderLists: [list, failed],
+                orderLists: [list, failed, otoco],
                 nextPageToken: "next",
             }),
         });
@@ -1836,8 +1911,11 @@ describe("OrdersService", () => {
                 postOnly: true,
                 feeAsset: "quote",
             },
+            pendingOco: null,
             workingOrderId: formatPublicId("order", 11n),
             pendingOrderId: formatPublicId("order", 12n),
+            takeProfitTriggerId: undefined,
+            stopLossTriggerId: undefined,
             selfTradePreventionMode: "expire_maker",
             failure: undefined,
             failureStage: undefined,
@@ -1877,6 +1955,25 @@ describe("OrdersService", () => {
             pendingOrderId: undefined,
             failure: "ORDER_LIST_NOT_SUPPORTED",
             failureStage: "activation_refused",
+        });
+        expect(page.orderLists[2]).toMatchObject({
+            pendingOrder: null,
+            pendingOco: {
+                side: "sell",
+                qty: "0.01",
+                takeProfit: {
+                    triggerPrice: "1.2",
+                    execution: { type: "market_ioc" },
+                    triggerPriceSource: "unspecified",
+                },
+                stopLoss: {
+                    triggerPrice: "0.9",
+                    execution: { type: "limit_gtc", price: "0.89" },
+                },
+            },
+            pendingOrderId: undefined,
+            takeProfitTriggerId: formatPublicId("trigger", 21n),
+            stopLossTriggerId: formatPublicId("trigger", 22n),
         });
     });
 

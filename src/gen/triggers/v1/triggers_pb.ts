@@ -808,8 +808,8 @@ export type TriggerIntent = Message<"triggers.v1.TriggerIntent"> & {
    * older trigger that used the same ID. After a create fails
    * with INTERNAL_ERROR, the ID may already be used: a retry then returns
    * CONFLICT_DUPLICATE_CLIENT_TRIGGER_ID and needs a new client trigger ID.
-   * 1 to 36 bytes in UTF-8 (up to 36 ASCII characters); empty or longer IDs
-   * are rejected with INVALID_ARGUMENT and
+   * Use 1 to 36 bytes of UTF-8 without NUL (U+0000). Empty IDs, longer IDs
+   * and IDs containing NUL are rejected with INVALID_ARGUMENT and
    * ERROR_CODE_CLIENT_TRIGGER_ID_INVALID.
    *
    * @generated from field: string client_trigger_id = 5;
@@ -1206,7 +1206,9 @@ export const CreateOcoResponseSchema: GenMessage<CreateOcoResponse> = /*@__PURE_
  */
 export type CancelOcoRequest = Message<"triggers.v1.CancelOcoRequest"> & {
   /**
-   * OCO ID from CreateOco. Once an OCO ID that CreateOco returned for the
+   * OCO ID from CreateOco, or the order_list_id of an order list whose OCO
+   * was placed, which cancels that OCO and leaves the list's phase to
+   * follow. Once an OCO ID that CreateOco returned for the
    * same account has ended, a cancel of it answers
    * ERROR_CODE_TRIGGER_STATUS_INVALID or ERROR_CODE_TRIGGER_NOT_FOUND, either
    * at any time after it ends, including a repeat of a cancel that succeeded
@@ -1376,7 +1378,7 @@ export type ListTriggersRequest = Message<"triggers.v1.ListTriggersRequest"> & {
 
   /**
    * Optional filter by OCO: the take-profit and the stop-loss of the OCO with
-   * this order_list_id.
+   * this order_list_id, including the OCO an order list placed.
    *
    * @generated from field: optional fixed64 order_list_id = 6;
    */
@@ -1389,7 +1391,9 @@ export type ListTriggersRequest = Message<"triggers.v1.ListTriggersRequest"> & {
    * ERROR_CODE_CLIENT_LIST_ID_INVALID. Use it to find an OCO whose create
    * failed with TRIGGER_CREATE_OUTCOME_UNKNOWN. An ended OCO's legs can
    * usually still be listed by its client_list_id; an empty result does not
-   * prove the OCO was never created: retry the lookup.
+   * prove the OCO was never created: retry the lookup. An order list's
+   * client_list_id finds no trigger: look its OCO up by the list's
+   * order_list_id.
    *
    * @generated from field: optional string client_list_id = 7;
    */
@@ -1412,8 +1416,9 @@ export type ListTriggersRequest = Message<"triggers.v1.ListTriggersRequest"> & {
    * retry the identical create with the same client trigger ID within its
    * window, which returns the trigger it created, if any, instead of creating
    * a second. An OCO's take-profit and stop-loss have no client trigger ID:
-   * find them by client_list_id. 1 to 36 bytes in UTF-8, as
-   * TriggerIntent.client_trigger_id: empty or longer IDs are rejected with
+   * find them by client_list_id. As for TriggerIntent.client_trigger_id,
+   * use 1 to 36 bytes of UTF-8 without NUL (U+0000). Empty IDs, longer IDs
+   * and IDs containing NUL are rejected with
    * INVALID_ARGUMENT and ERROR_CODE_CLIENT_TRIGGER_ID_INVALID.
    *
    * @generated from field: optional string client_trigger_id = 8;
@@ -2887,8 +2892,9 @@ export type Trigger = Message<"triggers.v1.Trigger"> & {
 
   /**
    * The OCO this take-profit or stop-loss belongs to: both triggers of an OCO
-   * created with CreateOco carry its order_list_id, and neither has a parent
-   * order. Empty for any other trigger.
+   * created with CreateOco carry its order_list_id, as do both triggers of
+   * the OCO an order list placed, which carry that list's order_list_id.
+   * Neither has a parent order. Empty for any other trigger.
    *
    * @generated from field: optional fixed64 order_list_id = 9;
    */
@@ -3068,7 +3074,8 @@ export type Trigger = Message<"triggers.v1.Trigger"> & {
   /**
    * The client_list_id of the OCO this take-profit or stop-loss belongs to,
    * as given to CreateOco; both triggers of the OCO carry it. Empty for any
-   * other trigger.
+   * other trigger, including an order list's OCO: read that list with
+   * GetOrderList by its order_list_id.
    *
    * @generated from field: string client_list_id = 66;
    */

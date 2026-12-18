@@ -33,6 +33,7 @@ import {
     BotFundingChangeStatusCodec,
     BotFundsReturnStatusCodec,
     BotLogKindCodec,
+    BotOrderDecisionStateCodec,
     BotStatusCodec,
     BotPauseReasonCodec,
     BotRefusalCodeCodec,
@@ -535,6 +536,8 @@ export type GetStrategyFilmInput = ExplainStrategyInput;
 export const GetStrategyTemplateFilmInputSchema = v.strictObject({
     /** Stable template ID from `listTemplates`. */
     templateId: RequiredStringSchema,
+    /** Template settings, each once; omitted ones use their defaults. */
+    settings: ExplainStrategyInputSchema.entries.settings,
 });
 export type GetStrategyTemplateFilmInput = v.InferInput<typeof GetStrategyTemplateFilmInputSchema>;
 
@@ -555,6 +558,37 @@ export const ListBotLogsInputSchema = v.strictObject({
     pageToken: PageTokenInputSchema,
 });
 export type ListBotLogsInput = v.InferInput<typeof ListBotLogsInputSchema>;
+
+export const ListBotDecisionsInputSchema = v.strictObject({
+    botId: BotIdSchema,
+    /** Earliest decision time (`decidedAt`), epoch ms, inclusive. Omit to read back to the first. */
+    startTime: v.optional(TimestampMsInputSchema),
+    /** Latest decision time, epoch ms, exclusive. Omit to read from the newest. */
+    endTime: v.optional(TimestampMsInputSchema),
+    /** Only failed calls. */
+    errorsOnly: v.optional(v.boolean(), false),
+    /** Page size: default 50, at most 100. */
+    limit: limitInputSchema(100),
+    /** Previous `nextPageToken`; reuse only with the same `botId`, times and `errorsOnly`. */
+    pageToken: PageTokenInputSchema,
+});
+export type ListBotDecisionsInput = v.InferInput<typeof ListBotDecisionsInputSchema>;
+
+export const GetBotOrderDecisionInputSchema = v.strictObject({
+    botId: BotIdSchema,
+    /** The order's client order ID, as the bot's code placed it (starts with `sb.`). */
+    clientOrderId: RequiredStringSchema,
+});
+export type GetBotOrderDecisionInput = v.InferInput<typeof GetBotOrderDecisionInputSchema>;
+
+export const ListBotActivityHoursInputSchema = v.strictObject({
+    botId: BotIdSchema,
+    /** Window start, epoch ms, floored to the UTC hour. */
+    startTime: TimestampMsInputSchema,
+    /** Window end, epoch ms, exclusive, rounded up to the hour; at most 744 hours after the start. */
+    endTime: TimestampMsInputSchema,
+});
+export type ListBotActivityHoursInput = v.InferInput<typeof ListBotActivityHoursInputSchema>;
 
 // ---------------------------------------------------------------------------
 // Outputs. Formatted straight from decoded protobuf messages: amounts stay exact decimal
@@ -704,6 +738,7 @@ export type StrategyMoneyCard = NonNullable<ReturnType<typeof moneyCard>>;
 const settingField = (f: Proto.SettingField) => ({
     name: f.name,
     description: f.description,
+    /** `quote`, `number`, `market` (a market symbol) or `timeframe` (a candle interval, e.g. `4h`). */
     kind: f.kind,
     asset: f.asset,
     defaultValue: f.defaultValue,
@@ -711,6 +746,8 @@ const settingField = (f: Proto.SettingField) => ({
     maximum: f.maximum,
     /** Whether the bot spends this quote amount (`"per_order"`, `"total"`, or `"unspecified"`). */
     spend: enumLabel(SettingFieldSpendCodec.protoToOutput, f.spend),
+    /** Choices for a `market` or `timeframe` setting, in declared order; empty for the others. */
+    options: f.options,
 });
 export type StrategySettingField = ReturnType<typeof settingField>;
 
@@ -1186,6 +1223,8 @@ export function formatExplainStrategyResult(r: Proto.ExplainStrategyResponse) {
         effectiveSettings: settingValues(r.effectiveSettings),
         /** Least quote funding the effective settings need, fees included; null when no setting is a spend. */
         requiredFunding: money(r.requiredFunding),
+        /** History the bot needs with the effective settings; null when it couldn't be determined. */
+        priceHistory: priceHistory(r.priceHistory),
     };
 }
 export type ExplainStrategyResult = ReturnType<typeof formatExplainStrategyResult>;
@@ -1388,15 +1427,7 @@ export function formatBot(b: Proto.Bot) {
          * What it did in each of the last 24 UTC hours, oldest first, ending with the current hour;
          * an idle hour has zero counts. Counts lag the bot by up to about a minute.
          */
-        activity: b.activity.map((h) => ({
-            /** The hour's start, a whole UTC hour. */
-            start: ms(h.start),
-            /** Events the bot was called for, whether or not the call succeeded. */
-            decisions: h.decisions,
-            fills: h.fills,
-            /** Events skipped because they were too old when it could run; never decisions. */
-            expired: h.expired,
-        })),
+        activity: b.activity.map(formatBotActivityHour),
     };
 }
 export type StrategyBot = ReturnType<typeof formatBot>;
@@ -1438,19 +1469,102 @@ export function formatBotVersion(b: Proto.BotVersion) {
 }
 export type StrategyBotVersion = ReturnType<typeof formatBotVersion>;
 
+function formatBotActivityHour(h: Proto.BotActivityHour) {
+    return {
+        /** The hour's start, a whole UTC hour. */
+        start: ms(h.start),
+        /** Events the bot was called for, whether or not the call succeeded. */
+        decisions: h.decisions,
+        /** Decisions that placed, cancelled or refused orders or triggers, or paused the bot. */
+        acted: h.acted,
+        /** Decisions whose call failed. */
+        failed: h.failed,
+        /** Decisions that did nothing; `acted + failed + idle === decisions`. */
+        idle: h.idle,
+        fills: h.fills,
+        /** Events skipped because they were too old when it could run; never decisions. */
+        expired: h.expired,
+    };
+}
+/** What a bot did in one UTC hour. */
+export type StrategyBotActivityHour = ReturnType<typeof formatBotActivityHour>;
+
+const formatBotDecision = (d: Proto.BotDecision) => ({
+    /** When the event that woke the bot reached it. */
+    decidedAt: ms(d.decidedAt),
+    /** The handler the event woke, e.g. `on_timer`. */
+    event: d.event,
+    /** The orders it asked for, in the behaviour examples' shape; empty when it did nothing. */
+    orders: d.orders as JsonObject[],
+    /** Its log lines from the call, oldest first: at most 20, shortened ones ending with `…`. */
+    logs: d.logs,
+    /** Unique, increasing call sequence number (uint64 decimal string; gaps are normal). */
+    callSeq: (d.callSeq ?? 0n).toString(),
+    /** What failed when the call failed; empty otherwise. */
+    error: d.error,
+    /**
+     * The message the bot's code paused itself with in this call; empty otherwise. Only
+     * `listBotDecisions` and `getBotOrderDecision` set it: merging with `getBot` by `callSeq`,
+     * keep theirs.
+     */
+    pauseMessage: d.pauseMessage,
+});
+/** One call of a bot's code: the event, the orders it asked for, its logs and any failure. */
+export type StrategyBotDecision = ReturnType<typeof formatBotDecision>;
+
 const formatBotDecisions = (decisions: readonly Proto.BotDecision[]) =>
-    decisions.map((d) => ({
-        /** When the event that woke the bot reached it. */
-        decidedAt: ms(d.decidedAt),
-        /** The handler the event woke, e.g. `on_timer`. */
-        event: d.event,
-        /** The orders it asked for, in the behaviour examples' shape; empty when it did nothing. */
-        orders: d.orders as JsonObject[],
-        /** Its log lines from the call, oldest first: at most 20, shortened ones ending with `…`. */
-        logs: d.logs,
-        /** Unique, increasing call sequence number (uint64 decimal string; gaps are normal). */
-        callSeq: (d.callSeq ?? 0n).toString(),
-    }));
+    decisions.map(formatBotDecision);
+
+function botHistoryArchive(a: Proto.BotHistoryArchive | undefined) {
+    if (!a) return null;
+    return {
+        /** Every decision at or below this call sequence number (uint64 decimal string) is archived. */
+        throughCallSeq: a.throughCallSeq.toString(),
+        /** When the event behind the newest archived decision reached the bot. */
+        newestTime: ms(a.newestTime),
+        archivedAt: ms(a.archivedAt),
+    };
+}
+/** A bot's archived decisions: kept, but no longer listed. */
+export type StrategyBotHistoryArchive = NonNullable<ReturnType<typeof botHistoryArchive>>;
+
+export function formatListBotDecisionsResult(r: Proto.ListBotDecisionsResponse) {
+    return {
+        /** Newest first, by decreasing `callSeq`; none at or below `archived.throughCallSeq`. */
+        decisions: formatBotDecisions(r.decisions),
+        /** Empty when no more results exist. */
+        nextPageToken: r.nextPageToken,
+        /** The bot's archived, no longer listed, oldest decisions; null when none was archived. */
+        archived: botHistoryArchive(r.archived),
+    };
+}
+export type ListStrategyBotDecisionsResult = ReturnType<typeof formatListBotDecisionsResult>;
+
+export function formatBotOrderDecision(r: Proto.GetBotOrderDecisionResponse) {
+    return {
+        state: enumLabel(BotOrderDecisionStateCodec.protoToOutput, r.state),
+        /** `found`: the call that placed the order. */
+        createdBy: r.createdBy ? formatBotDecision(r.createdBy) : null,
+        /** `found`: the bot's calls that cancelled the order, oldest first, at most 20. */
+        cancelledBy: formatBotDecisions(r.cancelledBy),
+        /** `archived`: the archived decisions that hold it. */
+        archive: botHistoryArchive(r.archive),
+    };
+}
+/** The decision behind one of a bot's orders. */
+export type StrategyBotOrderDecision = ReturnType<typeof formatBotOrderDecision>;
+
+export function formatListBotActivityHoursResult(r: Proto.ListBotActivityHoursResponse) {
+    return {
+        /** Each hour the bot did something in, oldest first; the current hour is included. */
+        hours: r.hours.map(formatBotActivityHour),
+        /** The oldest hour kept; the window's hours before it are left out. */
+        keptSince: ms(r.keptSince),
+    };
+}
+export type ListStrategyBotActivityHoursResult = ReturnType<
+    typeof formatListBotActivityHoursResult
+>;
 
 const formatBotErrors = (errors: readonly Proto.BotError[]) => errors.map(formatBotError);
 

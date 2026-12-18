@@ -461,6 +461,11 @@ describe("LendingService", () => {
                         result: LendingReadProto.LendingRequestResult.POOL_REFUSED,
                         poolRefusal: 999 as LendingReadProto.PoolRefusal,
                     }),
+                    create(LendingReadProto.LendingRequestSchema, {
+                        lendingRequestId: 9n,
+                        result: LendingReadProto.LendingRequestResult.POOL_REFUSED,
+                        poolRefusal: LendingReadProto.PoolRefusal.WITHDRAWAL_RESUPPLIED,
+                    }),
                 ],
                 nextPageToken: "YWJjZA",
                 version: "q0l1hF0y5mV3x2cXJ8mM2g",
@@ -550,6 +555,10 @@ describe("LendingService", () => {
         expect(page.requests[1]).toMatchObject({
             result: "pool_refused",
             poolRefusal: "unspecified",
+        });
+        expect(page.requests[2]).toMatchObject({
+            result: "pool_refused",
+            poolRefusal: "withdrawal_resupplied",
         });
 
         const account = await service.getAccount({ account: "main" });

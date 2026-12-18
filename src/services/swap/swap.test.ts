@@ -315,6 +315,21 @@ describe("SwapService", () => {
         });
     });
 
+    it("reads a price-band refusal apart from price protection", async () => {
+        const transport = unaryTransport({
+            swap: rawSwap({
+                status: Proto.SwapStatus.FAILED,
+                reason: Proto.SwapReason.PRICE_BAND_VIOLATION,
+            }),
+        });
+        const service = new SwapService({ authApi: transport.transport });
+
+        await expect(service.get({ idempotencyKey: "swap-1" })).resolves.toMatchObject({
+            status: "failed",
+            reason: "price_band_violation",
+        });
+    });
+
     it("reads a swap by idempotency key with its outcome as decimals", async () => {
         const transport = unaryTransport({ swap: rawSwap() });
         const service = new SwapService({ authApi: transport.transport });

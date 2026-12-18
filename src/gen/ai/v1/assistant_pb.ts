@@ -2196,8 +2196,8 @@ export const LadderLevelSchema: GenMessage<LadderLevel> = /*@__PURE__*/
   messageDesc(file_ai_v1_assistant, 45);
 
 /**
- * LadderPreview is a ladder: good-till-canceled limit orders spread evenly
- * across a price range, all placed at once.
+ * LadderPreview shows the good-till-canceled limit orders the exchange
+ * places together when it creates the ladder.
  *
  * @generated from message ai.v1.LadderPreview
  */
@@ -2217,8 +2217,9 @@ export type LadderPreview = Message$1<"ai.v1.LadderPreview"> & {
   highPrice: string;
 
   /**
-   * Every level, lowest price first: 2 to 100. The quantity is split
-   * equally, rounded down to the step size; the highest level gets the rest.
+   * The price and quantity of each limit order, lowest price first (2 to 100
+   * levels). For an even split, the exchange distributes leftover quantity
+   * steps one per level, starting at the highest price and working down.
    *
    * @generated from field: repeated ai.v1.LadderLevel levels = 3;
    */
@@ -2861,7 +2862,8 @@ export type SwapTwapPreview = Message$1<"ai.v1.SwapTwapPreview"> & {
   sliceIntervalMs: bigint;
 
   /**
-   * Number of slices: duration_ms over slice_interval_ms, rounded up.
+   * Number of slices is duration_ms / slice_interval_ms, rounded down.
+   * The last slice also covers any remaining time.
    *
    * @generated from field: uint32 slice_count = 3;
    */
