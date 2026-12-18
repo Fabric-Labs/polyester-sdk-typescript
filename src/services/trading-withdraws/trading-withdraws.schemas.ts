@@ -2,7 +2,7 @@ import * as v from "valibot";
 import { PositiveUint32InputSchema } from "../shared.js";
 import {
     E18_SCALE,
-    quantityInputToE18,
+    positiveDecimalInputToE18,
     scaledToDecimalOutput,
     type SdkScales,
 } from "../../shared/decimal-surface.js";
@@ -98,7 +98,8 @@ const TradingWithdrawIdempotencyKeySchema = v.pipe(
     ),
 );
 
-export function createCreateTradingWithdrawToFundingInputSchema(scales: SdkScales) {
+// `_scales` is unused: kept so the public factory signature does not break.
+export function createCreateTradingWithdrawToFundingInputSchema(_scales?: SdkScales) {
     return v.pipe(
         v.strictObject({
             ...AccountScopeInputEntries,
@@ -114,11 +115,8 @@ export function createCreateTradingWithdrawToFundingInputSchema(scales: SdkScale
             deadline: v.optional(v.date()),
         }),
         v.transform((input): CreateTradingWithdrawRequestBase => {
-            const quantityScaled = quantityInputToE18({
-                scales,
-                assetId: input.assetId,
-                quantity: input.quantity,
-            });
+            // amount_e18 is full 18-decimal, not the asset's order-quantity scale.
+            const quantityScaled = positiveDecimalInputToE18("quantity", input.quantity);
             return {
                 subaccountId: accountScopeToSubaccountId(input.account),
                 payload: createTradingWithdrawPayload({
@@ -135,7 +133,8 @@ export function createCreateTradingWithdrawToFundingInputSchema(scales: SdkScale
     );
 }
 
-export function createCreateTradingWithdrawToExternalChainInputSchema(scales: SdkScales) {
+// `_scales` is unused: kept so the public factory signature does not break.
+export function createCreateTradingWithdrawToExternalChainInputSchema(_scales?: SdkScales) {
     return v.pipe(
         v.strictObject({
             ...AccountScopeInputEntries,
@@ -158,11 +157,8 @@ export function createCreateTradingWithdrawToExternalChainInputSchema(scales: Sd
             deadline: v.optional(v.date()),
         }),
         v.transform((input): CreateTradingWithdrawRequestBase => {
-            const quantityScaled = quantityInputToE18({
-                scales,
-                assetId: input.assetId,
-                quantity: input.quantity,
-            });
+            // amount_e18 is full 18-decimal, not the asset's order-quantity scale.
+            const quantityScaled = positiveDecimalInputToE18("quantity", input.quantity);
             return {
                 subaccountId: accountScopeToSubaccountId(input.account),
                 payload: createTradingWithdrawPayload({
@@ -179,7 +175,8 @@ export function createCreateTradingWithdrawToExternalChainInputSchema(scales: Sd
     );
 }
 
-export function createCreateTradingToFundingBatchInputSchema(scales: SdkScales) {
+// `_scales` is unused: kept so the public factory signature does not break.
+export function createCreateTradingToFundingBatchInputSchema(_scales?: SdkScales) {
     return v.pipe(
         v.strictObject({
             ...AccountScopeInputEntries,
@@ -212,11 +209,7 @@ export function createCreateTradingToFundingBatchInputSchema(scales: SdkScales) 
             subaccountId: accountScopeToSubaccountId(input.account),
             legs: input.legs.map((leg) => ({
                 assetId: leg.assetId,
-                amountE18: quantityInputToE18({
-                    scales,
-                    assetId: leg.assetId,
-                    quantity: leg.quantity,
-                }),
+                amountE18: positiveDecimalInputToE18("quantity", leg.quantity),
                 destinationAddress: leg.destinationAddress,
             })),
             idempotencyKey: input.idempotencyKey,

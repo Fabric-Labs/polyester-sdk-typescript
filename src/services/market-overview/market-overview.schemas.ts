@@ -44,6 +44,7 @@ const MarketOverviewSparklineRawSchema = v.object({
 
 export type MarketOverviewSparkline = {
     interval: DecodedEnum<SparklineIntervalName>;
+    /** Close prices ordered oldest-first (last element is newest). */
     close: string[];
 };
 

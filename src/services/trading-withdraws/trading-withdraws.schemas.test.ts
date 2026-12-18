@@ -4,6 +4,7 @@ import { CatalogConversionError } from "../../catalogs/types.js";
 import { ConfigurationError } from "../../shared/errors.js";
 import { createTestCatalog } from "../../testing/catalog.js";
 import { formatPublicId } from "../../utils/public-id.js";
+import { fromU128 } from "../../utils/u128.js";
 import { WithdrawDestinationValidationCode } from "../../gen/chain/withdraw/v1/withdraw_pb.js";
 import {
     createCreateTradingWithdrawToExternalChainInputSchema,
@@ -120,10 +121,10 @@ describe("CreateTradingWithdrawToFundingInputSchema", () => {
         expect(() =>
             v.parse(CreateTradingWithdrawToFundingInputSchema, {
                 assetId: 1,
-                quantity: "1.2345678",
+                quantity: "1.0000000000000000001",
                 idempotencyKey: "withdraw-5",
             }),
-        ).toThrow(/quantity supports at most 6 decimal places/);
+        ).toThrow(/quantity supports at most 18 decimal places/);
         // u128 max is 340282366920938463463.374607431768211455 at E18.
         expect(() =>
             v.parse(CreateTradingWithdrawToFundingInputSchema, {
@@ -157,6 +158,19 @@ describe("CreateTradingWithdrawToFundingInputSchema", () => {
 });
 
 describe("CreateTradingWithdrawToExternalChainInputSchema", () => {
+    it("encodes 18-decimal external withdrawal quantities beyond the asset quantityScale", () => {
+        stubSecureNonce(1n);
+        const input = v.parse(CreateTradingWithdrawToExternalChainInputSchema, {
+            assetId: 1,
+            quantity: "10.000000123456789123",
+            destinationChainId: 4,
+            destinationAddress: "0x52908400098527886E0F7030069857D2E4169EE7",
+            idempotencyKey: "withdraw-e18",
+        });
+
+        expect(fromU128(input.payload.amountE18)).toBe(10_000_000_123_456_789_123n);
+    });
+
     it("requires destination chain details and converts decimal quantities", () => {
         stubSecureNonce(1n);
         const input = v.parse(CreateTradingWithdrawToExternalChainInputSchema, {
