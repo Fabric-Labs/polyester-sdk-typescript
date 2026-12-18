@@ -537,6 +537,38 @@ describe("AccountSignerAuthService", () => {
         });
     });
 
+    it("keeps an account switched to while the refresh is in flight", async () => {
+        const auth = authService(signer());
+        const { loginWithWallet } = mockLogin(auth);
+        installDocument();
+
+        await auth.login({ uri: "https://app.example", provider: "turnkey" });
+        auth.switchAccount("acc_4");
+        const refreshed = deferred<LoginWithWalletResponse>();
+        loginWithWallet.mockReturnValueOnce(refreshed.promise);
+
+        const refresh = auth.refreshSession({ uri: "https://app.example" });
+        await vi.waitFor(() => expect(loginWithWallet).toHaveBeenCalledTimes(2));
+        auth.switchAccount("acc_5", { label: "Treasury" });
+        refreshed.resolve({
+            accessToken: "token-2",
+            accountId: "acc_2",
+            username: "hunter",
+            expiresAt: { seconds: 2n, nanos: 0 },
+        });
+        await refresh;
+
+        expect(auth.getState().activeAccount).toMatchObject({
+            accountId: "acc_5",
+            isMain: false,
+            mainAccountId: "acc_2",
+        });
+        expect(polyesterSession.get()?.activeAccount).toMatchObject({
+            accountId: "acc_5",
+            label: "Treasury",
+        });
+    });
+
     it("resets the active account when refresh resolves a different main account", async () => {
         const auth = authService(signer());
         const { loginWithWallet } = mockLogin(auth);
