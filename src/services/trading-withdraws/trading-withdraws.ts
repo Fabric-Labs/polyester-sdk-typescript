@@ -291,8 +291,8 @@ export class TradingWithdrawsService {
         input: CreateTradingWithdrawToFundingServiceInput,
         options?: PolyesterMutationOptions,
     ): Promise<CreateTradingWithdrawResult> {
-        const prepared = await this.prepareToFunding(input);
-        return prepared.submit(options);
+        const { prepared, timeoutMs } = await this.#prepareToFunding(input, options);
+        return prepared.submit({ ...options, timeoutMs });
     }
 
     /**
@@ -302,14 +302,23 @@ export class TradingWithdrawsService {
     async prepareToFunding(
         input: CreateTradingWithdrawToFundingServiceInput,
     ): Promise<PreparedTradingWithdraw> {
+        return (await this.#prepareToFunding(input)).prepared;
+    }
+
+    async #prepareToFunding(
+        input: CreateTradingWithdrawToFundingServiceInput,
+        options?: PolyesterMutationOptions,
+    ): Promise<{ prepared: PreparedTradingWithdraw; timeoutMs?: number }> {
         const { walletSigner, ...inputForValidation } = input;
-        const { resolved: resolvedInput } = await readyAccountCall(
+        const { resolved: resolvedInput, callOptions } = await readyAccountCall(
             this.#scales,
             inputForValidation,
             this.#resolver,
+            options,
         );
         const validated = parse(this.#toFundingInputSchema, resolvedInput);
-        return this.#prepareWithdraw(validated, walletSigner);
+        const prepared = await this.#prepareWithdraw(validated, walletSigner);
+        return { prepared, timeoutMs: callOptions?.timeoutMs };
     }
 
     /**
@@ -319,8 +328,8 @@ export class TradingWithdrawsService {
         input: CreateTradingWithdrawToExternalChainServiceInput,
         options?: PolyesterMutationOptions,
     ): Promise<CreateTradingWithdrawResult> {
-        const prepared = await this.prepareToExternalChain(input);
-        return prepared.submit(options);
+        const { prepared, timeoutMs } = await this.#prepareToExternalChain(input, options);
+        return prepared.submit({ ...options, timeoutMs });
     }
 
     /**
@@ -330,14 +339,23 @@ export class TradingWithdrawsService {
     async prepareToExternalChain(
         input: CreateTradingWithdrawToExternalChainServiceInput,
     ): Promise<PreparedTradingWithdraw> {
+        return (await this.#prepareToExternalChain(input)).prepared;
+    }
+
+    async #prepareToExternalChain(
+        input: CreateTradingWithdrawToExternalChainServiceInput,
+        options?: PolyesterMutationOptions,
+    ): Promise<{ prepared: PreparedTradingWithdraw; timeoutMs?: number }> {
         const { walletSigner, ...inputForValidation } = input;
-        const { resolved: resolvedInput } = await readyAccountCall(
+        const { resolved: resolvedInput, callOptions } = await readyAccountCall(
             this.#scales,
             inputForValidation,
             this.#resolver,
+            options,
         );
         const validated = parse(this.#toExternalChainInputSchema, resolvedInput);
-        return this.#prepareWithdraw(validated, walletSigner);
+        const prepared = await this.#prepareWithdraw(validated, walletSigner);
+        return { prepared, timeoutMs: callOptions?.timeoutMs };
     }
 
     /**
@@ -351,8 +369,8 @@ export class TradingWithdrawsService {
         input: CreateTradingToFundingBatchServiceInput,
         options?: PolyesterMutationOptions,
     ): Promise<CreateTradingToFundingBatchResult> {
-        const prepared = await this.prepareToFundingBatch(input);
-        return prepared.submit(options);
+        const { prepared, timeoutMs } = await this.#prepareToFundingBatch(input, options);
+        return prepared.submit({ ...options, timeoutMs });
     }
 
     /**
@@ -362,11 +380,19 @@ export class TradingWithdrawsService {
     async prepareToFundingBatch(
         input: CreateTradingToFundingBatchServiceInput,
     ): Promise<PreparedTradingToFundingBatch> {
+        return (await this.#prepareToFundingBatch(input)).prepared;
+    }
+
+    async #prepareToFundingBatch(
+        input: CreateTradingToFundingBatchServiceInput,
+        options?: PolyesterMutationOptions,
+    ): Promise<{ prepared: PreparedTradingToFundingBatch; timeoutMs?: number }> {
         const { walletSigner, ...inputForValidation } = input;
-        const { resolved: resolvedInput } = await readyAccountCall(
+        const { resolved: resolvedInput, callOptions } = await readyAccountCall(
             this.#scales,
             inputForValidation,
             this.#resolver,
+            options,
         );
         const validated = parse(this.#toFundingBatchInputSchema, resolvedInput);
         const signingConfig = await resolveTradingWithdrawSigningConfig({
@@ -403,7 +429,7 @@ export class TradingWithdrawsService {
             signerWallet,
             payloadSignature: walletSignatureBytes(signature),
         });
-        return {
+        const prepared: PreparedTradingToFundingBatch = {
             deadline: new Date(Number(validated.deadlineTsSec) * 1000),
             submit: async (options) => {
                 const response = await this.#client.createWalletTradingToFundingBatch(
@@ -413,6 +439,7 @@ export class TradingWithdrawsService {
                 return parse(CreateTradingToFundingBatchResultSchema, response);
             },
         };
+        return { prepared, timeoutMs: callOptions?.timeoutMs };
     }
 
     async #prepareWithdraw(

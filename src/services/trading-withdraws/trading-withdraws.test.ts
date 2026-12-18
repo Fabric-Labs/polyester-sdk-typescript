@@ -5,7 +5,7 @@ import { bytesToHex, recoverMessageAddress } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { POLYESTER_DEVNET_ENVIRONMENT } from "../../environment.js";
 import * as Proto from "../../gen/chain/withdraw/v1/withdraw_pb.js";
-import { StepUpRequiredError, ValidationError } from "../../shared/errors.js";
+import { StepUpRequiredError, TimeoutError, ValidationError } from "../../shared/errors.js";
 import { AUTH_STEP_UP_HEADER_NAME } from "../../shared/request-options.js";
 import { createCatalogSdkScales } from "../../shared/decimal-surface.js";
 import { createTestCatalog } from "../../testing/catalog.js";
@@ -169,6 +169,49 @@ describe("TradingWithdrawsService", () => {
                 destinationAddress: "rAddress:123",
             }),
         ).rejects.toThrow();
+    });
+
+    it("counts a cold catalog wait against timeoutMs and sends only the time left", async () => {
+        vi.useFakeTimers();
+        try {
+            const transport = unaryTransportByMethod({
+                createTradingWithdraw: { intentId: "intent-1" },
+            });
+            const scales = testScales();
+            const loadCatalog = (ms: number) => ({
+                ...scales,
+                ready: () => new Promise<void>((resolve) => setTimeout(resolve, ms)),
+            });
+            const withdraw = (ms: number) =>
+                new TradingWithdrawsService(
+                    { authApi: transport.transport },
+                    undefined,
+                    signingConfig,
+                    loadCatalog(ms),
+                    undefined,
+                    apiKeyAuth,
+                ).createToFunding(
+                    {
+                        assetId: 1,
+                        quantity: "100",
+                        destinationAddress: "funding",
+                        idempotencyKey: "withdraw-deadline",
+                    },
+                    { timeoutMs: 300 },
+                );
+
+            const late = expect(withdraw(700)).rejects.toBeInstanceOf(TimeoutError);
+            await vi.advanceTimersByTimeAsync(700);
+            await late;
+            expect(transport.unary).not.toHaveBeenCalled();
+
+            const onTime = withdraw(100);
+            await vi.advanceTimersByTimeAsync(100);
+            await expect(onTime).resolves.toEqual({ intentId: "intent-1" });
+            expect(transport.lastCall()?.timeoutMs).toBe(200);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it("builds API-key-signed withdraw requests from decimal quantities and forwards mutation options", async () => {
