@@ -190,11 +190,11 @@ export class AccountSignerAuthService extends AuthService {
 
     async #login(
         options: LoginOptions,
-        previousActiveAccount?: ActiveAccountInfo,
+        currentActiveAccount?: () => ActiveAccountInfo | undefined,
     ): Promise<LoginResult> {
         this.#loginsInFlight += 1;
         try {
-            return await this.#performLogin(options, previousActiveAccount);
+            return await this.#performLogin(options, currentActiveAccount);
         } finally {
             this.#loginsInFlight -= 1;
         }
@@ -202,7 +202,7 @@ export class AccountSignerAuthService extends AuthService {
 
     async #performLogin(
         options: LoginOptions,
-        previousActiveAccount?: ActiveAccountInfo,
+        currentActiveAccount?: () => ActiveAccountInfo | undefined,
     ): Promise<LoginResult> {
         const generation = this.#beginAuthOperation();
         const startingToken = this.#tokenStorage.get();
@@ -247,6 +247,8 @@ export class AccountSignerAuthService extends AuthService {
             (provider === "metamask" || provider === "phantom" ? provider : null);
 
         const tokenOptions = createAuthTokenStorageSetOptions(response.accessToken);
+        // Read at commit, not at start: a switchAccount() during the login must survive it.
+        const previousActiveAccount = currentActiveAccount?.();
         const activeAccount =
             previousActiveAccount?.mainAccountId === response.accountId
                 ? previousActiveAccount
@@ -499,11 +501,11 @@ export class AccountSignerAuthService extends AuthService {
 
         // The in-memory selection is authoritative; the display-session cookie may be unreadable
         // (no `document`, cookies blocked) and only contributes label/address metadata.
-        const stored = this.#getEnvironmentSession()?.activeAccount;
-        const activeAccountId = this.#activeAccountId;
-        const mainAccountId = this.#mainAccountId;
-        const activeAccount =
-            activeAccountId && mainAccountId
+        const activeAccount = (): ActiveAccountInfo | undefined => {
+            const stored = this.#getEnvironmentSession()?.activeAccount;
+            const activeAccountId = this.#activeAccountId;
+            const mainAccountId = this.#mainAccountId;
+            return activeAccountId && mainAccountId
                 ? {
                       ...(stored?.accountId === activeAccountId ? stored : undefined),
                       accountId: activeAccountId,
@@ -511,6 +513,7 @@ export class AccountSignerAuthService extends AuthService {
                       mainAccountId,
                   }
                 : undefined;
+        };
         return this.#login(
             {
                 provider: this.#resolveRefreshProvider(params?.provider),
