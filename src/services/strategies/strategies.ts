@@ -38,6 +38,9 @@ import {
     ListingIdInputSchema,
     ListBacktestsInputSchema,
     ListBotLogsInputSchema,
+    ListBotDecisionsInputSchema,
+    GetBotOrderDecisionInputSchema,
+    ListBotActivityHoursInputSchema,
     ListBotVersionsInputSchema,
     ListBotsInputSchema,
     ListStrategiesInputSchema,
@@ -64,6 +67,9 @@ import {
     formatBotFundsReturn,
     formatBotUpdate,
     formatBotLogEntry,
+    formatBotOrderDecision,
+    formatListBotActivityHoursResult,
+    formatListBotDecisionsResult,
     formatBotVersion,
     formatCommunityStrategy,
     formatCommunityStrategySummary,
@@ -105,6 +111,12 @@ import {
     type ListBacktestsInput,
     type ListBotFundingChangesInput,
     type ListBotLogsInput,
+    type ListBotDecisionsInput,
+    type GetBotOrderDecisionInput,
+    type ListBotActivityHoursInput,
+    type ListStrategyBotDecisionsResult,
+    type ListStrategyBotActivityHoursResult,
+    type StrategyBotOrderDecision,
     type ListBotVersionsInput,
     type ListBotsInput,
     type ListCommunityStrategiesInput,
@@ -810,7 +822,9 @@ export class StrategiesService {
      * Moves funds from the caller's main account into a running or paused bot, optionally raising
      * its `spend: "total"` budget (`totalBudget`). Pass `validateOnly: true` to check inputs and
      * read `requiredFunding` without recording or moving funds (throws `FUNDING_BELOW_SPEND` with
-     * `detail.requiredFunding` when the quote funding does not cover the raise). Owner's own
+     * `detail.requiredFunding` when the quote funding does not cover the raise). A bot trading a
+     * market no longer open to bots throws `PreconditionFailedError` (`MARKET_NOT_ALLOWED`, with
+     * `detail.markets`), as `proposeDeploy` does. Owner's own
      * recently MFA-elevated session only; API keys and connected-app sessions are refused.
      */
     async addBotFunds(
@@ -891,6 +905,56 @@ export class StrategiesService {
             nextPageToken: res.nextPageToken,
             followToken: res.followToken,
         };
+    }
+
+    /**
+     * Pages a bot's decisions that did something, newest first: each call that placed, cancelled
+     * or refused orders or triggers, paused the bot, or failed. Calls that did nothing are not
+     * listed; `listBotActivityHours` counts them. A decision is listed a few seconds after
+     * `getBot` first shows it: merge the two by `callSeq`. The oldest decisions, past about 32 MiB
+     * or 365 days, are archived and no longer listed; `archived` says from where. Needs
+     * `read-strategies`.
+     */
+    async listBotDecisions(
+        input: ListBotDecisionsInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<ListStrategyBotDecisionsResult> {
+        const request = parse(ListBotDecisionsInputSchema, input);
+        const res = await this.#client.listBotDecisions(
+            removeUndefined(request),
+            toConnectCallOptions(options),
+        );
+        return formatListBotDecisionsResult(res);
+    }
+
+    /**
+     * Finds the decision behind one of a bot's orders by its client order ID: the call that placed
+     * it and the bot's own calls that cancelled it. Read the order itself from `orders` by the
+     * same client order ID. A client order ID the bot's code didn't place throws
+     * `ValidationError`. On `pending`, retry shortly. Needs `read-strategies`.
+     */
+    async getBotOrderDecision(
+        input: GetBotOrderDecisionInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<StrategyBotOrderDecision> {
+        const request = parse(GetBotOrderDecisionInputSchema, input);
+        const res = await this.#client.getBotOrderDecision(request, toConnectCallOptions(options));
+        return formatBotOrderDecision(res);
+    }
+
+    /**
+     * Reads what a bot did in each UTC hour of a window of at most 744 whole hours (31 days): its
+     * decisions by whether they acted, failed or did nothing, its fills, and the events it
+     * skipped. Hours are kept for 400 days, and counts lag the bot by up to about a minute. Needs
+     * `read-strategies`.
+     */
+    async listBotActivityHours(
+        input: ListBotActivityHoursInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<ListStrategyBotActivityHoursResult> {
+        const request = parse(ListBotActivityHoursInputSchema, input);
+        const res = await this.#client.listBotActivityHours(request, toConnectCallOptions(options));
+        return formatListBotActivityHoursResult(res);
     }
 
     /**

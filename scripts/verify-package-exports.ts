@@ -694,6 +694,31 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").StrategySettingSpend | "unspecified" | undefined>(
         explainedWithSettings.settings[0]?.spend,
     );
+    expectType<string[] | undefined>(explainedWithSettings.settings[0]?.options);
+    expectType<import("@polyester/sdk").StrategyPriceHistory | null>(
+        explainedWithSettings.priceHistory,
+    );
+    const botDecisions = await client.strategies.listBotDecisions({
+        botId: "1",
+        errorsOnly: true,
+    } satisfies import("@polyester/sdk").ListBotDecisionsInput);
+    expectType<import("@polyester/sdk").ListStrategyBotDecisionsResult>(botDecisions);
+    expectType<import("@polyester/sdk").StrategyBotDecision[]>(botDecisions.decisions);
+    expectType<import("@polyester/sdk").StrategyBotHistoryArchive | null>(botDecisions.archived);
+    const orderDecision = await client.strategies.getBotOrderDecision({
+        botId: "1",
+        clientOrderId: "sb.1",
+    } satisfies import("@polyester/sdk").GetBotOrderDecisionInput);
+    expectType<import("@polyester/sdk").StrategyBotOrderDecision>(orderDecision);
+    expectType<import("@polyester/sdk").StrategyBotOrderDecisionState | "unspecified">(
+        orderDecision.state,
+    );
+    const activityHours = await client.strategies.listBotActivityHours({
+        botId: "1",
+        startTime: 0,
+        endTime: 3_600_000,
+    } satisfies import("@polyester/sdk").ListBotActivityHoursInput);
+    expectType<import("@polyester/sdk").StrategyBotActivityHour[]>(activityHours.hours);
     expectType<boolean>(
         isStrategyBotNewer(
             { bot: { botId: "1" }, version: "2" },
@@ -1193,6 +1218,18 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").OrderList | null>(fetchedList);
     const listsPage = await client.orders.listOrderLists({ openOnly: true });
     expectType<import("@polyester/sdk").OrderListsPage>(listsPage);
+    await client.orders.createOrderList({
+        symbolId: 1,
+        working: { side: "buy", qty: "1", price: "100" },
+        pendingOco: {
+            side: "sell",
+            qty: "1",
+            takeProfit: { triggerPrice: "120", execution: { type: "market_ioc" } },
+            stopLoss: { triggerPrice: "90", execution: { type: "limit_gtc", price: "89" } },
+        },
+    });
+    expectType<string | undefined>(fetchedList?.takeProfitTriggerId);
+    expectType<string | undefined>(fetchedList?.pendingOco?.takeProfit?.triggerPrice);
     expectType<"working" | "pending" | "unspecified" | undefined>(gtdOrders.orders[0]?.orderList?.role);
     const executions = await client.trades.list({ lineageId: "P", throughGeneration: 2, includeTransfers: true });
     expectType<import("@polyester/sdk").OrderTransfer[]>(executions.transfers);

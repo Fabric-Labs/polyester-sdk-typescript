@@ -511,8 +511,10 @@ export class OrdersService {
     }
 
     /**
-     * Links two GTC limits on one pair: `working` is placed and funded now, and `pendingOrder` is
-     * submitted, and funded, only once `working` has fully executed and settled. A refused
+     * Links a working GTC limit to a pending member on one pair: `working` is placed and funded
+     * now, and the pending member, a GTC limit (`pendingOrder`) or a take-profit and stop-loss OCO
+     * (`pendingOco`, an OTOCO), is submitted, and funded, only once `working` has fully executed
+     * and settled. A refused
      * activation leaves the working trade intact. Members cannot be modified; cancel the list
      * and create a new one. `clientListId` is the idempotency key and is generated when omitted:
      * pass your own and resend identical terms to recover the original receipt after an

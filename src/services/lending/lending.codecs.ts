@@ -212,6 +212,7 @@ export const POOL_REFUSAL_VALUES = [
     "position_outdated",
     "not_processed",
     "pool_queue_full",
+    "withdrawal_resupplied",
 ] as const;
 export type PoolRefusal = (typeof POOL_REFUSAL_VALUES)[number];
 export type PoolRefusalOutput = DecodedEnum<PoolRefusal>;
@@ -234,5 +235,6 @@ export const PoolRefusalCodec = {
         [LendingReadProto.PoolRefusal.POSITION_OUTDATED]: "position_outdated",
         [LendingReadProto.PoolRefusal.NOT_PROCESSED]: "not_processed",
         [LendingReadProto.PoolRefusal.POOL_QUEUE_FULL]: "pool_queue_full",
+        [LendingReadProto.PoolRefusal.WITHDRAWAL_RESUPPLIED]: "withdrawal_resupplied",
     } satisfies ProtoToOutput<LendingReadProto.PoolRefusal, PoolRefusal>,
 } as const;

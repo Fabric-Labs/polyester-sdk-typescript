@@ -32,11 +32,14 @@ export const SWAP_REASON_VALUES = [
     "intermediate_below_minimum",
     "user_canceled",
     "spot_trading_not_permitted",
+    "price_band_violation",
 ] as const;
 /**
  * Why a `partially_completed`, `failed` or `canceled` swap did not trade its whole amount.
  * `intermediate_below_minimum`: on a two-leg route, intermediate asset below the second market's
  * minimum order stays on the account (`intermediateRemainder`).
+ * `price_band_violation`: the market's price band kept the order from trading; the band can move
+ * between the quote and placement. Distinct from a depth failure (`price_protection`).
  */
 export type SwapReason = (typeof SWAP_REASON_VALUES)[number];
 
@@ -118,6 +121,7 @@ export const SwapReasonCodec = {
         [Proto.SwapReason.INTERMEDIATE_BELOW_MINIMUM]: "intermediate_below_minimum",
         [Proto.SwapReason.USER_CANCELED]: "user_canceled",
         [Proto.SwapReason.SPOT_TRADING_NOT_PERMITTED]: "spot_trading_not_permitted",
+        [Proto.SwapReason.PRICE_BAND_VIOLATION]: "price_band_violation",
     } satisfies ProtoToOutput<Proto.SwapReason, SwapReason>,
 } as const;
 

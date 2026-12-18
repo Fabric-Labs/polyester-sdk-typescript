@@ -597,7 +597,15 @@ describe("StrategiesService", () => {
                         status: Proto.Bot_Status.PAUSED,
                         pauseReason: Proto.Bot_PauseReason.UNRECORDED_ORDER,
                         activity: [
-                            { start: ts(1_700_000_000), decisions: 3, fills: 1, expired: 2 },
+                            {
+                                start: ts(1_700_000_000),
+                                decisions: 3,
+                                acted: 1,
+                                failed: 1,
+                                idle: 1,
+                                fills: 1,
+                                expired: 2,
+                            },
                         ],
                         markets: ["BTC/USDT"],
                         funding: {
@@ -641,7 +649,17 @@ describe("StrategiesService", () => {
                     subaccountId: formatPublicId("account", 4n),
                     status: "paused",
                     pauseReason: "unrecorded_order",
-                    activity: [{ start: 1_700_000_000_000, decisions: 3, fills: 1, expired: 2 }],
+                    activity: [
+                        {
+                            start: 1_700_000_000_000,
+                            decisions: 3,
+                            acted: 1,
+                            failed: 1,
+                            idle: 1,
+                            fills: 1,
+                            expired: 2,
+                        },
+                    ],
                     markets: ["BTC/USDT"],
                     funding: {
                         subaccountId: formatPublicId("account", 6n),
@@ -787,6 +805,8 @@ describe("StrategiesService", () => {
                 orders: [{ buy: "BTC/USDT", qty: "0.1" }],
                 logs: ["bought"],
                 callSeq: "0",
+                error: "",
+                pauseMessage: "",
             },
         ]);
         expect(details.errors).toEqual([
@@ -2051,7 +2071,14 @@ describe("StrategiesService", () => {
                         defaultValue: "14",
                         spend: Proto.SettingField_Spend.SPEND_UNSPECIFIED,
                     },
+                    {
+                        name: "timeframe",
+                        kind: "timeframe",
+                        defaultValue: "1h",
+                        options: ["1h", "4h", "1d"],
+                    },
                 ],
+                priceHistory: { series: [], readyAt: ts(1_700_000_000) },
                 effectiveSettings: [
                     { name: "order_size", value: "75" },
                     { name: "budget", value: "200" },
@@ -2071,8 +2098,10 @@ describe("StrategiesService", () => {
             settings: [
                 { name: "order_size", spend: "per_order" },
                 { name: "budget", spend: "total" },
-                { name: "period", spend: "unspecified" },
+                { name: "period", spend: "unspecified", options: [] },
+                { name: "timeframe", kind: "timeframe", options: ["1h", "4h", "1d"] },
             ],
+            priceHistory: { series: [], readyAt: 1_700_000_000_000 },
             effectiveSettings: [
                 { name: "order_size", value: "75", description: "", kind: "", asset: "" },
                 { name: "budget", value: "200", description: "", kind: "", asset: "" },
@@ -2711,8 +2740,16 @@ describe("StrategiesService", () => {
             "getStrategyTemplateFilm",
             "getCommunityStrategyFilm",
         ]);
-        expect(publicApi.calls[1]?.message).toEqual({ templateId: "grid" });
+        expect(publicApi.calls[1]?.message).toEqual({ templateId: "grid", settings: [] });
         expect(publicApi.calls[2]?.message).toEqual({ listingId: 3n });
+        await service.getTemplateFilm({
+            templateId: "grid",
+            settings: [{ name: "market", value: "ETH-USDT" }],
+        });
+        expect(publicApi.calls.at(-1)?.message).toEqual({
+            templateId: "grid",
+            settings: [{ name: "market", value: "ETH-USDT" }],
+        });
     });
 
     it("decodes bot pauseId, attention, callSeq, botMarkets, dataGapsLeftOut, film bars/sizing, and BOT_PAUSE_ID_MISMATCH", async () => {
@@ -2864,6 +2901,121 @@ describe("StrategiesService", () => {
         await expect(stalePause).rejects.toMatchObject({
             retryable: false,
             detail: { service: "strategies", code: "BOT_PAUSE_ID_MISMATCH" },
+        });
+    });
+
+    it("pages a bot's decisions, finds an order's decision and reads its activity hours", async () => {
+        const decision = {
+            decidedAt: ts(1_700_000_000),
+            event: "on_timer",
+            orders: [{ buy: "BTC-USDT" }],
+            logs: ["paused"],
+            callSeq: 9n,
+            error: "",
+            pauseMessage: "waiting for volume",
+        };
+        const archive = {
+            throughCallSeq: 4n,
+            newestTime: ts(1_690_000_000),
+            archivedAt: ts(1_695_000_000),
+        };
+        const { transport, service } = serviceWith({
+            listBotDecisions: create(Proto.ListBotDecisionsResponseSchema, {
+                decisions: [decision],
+                nextPageToken: "next",
+                archived: archive,
+            }),
+            getBotOrderDecision: create(Proto.GetBotOrderDecisionResponseSchema, {
+                state: Proto.BotOrderDecisionState.DECISION_FOUND,
+                createdBy: decision,
+                cancelledBy: [{ ...decision, callSeq: 10n, error: "boom", pauseMessage: "" }],
+            }),
+            listBotActivityHours: create(Proto.ListBotActivityHoursResponseSchema, {
+                hours: [
+                    {
+                        start: ts(1_700_000_000),
+                        decisions: 5,
+                        acted: 2,
+                        failed: 1,
+                        idle: 2,
+                        fills: 1,
+                    },
+                ],
+                keptSince: ts(1_690_000_000),
+            }),
+        });
+        const botId = formatPublicId("bot", 3n);
+
+        const page = await service.listBotDecisions({
+            botId,
+            startTime: 1_690_000_000_000,
+            errorsOnly: true,
+            limit: 100,
+            pageToken: "tok",
+        });
+        expect(transport.lastCall()?.message).toEqual({
+            botId: 3n,
+            startTime: { seconds: 1_690_000_000n, nanos: 0 },
+            errorsOnly: true,
+            limit: 100,
+            pageToken: "tok",
+        });
+        expect(page).toEqual({
+            decisions: [
+                {
+                    decidedAt: 1_700_000_000_000,
+                    event: "on_timer",
+                    orders: [{ buy: "BTC-USDT" }],
+                    logs: ["paused"],
+                    callSeq: "9",
+                    error: "",
+                    pauseMessage: "waiting for volume",
+                },
+            ],
+            nextPageToken: "next",
+            archived: {
+                throughCallSeq: "4",
+                newestTime: 1_690_000_000_000,
+                archivedAt: 1_695_000_000_000,
+            },
+        });
+        await expect(service.listBotDecisions({ botId, limit: 101 })).rejects.toBeInstanceOf(
+            ValidationError,
+        );
+
+        const found = await service.getBotOrderDecision({ botId, clientOrderId: "sb.1.2" });
+        expect(transport.lastCall()?.message).toEqual({ botId: 3n, clientOrderId: "sb.1.2" });
+        expect(found).toMatchObject({
+            state: "found",
+            createdBy: { callSeq: "9", pauseMessage: "waiting for volume" },
+            cancelledBy: [{ callSeq: "10", error: "boom" }],
+            archive: null,
+        });
+
+        await expect(
+            service.listBotActivityHours({
+                botId,
+                startTime: 1_700_000_000_000,
+                endTime: 1_700_003_600_000,
+            }),
+        ).resolves.toEqual({
+            hours: [
+                {
+                    start: 1_700_000_000_000,
+                    decisions: 5,
+                    acted: 2,
+                    failed: 1,
+                    idle: 2,
+                    fills: 1,
+                    expired: 0,
+                },
+            ],
+            keptSince: 1_690_000_000_000,
+        });
+        expect(transport.lastCall()?.message).toEqual({
+            botId: 3n,
+            startTime: { seconds: 1_700_000_000n, nanos: 0 },
+            endTime: { seconds: 1_700_003_600n, nanos: 0 },
         });
     });
 
