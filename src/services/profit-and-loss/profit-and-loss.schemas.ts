@@ -256,6 +256,12 @@ export const DailyProfitAndLossSchema = v.object({
     /** Usable daily returns in this close's Sharpe sample (0 to 30). */
     sharpeDays: v.optional(v.number(), 0),
 });
+/**
+ * One UTC day of profit and loss. Closed-day return uses the Modified Dietz formula
+ * `(end - start - flow) / (start + flow / 2)`, or `(end - flow) / flow` on a zero-equity
+ * start day (`start === 0` with positive `flow`), where `start = startEquityUsd`,
+ * `end = endEquityUsd`, and `flow = netFlowUsd`.
+ */
 export type DailyProfitAndLoss = v.InferOutput<typeof DailyProfitAndLossSchema>;
 
 export const ListDailyProfitAndLossResultSchema = v.object({
@@ -279,7 +285,10 @@ export const TradingStatisticsSchema = v.object({
     feesUsd: v.string(),
     realizedPnlUsd: v.string(),
     notices: NoticesSchema,
-    /** Time-weighted return in percent over closed days, e.g. `"1.25"` for 1.25%; null for `today`. */
+    /**
+     * Time-weighted return in percent over closed days, e.g. `"1.25"` for 1.25%; null for `today`.
+     * Compounded from each closed day's return (see {@link DailyProfitAndLoss}).
+     */
     returnPct: OptionalDecimalSchema,
     /** Largest fall in percent from a previous peak, at day closes. */
     maxDrawdownPct: OptionalDecimalSchema,

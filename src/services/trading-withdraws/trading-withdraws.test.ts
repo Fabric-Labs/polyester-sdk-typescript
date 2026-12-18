@@ -861,9 +861,9 @@ describe("TradingWithdrawsService", () => {
         await expect(service.createToFunding({ ...base, quantity: "0" })).rejects.toThrow(
             /quantity must be greater than 0/,
         );
-        await expect(service.createToFunding({ ...base, quantity: "1.2345678" })).rejects.toThrow(
-            /quantity supports at most 6 decimal places/,
-        );
+        await expect(
+            service.createToFunding({ ...base, quantity: "1.0000000000000000001" }),
+        ).rejects.toThrow(/quantity supports at most 18 decimal places/);
         expect(transport.unary).not.toHaveBeenCalled();
     });
 

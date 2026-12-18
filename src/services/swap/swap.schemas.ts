@@ -54,8 +54,11 @@ const MillisecondsInputSchema = v.pipe(v.number(), v.safeInteger(), v.gtValue(0)
  * `market` trades at once; `twap` spreads the swap evenly over `durationMs` (1 minute to 24 hours)
  * in slices `sliceIntervalMs` apart (at least 10 seconds, at most `durationMs`). Each slice nets
  * at least the swap's minimum rate on what it converts, except an order accepted late under severe
- * delay, which ends the swap with `minimum_not_met`. A TWAP needs a larger amount than a market
- * swap, since every slice must be a valid order.
+ * delay, which ends the swap with `minimum_not_met`. On a two-leg route, slices whose carried
+ * intermediate is converted together by one later second leg are judged together against the
+ * minimum rate (so a single slice's `outputReceived / inputTraded` cannot be compared with the
+ * minimum rate in isolation). A TWAP needs a larger amount than a market swap, since every slice
+ * must be a valid order.
  */
 export const SwapExecutionInputSchema = v.pipe(
     v.variant("type", [
@@ -497,7 +500,12 @@ const SwapSliceSchema = v.pipe(
         completed: slice.completed,
         /** Source the slice's first leg spent in settled fills. */
         inputTraded: e18ToDecimal(slice.inputTradedE18),
-        /** Destination received after fees; on a two-leg route, may include carried intermediate. */
+        /**
+         * Destination received after fees; on a two-leg route, may include carried intermediate
+         * converted together by one later second leg (slices converted together are judged
+         * together against the minimum rate, so `outputReceived / inputTraded` on one slice
+         * cannot be compared with the minimum rate in isolation).
+         */
         outputReceived: e18ToDecimal(slice.outputReceivedE18),
         /** Intermediate the slice's second leg spent; `"0"` on a direct route. */
         secondLegInput: e18ToDecimal(slice.secondLegInputE18),

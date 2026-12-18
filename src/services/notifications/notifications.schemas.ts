@@ -402,7 +402,7 @@ function formatDetail(detail: Proto.Notification["detail"]) {
                  * text apart from the title and text, never as markup or a link; empty otherwise.
                  */
                 message: notice.message,
-                /** `bot_message` only: earlier messages of the bot held back unsent; 0 when none. */
+                /** `bot_message` only: messages held back unsent since the bot's previous delivered message; 0 when none. */
                 heldBackMessages: notice.heldBackMessages,
             };
         }

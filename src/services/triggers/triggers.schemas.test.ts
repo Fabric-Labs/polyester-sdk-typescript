@@ -1205,23 +1205,44 @@ describe("Trigger result and output schemas", () => {
         });
     });
 
-    it("preserves millisecond precision in trigger protobuf timestamps", () => {
+    it("preserves millisecond and exact nanosecond precision in trigger protobuf timestamps", () => {
         const output = v.parse(
             createTriggerSchema(testScales()),
             baseWireTrigger({
-                createdAt: create(TimestampSchema, { seconds: 1n, nanos: 234_000_000 }),
-                updatedAt: create(TimestampSchema, { seconds: 2n, nanos: 345_000_000 }),
-                armedAt: create(TimestampSchema, { seconds: 3n, nanos: 456_000_000 }),
-                completedAt: create(TimestampSchema, { seconds: 4n, nanos: 567_000_000 }),
+                createdAt: create(TimestampSchema, { seconds: 1n, nanos: 234_000_001 }),
+                updatedAt: create(TimestampSchema, { seconds: 2n, nanos: 345_678_901 }),
+                armedAt: create(TimestampSchema, { seconds: 3n, nanos: 456_000_789 }),
+                completedAt: create(TimestampSchema, {
+                    seconds: 1_797_517_913n,
+                    nanos: 51_326_971,
+                }),
             }),
         );
 
         expect(output).toMatchObject({
             createdTs: 1_234,
+            createdTsNs: "1234000001",
             updatedTs: 2_345,
+            updatedTsNs: "2345678901",
             armedTs: 3_456,
-            completedTs: 4_567,
+            armedTsNs: "3456000789",
+            completedTs: 1_797_517_913_051,
+            completedTsNs: "1797517913051326971",
         });
+
+        const withoutTimestamps = v.parse(
+            createTriggerSchema(testScales()),
+            baseWireTrigger({
+                createdAt: undefined,
+                updatedAt: undefined,
+                armedAt: undefined,
+                completedAt: undefined,
+            }),
+        );
+        expect(withoutTimestamps.createdTsNs).toBeUndefined();
+        expect(withoutTimestamps.updatedTsNs).toBeUndefined();
+        expect(withoutTimestamps.armedTsNs).toBeUndefined();
+        expect(withoutTimestamps.completedTsNs).toBeUndefined();
     });
 
     it("converts conditional configuration and stop runtime details independently", () => {
@@ -1939,6 +1960,7 @@ describe("OCO and batch cancel schemas", () => {
             slicesPlaced: 7,
             beyondLimit: true,
             expiresAt: 1_700_000_300_000,
+            expiresAtNs: "1700000300000000000",
         });
         expect(trigger.cancelReason).toBe("expired");
 

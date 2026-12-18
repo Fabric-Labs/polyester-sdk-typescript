@@ -630,8 +630,11 @@ export class OrdersService {
     /**
      * Streams an account's orders over the private WebSocket until the returned unsubscribe
      * function is called. Each changed order arrives complete through `onEvent`; keep the
-     * copy with the higher `version`, since equal versions are identical. Gaps, expired
-     * tokens, and reconnects resume from the last applied position automatically.
+     * copy with the higher `version`, since equal versions are identical except for `feeTotal`
+     * (`feeTotal` is not covered by `version`: stream updates leave it unset, and a read with
+     * the same version can carry a newer `feeTotal`; read the order again until `feeTotal.qty`
+     * equals the filled quantity). Gaps, expired tokens, and reconnects resume from the last
+     * applied position automatically.
      * Throws ValidationError when `accountId` is not a canonical `acc_`-prefixed public ID.
      */
     subscribe(input: SubscribeOrdersInput): () => void {
