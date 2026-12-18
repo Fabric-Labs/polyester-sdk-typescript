@@ -7,7 +7,7 @@ import { createBalanceSync, type LedgerBalancesEvent } from "./balances.sync.js"
 import {
     type SubaccountResolver,
     resolveAccountScope,
-    resolveAccountScopedInput,
+    readyAccountCall,
 } from "../subaccount-resolver.js";
 import { readyCallOptions, type PolyesterRequestOptions } from "../../shared/request-options.js";
 import { accountScopeToSubaccountId, type AccountScopedInput } from "../../shared/account-scope.js";
@@ -98,8 +98,12 @@ export class BalancesService {
         input: AccountScopedInput = {},
         options?: PolyesterRequestOptions,
     ): Promise<LedgerBalanceSnapshot> {
-        const callOptions = await readyCallOptions(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const validated = parse(BalancesListInputSchema, resolved);
         const res = await this.#client.getBalances(
             {
@@ -117,8 +121,12 @@ export class BalancesService {
         input: BalanceHistoryInput,
         options?: PolyesterRequestOptions,
     ): Promise<BalanceHistoryResponse> {
-        const callOptions = await readyCallOptions(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const validated = parse(BalanceHistoryInputSchema, resolved);
         const res = await this.#client.getBalanceHistory(validated, callOptions);
         return parse(this.#balanceHistoryResponseSchema, res);
@@ -131,8 +139,12 @@ export class BalancesService {
         input: EquityHistoryInput,
         options?: PolyesterRequestOptions,
     ): Promise<EquityHistoryResponse> {
-        const callOptions = await readyCallOptions(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const validated = parse(EquityHistoryInputSchema, resolved);
         const res = await this.#client.getEquityHistorySeries(validated, callOptions);
         return parse(this.#equityHistoryResponseSchema, res);
