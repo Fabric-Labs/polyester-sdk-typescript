@@ -6,6 +6,7 @@ import { isDev } from "../../utils/is-dev.js";
 import { safeWarn } from "../../utils/safe-warn.js";
 import type { PolyesterRealtime } from "../../realtime/types.js";
 import { snapshotThenStream } from "../../realtime/snapshot-then-stream.js";
+import { isNewerBand } from "../market-data/market-data.schemas.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
 import {
     readyCallOptions,
@@ -164,14 +165,21 @@ export class MarketOverviewService {
         function applyMarkets(markets: readonly MarketOverview[]): void {
             for (const market of markets) {
                 if (!matchesSymbol(market)) continue;
+                const previous = bySymbolId.get(market.symbolId);
+                let row = market;
                 // The live channel carries no sparklines; keep the snapshot's.
-                const sparklines = bySymbolId.get(market.symbolId)?.sparklines;
-                bySymbolId.set(
-                    market.symbolId,
-                    market.sparklines.length === 0 && sparklines
-                        ? { ...market, sparklines }
-                        : market,
-                );
+                if (market.sparklines.length === 0 && previous?.sparklines) {
+                    row = { ...row, sparklines: previous.sparklines };
+                }
+                // A buffered row can tie the snapshot's lastTradeTsNs yet carry an older band.
+                if (
+                    previous?.priceBand &&
+                    market.priceBand &&
+                    isNewerBand(previous.priceBand, market.priceBand)
+                ) {
+                    row = { ...row, priceBand: previous.priceBand };
+                }
+                bySymbolId.set(market.symbolId, row);
             }
         }
 

@@ -26,6 +26,7 @@ import {
     GetMarketTradesInputSchema,
     GetPriceBandInputSchema,
     formatLivePriceBand,
+    isNewerBand,
     type GetPriceBandInput,
     type LivePriceBand,
     ListAssetInfoInputSchema,
@@ -47,15 +48,6 @@ interface SubscribeTradesInput extends BaseSubscribeInput<MarketTrade> {
 
 interface SubscribePriceBandInput extends BaseSubscribeInput<LivePriceBand> {
     symbolId: number;
-}
-
-/** Newer by `epoch`, then `updateId`, then `asOfTsNs`; at an equal one, `unknown` replaces a band. */
-function isNewerBand(band: LivePriceBand, than: LivePriceBand): boolean {
-    for (const key of ["epoch", "updateId", "asOfTsNs"] as const) {
-        const d = BigInt(band[key]) - BigInt(than[key]);
-        if (d !== 0n) return d > 0n;
-    }
-    return band.state === "unknown" && than.state !== "unknown";
 }
 
 /** True for `getPriceBand`'s refusal of a band not confirmed in the last 5 seconds. */
@@ -201,6 +193,8 @@ export class MarketDataService {
             if (current.state !== "unknown") {
                 const live = current;
                 lapseTimer = setTimeout(() => {
+                    // disconnect() disposes the stream without the caller's unsubscribe.
+                    if (stream.isDisposed()) return;
                     try {
                         apply(unknownBand(live));
                     } catch (error) {
