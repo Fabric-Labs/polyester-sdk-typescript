@@ -306,6 +306,18 @@ describe("AccountSignerAuthService", () => {
         expect(auth.getState().isAuthenticated).toBe(true);
     });
 
+    it("refreshes with an installation id passed after a restore", async () => {
+        const auth = authService(signer());
+        const { loginWithWallet } = mockLogin(auth);
+        await auth.login({ uri: "https://app.example", provider: "other" });
+
+        await auth.refreshSession({ installationId: "install-2" });
+
+        expect(loginWithWallet).toHaveBeenLastCalledWith(
+            expect.objectContaining({ installationId: "install-2" }),
+        );
+    });
+
     it("never asks the signer to sign a challenge for another site", async () => {
         const accountSigner = signer();
         const message = [
