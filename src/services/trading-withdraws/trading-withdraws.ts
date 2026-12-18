@@ -12,7 +12,11 @@ import {
     type PolyesterMutationOptions,
     type PolyesterRequestOptions,
 } from "../../shared/request-options.js";
-import { type SubaccountResolver, resolveAccountScopedInput } from "../subaccount-resolver.js";
+import {
+    type SubaccountResolver,
+    readyAccountCall,
+    resolveAccountScopedInput,
+} from "../subaccount-resolver.js";
 import type { SdkScales } from "../../shared/decimal-surface.js";
 import {
     signApiKeyEd25519Payload,
@@ -298,9 +302,12 @@ export class TradingWithdrawsService {
     async prepareToFunding(
         input: CreateTradingWithdrawToFundingServiceInput,
     ): Promise<PreparedTradingWithdraw> {
-        await this.#scales.ready();
         const { walletSigner, ...inputForValidation } = input;
-        const resolvedInput = resolveAccountScopedInput(inputForValidation, this.#resolver);
+        const { resolved: resolvedInput } = await readyAccountCall(
+            this.#scales,
+            inputForValidation,
+            this.#resolver,
+        );
         const validated = parse(this.#toFundingInputSchema, resolvedInput);
         return this.#prepareWithdraw(validated, walletSigner);
     }
@@ -323,9 +330,12 @@ export class TradingWithdrawsService {
     async prepareToExternalChain(
         input: CreateTradingWithdrawToExternalChainServiceInput,
     ): Promise<PreparedTradingWithdraw> {
-        await this.#scales.ready();
         const { walletSigner, ...inputForValidation } = input;
-        const resolvedInput = resolveAccountScopedInput(inputForValidation, this.#resolver);
+        const { resolved: resolvedInput } = await readyAccountCall(
+            this.#scales,
+            inputForValidation,
+            this.#resolver,
+        );
         const validated = parse(this.#toExternalChainInputSchema, resolvedInput);
         return this.#prepareWithdraw(validated, walletSigner);
     }
@@ -352,9 +362,12 @@ export class TradingWithdrawsService {
     async prepareToFundingBatch(
         input: CreateTradingToFundingBatchServiceInput,
     ): Promise<PreparedTradingToFundingBatch> {
-        await this.#scales.ready();
         const { walletSigner, ...inputForValidation } = input;
-        const resolvedInput = resolveAccountScopedInput(inputForValidation, this.#resolver);
+        const { resolved: resolvedInput } = await readyAccountCall(
+            this.#scales,
+            inputForValidation,
+            this.#resolver,
+        );
         const validated = parse(this.#toFundingBatchInputSchema, resolvedInput);
         const signingConfig = await resolveTradingWithdrawSigningConfig({
             fallback: this.#signingConfig,

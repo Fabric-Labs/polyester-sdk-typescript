@@ -4,7 +4,7 @@ import { createClient, type Client } from "@connectrpc/connect";
 import * as v from "valibot";
 import { parse } from "../../shared/validation.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
-import { type SubaccountResolver, resolveAccountScopedInput } from "../subaccount-resolver.js";
+import { type SubaccountResolver, readyAccountCall } from "../subaccount-resolver.js";
 import type { PolyesterRealtime } from "../../realtime/types.js";
 import { deliverBatch } from "../../shared/subscription-errors.js";
 import { requireCanonicalPublicId } from "../../utils/public-id.js";
@@ -14,7 +14,6 @@ import type { PolyesterRequestOptions } from "../../shared/request-options.js";
 import {
     createCatalogRefreshQueue,
     hasKnownSymbol,
-    readyCatalogRead,
     type SdkScales,
 } from "../../shared/decimal-surface.js";
 import type { AuthApiTransports } from "../../shared/transports.js";
@@ -59,8 +58,12 @@ export class TradesService {
         input: GetUserTradesInput = {},
         options?: PolyesterRequestOptions,
     ): Promise<{ trades: Trade[]; transfers: OrderTransfer[]; nextPageToken: string }> {
-        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions, read } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const validatedInput = parse(GetUserTradesInputSchema, resolved);
         const res = await this.#client.getUserTrades(removeUndefined(validatedInput), callOptions);
         return {

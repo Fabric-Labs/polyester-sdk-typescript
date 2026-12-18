@@ -251,6 +251,32 @@ describe("OrdersService", () => {
         }
     });
 
+    it("places create on the account active when called, not one switched to during the catalog wait", async () => {
+        let active = formatPublicId("account", 101n);
+        let markReady!: () => void;
+        const ready = new Promise<void>((resolve) => (markReady = resolve));
+        const transport = unaryTransportByMethod({ createOrder: { orderId: 11n } });
+        const service = new OrdersService(
+            { authApi: transport.transport },
+            realtimeClientStub().realtime,
+            { getDefaultSubaccountId: () => active },
+            { ...testScales(), ready: () => ready },
+        );
+
+        const created = service.create({
+            symbolId: 1,
+            side: "buy",
+            qty: "0.1",
+            execution: { type: "limit_gtc", price: "60" },
+        });
+        active = formatPublicId("account", 202n);
+        markReady();
+        // Only the outgoing request matters; the stub reply is not a full CreateOrderResponse.
+        await created.catch(() => undefined);
+
+        expect(transport.lastCall()?.message).toMatchObject({ subaccountId: 101n });
+    });
+
     it("accepts exact zero-padded decimals and forwards scaled integers and mutation options", async () => {
         const controller = new AbortController();
         const transport = unaryTransportByMethod({

@@ -3,10 +3,13 @@ import * as ProtoWrite from "../../gen/orders/v1/orders_pb.js";
 import { Code, ConnectError, createClient, type Client } from "@connectrpc/connect";
 import type * as v from "valibot";
 import { parse } from "../../shared/validation.js";
-import { type SubaccountResolver, resolveAccountScopedInput } from "../subaccount-resolver.js";
+import {
+    type SubaccountResolver,
+    readyAccountCall,
+    resolveAccountScopedInput,
+} from "../subaccount-resolver.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import {
-    readyCallOptions,
     toConnectCallOptions,
     type PolyesterMutationOptions,
     type PolyesterRequestOptions,
@@ -23,7 +26,6 @@ import type { BaseSubscribeInput } from "../../shared/types.js";
 import {
     createCatalogRefreshQueue,
     hasKnownSymbol,
-    readyCatalogRead,
     type SdkScales,
 } from "../../shared/decimal-surface.js";
 import { deliverBatch } from "../../shared/subscription-errors.js";
@@ -211,8 +213,12 @@ export class OrdersService {
         input: v.InferInput<typeof OpenOrdersInputSchema> = {},
         options?: PolyesterRequestOptions,
     ): Promise<{ orders: Order[]; nextPageToken: string }> {
-        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions, read } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const validatedInput = parse(OpenOrdersInputSchema, resolved);
         const res = await this.#readClient.getOpenOrders(
             removeUndefined(validatedInput),
@@ -231,8 +237,12 @@ export class OrdersService {
         input: v.InferInput<typeof OrderHistoryInputSchema> = {},
         options?: PolyesterRequestOptions,
     ): Promise<{ orders: Order[]; nextPageToken: string }> {
-        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions, read } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const validatedInput = parse(OrderHistoryInputSchema, resolved);
         const res = await this.#readClient.getOrderHistory(
             removeUndefined(validatedInput),
@@ -252,8 +262,12 @@ export class OrdersService {
         input: NewOrderInput,
         options?: PolyesterRequestOptions,
     ): Promise<PreviewOrderResult> {
-        const callOptions = await readyCallOptions(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const request = parse(this.#newOrderInputSchema, resolved);
         const response = await this.#writeClient.previewOrder(
             removeUndefined(request),
@@ -272,8 +286,12 @@ export class OrdersService {
         input: NewOrderInput,
         options?: PolyesterMutationOptions,
     ): Promise<CreateOrderResult> {
-        const callOptions = await readyCallOptions(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const validatedInput = parse(this.#newOrderInputSchema, resolved);
         const requestPayload = removeUndefined(validatedInput);
         const res = await this.#writeClient.createOrder(requestPayload, callOptions);
@@ -290,9 +308,14 @@ export class OrdersService {
         input: BatchCreateOrdersInput,
         options?: PolyesterMutationOptions,
     ): Promise<BatchCreateOrdersResult> {
-        const callOptions = await readyCallOptions(this.#scales, options);
+        const { resolved: scoped, callOptions } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const resolved = {
-            ...resolveAccountScopedInput(input, this.#resolver),
+            ...scoped,
             requestId: input.requestId ?? createMutationRequestId(),
         };
         const request = parse(this.#batchCreateOrdersInputSchema, resolved);
@@ -365,9 +388,14 @@ export class OrdersService {
         input: ModifyOrderInput,
         options?: PolyesterMutationOptions,
     ): Promise<ModifyOrderResult> {
-        const callOptions = await readyCallOptions(this.#scales, options);
+        const { resolved: scoped, callOptions } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const resolved = {
-            ...resolveAccountScopedInput(input, this.#resolver),
+            ...scoped,
             requestId: input.requestId ?? createMutationRequestId(),
         };
         assertKnownModifyOrderInputKeys(resolved);
@@ -422,12 +450,17 @@ export class OrdersService {
         input: BatchReplaceOrdersInput,
         options?: PolyesterMutationOptions,
     ): Promise<BatchReplaceOrdersResult> {
-        const callOptions = await readyCallOptions(this.#scales, options);
         for (const item of input.items) {
             assertKnownBatchReplaceOrderItemInputKeys(item);
         }
+        const { resolved: scoped, callOptions } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const resolved = {
-            ...resolveAccountScopedInput(input, this.#resolver),
+            ...scoped,
             requestId: input.requestId ?? createMutationRequestId(),
         };
         const request = parse(createBatchReplaceOrdersInputSchema(this.#scales), resolved);
@@ -524,8 +557,12 @@ export class OrdersService {
         input: CreateOrderListInput,
         options?: PolyesterMutationOptions,
     ): Promise<CreateOrderListResult> {
-        const callOptions = await readyCallOptions(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const request = parse(createCreateOrderListInputSchema(this.#scales), resolved);
         const response = await this.#writeClient.createOrderList(request, callOptions);
         return parse(CreateOrderListResultSchema, response);
@@ -557,8 +594,12 @@ export class OrdersService {
         input: GetOrderListInput,
         options?: PolyesterRequestOptions,
     ): Promise<OrderList | null> {
-        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions, read } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const request = parse(GetOrderListInputSchema, resolved);
         let response: ProtoRead.GetOrderListResponse;
         try {
@@ -583,8 +624,12 @@ export class OrdersService {
         input: ListOrderListsInput = {},
         options?: PolyesterRequestOptions,
     ): Promise<OrderListsPage> {
-        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions, read } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const request = parse(ListOrderListsInputSchema, resolved);
         const response = await this.#readClient.listOrderLists(request, callOptions);
         return {
@@ -611,8 +656,12 @@ export class OrdersService {
         input: v.InferInput<typeof GetOrderDetailsInputSchema>,
         options?: PolyesterRequestOptions,
     ): Promise<OrderDetails | null> {
-        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions, read } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const validatedInput = parse(GetOrderDetailsInputSchema, resolved);
         let res: ProtoRead.GetOrderResponse;
         try {

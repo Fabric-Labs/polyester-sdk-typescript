@@ -1,5 +1,7 @@
 import type { AccountScope, AccountScopedInput } from "../shared/account-scope.js";
 import { ValidationError } from "../shared/errors.js";
+import { readyCatalogRead, type SdkScales } from "../shared/decimal-surface.js";
+import type { PolyesterRequestOptions } from "../shared/request-options.js";
 
 /**
  * Provides the default subaccount ID based on auth state.
@@ -54,4 +56,18 @@ export function resolveAccountScopedInput<TInput extends object>(
         ...normalizedInput,
         account: resolveAccountScope(normalizedInput.account, resolver),
     };
+}
+
+/**
+ * Resolves the account scope, then waits for the catalog. Reading the scope first pins the
+ * call to the account active when it was made, so a switch during the wait cannot redirect it.
+ */
+export async function readyAccountCall<TInput extends object>(
+    scales: SdkScales,
+    input: TInput & AccountScopedInput,
+    resolver: SubaccountResolver | undefined,
+    options?: PolyesterRequestOptions,
+) {
+    const resolved = resolveAccountScopedInput(input, resolver);
+    return { resolved, ...(await readyCatalogRead(scales, options)) };
 }

@@ -2,10 +2,13 @@ import * as Proto from "../../gen/triggers/v1/triggers_pb.js";
 import { createClient, type Client } from "@connectrpc/connect";
 import * as v from "valibot";
 import { parse } from "../../shared/validation.js";
-import { type SubaccountResolver, resolveAccountScopedInput } from "../subaccount-resolver.js";
+import {
+    type SubaccountResolver,
+    readyAccountCall,
+    resolveAccountScopedInput,
+} from "../subaccount-resolver.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import {
-    readyCallOptions,
     toConnectCallOptions,
     type PolyesterMutationOptions,
     type PolyesterRequestOptions,
@@ -13,7 +16,6 @@ import {
 import {
     createCatalogRefreshQueue,
     hasKnownSymbol,
-    readyCatalogRead,
     withCatalogRefresh,
     type SdkScales,
 } from "../../shared/decimal-surface.js";
@@ -138,8 +140,12 @@ export class TriggersService {
         input: CreateTriggerInput,
         options?: PolyesterMutationOptions,
     ): Promise<CreateTriggerResult> {
-        const callOptions = await readyCallOptions(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const validatedInput = parse(this.#createTriggerInputSchema, resolved);
         const res = await this.#client.createTrigger(validatedInput, callOptions);
         return parse(CreateTriggerResultSchema, res);
@@ -156,8 +162,12 @@ export class TriggersService {
         input: CreateOcoInput,
         options?: PolyesterMutationOptions,
     ): Promise<CreateOcoResult> {
-        const callOptions = await readyCallOptions(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const validated = parse(this.#createOcoInputSchema, resolved);
         const res = await this.#client.createOco(removeUndefined(validated), callOptions);
         return parse(CreateOcoResultSchema, res);
@@ -184,8 +194,12 @@ export class TriggersService {
      * Fetches one trigger by id in the resolved account scope and returns null when the backend response contains no trigger.
      */
     async get(input: GetTriggerInput, options?: PolyesterRequestOptions): Promise<Trigger | null> {
-        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions, read } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const validated = parse(GetTriggerInputSchema, resolved);
         const res = await this.#client.getTrigger(removeUndefined(validated), callOptions);
 
@@ -210,8 +224,12 @@ export class TriggersService {
         input: ListTriggersInput = {},
         options?: PolyesterRequestOptions,
     ): Promise<ListTriggersResult> {
-        const { callOptions, read } = await readyCatalogRead(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions, read } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const validated = parse(ListTriggersInputSchema, resolved);
         const res = await this.#client.listTriggers(removeUndefined(validated), callOptions);
         return {
@@ -300,8 +318,12 @@ export class TriggersService {
         input: ModifyTriggerInput,
         options?: PolyesterMutationOptions,
     ): Promise<ModifyTriggerResult> {
-        const callOptions = await readyCallOptions(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const validated = parse(this.#modifyTriggerInputSchema, resolved);
         const res = await this.#client.modifyTrigger(validated, callOptions);
         return parse(ModifyTriggerResultSchema, res);
@@ -346,8 +368,12 @@ export class TriggersService {
         input: ListTriggerEventsInput,
         options?: PolyesterRequestOptions,
     ): Promise<ListTriggerEventsResult> {
-        const callOptions = await readyCallOptions(this.#scales, options);
-        const resolved = resolveAccountScopedInput(input, this.#resolver);
+        const { resolved, callOptions } = await readyAccountCall(
+            this.#scales,
+            input,
+            this.#resolver,
+            options,
+        );
         const validated = parse(ListTriggerEventsInputSchema, resolved);
 
         const res = await this.#client.listTriggerEvents(
