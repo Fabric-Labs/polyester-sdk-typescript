@@ -898,7 +898,12 @@ describe("NotificationsService", () => {
                     category: Proto.NotificationCategory.BOTS,
                     detail: {
                         case: "bot",
-                        value: { botId: 41n, message: "rebalanced", heldBackMessages: 2 },
+                        value: {
+                            botId: 41n,
+                            message: "rebalanced",
+                            heldBackMessages: 2,
+                            sentAt: { seconds: 1_700_000_060n },
+                        },
                     },
                 }),
             ],
@@ -977,6 +982,7 @@ describe("NotificationsService", () => {
                     botId: formatPublicId("bot", 41n),
                     message: "rebalanced",
                     heldBackMessages: 2,
+                    sentAt: 1_700_000_060_000,
                 }),
             ],
         ]);

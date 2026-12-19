@@ -99,6 +99,7 @@ const ZipperEnrichedAssetChainSchema = v.object({
     withdrawalStatus: v.optional(v.picklist(ZIPPER_ROUTE_STATUSES)),
     sourceToken: ZipperTokenConfigSchema,
     zToken: ZipperTokenConfigSchema,
+    groupId: v.optional(v.string()),
 });
 
 const ZipperEnrichedAssetConfigSchema = v.object({

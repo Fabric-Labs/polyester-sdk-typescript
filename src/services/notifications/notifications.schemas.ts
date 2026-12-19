@@ -404,6 +404,12 @@ function formatDetail(detail: Proto.Notification["detail"]) {
                 message: notice.message,
                 /** `bot_message` only: messages held back unsent since the bot's previous delivered message; 0 when none. */
                 heldBackMessages: notice.heldBackMessages,
+                /**
+                 * `bot_message` only: when the bot sent it (its event's time; the hourly limit counts
+                 * by it). The notification's `createdAt` is its delivery, which can be later; null
+                 * otherwise.
+                 */
+                sentAt: tsObjToMs(notice.sentAt) ?? null,
             };
         }
         case "marginRestricted": {

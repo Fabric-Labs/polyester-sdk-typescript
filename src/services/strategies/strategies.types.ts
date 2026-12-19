@@ -60,7 +60,9 @@ export type {
     StrategyBacktestListItem,
     StrategyBacktestMetrics,
     StrategyBacktestTrade,
+    StrategyBacktestWarning,
     StrategyBot,
+    StrategyBotAction,
     StrategyBotActivityHour,
     StrategyBotAttention,
     StrategyBotCallFailures,
@@ -95,6 +97,7 @@ export type {
     StrategyNotes,
     StrategyReference,
     StrategyRevision,
+    StrategyScenarioAction,
     StrategyScenarioTally,
     StrategySettingField,
     StrategySubaccountAuthorizationInput,
@@ -104,6 +107,7 @@ export type {
     StrategyVersionInput,
     StrategyVersionValidation,
 } from "./strategies.schemas.js";
+export type { StrategyEvent } from "./strategy-events.schemas.js";
 export type {
     StrategyBacktestStatus,
     StrategyBotFundingChangeDelivery,

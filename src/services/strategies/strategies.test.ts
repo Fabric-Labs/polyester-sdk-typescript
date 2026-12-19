@@ -1,6 +1,8 @@
 import { create, isFieldSet } from "@bufbuild/protobuf";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Timeframe } from "../../gen/marketdata/v1/marketdata_pb.js";
+import * as OrdersProto from "../../gen/orders/v1/orders_pb.js";
 import * as Proto from "../../gen/strategies/v1/strategies_pb.js";
 import { createErrorMappingTransport } from "../../shared/connect-error-mapping.js";
 import {
@@ -22,8 +24,10 @@ import {
 import { formatPublicId } from "../../utils/public-id.js";
 import { isSessionElevationRequiredError } from "../../utils/connect-mfa-errors.js";
 import { isStrategyBotNewer } from "./bot-version.js";
+import { fillStrategyTemplateRule } from "./template-rule.js";
 import { StrategiesService } from "./strategies.js";
-import { formatBotUpdate } from "./strategies.schemas.js";
+import { formatBotAction, formatBotUpdate, formatScenarioAction } from "./strategies.schemas.js";
+import { formatStrategyEvent } from "./strategy-events.schemas.js";
 
 const ts = (seconds: number) => ({ seconds: BigInt(seconds), nanos: 0 });
 
@@ -759,13 +763,28 @@ describe("StrategiesService", () => {
     it("lists templates with the money card a version saved from them shows", async () => {
         const { service } = serviceWith({
             listStrategyTemplates: create(Proto.ListStrategyTemplatesResponseSchema, {
-                templates: [{ templateId: "grid", moneyCard: { markets: ["BTC/USDT"] } }],
+                templates: [
+                    {
+                        templateId: "grid",
+                        moneyCard: { markets: ["BTC/USDT"] },
+                        rules: [{ text: "Buys {amount_per_buy} USDT of {market} every {day}." }],
+                    },
+                ],
             }),
         });
 
-        await expect(service.listTemplates()).resolves.toMatchObject([
+        const templates = await service.listTemplates();
+        expect(templates).toMatchObject([
             { templateId: "grid", moneyCard: { budget: null, markets: ["BTC/USDT"] } },
         ]);
+        expect(
+            templates[0]!.rules.map((rule) =>
+                fillStrategyTemplateRule(rule.text, [
+                    { name: "amount_per_buy", value: "50" },
+                    { name: "market", value: "BTC/USDT" },
+                ]),
+            ),
+        ).toEqual(["Buys 50 USDT of BTC/USDT every {day}."]);
     });
 
     it("reads a bot's decisions and errors; balances, open orders and P&L are read elsewhere", async () => {
@@ -776,7 +795,35 @@ describe("StrategiesService", () => {
                     {
                         decidedAt: ts(1_700_000_000),
                         event: "on_timer",
-                        orders: [{ buy: "BTC/USDT", qty: "0.1" }],
+                        actions: [
+                            {
+                                action: {
+                                    case: "order",
+                                    value: {
+                                        intent: {
+                                            symbolId: 1,
+                                            side: OrdersProto.Side.BUY,
+                                            clientOrderId: "c-1",
+                                            sizing: { case: "baseQtyScaled", value: 10_000_000n },
+                                        },
+                                        market: {
+                                            symbolId: 1,
+                                            name: "BTC/USDT",
+                                            baseScale: 8,
+                                            quoteScale: 6,
+                                            priceScale: 9,
+                                        },
+                                        reason: "dip",
+                                    },
+                                },
+                            },
+                            {
+                                action: {
+                                    case: "cancel",
+                                    value: { target: { case: "orderId", value: 77n } },
+                                },
+                            },
+                        ],
                         logs: ["bought"],
                     },
                 ],
@@ -802,7 +849,30 @@ describe("StrategiesService", () => {
             {
                 decidedAt: 1_700_000_000_000,
                 event: "on_timer",
-                orders: [{ buy: "BTC/USDT", qty: "0.1" }],
+                actions: [
+                    {
+                        type: "order",
+                        market: {
+                            symbolId: 1,
+                            name: "BTC/USDT",
+                            unscaled: false,
+                            baseScale: 8,
+                            quoteScale: 6,
+                            priceScale: 9,
+                        },
+                        intent: {
+                            symbolId: 1,
+                            side: "BUY",
+                            baseQtyScaled: "10000000",
+                            clientOrderId: "c-1",
+                        },
+                        reason: "dip",
+                    },
+                    {
+                        type: "cancel",
+                        target: { type: "order", orderId: formatPublicId("order", 77n) },
+                    },
+                ],
                 logs: ["bought"],
                 callSeq: "0",
                 error: "",
@@ -849,7 +919,7 @@ describe("StrategiesService", () => {
                             series: [
                                 {
                                     market: "BTC/USDT",
-                                    timeframe: "1d",
+                                    timeframe: Timeframe.DAY_1,
                                     barsNeeded: 200,
                                     barsAvailable: 150,
                                     readyAt: ts(1_704_320_000),
@@ -924,10 +994,30 @@ describe("StrategiesService", () => {
                             { time: ts(1_700_000_000), equity: "1000", buyAndHoldEquity: "1000" },
                         ],
                         heldBackStart: ts(1_700_086_400),
-                        windowMaxDrawdownPercent: "4.2",
+                        windowMetrics: { maxDrawdownPercent: "4.2" },
+                        windowBaselines: [{ name: "buy_and_hold" }],
                         heldBackSeen: true,
                         trades: [{ tradeIndex: 0n, realizedPnl: "", afterGap: true }],
                         dataGaps: [{ market: "BTC/USDT", affected: true }],
+                        warnings: [
+                            { text: "Few trades." },
+                            {
+                                text: "The quote balance ran out.",
+                                detail: {
+                                    case: "buyFundsRanOut",
+                                    value: {
+                                        asset: "USDT",
+                                        firstUnfundedAt: ts(1_700_003_600),
+                                        buysAttempted: 5,
+                                        buysMade: 3,
+                                        buysUnfunded: 2,
+                                        buysMadeBefore: 3,
+                                        spentBefore: { asset: "USDT", amount: "150" },
+                                        startingBalance: { asset: "USDT", amount: "150" },
+                                    },
+                                },
+                            },
+                        ],
                     },
                 },
             }),
@@ -960,11 +1050,26 @@ describe("StrategiesService", () => {
                 ],
                 equity: [{ time: 1_700_000_000_000, equity: "1000", buyAndHoldEquity: "1000" }],
                 heldBackStart: 1_700_086_400_000,
-                windowMaxDrawdownPercent: "4.2",
-                windowMaxDrawdownStart: null,
+                windowMetrics: { maxDrawdownPercent: "4.2", maxDrawdownStart: null },
+                windowBaselines: [{ name: "buy_and_hold", metrics: null }],
                 heldBackSeen: true,
                 trades: [{ tradeIndex: "0", realizedPnl: "", afterGap: true }],
                 dataGaps: [{ market: "BTC/USDT", window: null, affected: true }],
+                warnings: [
+                    { text: "Few trades.", detail: null },
+                    {
+                        text: "The quote balance ran out.",
+                        detail: {
+                            type: "buy_funds_ran_out",
+                            asset: "USDT",
+                            firstUnfundedAt: 1_700_003_600_000,
+                            buysUnfunded: 2,
+                            spentBefore: { asset: "USDT", amount: "150" },
+                            // Absent means nothing was sold by then, not zero.
+                            saleProceedsBefore: null,
+                        },
+                    },
+                ],
             },
         });
         expect(backtest.report).not.toHaveProperty("attempts");
@@ -2193,7 +2298,7 @@ describe("StrategiesService", () => {
         );
         expect(update).toMatchObject({
             bot: { botId: formatPublicId("bot", 12n), status: "paused" },
-            decisions: [{ decidedAt: 1_700_000_010_000, event: "on_timer", orders: [], logs: [] }],
+            decisions: [{ decidedAt: 1_700_000_010_000, event: "on_timer", actions: [], logs: [] }],
             errors: [{ time: 1_700_000_020_000, event: "on_timer", message: "boom" }],
             version: "10",
         });
@@ -2519,8 +2624,8 @@ describe("StrategiesService", () => {
                 },
             ],
             data: {
-                startTsSec: 1_700_000_000n,
-                endTsSec: 1_700_086_400n,
+                startTime: ts(1_700_000_000),
+                endTime: ts(1_700_086_400),
                 slots: 24,
                 markets: ["BTC-USDT"],
                 charts: [{ id: "main", lineIds: ["price"] }],
@@ -2540,17 +2645,17 @@ describe("StrategiesService", () => {
                         market: "BTC-USDT",
                         side: Proto.OrderSide.BUY,
                         chartId: "main",
-                        placedTsSec: 1_700_000_000n,
+                        placedAt: ts(1_700_000_000),
                         end: Proto.FilmLevel_End.FILLED,
-                        endTsSec: 1_700_003_600n,
+                        endedAt: ts(1_700_003_600),
                     },
                 ],
                 steps: [
                     {
                         id: "s-1",
                         kind: Proto.FilmStep_Kind.PLACE,
-                        tsSec: 1_700_000_000n,
-                        lastTsSec: 1_700_000_000n,
+                        time: ts(1_700_000_000),
+                        lastTime: ts(1_700_000_000),
                         actions: [
                             {
                                 side: Proto.OrderSide.BUY,
@@ -2578,9 +2683,21 @@ describe("StrategiesService", () => {
                     orderLatencyMs: 10,
                     settlementDelayMs: 20,
                     intervalMs: 1000,
-                    startMs: 1_700_000_000_000n,
-                    endMs: 1_700_000_060_000n,
-                    tape: [0n, 100n, 105n, 101n, 106n, 1n, 2n, 10n, 0n],
+                    startTime: { seconds: 1_700_000_000n, nanos: 250_000_000 },
+                    endTime: ts(1_700_000_060),
+                    buckets: [
+                        {
+                            slot: 0,
+                            bidLow: 100n,
+                            bidHigh: 105n,
+                            askLow: 101n,
+                            askHigh: 106n,
+                            spreadMin: 1n,
+                            spreadMax: 2n,
+                            boughtLots: 10n,
+                            soldLots: 0n,
+                        },
+                    ],
                     plotKeys: ["spread_bps"],
                 },
             },
@@ -2691,16 +2808,47 @@ describe("StrategiesService", () => {
             format: 1,
             defaultSettingsFilm: true,
             data: {
+                startTime: 1_700_000_000_000,
+                endTime: 1_700_086_400_000,
                 markets: ["BTC-USDT"],
-                lines: [{ id: "price", kind: "price" }],
-                levels: [{ id: "lvl-1", kind: "limit", side: "buy", end: "filled" }],
-                steps: [{ id: "s-1", kind: "place" }],
+                lines: [{ id: "price", kind: "price", timeframe: "unspecified" }],
+                levels: [
+                    {
+                        id: "lvl-1",
+                        kind: "limit",
+                        side: "buy",
+                        end: "filled",
+                        placedAt: 1_700_000_000_000,
+                        endedAt: 1_700_003_600_000,
+                    },
+                ],
+                steps: [
+                    {
+                        id: "s-1",
+                        kind: "place",
+                        time: 1_700_000_000_000,
+                        lastTime: 1_700_000_000_000,
+                    },
+                ],
                 stopState: "none",
                 risks: [{ risk: "no_stop", title: "No stop loss" }],
                 tape: {
                     baseTicks: 100_00n,
-                    startMs: 1_700_000_000_000,
-                    tape: [0n, 100n, 105n, 101n, 106n, 1n, 2n, 10n, 0n],
+                    startTime: 1_700_000_000_250,
+                    endTime: 1_700_000_060_000,
+                    buckets: [
+                        {
+                            slot: 0,
+                            bidLow: 100n,
+                            bidHigh: 105n,
+                            askLow: 101n,
+                            askHigh: 106n,
+                            spreadMin: 1n,
+                            spreadMax: 2n,
+                            boughtLots: 10n,
+                            soldLots: 0n,
+                        },
+                    ],
                     plotKeys: ["spread_bps"],
                 },
             },
@@ -2794,13 +2942,13 @@ describe("StrategiesService", () => {
                         bars: [
                             {
                                 market: 0,
-                                firstTsSec: 1_700_000_000n,
+                                firstOpenTime: ts(1_700_000_000),
                                 barSec: 3600,
                                 opens: ["100"],
                                 highs: ["105"],
                                 lows: ["99"],
                                 closes: ["104"],
-                                timeframe: "1h",
+                                timeframe: Timeframe.HOUR_1,
                             },
                         ],
                         steps: [
@@ -2861,7 +3009,7 @@ describe("StrategiesService", () => {
                 bars: [
                     {
                         market: 0,
-                        firstTsSec: 1_700_000_000,
+                        firstOpenTime: 1_700_000_000_000,
                         barSec: 3600,
                         opens: ["100"],
                         highs: ["105"],
@@ -2908,7 +3056,14 @@ describe("StrategiesService", () => {
         const decision = {
             decidedAt: ts(1_700_000_000),
             event: "on_timer",
-            orders: [{ buy: "BTC-USDT" }],
+            actions: [
+                {
+                    action: {
+                        case: "cancel" as const,
+                        value: { target: { case: "clientOrderId" as const, value: "c-1" } },
+                    },
+                },
+            ],
             logs: ["paused"],
             callSeq: 9n,
             error: "",
@@ -2965,7 +3120,12 @@ describe("StrategiesService", () => {
                 {
                     decidedAt: 1_700_000_000_000,
                     event: "on_timer",
-                    orders: [{ buy: "BTC-USDT" }],
+                    actions: [
+                        {
+                            type: "cancel",
+                            target: { type: "client_order_id", clientOrderId: "c-1" },
+                        },
+                    ],
                     logs: ["paused"],
                     callSeq: "9",
                     error: "",
@@ -3143,4 +3303,104 @@ it("keeps delivering bot updates while a getBot retry is in flight", async () =>
     } finally {
         vi.useRealTimers();
     }
+});
+
+it("formats typed events, behaviour-example actions and refusals without defaults", () => {
+    expect(
+        formatStrategyEvent(
+            create(Proto.StrategyEventSchema, {
+                event: {
+                    case: "schedule",
+                    value: {
+                        when: {
+                            case: "weekly",
+                            value: { weekday: Proto.Weekday.MONDAY, minuteOfDay: 540 },
+                        },
+                    },
+                },
+            }),
+        ),
+    ).toEqual({
+        type: "schedule",
+        schedule: { type: "weekly", weekday: "monday", minuteOfDay: 540 },
+    });
+    expect(
+        formatStrategyEvent(
+            create(Proto.StrategyEventSchema, {
+                event: {
+                    case: "candles",
+                    value: { market: "BTC-USDT", timeframe: Timeframe.MONTH_1 },
+                },
+            }),
+        ),
+    ).toEqual({ type: "candles", market: "BTC-USDT", timeframe: "1mo" });
+
+    const order = formatScenarioAction(
+        create(Proto.ScenarioActionSchema, {
+            action: {
+                case: "order",
+                value: {
+                    market: "BTC-USDT",
+                    side: Proto.OrderSide.BUY,
+                    size: { case: "quote", value: "100" },
+                    postOnly: false,
+                },
+            },
+        }),
+    );
+    expect(order).toMatchObject({
+        type: "order",
+        qty: null,
+        quote: "100",
+        limit: null,
+        timeInForce: null,
+        postOnly: false,
+    });
+
+    const refused = formatScenarioAction(
+        create(Proto.ScenarioActionSchema, {
+            action: {
+                case: "refused",
+                value: {
+                    attempted: { case: "modify", value: { market: "BTC-USDT" } },
+                    code: Proto.BotRefusalCode.EXCHANGE_REFUSED,
+                    exchangeCode: OrdersProto.ErrorCode.MIN_QTY,
+                },
+            },
+        }),
+    );
+    expect(refused).toEqual({
+        type: "refused",
+        attempted: { type: "modify", market: "BTC-USDT" },
+        code: "exchange_refused",
+        exchangeCode: "MIN_QTY",
+    });
+
+    expect(
+        formatBotAction(
+            create(Proto.BotActionSchema, {
+                action: {
+                    case: "refused",
+                    value: {
+                        market: { symbolId: 99, name: "market #99", unscaled: true },
+                        clientOrderId: "c-9",
+                    },
+                },
+            }),
+        ),
+    ).toEqual({
+        type: "refused",
+        market: {
+            symbolId: 99,
+            name: "market #99",
+            unscaled: true,
+            baseScale: null,
+            quoteScale: null,
+            priceScale: null,
+        },
+        clientOrderId: "c-9",
+        reason: "",
+        code: "unspecified",
+        exchangeCode: null,
+    });
 });

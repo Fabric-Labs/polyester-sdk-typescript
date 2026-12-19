@@ -2152,7 +2152,11 @@ export type OrderList = Message<"orders.v1.OrderList"> & {
   failure?: ErrorCode | undefined;
 
   /**
-   * True when a bulk cancellation ended this list.
+   * True when a cancel-all, CancelAllTriggers or the dead-man switch ended
+   * this list, including by canceling one of its orders: its working order,
+   * its pending limit or an exit of its pending OCO. The list then ends
+   * LIST_CANCELED, unless its orders had filled its whole quantity first: a
+   * list its fills completed ends LIST_ENDED, and this stays false.
    *
    * @generated from field: bool canceled_by_cancel_all = 15;
    */

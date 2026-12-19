@@ -420,7 +420,8 @@ export type CreateStatementExportRequest = Message<"ledger.read.v1.CreateStateme
   /**
    * End of the statement period (UTC), exclusive, by
    * 2262-04-11T23:47:16Z. A period still open when the export is created
-   * ends at that instant; see StatementExport.complete_through.
+   * ends at that instant; the export reports it as its complete-through
+   * time.
    *
    * @generated from field: google.protobuf.Timestamp end_time = 3;
    */
@@ -467,8 +468,8 @@ export type CreateStatementExportRequest = Message<"ledger.read.v1.CreateStateme
 
   /**
    * Trading symbol ID for ORDER_HISTORY or TRADE_HISTORY. Zero or omitted
-   * selects all symbols. An unknown ID is refused. Leave asset_id and
-   * reporting_currency unset for these two types.
+   * selects all symbols. An unknown ID is refused. Leave the asset and the
+   * reporting currency unset for these two types.
    *
    * @generated from field: uint32 symbol_id = 9;
    */

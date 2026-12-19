@@ -437,7 +437,8 @@ export type ApiKeyUpdateSpec = Message<"auth.v1.ApiKeyUpdateSpec"> & {
    * standard key. Only the main account's owner may select it, in a signed-in session
    * with a fresh step-up proof. A promoted key must act for the main account,
    * have an IP allowlist that admin keys accept, and have no policy that
-   * allows a money-out action. An assistant key's purpose never changes, and
+   * allows a money-out action or holds TRADE_MARGIN (PermissionDenied with
+   * AUTH_OWNER_GRANT_REQUIRED). An assistant key's purpose never changes, and
    * no key becomes or stops being a STRATEGY_BOT key.
    *
    * @generated from field: auth.v1.ApiKeyPurpose purpose = 7;
@@ -1160,7 +1161,8 @@ export const ApiKeyService: GenService<{
    * The acting caller's root account must have accepted the current terms;
    * otherwise FailedPrecondition with AUTH_TERMS_NOT_ACCEPTED is returned. A
    * policy that allows a money-out action returns FailedPrecondition with
-   * AUTH_ASSISTANT_KEY_ACTION_NOT_ALLOWED. A new key is registered only with
+   * AUTH_ASSISTANT_KEY_ACTION_NOT_ALLOWED, and one that holds TRADE_MARGIN
+   * PermissionDenied with AUTH_OWNER_GRANT_REQUIRED. A new key is registered only with
    * the registration proof and deadline the assistant issued with it
    * (PrepareAssistantKeys), before that deadline: a missing or failing proof
    * returns InvalidArgument with AUTH_ASSISTANT_KEY_PROOF_INVALID, a passed

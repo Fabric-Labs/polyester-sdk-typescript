@@ -9,7 +9,11 @@ import {
 } from "../../shared/account-scope.js";
 import { positiveDecimalInputToScaled, type SdkScales } from "../../shared/decimal-surface.js";
 import { ValidationError } from "../../shared/errors.js";
-import { PROTOBUF_INT64_MAX, PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
+import {
+    PROTOBUF_INT32_MAX,
+    PROTOBUF_INT64_MAX,
+    PROTOBUF_UINT32_MAX,
+} from "../../shared/wire-bounds.js";
 import {
     parseOptionalPositiveBigIntLike,
     parseOptionalPositiveIntLike,
@@ -311,6 +315,20 @@ function createTwapTriggerInputSchema(scales: SdkScales) {
                 v.transform((value) => parseTwapMilliseconds(value, "sliceIntervalMs", 100n)),
             ),
             execution: TwapExecutionInputSchema,
+            /** Randomize each slice's start within its interval. Defaults to false. */
+            jitterEnabled: v.optional(v.boolean()),
+            /**
+             * Vary each slice's size around the even slice by up to this many bps of it, keeping the
+             * total. Omit or 0 for even slices; the server allows at most 2000.
+             */
+            sliceSizeVarianceBps: v.optional(
+                v.pipe(
+                    v.number(),
+                    v.integer(),
+                    v.minValue(0),
+                    v.maxValue(Number(PROTOBUF_INT32_MAX)),
+                ),
+            ),
         }),
         v.check(
             (input) =>
@@ -335,6 +353,8 @@ function createTwapTriggerInputSchema(scales: SdkScales) {
                             durationMs: input.durationMs,
                             sliceIntervalMs: input.sliceIntervalMs,
                             execution: buildTwapExecution(input.execution, scales, input.side),
+                            jitterEnabled: input.jitterEnabled ?? false,
+                            sliceSizeVarianceBps: input.sliceSizeVarianceBps ?? 0,
                         },
                     } as const,
                 },

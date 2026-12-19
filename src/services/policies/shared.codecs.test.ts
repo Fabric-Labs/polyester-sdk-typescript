@@ -70,6 +70,7 @@ const policyActionCases = [
     [Proto.PolicyAction.LENDING_WITHDRAW, "lending-withdraw"],
     [Proto.PolicyAction.EXPORT_ORDER_HISTORY, "export-order-history"],
     [Proto.PolicyAction.EXPORT_TRADE_HISTORY, "export-trade-history"],
+    [Proto.PolicyAction.TRADE_MARGIN, "trade-margin"],
 ] as const;
 
 describe("PolicyMarketScopeCodec", () => {

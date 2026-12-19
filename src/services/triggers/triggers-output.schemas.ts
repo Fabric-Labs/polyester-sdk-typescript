@@ -214,6 +214,8 @@ const TwapConfigurationRawSchema = v.object({
     side: v.number(),
     durationMs: v.bigint(),
     sliceIntervalMs: v.bigint(),
+    jitterEnabled: v.optional(v.boolean(), false),
+    sliceSizeVarianceBps: v.optional(v.number(), 0),
     execution: v.variant("case", [
         v.object({
             case: v.literal("marketIoc"),
@@ -342,6 +344,10 @@ function transformTriggerConfiguration(
                 side: enumLabel(TriggerSideCodec.protoToOutput, configuration.value.side),
                 durationMs: Number(configuration.value.durationMs),
                 sliceIntervalMs: Number(configuration.value.sliceIntervalMs),
+                /** Each slice's start is randomized within its interval. */
+                jitterEnabled: configuration.value.jitterEnabled,
+                /** Each slice's size varies by up to this many bps of the even slice; 0 is even. */
+                sliceSizeVarianceBps: configuration.value.sliceSizeVarianceBps,
                 execution:
                     configuration.value.execution.case === "marketIoc"
                         ? ({

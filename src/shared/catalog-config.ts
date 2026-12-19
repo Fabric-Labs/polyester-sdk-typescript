@@ -164,6 +164,12 @@ export interface ZipperAssetChainVariant {
     withdrawalStatus?: ZipperRouteStatus;
     sourceToken: ZipperTokenConfig;
     zToken: ZipperTokenConfig;
+    /**
+     * Zipped asset group of this route, for `chainAnalytics.getZippedAssetSupplyGroup`. Several
+     * routes can share a group, and a group ID can change when listings change: read it from
+     * here rather than storing it. Absent on older snapshots.
+     */
+    groupId?: string;
 }
 
 export interface ZipperAssetConfig {

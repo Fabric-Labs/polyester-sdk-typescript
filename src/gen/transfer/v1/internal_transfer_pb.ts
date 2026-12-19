@@ -77,6 +77,8 @@ export type CreateInternalTransferRequest = Message<"transfer.v1.CreateInternalT
 
   /**
    * Stable client-supplied idempotency key used to collapse safe retries.
+   * 1 to 128 characters of UTF-8 without NUL (U+0000); other keys are
+   * refused with INVALID_ARGUMENT.
    *
    * @generated from field: string idempotency_key = 7;
    */
@@ -326,7 +328,9 @@ export type BatchCreateInternalTransfersRequest = Message<"transfer.v1.BatchCrea
    * Stable client-supplied idempotency key used to collapse safe retries of
    * the whole batch. It is scoped to the authenticated caller: the session's
    * account, or the API key. A retry must send the same legs in the same
-   * order; different legs under the same key are refused.
+   * order; different legs under the same key are refused. 1 to 128
+   * characters of UTF-8 without NUL (U+0000); other keys are refused with
+   * INVALID_ARGUMENT.
    *
    * @generated from field: string idempotency_key = 2;
    */
@@ -490,7 +494,8 @@ export type GetInternalTransferBatchRequest = Message<"transfer.v1.GetInternalTr
    * Idempotency key the caller sent to BatchCreateInternalTransfers, scoped
    * to the authenticated caller as that request scoped it: the session's
    * account, or the API key. Reads the batch's stored outcome when its answer
-   * was lost.
+   * was lost. At most 128 characters of UTF-8 without NUL (U+0000); other
+   * keys are refused with INVALID_ARGUMENT.
    *
    * @generated from field: string idempotency_key = 2;
    */
@@ -578,7 +583,9 @@ export type AbandonInternalTransferBatchRequest = Message<"transfer.v1.AbandonIn
   /**
    * Idempotency key the caller sends, or may have sent, to
    * BatchCreateInternalTransfers, scoped to the authenticated caller as that
-   * request scopes it: the session's account, or the API key.
+   * request scopes it: the session's account, or the API key. 1 to 128
+   * characters of UTF-8 without NUL (U+0000); other keys are refused with
+   * INVALID_ARGUMENT.
    *
    * @generated from field: string idempotency_key = 1;
    */
