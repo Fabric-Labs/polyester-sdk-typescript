@@ -127,6 +127,16 @@ type RealtimeClientKind = "public" | "private";
 
 const DISCONNECTED: RealtimeConnectionStatus = { state: "disconnected", error: null };
 /** Centrifuge client `error` types that mean a connect attempt failed; each retry emits one. */
+/**
+ * Delivers to the handlers registered when dispatch starts: one a handler adds (a resubscribe)
+ * waits for the next event, and one a handler removes is skipped.
+ */
+function dispatch<A extends unknown[]>(handlers: Set<(...args: A) => void>, ...args: A): void {
+    for (const handler of Array.from(handlers)) {
+        if (handlers.has(handler)) handler(...args);
+    }
+}
+
 const CONNECT_FAILURE_TYPES = new Set(["transport", "connect", "connectToken", "connectData"]);
 
 interface SharedSubscription {
@@ -582,25 +592,19 @@ export class RealtimeClient implements PolyesterRealtime {
 
         sub.on("publication", (ctx: PublicationContext) => {
             if (shared.sub !== sub || shared.attachmentEpoch !== attachmentEpoch) return;
-            for (const handler of Array.from(shared.publicationHandlers)) {
-                if (shared.publicationHandlers.has(handler)) handler(ctx.data);
-            }
+            dispatch(shared.publicationHandlers, ctx.data);
         });
         sub.on("subscribed", () => {
             if (shared.sub !== sub || shared.attachmentEpoch !== attachmentEpoch) return;
             const subscriptionEpoch = ++shared.subscriptionEpoch;
-            for (const handler of Array.from(shared.subscribedHandlers)) {
-                if (shared.subscribedHandlers.has(handler)) handler(subscriptionEpoch);
-            }
+            dispatch(shared.subscribedHandlers, subscriptionEpoch);
         });
         // Code 0 is our own subscribe(). Any other code means a subscribed channel lost its
         // socket or the server asked it to resubscribe: consumers see the gap as a close.
         sub.on("subscribing", (ctx) => {
             if (shared.sub !== sub || shared.attachmentEpoch !== attachmentEpoch) return;
             if (ctx.code === 0) return;
-            for (const handler of Array.from(shared.unsubscribedHandlers)) {
-                if (shared.unsubscribedHandlers.has(handler)) handler(true);
-            }
+            dispatch(shared.unsubscribedHandlers, true);
         });
         sub.on("unsubscribed", (ctx) => {
             if (shared.sub !== sub || shared.attachmentEpoch !== attachmentEpoch) return;
@@ -610,12 +614,11 @@ export class RealtimeClient implements PolyesterRealtime {
                 this.#terminateSubscriptions([shared], "unsubscribed", ctx);
                 return;
             }
-            for (const handler of shared.unsubscribedHandlers) handler();
+            dispatch(shared.unsubscribedHandlers);
         });
         sub.on("error", (ctx: SubscriptionErrorContext) => {
             if (shared.sub !== sub || shared.attachmentEpoch !== attachmentEpoch) return;
-            const sdkCtx = fromCentrifugeSubscriptionError(ctx);
-            for (const handler of shared.errorHandlers) handler(sdkCtx);
+            dispatch(shared.errorHandlers, fromCentrifugeSubscriptionError(ctx));
         });
 
         sub.subscribe();

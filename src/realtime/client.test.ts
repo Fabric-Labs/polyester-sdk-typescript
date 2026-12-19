@@ -1736,6 +1736,54 @@ describe("RealtimeClient", () => {
         });
     });
 
+    it("does not deliver a subscription error to a consumer registered while it is dispatched", () => {
+        const client = createPublicRealtimeClient();
+        const onErrorC = vi.fn();
+        const onErrorA = vi.fn(() => {
+            if (onErrorA.mock.calls.length === 1) {
+                client.subscribe("public:test", { onPublication: vi.fn(), onError: onErrorC });
+            }
+        });
+        const onErrorB = vi.fn();
+        client.subscribe("public:test", { onPublication: vi.fn(), onError: onErrorA });
+        client.subscribe("public:test", { onPublication: vi.fn(), onError: onErrorB });
+        const error = {
+            channel: "public:test",
+            type: "subscribe",
+            error: { code: 100, message: "internal", temporary: true },
+        };
+
+        firstSubscription().emit("error", error);
+        expect([onErrorA, onErrorB, onErrorC].map((fn) => fn.mock.calls.length)).toEqual([1, 1, 0]);
+
+        firstSubscription().emit("error", error);
+        expect([onErrorA, onErrorB, onErrorC].map((fn) => fn.mock.calls.length)).toEqual([2, 2, 1]);
+    });
+
+    it("does not deliver a close to a consumer registered while it is dispatched", () => {
+        const client = createPublicRealtimeClient();
+        const onLateClose = vi.fn();
+        const onFirstClose = vi.fn(() => {
+            client.connectProtoChannel({
+                channel: "public:test:proto",
+                schema: OrderSchema,
+                onPublication: vi.fn(),
+                onDisconnected: onLateClose,
+            });
+        });
+        client.connectProtoChannel({
+            channel: "public:test:proto",
+            schema: OrderSchema,
+            onPublication: vi.fn(),
+            onDisconnected: onFirstClose,
+        });
+
+        firstSubscription().emit("unsubscribed", { code: 0, reason: "unsubscribe called" });
+
+        expect(onFirstClose).toHaveBeenCalledOnce();
+        expect(onLateClose).not.toHaveBeenCalled();
+    });
+
     it("does not report readiness until the channel subscription is confirmed", async () => {
         const client = createPublicRealtimeClient();
         const onSubscribed = vi.fn();
