@@ -107,6 +107,8 @@ export class AccountSignerAuthService extends AuthService {
     #isAuthenticated = false;
     #mainAccountId: string | null = null;
     #activeAccountId: string | null = null;
+    #activeAccountSmartAccountAddress: string | undefined = undefined;
+    #activeAccountLabel: string | undefined = undefined;
     #subaccounts: SubaccountsServiceSource;
     #walletProvider: SessionData["provider"] | undefined = undefined;
     #loginMethod: AuthLoginMethod | null = null;
@@ -270,6 +272,11 @@ export class AccountSignerAuthService extends AuthService {
         this.#isAuthenticated = true;
         this.#mainAccountId = response.accountId;
         this.#activeAccountId = activeAccount?.accountId ?? response.accountId;
+        const isMain = this.#activeAccountId === response.accountId;
+        this.#activeAccountSmartAccountAddress = isMain
+            ? undefined
+            : activeAccount?.smartAccountAddress;
+        this.#activeAccountLabel = isMain ? undefined : activeAccount?.label;
         this.#walletProvider = provider;
         this.#loginMethod = resolvedLoginMethod;
         this.#challengeUri = uri;
@@ -309,9 +316,20 @@ export class AccountSignerAuthService extends AuthService {
         this.#walletProvider = existingSession?.provider ?? this.#walletProvider;
         this.#loginMethod = existingSession?.loginMethod ?? this.#loginMethod;
 
+        const persistedActiveAccount =
+            existingSession?.activeAccount?.mainAccountId === mainAccountId &&
+            existingSession.activeAccount.accountId === activeAccountId
+                ? existingSession.activeAccount
+                : undefined;
+
         this.#isAuthenticated = true;
         this.#mainAccountId = mainAccountId;
         this.#activeAccountId = activeAccountId;
+        const isMain = activeAccountId === mainAccountId;
+        this.#activeAccountSmartAccountAddress = isMain
+            ? undefined
+            : persistedActiveAccount?.smartAccountAddress;
+        this.#activeAccountLabel = isMain ? undefined : persistedActiveAccount?.label;
         this.#accountIdentity = state.smartAccountAddress
             ? {
                   accountAddress: state.smartAccountAddress,
@@ -370,11 +388,16 @@ export class AccountSignerAuthService extends AuthService {
         const loginMethod = existingSession?.loginMethod ?? this.#loginMethod;
         const inMemoryActiveAccountId =
             this.#mainAccountId === me.accountId ? this.#activeAccountId : null;
-        const persistedActiveAccountId =
+        const persistedActiveAccount =
             existingSession?.activeAccount?.mainAccountId === me.accountId
-                ? existingSession.activeAccount.accountId
+                ? existingSession.activeAccount
                 : undefined;
-        const activeAccountId = inMemoryActiveAccountId ?? persistedActiveAccountId ?? me.accountId;
+        const activeAccountId =
+            inMemoryActiveAccountId ?? persistedActiveAccount?.accountId ?? me.accountId;
+        const matchingPersistedActiveAccount =
+            persistedActiveAccount?.accountId === activeAccountId
+                ? persistedActiveAccount
+                : undefined;
 
         // Publish runtime state only after asynchronous restoration has completed.
         if (accountSigner) {
@@ -401,6 +424,18 @@ export class AccountSignerAuthService extends AuthService {
         this.#isAuthenticated = true;
         this.#mainAccountId = me.accountId;
         this.#activeAccountId = activeAccountId;
+        if (activeAccountId === me.accountId) {
+            this.#activeAccountSmartAccountAddress = undefined;
+            this.#activeAccountLabel = undefined;
+        } else if (inMemoryActiveAccountId === activeAccountId) {
+            this.#activeAccountSmartAccountAddress ??=
+                matchingPersistedActiveAccount?.smartAccountAddress;
+            this.#activeAccountLabel ??= matchingPersistedActiveAccount?.label;
+        } else {
+            this.#activeAccountSmartAccountAddress =
+                matchingPersistedActiveAccount?.smartAccountAddress;
+            this.#activeAccountLabel = matchingPersistedActiveAccount?.label;
+        }
         this.#walletProvider = walletProvider ?? (accountSigner ? "other" : undefined);
         this.#loginMethod = loginMethod;
         this.#notifyStateChange();
@@ -417,6 +452,8 @@ export class AccountSignerAuthService extends AuthService {
         this.#isAuthenticated = false;
         this.#mainAccountId = null;
         this.#activeAccountId = null;
+        this.#activeAccountSmartAccountAddress = undefined;
+        this.#activeAccountLabel = undefined;
         this.#loginMethod = null;
         this.#challengeUri = undefined;
         this.#accountIdentity = null;
@@ -466,6 +503,8 @@ export class AccountSignerAuthService extends AuthService {
         this.#isAuthenticated = false;
         this.#mainAccountId = null;
         this.#activeAccountId = null;
+        this.#activeAccountSmartAccountAddress = undefined;
+        this.#activeAccountLabel = undefined;
         this.#loginMethod = null;
         this.#challengeUri = undefined;
         this.#accountIdentity = null;
@@ -500,20 +539,9 @@ export class AccountSignerAuthService extends AuthService {
         }
 
         // The in-memory selection is authoritative; the display-session cookie may be unreadable
-        // (no `document`, cookies blocked) and only contributes label/address metadata.
-        const activeAccount = (): ActiveAccountInfo | undefined => {
-            const stored = this.#getEnvironmentSession()?.activeAccount;
-            const activeAccountId = this.#activeAccountId;
-            const mainAccountId = this.#mainAccountId;
-            return activeAccountId && mainAccountId
-                ? {
-                      ...(stored?.accountId === activeAccountId ? stored : undefined),
-                      accountId: activeAccountId,
-                      isMain: activeAccountId === mainAccountId,
-                      mainAccountId,
-                  }
-                : undefined;
-        };
+        // (no `document`, cookies blocked).
+        const activeAccount = (): ActiveAccountInfo | undefined =>
+            this.#getActiveAccount() ?? undefined;
         return this.#login(
             {
                 provider: this.#resolveRefreshProvider(params?.provider),
@@ -543,6 +571,8 @@ export class AccountSignerAuthService extends AuthService {
         );
         this.#activeAccountId = canonicalAccountId;
         const isMain = canonicalAccountId === this.#mainAccountId;
+        this.#activeAccountSmartAccountAddress = isMain ? undefined : options?.smartAccountAddress;
+        this.#activeAccountLabel = isMain ? undefined : options?.label;
 
         this.#sessionStore.setActiveAccount(
             {
@@ -636,15 +666,35 @@ export class AccountSignerAuthService extends AuthService {
             accountAddress: accountIdentity?.accountAddress ?? null,
             ownerAddress: accountIdentity?.ownerAddress ?? null,
             mainAccountId: this.#mainAccountId,
-            activeAccount:
-                this.#activeAccountId && this.#mainAccountId
-                    ? {
-                          accountId: this.#activeAccountId,
-                          isMain: this.#activeAccountId === this.#mainAccountId,
-                          mainAccountId: this.#mainAccountId,
-                          smartAccountAddress: accountIdentity?.accountAddress,
-                      }
-                    : null,
+            activeAccount: this.#getActiveAccount(),
+        };
+    }
+
+    #getActiveAccount(): ActiveAccountInfo | null {
+        if (!this.#activeAccountId || !this.#mainAccountId) return null;
+
+        const isMain = this.#activeAccountId === this.#mainAccountId;
+        if (isMain) {
+            const accountIdentity = this.#accountSigner ?? this.#accountIdentity;
+            const smartAccountAddress = accountIdentity?.accountAddress;
+            return {
+                accountId: this.#activeAccountId,
+                isMain: true,
+                mainAccountId: this.#mainAccountId,
+                ...(smartAccountAddress !== undefined && { smartAccountAddress }),
+            };
+        }
+
+        return {
+            accountId: this.#activeAccountId,
+            isMain: false,
+            mainAccountId: this.#mainAccountId,
+            ...(this.#activeAccountSmartAccountAddress !== undefined && {
+                smartAccountAddress: this.#activeAccountSmartAccountAddress,
+            }),
+            ...(this.#activeAccountLabel !== undefined && {
+                label: this.#activeAccountLabel,
+            }),
         };
     }
 

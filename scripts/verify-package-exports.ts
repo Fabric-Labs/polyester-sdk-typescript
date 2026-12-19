@@ -71,6 +71,14 @@ try {
         throw new Error(`Missing packed export targets:\n${[...missing].join("\n")}`);
     }
 
+    const requiredRootFiles = ["environments.json", "manifest.json"];
+    const missingRootFiles = requiredRootFiles.filter((file) => !packedPaths.has(file));
+    if (missingRootFiles.length > 0) {
+        throw new Error(
+            `Missing packed package-root metadata files:\n${missingRootFiles.join("\n")}`,
+        );
+    }
+
     const consumerDirectory = path.join(temporaryDirectory, "consumer");
     fs.mkdirSync(consumerDirectory);
     fs.writeFileSync(
