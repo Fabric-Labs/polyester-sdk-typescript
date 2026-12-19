@@ -500,10 +500,12 @@ describe("AccountSignerAuthService", () => {
 
         await auth.refreshSession({ uri: "https://app.example" });
 
-        expect(auth.getState().activeAccount).toMatchObject({
+        expect(auth.getState().activeAccount).toEqual({
             accountId: "acc_4",
             isMain: false,
             mainAccountId: "acc_2",
+            label: "Operations",
+            smartAccountAddress: "0x3333333333333333333333333333333333333333",
         });
         expect(polyesterSession.get()?.activeAccount).toEqual({
             accountId: "acc_4",
@@ -511,6 +513,138 @@ describe("AccountSignerAuthService", () => {
             mainAccountId: "acc_2",
             label: "Operations",
             smartAccountAddress: "0x3333333333333333333333333333333333333333",
+        });
+    });
+
+    it("reports the subaccount smartAccountAddress and label in getState and stateChange across switchAccount and refreshSession", async () => {
+        const accountSigner = signer();
+        const auth = authService(accountSigner);
+        const { loginWithWallet } = mockLogin(auth);
+        const subaccountAddress = "0x3333333333333333333333333333333333333333";
+        const stateChanges: ReturnType<typeof auth.getState>[] = [];
+        auth.events.on("stateChange", (state) => stateChanges.push(state));
+        installDocument();
+
+        await auth.login({ uri: "https://app.example", provider: "metamask" });
+        expect(auth.getState().accountAddress).toBe(accountSigner.accountAddress);
+        expect(auth.getState().activeAccount).toEqual({
+            accountId: "acc_2",
+            isMain: true,
+            mainAccountId: "acc_2",
+            smartAccountAddress: accountSigner.accountAddress,
+        });
+
+        auth.switchAccount("acc_4", {
+            smartAccountAddress: subaccountAddress,
+            label: "SergioTest",
+        });
+        const expectedSubaccount = {
+            accountId: "acc_4",
+            isMain: false,
+            mainAccountId: "acc_2",
+            smartAccountAddress: subaccountAddress,
+            label: "SergioTest",
+        };
+        expect(auth.getState().accountAddress).toBe(accountSigner.accountAddress);
+        expect(auth.getState().activeAccount).toEqual(expectedSubaccount);
+        expect(stateChanges.at(-1)?.activeAccount).toEqual(expectedSubaccount);
+        expect(polyesterSession.get()?.activeAccount).toEqual(expectedSubaccount);
+
+        loginWithWallet.mockResolvedValueOnce({
+            accessToken: "token-2",
+            accountId: "acc_2",
+            username: "hunter",
+            expiresAt: { seconds: 2n, nanos: 0 },
+        });
+        await auth.refreshSession({ uri: "https://app.example" });
+        expect(auth.getState().accountAddress).toBe(accountSigner.accountAddress);
+        expect(auth.getState().activeAccount).toEqual(expectedSubaccount);
+        expect(stateChanges.at(-1)?.activeAccount).toEqual(expectedSubaccount);
+        expect(polyesterSession.get()?.activeAccount).toEqual(expectedSubaccount);
+
+        // Switching to a subaccount without an address must not fall back to the main address.
+        auth.switchAccount("acc_5");
+        expect(auth.getState().activeAccount).toEqual({
+            accountId: "acc_5",
+            isMain: false,
+            mainAccountId: "acc_2",
+        });
+        expect(stateChanges.at(-1)?.activeAccount).toEqual({
+            accountId: "acc_5",
+            isMain: false,
+            mainAccountId: "acc_2",
+        });
+
+        // Control: switching back to the main account restores the main address and drops label.
+        auth.switchAccount("acc_2", {
+            smartAccountAddress: subaccountAddress,
+            label: "ShouldNotAppearOnMain",
+        });
+        const expectedMain = {
+            accountId: "acc_2",
+            isMain: true,
+            mainAccountId: "acc_2",
+            smartAccountAddress: accountSigner.accountAddress,
+        };
+        expect(auth.getState().activeAccount).toEqual(expectedMain);
+        expect(stateChanges.at(-1)?.activeAccount).toEqual(expectedMain);
+        expect(polyesterSession.get()?.activeAccount).toEqual(expectedMain);
+    });
+
+    it("restores subaccount smartAccountAddress and label from the display-session cookie on hydrateAuthState and restoreSession", async () => {
+        const accountSigner = signer();
+        const subaccountAddress = "0x3333333333333333333333333333333333333333";
+        const token = jwtWithExp(Math.floor(Date.now() / 1000) + 3600);
+        const tokenStorage = createTestStorage(token);
+        const auth = authFixture(accountSigner, tokenStorage).auth;
+        installDocument();
+        polyesterSession.set({
+            environmentFingerprint: POLYESTER_DEVNET_ENVIRONMENT.fingerprint,
+            provider: "metamask",
+            loginMethod: "metamask",
+            primaryWallet: accountSigner.ownerAddress ?? accountSigner.accountAddress,
+            smartAccount: accountSigner.accountAddress,
+            activeAccount: {
+                accountId: "acc_4",
+                isMain: false,
+                mainAccountId: "acc_2",
+                smartAccountAddress: subaccountAddress,
+                label: "SergioTest",
+            },
+            username: "hunter",
+        });
+
+        auth.hydrateAuthState({
+            mainAccountId: "acc_2",
+            activeAccountId: "acc_4",
+            smartAccountAddress: accountSigner.accountAddress,
+            ownerAddress: accountSigner.ownerAddress,
+            username: "hunter",
+        });
+        expect(auth.getState().accountAddress).toBe(accountSigner.accountAddress);
+        expect(auth.getState().activeAccount).toEqual({
+            accountId: "acc_4",
+            isMain: false,
+            mainAccountId: "acc_2",
+            smartAccountAddress: subaccountAddress,
+            label: "SergioTest",
+        });
+
+        const freshAuth = authFixture(accountSigner, tokenStorage).auth;
+        vi.spyOn(freshAuth, "me").mockResolvedValue({
+            accountId: "acc_2",
+            username: "hunter",
+            rootSmartAccountAddress: accountSigner.accountAddress,
+            apiKeyScope: "unspecified",
+        });
+        await freshAuth.restoreSession();
+        expect(freshAuth.getState().accountAddress).toBe(accountSigner.accountAddress);
+        expect(freshAuth.getState().activeAccount).toEqual({
+            accountId: "acc_4",
+            isMain: false,
+            mainAccountId: "acc_2",
+            smartAccountAddress: subaccountAddress,
+            label: "SergioTest",
         });
     });
 
