@@ -39,6 +39,8 @@ export class EventEmitter<TEvents extends { [K in keyof TEvents]: unknown }> {
         if (callbacks) {
             const snapshot = Array.from(callbacks);
             for (const callback of snapshot) {
+                // A nested emit or an earlier listener may have removed this one since the snapshot.
+                if (!this.#listeners.get(event)?.has(callback)) continue;
                 try {
                     callback(data);
                 } catch {
