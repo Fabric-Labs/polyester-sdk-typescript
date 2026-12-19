@@ -3332,23 +3332,27 @@ export enum QuickSwapStatus {
   HELD = 12,
 
   /**
-   * Terminal: every withdrawal is final and the destination was paid.
+   * Terminal: every withdrawal of the QuickSwap's own funds is final and the
+   * destination was paid. A RETURN of another deposit can still be live.
    *
    * @generated from enum value: COMPLETED = 13;
    */
   COMPLETED = 13,
 
   /**
-   * Terminal: every withdrawal is final and the intermediate asset was
-   * refunded, or its refund was below the minimum with no payable role.
+   * Terminal: every withdrawal of the QuickSwap's own funds is final and the
+   * intermediate asset was refunded, or its refund was below the minimum
+   * with no payable role. A RETURN of another deposit can still be live.
    *
    * @generated from enum value: REFUNDED = 14;
    */
   REFUNDED = 14,
 
   /**
-   * Terminal: every withdrawal is final and the source funds were returned,
-   * or their return was below the minimum with no payable role or refund.
+   * Terminal: every withdrawal of the QuickSwap's own funds is final and the
+   * source funds were returned, or their return was below the minimum with
+   * no payable role or refund. A RETURN of another deposit can still be
+   * live.
    *
    * @generated from enum value: RETURNED = 15;
    */
@@ -3436,7 +3440,9 @@ export enum ErrorCode {
    * network, or names a QuickSwap deposit address, which never receives a
    * payout. Known non-wallet targets are refused. A Polyester account's own
    * deposit address can receive the payout. For a Polyester XRP deposit
-   * account, destination_memo must contain the destination tag.
+   * account, destination_memo must contain the destination tag. A Bitcoin
+   * Cash address must use the legacy form: a Bitcoin Cash CashAddr address,
+   * starting with q or p in either case, is refused.
    *
    * @generated from enum value: DESTINATION_ADDRESS_INVALID = 4;
    */
@@ -3447,7 +3453,9 @@ export enum ErrorCode {
    * names a deposit address on Polyester (a QuickSwap deposit address or an
    * account's own deposit address), which never receives a return. A known
    * non-wallet target or a Polyester XRP deposit account without a tag in
-   * return_memo is also refused.
+   * return_memo is also refused. A Bitcoin Cash address must use the legacy
+   * form: a Bitcoin Cash CashAddr address, starting with q or p in either
+   * case, is refused.
    *
    * @generated from enum value: RETURN_ADDRESS_INVALID = 5;
    */
@@ -3462,12 +3470,14 @@ export enum ErrorCode {
 
   /**
    * A supplied refund_zipped_asset_id is not a withdraw route, or, on a route
-   * with an intermediate asset, not a route of that asset; or refund_address
+   * with an intermediate asset, not a route of that asset. Or refund_address
    * or refund_memo is not valid on its network, or names a
    * deposit address on Polyester (a QuickSwap deposit address or an
    * account's own deposit address), which never receives a refund. A known
    * non-wallet target or a Polyester XRP deposit account without a tag in
-   * refund_memo is also refused.
+   * refund_memo is also refused. A Bitcoin Cash address must use the legacy
+   * form: a Bitcoin Cash CashAddr address, starting with q or p in either
+   * case, is refused.
    *
    * @generated from enum value: REFUND_ADDRESS_INVALID = 7;
    */
@@ -3790,8 +3800,8 @@ export enum ErrorCode {
   ALLOWLIST_DESTINATION_NOT_LISTED = 50,
 
   /**
-   * The vault's payout rule pays the destination, enabled or paused; change
-   * the rule before removing the destination.
+   * A payout rule of the vault pays the destination, enabled or paused.
+   * Change that rule before removing the destination.
    *
    * @generated from enum value: ALLOWLIST_DESTINATION_IN_USE = 51;
    */

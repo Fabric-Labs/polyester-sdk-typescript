@@ -2868,7 +2868,8 @@ export const PayoutStepSchema: GenMessage<PayoutStep> = /*@__PURE__*/
   messageDesc(file_swap_quickswap_v1_quickswap_broker, 58);
 
 /**
- * Payout is one scheduled payout run of a broker vault's payout rule.
+ * Payout is one scheduled payout run of one of a broker vault's payout
+ * rules.
  *
  * @generated from message swap.quickswap.v1.Payout
  */
@@ -5264,7 +5265,7 @@ export enum BrokerRole {
   /**
    * Reads, and the payout settings and withdrawals of the broker's vaults:
    * changes a vault's payout address allowlist (RequestVaultAllowlistChange),
-   * sets its payout rule (chain.withdraw.v1.AutoWithdrawService) and
+   * sets its payout rules (chain.withdraw.v1.AutoWithdrawService) and
    * withdraws from it
    * (chain.withdraw.v1.WithdrawService.CreateWalletTradingWithdraw), naming
    * the vault as the subaccount_id. Manages no vaults, keys or members.

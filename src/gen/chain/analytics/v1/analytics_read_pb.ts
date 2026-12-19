@@ -182,7 +182,8 @@ export const ZippedAssetSupplySeriesSchema: GenMessage<ZippedAssetSupplySeries> 
  */
 export type GetZippedAssetSupplyGroupRequest = Message<"chain.analytics.v1.GetZippedAssetSupplyGroupRequest"> & {
   /**
-   * Zipped asset group identifier.
+   * Zipped asset group identifier: an AssetChainVariant.group_id from
+   * ZipperService.GetDepositWithdrawConfig.
    *
    * @generated from field: string group_id = 1;
    */
@@ -233,7 +234,8 @@ export const GetZippedAssetSupplyGroupRequestSchema: GenMessage<GetZippedAssetSu
  */
 export type GetZippedAssetSupplyGroupResponse = Message<"chain.analytics.v1.GetZippedAssetSupplyGroupResponse"> & {
   /**
-   * Zipped asset group identifier.
+   * Zipped asset group identifier: an AssetChainVariant.group_id from
+   * ZipperService.GetDepositWithdrawConfig.
    *
    * @generated from field: string group_id = 1;
    */

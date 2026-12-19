@@ -464,7 +464,9 @@ export type CreateDustConversionRequest = Message<"transfer.v1.CreateDustConvers
   subaccountId: bigint;
 
   /**
-   * Stable client-supplied key collapsing retries for the account.
+   * Stable client-supplied key collapsing retries for the account. 1 to 128
+   * characters of UTF-8 without NUL (U+0000); other keys are refused with
+   * INVALID_ARGUMENT.
    *
    * @generated from field: string idempotency_key = 2;
    */
