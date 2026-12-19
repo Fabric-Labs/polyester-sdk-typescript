@@ -162,10 +162,23 @@ export class MarketOverviewService {
             return symbolIds.size === 0 || symbolIds.has(market.symbolId);
         }
 
-        function applyMarkets(markets: readonly MarketOverview[]): void {
+        function applyMarkets(
+            markets: readonly MarketOverview[],
+            held: ReadonlyMap<number, MarketOverview> = bySymbolId,
+        ): void {
             for (const market of markets) {
                 if (!matchesSymbol(market)) continue;
-                const previous = bySymbolId.get(market.symbolId);
+                const previous = held.get(market.symbolId);
+                // Keep the held row unless this one's version is greater. A held row at version 0
+                // came from a server without versions: replace it.
+                if (
+                    previous &&
+                    previous.version !== "0" &&
+                    BigInt(market.version) <= BigInt(previous.version)
+                ) {
+                    bySymbolId.set(market.symbolId, previous);
+                    continue;
+                }
                 let row = market;
                 // The live channel carries no sparklines; keep the snapshot's.
                 if (market.sparklines.length === 0 && previous?.sparklines) {
@@ -215,14 +228,20 @@ export class MarketOverviewService {
                     if (!matchesSymbol(market)) continue;
                     snapshotLastTradeTsNs.set(market.symbolId, market.lastTradeTsNs ?? 0n);
                 }
+                // Unversioned rows (older servers) fall back to the last trade time.
                 const freshBufferedMarkets = bufferedMarkets.filter((market) => {
                     const snapshotTsNs = snapshotLastTradeTsNs.get(market.symbolId);
                     return (
-                        snapshotTsNs === undefined || (market.lastTradeTsNs ?? 0n) >= snapshotTsNs
+                        market.version !== 0n ||
+                        snapshotTsNs === undefined ||
+                        (market.lastTradeTsNs ?? 0n) >= snapshotTsNs
                     );
                 });
+                // A refreshed snapshot replaces a held row only with a greater version; markets it
+                // leaves out are dropped.
+                const held = new Map(bySymbolId);
                 bySymbolId.clear();
-                applyMarkets(parseMarkets(markets));
+                applyMarkets(parseMarkets(markets), held);
                 applyMarkets(parseMarkets(freshBufferedMarkets));
                 emit();
             },

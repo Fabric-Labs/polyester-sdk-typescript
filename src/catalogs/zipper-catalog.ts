@@ -34,6 +34,7 @@ export type ZipperEnrichedAssetChain = ZipperChainConfig & {
     withdrawalStatus?: ZipperAssetChainVariant["withdrawalStatus"];
     sourceToken: ZipperAssetChainVariant["sourceToken"];
     zToken: ZipperAssetChainVariant["zToken"];
+    groupId?: ZipperAssetChainVariant["groupId"];
 };
 
 export type ZipperEnrichedAssetConfig = Omit<ZipperAssetConfig, "variants"> & {

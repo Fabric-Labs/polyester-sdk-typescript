@@ -90,6 +90,7 @@ describe("DepositWithdrawConfigSchema", () => {
                                 address: "0x0000000000000000000000000000000000000002",
                                 decimals: 18,
                             },
+                            groupId: "",
                         },
                     ],
                     uAssetId: "",

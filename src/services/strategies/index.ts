@@ -1,5 +1,6 @@
 export { StrategiesService } from "./strategies.js";
 export { isStrategyBotNewer } from "./bot-version.js";
+export { fillStrategyTemplateRule } from "./template-rule.js";
 export { formatBotUpdate } from "./strategies.schemas.js";
 export {
     STRATEGY_BACKTEST_STATUS_VALUES,

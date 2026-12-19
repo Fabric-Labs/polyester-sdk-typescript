@@ -116,6 +116,7 @@ try {
     SWAP_TWAP_MIN_SLICE_INTERVAL_MS,
     ValidationError,
     computeInternalTransferBatchRequestHash,
+    fillStrategyTemplateRule,
     formatBotUpdate,
     formatDecimalPublicId,
     formatPublicId,
@@ -736,6 +737,12 @@ async function verifyServiceInference(): Promise<void> {
     expectType<
         (update: strategiesPb.BotUpdate) => import("@polyester/sdk").StrategyBotUpdate
     >(formatBotUpdate);
+    expectType<string>(
+        fillStrategyTemplateRule("Buys {amount} USDT.", [{ name: "amount", value: "50" }]),
+    );
+    expectType<import("@polyester/sdk").StrategyBacktestWarning[] | undefined>(
+        ({} as import("@polyester/sdk").StrategyBacktest).report?.warnings,
+    );
     expectType<import("@polyester/sdk").StrategyBotPauseReason>("unconfirmed_trigger");
     expectType<import("@polyester/sdk").StrategyBotPauseReason>("replaced_order_untracked");
     expectType<import("@polyester/sdk").StrategyBotPauseReason>("order_update_unreadable");

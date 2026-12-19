@@ -187,6 +187,7 @@ export const TRIGGER_FAILURE_REASON_LABEL_VALUES = [
     "pov_duration_invalid",
     "leg_child_limit",
     "cell_book_full",
+    "twap_size_variance_invalid",
     "missing_reason_code",
     "internal_error",
 ] as const;
@@ -409,6 +410,7 @@ export const TriggerFailureReasonCodec = {
         [Proto.TriggerFailureReason.POV_DURATION_INVALID]: "pov_duration_invalid",
         [Proto.TriggerFailureReason.LEG_CHILD_LIMIT]: "leg_child_limit",
         [Proto.TriggerFailureReason.CELL_BOOK_FULL]: "cell_book_full",
+        [Proto.TriggerFailureReason.TWAP_SIZE_VARIANCE_INVALID]: "twap_size_variance_invalid",
         [Proto.TriggerFailureReason.MISSING_REASON_CODE]: "missing_reason_code",
         [Proto.TriggerFailureReason.INTERNAL_ERROR]: "internal_error",
     } satisfies ProtoToOutput<Proto.TriggerFailureReason, TriggerFailureReasonLabelValue>,

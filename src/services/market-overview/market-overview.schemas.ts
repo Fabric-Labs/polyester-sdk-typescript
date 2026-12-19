@@ -128,6 +128,7 @@ const MarketOverviewRawSchema = v.object({
     sparklines: v.optional(v.array(MarketOverviewSparklineRawSchema), []),
     indexPriceTicks: v.bigint(),
     priceBand: v.optional(v.custom<ProtoLivePriceBand>((value) => typeof value === "object")),
+    version: v.optional(v.bigint(), 0n),
 });
 
 export function createMarketOverviewSchema(scales: SdkScales) {
@@ -140,6 +141,12 @@ export function createMarketOverviewSchema(scales: SdkScales) {
             const volumeScale = scales.marketDataVolume(m.symbolId);
             return {
                 symbolId: m.symbolId,
+                /**
+                 * The row's change version, a uint64 decimal string: every change but sparklines
+                 * raises it, not by 1. Keep a held row unless a new one's version is greater. `"0"`
+                 * from a server without versions.
+                 */
+                version: m.version.toString(),
                 lastPrice: scaledToDecimalOutput(m.lastPriceTicks, priceScale),
                 lastTradeTsMs: tsNsToMs(m.lastTradeTsNs),
                 /**

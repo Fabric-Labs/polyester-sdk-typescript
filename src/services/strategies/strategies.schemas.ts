@@ -710,6 +710,11 @@ export function formatStrategyTemplate(t: Proto.StrategyTemplate) {
         versionId: t.versionId,
         /** History the template's bot needs at its default settings; null when not reported. */
         priceHistory: priceHistory(t.priceHistory),
+        /**
+         * What the bot does, one short sentence each, e.g. `"Buys {amount_per_buy} USDT of BTC every
+         * Monday at 09:00 UTC."`. Fill each `{name}` with `fillTemplateRule`.
+         */
+        rules: t.rules.map((r) => ({ text: r.text })),
     };
 }
 export type StrategyTemplate = ReturnType<typeof formatStrategyTemplate>;
@@ -1191,6 +1196,41 @@ export type StrategyBacktestMetrics = NonNullable<ReturnType<typeof metrics>>;
 
 const baseline = (b: Proto.Baseline) => ({ name: b.name, metrics: metrics(b.metrics) });
 
+function backtestWarningDetail(d: Proto.BacktestWarning["detail"]) {
+    switch (d.case) {
+        case "buyFundsRanOut":
+            return {
+                type: "buy_funds_ran_out" as const,
+                /** The quote asset that ran out, e.g. `USDT`. */
+                asset: d.value.asset,
+                /** When the bot decided the first buy the balance couldn't pay for, in simulated time. */
+                firstUnfundedAt: ms(d.value.firstUnfundedAt),
+                /** Buy orders the code asked for: made, unfunded or refused by another rule. */
+                buysAttempted: d.value.buysAttempted,
+                buysMade: d.value.buysMade,
+                buysUnfunded: d.value.buysUnfunded,
+                /** Buys that filled before `firstUnfundedAt`. */
+                buysMadeBefore: d.value.buysMadeBefore,
+                /** What those buys spent, quote-asset fees included. */
+                spentBefore: money(d.value.spentBefore),
+                startingBalance: money(d.value.startingBalance),
+                /** What sales brought in by `firstUnfundedAt`; null when nothing was sold by then. */
+                saleProceedsBefore: money(d.value.saleProceedsBefore),
+            };
+        default:
+            return null;
+    }
+}
+
+const backtestWarning = (w: Proto.BacktestWarning) => ({
+    /** The warning in words; always set. */
+    text: w.text,
+    /** The warning's facts, for the warnings that carry them; null on the others. */
+    detail: backtestWarningDetail(w.detail),
+});
+/** One thing to keep in mind when reading a backtest's result. */
+export type StrategyBacktestWarning = ReturnType<typeof backtestWarning>;
+
 export const formatBacktestTrade = (t: Proto.BacktestTrade) => ({
     /** Position among the backtest's trades in fill order, a decimal string from `"0"`. */
     tradeIndex: t.tradeIndex.toString(),
@@ -1242,10 +1282,13 @@ function report(r: Proto.BacktestReport | undefined) {
         equity: equityCurve(r.equity),
         /** Where `heldBackPeriod` starts on the curve; null without one. */
         heldBackStart: ms(r.heldBackStart),
-        /** The whole window's largest fall, in percent, with its peak and trough. */
-        windowMaxDrawdownPercent: r.windowMaxDrawdownPercent,
-        windowMaxDrawdownStart: ms(r.windowMaxDrawdownStart),
-        windowMaxDrawdownEnd: ms(r.windowMaxDrawdownEnd),
+        /**
+         * Results over the whole window, held-back months included, under the base cost scenario;
+         * the same as `metrics` without a `heldBackPeriod`.
+         */
+        windowMetrics: metrics(r.windowMetrics),
+        /** Buy-and-hold and cash over the whole window; the same as `baselines` without a `heldBackPeriod`. */
+        windowBaselines: r.windowBaselines.map(baseline),
         /** True when earlier backtests already showed part of `heldBackPeriod`, so it is no longer excluded from tuning. */
         heldBackSeen: r.heldBackSeen,
         /** The first 20 trades of the whole window, oldest first; `listBacktestTrades` lists all of them. */
@@ -1259,7 +1302,8 @@ function report(r: Proto.BacktestReport | undefined) {
         })),
         /** Count of data gaps omitted beyond the first 1,024 in `dataGaps`. */
         dataGapsLeftOut: r.dataGapsLeftOut ?? 0,
-        warnings: r.warnings,
+        /** What to keep in mind when reading the result, most important first. */
+        warnings: r.warnings.map(backtestWarning),
         /**
          * Calls of the bot's code that failed over the whole window (uint64 decimal string). A
          * result with failed calls may not show what the bot was meant to do.

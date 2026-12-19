@@ -102,6 +102,7 @@ const ZipperAssetChainVariantWireSchema = v.object({
     withdrawalStatus: v.optional(enumLabelSchema(ZipperRouteStatusCodec.protoToOutput), 0),
     supplyStatus: v.optional(enumLabelSchema(ZipperSupplyStatusCodec.protoToOutput), 0),
     supplyObservedAt: OptionalTimestampMsSchema,
+    groupId: v.optional(v.string(), ""),
 });
 
 function normalizeZipperAssetChainVariant(

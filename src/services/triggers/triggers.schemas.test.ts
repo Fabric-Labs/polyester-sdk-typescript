@@ -716,6 +716,8 @@ describe("CreateTriggerInputSchema", () => {
                 durationMs: "60000",
                 sliceIntervalMs: 5000,
                 execution: { type: "limit_gtc", price: "100.25" },
+                jitterEnabled: true,
+                sliceSizeVarianceBps: 500,
             }),
         ).toMatchObject({
             trigger: {
@@ -725,6 +727,8 @@ describe("CreateTriggerInputSchema", () => {
                         side: ProtoOrders.Side.BUY,
                         durationMs: 60_000n,
                         sliceIntervalMs: 5_000n,
+                        jitterEnabled: true,
+                        sliceSizeVarianceBps: 500,
                         execution: {
                             case: "limitGtc",
                             value: { priceTicks: 100_250_000_000n },
@@ -1418,6 +1422,7 @@ describe("Trigger result and output schemas", () => {
                         side: ProtoOrders.Side.BUY,
                         durationMs: 60_000n,
                         sliceIntervalMs: 5_000n,
+                        sliceSizeVarianceBps: 250,
                         execution: {
                             case: "marketIoc",
                             value: create(Proto.TwapMarketIocSchema, {
@@ -1471,6 +1476,8 @@ describe("Trigger result and output schemas", () => {
                 side: "buy",
                 durationMs: 60_000,
                 sliceIntervalMs: 5_000,
+                jitterEnabled: false,
+                sliceSizeVarianceBps: 250,
                 execution: { type: "market_ioc", maxSlippage: { kind: "bps", bps: 125 } },
             },
             runtimeDetails: {

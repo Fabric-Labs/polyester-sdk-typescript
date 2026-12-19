@@ -112,6 +112,7 @@ describe("MarketOverviewSchema", () => {
 
         expect(market).toEqual({
             symbolId: 101,
+            version: "0",
             lastPrice: "1234.56789",
             lastTradeTsMs: 1_700_000_000_123,
             change24hBps: 123,

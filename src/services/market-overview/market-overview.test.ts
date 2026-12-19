@@ -365,6 +365,7 @@ describe("MarketOverviewService", () => {
             markets: [
                 {
                     symbolId: 101,
+                    version: "0",
                     lastPrice: "1.234567",
                     lastTradeTsMs: 1_700_000_000_000,
                     change24hBps: 123,
@@ -924,6 +925,58 @@ describe("MarketOverviewService", () => {
                 expect.objectContaining({ symbolId: 202, bestBid: "1999" }),
                 expect.objectContaining({ symbolId: 303, lastPrice: "303" }),
             ]);
+        } finally {
+            stop();
+        }
+    });
+
+    it("applies buffered, live and refreshed snapshot rows only when their version is greater", async () => {
+        let snapshot = deferred<Record<string, unknown>>();
+        const transport = unaryTransport(() => snapshot.promise);
+        const realtime = realtimeClientStub();
+        const onEvent = vi.fn();
+        const service = new MarketOverviewService(
+            { publicApi: transport.transport },
+            realtime.realtime,
+            testScales(),
+        );
+        const row = (version: bigint, lastPriceTicks: bigint) =>
+            market({ version, lastPriceTicks, lastTradeTsNs: 1n });
+        const publish = (...markets: ReturnType<typeof market>[]) =>
+            realtime.params?.onPublication(create(Proto.MarketOverviewBatchSchema, { markets }));
+        const lastPrice = () => onEvent.mock.lastCall?.[0]?.[0]?.lastPrice;
+
+        const stop = service.subscribe({ onEvent });
+        try {
+            realtime.params?.onConnected?.();
+            await flushMicrotasks();
+            // Buffered while the snapshot loads: older, then equal with a different price.
+            publish(row(4n, 1_000_000_000n), row(5n, 2_000_000_000n));
+            snapshot.resolve({ markets: [row(5n, 3_000_000_000n)], nextPageToken: "" });
+            await flushMicrotasks();
+            expect(lastPrice()).toBe("3");
+            expect(onEvent.mock.lastCall?.[0]?.[0]?.version).toBe("5");
+
+            publish(row(5n, 4_000_000_000n));
+            expect(lastPrice()).toBe("3");
+            publish(row(7n, 5_000_000_000n));
+            expect(lastPrice()).toBe("5");
+
+            // A reconnect snapshot older than the held row keeps the held row.
+            snapshot = deferred();
+            realtime.params?.onConnected?.();
+            await flushMicrotasks();
+            snapshot.resolve({ markets: [row(6n, 6_000_000_000n)], nextPageToken: "" });
+            await flushMicrotasks();
+            expect(lastPrice()).toBe("5");
+
+            // A held row at version 0 came from a server without versions: replaced.
+            snapshot = deferred();
+            realtime.params?.onConnected?.();
+            await flushMicrotasks();
+            snapshot.resolve({ markets: [row(0n, 7_000_000_000n)], nextPageToken: "" });
+            await flushMicrotasks();
+            expect(lastPrice()).toBe("5");
         } finally {
             stop();
         }

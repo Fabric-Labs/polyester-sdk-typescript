@@ -24,6 +24,7 @@ import {
 import { formatPublicId } from "../../utils/public-id.js";
 import { isSessionElevationRequiredError } from "../../utils/connect-mfa-errors.js";
 import { isStrategyBotNewer } from "./bot-version.js";
+import { fillStrategyTemplateRule } from "./template-rule.js";
 import { StrategiesService } from "./strategies.js";
 import { formatBotAction, formatBotUpdate, formatScenarioAction } from "./strategies.schemas.js";
 import { formatStrategyEvent } from "./strategy-events.schemas.js";
@@ -762,13 +763,28 @@ describe("StrategiesService", () => {
     it("lists templates with the money card a version saved from them shows", async () => {
         const { service } = serviceWith({
             listStrategyTemplates: create(Proto.ListStrategyTemplatesResponseSchema, {
-                templates: [{ templateId: "grid", moneyCard: { markets: ["BTC/USDT"] } }],
+                templates: [
+                    {
+                        templateId: "grid",
+                        moneyCard: { markets: ["BTC/USDT"] },
+                        rules: [{ text: "Buys {amount_per_buy} USDT of {market} every {day}." }],
+                    },
+                ],
             }),
         });
 
-        await expect(service.listTemplates()).resolves.toMatchObject([
+        const templates = await service.listTemplates();
+        expect(templates).toMatchObject([
             { templateId: "grid", moneyCard: { budget: null, markets: ["BTC/USDT"] } },
         ]);
+        expect(
+            templates[0]!.rules.map((rule) =>
+                fillStrategyTemplateRule(rule.text, [
+                    { name: "amount_per_buy", value: "50" },
+                    { name: "market", value: "BTC/USDT" },
+                ]),
+            ),
+        ).toEqual(["Buys 50 USDT of BTC/USDT every {day}."]);
     });
 
     it("reads a bot's decisions and errors; balances, open orders and P&L are read elsewhere", async () => {
@@ -978,10 +994,30 @@ describe("StrategiesService", () => {
                             { time: ts(1_700_000_000), equity: "1000", buyAndHoldEquity: "1000" },
                         ],
                         heldBackStart: ts(1_700_086_400),
-                        windowMaxDrawdownPercent: "4.2",
+                        windowMetrics: { maxDrawdownPercent: "4.2" },
+                        windowBaselines: [{ name: "buy_and_hold" }],
                         heldBackSeen: true,
                         trades: [{ tradeIndex: 0n, realizedPnl: "", afterGap: true }],
                         dataGaps: [{ market: "BTC/USDT", affected: true }],
+                        warnings: [
+                            { text: "Few trades." },
+                            {
+                                text: "The quote balance ran out.",
+                                detail: {
+                                    case: "buyFundsRanOut",
+                                    value: {
+                                        asset: "USDT",
+                                        firstUnfundedAt: ts(1_700_003_600),
+                                        buysAttempted: 5,
+                                        buysMade: 3,
+                                        buysUnfunded: 2,
+                                        buysMadeBefore: 3,
+                                        spentBefore: { asset: "USDT", amount: "150" },
+                                        startingBalance: { asset: "USDT", amount: "150" },
+                                    },
+                                },
+                            },
+                        ],
                     },
                 },
             }),
@@ -1014,11 +1050,26 @@ describe("StrategiesService", () => {
                 ],
                 equity: [{ time: 1_700_000_000_000, equity: "1000", buyAndHoldEquity: "1000" }],
                 heldBackStart: 1_700_086_400_000,
-                windowMaxDrawdownPercent: "4.2",
-                windowMaxDrawdownStart: null,
+                windowMetrics: { maxDrawdownPercent: "4.2", maxDrawdownStart: null },
+                windowBaselines: [{ name: "buy_and_hold", metrics: null }],
                 heldBackSeen: true,
                 trades: [{ tradeIndex: "0", realizedPnl: "", afterGap: true }],
                 dataGaps: [{ market: "BTC/USDT", window: null, affected: true }],
+                warnings: [
+                    { text: "Few trades.", detail: null },
+                    {
+                        text: "The quote balance ran out.",
+                        detail: {
+                            type: "buy_funds_ran_out",
+                            asset: "USDT",
+                            firstUnfundedAt: 1_700_003_600_000,
+                            buysUnfunded: 2,
+                            spentBefore: { asset: "USDT", amount: "150" },
+                            // Absent means nothing was sold by then, not zero.
+                            saleProceedsBefore: null,
+                        },
+                    },
+                ],
             },
         });
         expect(backtest.report).not.toHaveProperty("attempts");
@@ -3005,7 +3056,14 @@ describe("StrategiesService", () => {
         const decision = {
             decidedAt: ts(1_700_000_000),
             event: "on_timer",
-            orders: [{ buy: "BTC-USDT" }],
+            actions: [
+                {
+                    action: {
+                        case: "cancel" as const,
+                        value: { target: { case: "clientOrderId" as const, value: "c-1" } },
+                    },
+                },
+            ],
             logs: ["paused"],
             callSeq: 9n,
             error: "",
@@ -3062,7 +3120,12 @@ describe("StrategiesService", () => {
                 {
                     decidedAt: 1_700_000_000_000,
                     event: "on_timer",
-                    orders: [{ buy: "BTC-USDT" }],
+                    actions: [
+                        {
+                            type: "cancel",
+                            target: { type: "client_order_id", clientOrderId: "c-1" },
+                        },
+                    ],
                     logs: ["paused"],
                     callSeq: "9",
                     error: "",
