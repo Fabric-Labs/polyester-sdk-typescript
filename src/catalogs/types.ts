@@ -224,11 +224,11 @@ export interface MarketCatalogReader {
 
     /** Strictly converts a decimal price into raw price ticks. */
     decimalPriceToTicks(price: string, pair: PairCatalogKey): ParsedCatalogAmount;
-    /** Truncates a raw price input to the pair's price precision. */
+    /** Truncates a raw price input to the fixed 9-decimal price scale. Does not snap to the pair's tick size. */
     normalizePriceInput(price: string, pair: PairCatalogKey): string;
     priceTicksToDecimalString(priceTicks: ScaledIntegerLike, pair: PairCatalogKey): string;
     priceTicksToDisplayString(priceTicks: ScaledIntegerLike, pair: PairCatalogKey): string;
-    /** Display-rounds a decimal price string (grouping-free) for UI rendering. */
+    /** Display-truncates a decimal price string (grouping-free) for UI rendering. */
     formatPrice(price: string, pair: PairCatalogKey): string;
 
     /** Strictly converts a decimal base quantity into the pair's scaled quantity. */
@@ -237,7 +237,7 @@ export interface MarketCatalogReader {
     normalizeQuantityInput(quantity: string, pair: PairCatalogKey): string;
     quantityScaledToDecimalString(quantityScaled: ScaledIntegerLike, pair: PairCatalogKey): string;
     quantityScaledToDisplayString(quantityScaled: ScaledIntegerLike, pair: PairCatalogKey): string;
-    /** Display-rounds a decimal base-quantity string for UI rendering. */
+    /** Display-truncates a decimal base-quantity string for UI rendering. */
     formatQuantity(quantity: string, pair: PairCatalogKey): string;
 
     /** Strictly converts a decimal quote amount into the quote asset's scaled amount. */
@@ -246,7 +246,7 @@ export interface MarketCatalogReader {
     normalizeQuoteAmountInput(amount: string, pair: PairCatalogKey): string;
     quoteAmountScaledToDecimalString(amountScaled: ScaledIntegerLike, pair: PairCatalogKey): string;
     quoteAmountScaledToDisplayString(amountScaled: ScaledIntegerLike, pair: PairCatalogKey): string;
-    /** Display-rounds a decimal quote-amount string for UI rendering. */
+    /** Display-truncates a decimal quote-amount string for UI rendering. */
     formatQuoteAmount(amount: string, pair: PairCatalogKey): string;
 }
 
@@ -266,7 +266,7 @@ export interface LedgerCatalogReader {
     normalizeAmountInput(amount: string, asset: AssetCatalogKey): string;
     amountScaledToDecimalString(amountScaled: ScaledIntegerLike, asset: AssetCatalogKey): string;
     amountScaledToDisplayString(amountScaled: ScaledIntegerLike, asset: AssetCatalogKey): string;
-    /** Display-rounds a decimal ledger-amount string for UI rendering. */
+    /** Display-truncates a decimal ledger-amount string for UI rendering. */
     formatAmount(amount: string, asset: AssetCatalogKey): string;
 }
 

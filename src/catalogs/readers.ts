@@ -8,6 +8,7 @@ import {
     scaledToDisplay,
     significantDecimalPlaces,
     tryDecimalToScaled,
+    tryFormatDecimalDisplay,
     tryNormalizeDecimalInput,
     tryToScaledBigInt,
     type DecimalToScaledFailure,
@@ -58,7 +59,7 @@ function isListed(pair: EnrichedPairConfig, nowMs: number): boolean {
 }
 
 function isEverListed(pair: EnrichedPairConfig, nowMs: number): boolean {
-    return pair.listingAt !== null && pair.listingAt < nowMs;
+    return pair.listingAt !== null && pair.listingAt <= nowMs;
 }
 
 function requireFound<T>(
@@ -150,14 +151,14 @@ class DecimalConverter {
     }
 
     formatDecimal(decimal: string): string {
-        const result = tryDecimalToScaled(decimal.trim(), this.scale);
-        if (!result.ok) {
+        const formatted = tryFormatDecimalDisplay(decimal, this.displayDecimals);
+        if (formatted === null) {
             throw new CatalogConversionError(
                 this.field,
-                conversionFailureMessage(this.field, decimal, result.failure),
+                `${this.field} must be a non-negative decimal number: ${decimal}`,
             );
         }
-        return scaledToDisplay(result.scaled, this.scale, this.displayDecimals);
+        return formatted;
     }
 
     private toBigInt(scaled: ScaledIntegerLike): bigint {

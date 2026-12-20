@@ -643,7 +643,7 @@ export const CancelAllOrdersResponseSchema = v.pipe(
         totalCanceled: o.totalCancelled,
         truncated: o.truncated,
         listingStatus: o.listingStatus,
-        /** With `includeTriggers`, the triggers matched (each stopped unless `dryRun`); 0 otherwise. */
+        /** Matching order lists waiting for settlement. With `includeTriggers`, also counts matching triggers and matching lists still waiting on their working order. Each is stopped unless `dryRun`. */
         matchedTriggers: o.matchedTriggers,
     })),
 );

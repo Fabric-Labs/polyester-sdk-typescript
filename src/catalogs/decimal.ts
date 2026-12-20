@@ -68,8 +68,8 @@ export function scaledToDecimal(scaled: bigint, scale: number): string {
 }
 
 /**
- * Renders a scaled bigint as a display-normalized decimal string: rounded
- * half-up (away from zero) to `displayDecimals` and trailing zeros trimmed.
+ * Renders a scaled bigint as a display-normalized decimal string: truncated
+ * toward zero to `displayDecimals` and trailing zeros trimmed.
  * Not locale-aware — display strings stay plain decimal strings.
  */
 export function scaledToDisplay(scaled: bigint, scale: number, displayDecimals: number): string {
@@ -78,9 +78,25 @@ export function scaledToDisplay(scaled: bigint, scale: number, displayDecimals: 
     const negative = scaled < 0n;
     const abs = negative ? -scaled : scaled;
     const divisor = 10n ** BigInt(scale - decimals);
-    const rounded = (abs + divisor / 2n) / divisor;
-    const body = scaledToDecimal(rounded, decimals);
+    const truncated = abs / divisor;
+    const body = scaledToDecimal(truncated, decimals);
     return negative && body !== "0" ? `-${body}` : body;
+}
+
+/**
+ * Truncates a non-negative decimal string toward zero to `displayDecimals` with
+ * trailing zeros trimmed. Accepts arbitrary fractional precision (e.g.
+ * 18-decimal ledger balances or trade fees). Returns null when the input is not
+ * a plain non-negative decimal number.
+ */
+export function tryFormatDecimalDisplay(decimal: string, displayDecimals: number): string | null {
+    const raw = decimal.trim();
+    if (!STRICT_DECIMAL_PATTERN.test(raw)) return null;
+    const [intRaw = "0", fracRaw = ""] = raw.split(".");
+    const decimals = Math.max(0, Math.trunc(displayDecimals));
+    const intPart = intRaw.replace(/^0+(?=\d)/, "") || "0";
+    const fracPart = fracRaw.slice(0, decimals).replace(/0+$/, "");
+    return fracPart ? `${intPart}.${fracPart}` : intPart;
 }
 
 /**

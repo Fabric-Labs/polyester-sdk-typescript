@@ -70,9 +70,10 @@ export function isPolicyScopeMismatchError(err: unknown): boolean {
 }
 
 /**
- * Whether an error is retryable (network/timeout) for idempotent operations.
- * Uses same requestId on retry; backend dedupes within 2min.
- * Prefer `err instanceof TransientError` or `err.retryable` on typed errors.
+ * Whether an error is retryable. This only classifies the error: when retrying
+ * a write, reuse its `requestId` within the replay window documented on that
+ * method. Prefer `err instanceof TransientError` or `err.retryable` on typed
+ * errors.
  */
 export function isRetryableError(err: unknown): boolean {
     if (isAbortError(err)) return false;
