@@ -1444,6 +1444,25 @@ describe("predicates over typed and raw errors", () => {
         ).toBe(fallback);
     });
 
+    it("formatUserFacingError keeps an unknown write outcome over its transport cause", () => {
+        const copy =
+            "We couldn't confirm whether this went through. Check its status before trying again.";
+        for (const cause of [new TimeoutError("timed out"), new NetworkError("dropped")]) {
+            expect(
+                formatUserFacingError(
+                    new OutcomeUnknownError("backend prose", { cause }),
+                    "fallback",
+                ),
+            ).toBe(copy);
+            expect(
+                formatUserFacingError(
+                    new Error("wrapped", { cause: new OutcomeUnknownError("prose", { cause }) }),
+                    "fallback",
+                ),
+            ).toBe(copy);
+        }
+    });
+
     it("formatUserFacingError uses SDK-owned copy for safe transport conditions", () => {
         expect(formatUserFacingError(new RateLimitError("backend prose"), "fallback")).toBe(
             "You've made too many requests. Wait a moment and try again.",
