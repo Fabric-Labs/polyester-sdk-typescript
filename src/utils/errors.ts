@@ -3,6 +3,7 @@ import { getNormalizedConnectMessage, toPolyesterError } from "../shared/connect
 import {
     isAbortError,
     NetworkError,
+    OutcomeUnknownError,
     PolicyInUseError,
     PolicyLockedError,
     PolicyScopeMismatchError,
@@ -114,6 +115,11 @@ export function formatConnectError(
  * returns the caller-owned fallback.
  */
 function userFacingTransportMessage(error: unknown): string | undefined {
+    // Checked before its cause: a timed-out or dropped write may have been applied, so "try
+    // again" copy from the transport error underneath would invite a duplicate.
+    if (error instanceof OutcomeUnknownError) {
+        return "We couldn't confirm whether this went through. Check its status before trying again.";
+    }
     if (isAbortError(error)) return "Request canceled.";
     if (error instanceof RateLimitError) {
         return "You've made too many requests. Wait a moment and try again.";
