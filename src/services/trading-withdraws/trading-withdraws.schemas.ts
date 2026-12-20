@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { PositiveUint32InputSchema } from "../shared.js";
+import { IdempotencyKeyInputSchema, PositiveUint32InputSchema } from "../shared.js";
 import {
     E18_SCALE,
     positiveDecimalInputToE18,
@@ -90,8 +90,7 @@ export function renewTradingWithdrawPayload(
 
 // refuse surrounding whitespace instead of trimming so signed payloads and wire keys never diverge.
 const TradingWithdrawIdempotencyKeySchema = v.pipe(
-    v.string(),
-    v.minLength(1),
+    IdempotencyKeyInputSchema,
     v.check(
         (value) => value === value.trim(),
         "idempotencyKey must not have leading or trailing whitespace.",

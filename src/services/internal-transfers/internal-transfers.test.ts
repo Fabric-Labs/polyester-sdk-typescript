@@ -943,4 +943,56 @@ describe("InternalTransfersService", () => {
             detail: { service: "internal_transfer", code: "BATCH_REQUEST_HASH_MISMATCH" },
         });
     });
+
+    it("rejects idempotency keys with unpaired surrogates before sending, while keeping valid Unicode", async () => {
+        const transport = unaryTransport(acceptedTransfer);
+        const service = new InternalTransfersService(
+            { authApi: transport.transport },
+            undefined,
+            testScales(),
+        );
+        const destination = {
+            type: "subaccount",
+            subaccountId: formatPublicId("account", 22n),
+        } as const;
+
+        for (const badKey of ["qa-ts-1-\ud800", "qa-ts-1-\udfff", "qa-ts-1-\udc00\ud800"]) {
+            await expect(
+                service.create({
+                    assetId: 1,
+                    quantity: "0.01",
+                    idempotencyKey: badKey,
+                    destination,
+                }),
+            ).rejects.toBeInstanceOf(ValidationError);
+
+            await expect(
+                service.batchCreate({
+                    idempotencyKey: badKey,
+                    legs: [{ assetId: 1, quantity: "0.01", destination }],
+                }),
+            ).rejects.toBeInstanceOf(ValidationError);
+
+            await expect(service.getBatch({ idempotencyKey: badKey })).rejects.toBeInstanceOf(
+                ValidationError,
+            );
+
+            await expect(service.abandonBatch({ idempotencyKey: badKey })).rejects.toBeInstanceOf(
+                ValidationError,
+            );
+        }
+
+        expect(transport.calls).toHaveLength(0);
+
+        for (const goodKey of ["qa-ts-1-\ufffd", "qa-ts-1-\ud83d\ude00"]) {
+            await service.create({
+                assetId: 1,
+                quantity: "0.01",
+                idempotencyKey: goodKey,
+                destination,
+            });
+            expect(transport.lastCall()?.message).toMatchObject({ idempotencyKey: goodKey });
+        }
+        expect(transport.calls).toHaveLength(2);
+    });
 });

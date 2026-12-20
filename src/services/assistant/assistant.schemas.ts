@@ -13,6 +13,7 @@ import { PROTOBUF_UINT64_MAX } from "../../shared/wire-bounds.js";
 import { formatOptionalPublicId, formatPublicIdOrEmpty } from "../../utils/public-id.js";
 import { buildProtoPatch, defineProtoPatchFields } from "../../utils/proto-patch.js";
 import { tsObjToMs } from "../../utils/time.js";
+import { IdempotencyKeyInputSchema } from "../shared.js";
 import {
     ASSISTANT_ACCOUNT_SELECTION_VALUES,
     ASSISTANT_KEY_VIEW_VALUES,
@@ -34,7 +35,7 @@ import {
 } from "./assistant.codecs.js";
 
 // sent unchanged: trimming would fold " k " and "k" into the same key.
-const IdempotencyKeySchema = v.pipe(v.string(), v.minLength(1));
+const IdempotencyKeySchema = IdempotencyKeyInputSchema;
 
 /** Random identifier of the browser tab sending the message: 16 to 64 letters, digits, `_` or `-`. */
 const ClientSessionIdSchema = v.pipe(

@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ServiceUnavailableError, ValidationError } from "../../shared/errors.js";
+import { NetworkError, ServiceUnavailableError, ValidationError } from "../../shared/errors.js";
 import type { LedgerBalanceSnapshot, LedgerBalanceUpdate } from "./balances.schemas.js";
 import {
     INCOMPLETE_STEP_TIMEOUT_MS,
+    MAX_SNAPSHOT_RETRIES,
+    SNAPSHOT_RETRY_BASE_MS,
     createBalanceSync,
     type LedgerBalancesEvent,
 } from "./balances.sync.js";
@@ -49,7 +51,27 @@ function funding(revision: string, value: string): LedgerBalanceUpdate {
     };
 }
 
-function setup(...answers: Array<LedgerBalanceSnapshot | Error>) {
+function setup(
+    answers: Array<LedgerBalanceSnapshot | Error>,
+    options?: { random?: () => number },
+): ReturnType<typeof setupWithOptions>;
+function setup(
+    ...answers: Array<LedgerBalanceSnapshot | Error>
+): ReturnType<typeof setupWithOptions>;
+function setup(
+    first: Array<LedgerBalanceSnapshot | Error> | LedgerBalanceSnapshot | Error,
+    ...rest: Array<LedgerBalanceSnapshot | Error | { random?: () => number } | undefined>
+) {
+    if (Array.isArray(first)) {
+        return setupWithOptions(first, rest[0] as { random?: () => number } | undefined);
+    }
+    return setupWithOptions([first, ...(rest as Array<LedgerBalanceSnapshot | Error>)]);
+}
+
+function setupWithOptions(
+    answers: Array<LedgerBalanceSnapshot | Error>,
+    options?: { random?: () => number },
+) {
     const events: LedgerBalancesEvent[] = [];
     const errors: unknown[] = [];
     const fetchSnapshot = vi.fn(async () => {
@@ -62,6 +84,7 @@ function setup(...answers: Array<LedgerBalanceSnapshot | Error>) {
         emit: (event) => events.push(event),
         onSnapshotError: (error) => errors.push(error),
         isConnected: () => true,
+        random: options?.random,
     });
     const trading1 = () => events.map((e) => [e.kind, e.balances[0]?.trading, e.tradingSequence]);
     return { sync, events, errors, fetchSnapshot, trading1 };
@@ -151,12 +174,16 @@ describe("createBalanceSync", () => {
         expect(events.at(-1)?.balances[0]).toMatchObject({ funding: "6", fundingRevision: "11" });
     });
 
-    it("retries a retryable snapshot failure and stops on another", async () => {
-        const retryable = setup(new ServiceUnavailableError("busy"), snapshot("E", "0"));
+    it("retries a retryable snapshot failure with jittered backoff and stops on another", async () => {
+        const retryable = setup([new ServiceUnavailableError("busy"), snapshot("E", "0")], {
+            random: () => 0,
+        });
         retryable.sync.connected();
         await vi.advanceTimersByTimeAsync(0);
         expect(retryable.errors).toHaveLength(1);
-        await vi.advanceTimersByTimeAsync(250);
+        await vi.advanceTimersByTimeAsync(SNAPSHOT_RETRY_BASE_MS / 2 - 1);
+        expect(retryable.fetchSnapshot).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(1);
         expect(retryable.trading1()).toEqual([["snapshot", "1", "0"]]);
 
         const fatal = setup(new ValidationError("bad scope"));
@@ -164,6 +191,55 @@ describe("createBalanceSync", () => {
         await vi.advanceTimersByTimeAsync(10_000);
         expect(fatal.fetchSnapshot).toHaveBeenCalledTimes(1);
         expect(fatal.errors).toHaveLength(1);
+    });
+
+    it("caps retryable snapshot failures, applies jitter across accounts, and recovers on reconnect", async () => {
+        // Account A gets low jitter (0.5x), Account B gets high jitter (~1.0x), so they do not retry in lockstep.
+        const subA = setup([new ServiceUnavailableError("busy")], { random: () => 0 });
+        const subB = setup([new NetworkError("offline")], { random: () => 0.99 });
+
+        subA.sync.connected();
+        subB.sync.connected();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(subA.fetchSnapshot).toHaveBeenCalledTimes(1);
+        expect(subB.fetchSnapshot).toHaveBeenCalledTimes(1);
+
+        // At 500ms, subA has retried once while subB has not yet retried.
+        await vi.advanceTimersByTimeAsync(500);
+        expect(subA.fetchSnapshot).toHaveBeenCalledTimes(2);
+        expect(subB.fetchSnapshot).toHaveBeenCalledTimes(1);
+
+        // Advance well past all retry windows (60 seconds): both must stop at 1 initial + MAX_SNAPSHOT_RETRIES.
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(subA.fetchSnapshot).toHaveBeenCalledTimes(1 + MAX_SNAPSHOT_RETRIES);
+        expect(subB.fetchSnapshot).toHaveBeenCalledTimes(1 + MAX_SNAPSHOT_RETRIES);
+        expect(subA.errors).toHaveLength(1 + MAX_SNAPSHOT_RETRIES);
+        expect(subB.errors).toHaveLength(1 + MAX_SNAPSHOT_RETRIES);
+
+        // No further calls over another minute.
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(subA.fetchSnapshot).toHaveBeenCalledTimes(1 + MAX_SNAPSHOT_RETRIES);
+        expect(subB.fetchSnapshot).toHaveBeenCalledTimes(1 + MAX_SNAPSHOT_RETRIES);
+
+        // Updates arriving while failed are dropped rather than buffered, and a reconnect reloads cleanly.
+        const recoverable = setup(
+            [
+                new ServiceUnavailableError("busy"),
+                new ServiceUnavailableError("busy"),
+                new ServiceUnavailableError("busy"),
+                new ServiceUnavailableError("busy"),
+                snapshot("E", "5", "42"),
+            ],
+            { random: () => 0 },
+        );
+        recoverable.sync.connected();
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(recoverable.fetchSnapshot).toHaveBeenCalledTimes(1 + MAX_SNAPSHOT_RETRIES);
+        recoverable.sync.update(trading("E", 6, "99"));
+        recoverable.sync.connected();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(recoverable.fetchSnapshot).toHaveBeenCalledTimes(2 + MAX_SNAPSHOT_RETRIES);
+        expect(recoverable.trading1()).toEqual([["snapshot", "42", "5"]]);
     });
 
     it("reloads immediately after a slow snapshot when a buffered incomplete step already waited >= 2s", async () => {

@@ -1030,7 +1030,7 @@ describe("TradingWithdrawsService", () => {
                         signMessage,
                     },
                 }),
-            ).rejects.toThrow(/valid UTF-8 without control characters/);
+            ).rejects.toThrow(/valid UTF-8 without control characters|unpaired Unicode surrogates/);
 
             expect(signMessage).not.toHaveBeenCalled();
             expect(transport.unary).not.toHaveBeenCalled();

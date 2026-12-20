@@ -1,6 +1,10 @@
 import type { MessageInitShape } from "@bufbuild/protobuf";
 import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js";
-import { PositiveUint32InputSchema } from "../shared.js";
+import {
+    hasNoUnpairedSurrogates,
+    IdempotencyKeyInputSchema,
+    PositiveUint32InputSchema,
+} from "../shared.js";
 import * as v from "valibot";
 import type * as Proto from "../../gen/transfer/v1/internal_transfer_pb.js";
 import { positiveDecimalPublicIdInputSchema, U128Schema } from "../../shared/schemas.js";
@@ -54,7 +58,7 @@ export function createCreateInternalTransferInputSchema(_scales?: SdkScales) {
             assetId: PositiveUint32InputSchema,
             quantity: v.string(),
             // sent unchanged: trimming would fold " k " and "k" into the same key.
-            idempotencyKey: v.pipe(v.string(), v.minLength(1)),
+            idempotencyKey: IdempotencyKeyInputSchema,
         }),
         v.transform(
             ({ account, quantity, ...input }) =>
@@ -143,7 +147,7 @@ export function createBatchCreateInternalTransfersInputSchema(_scales?: SdkScale
              */
             legs: BatchInternalTransferLegsSchema,
             /** Covers the whole batch; a retry must send the same legs in the same order. */
-            idempotencyKey: v.pipe(v.string(), v.minLength(1)),
+            idempotencyKey: IdempotencyKeyInputSchema,
         }),
         v.transform(
             ({ legs, idempotencyKey }) =>
@@ -274,7 +278,7 @@ export const GetInternalTransferBatchInputSchema = v.union(
              * that batch's stored outcome when its answer was lost, including a refused batch or
              * an `"abandoned"` key.
              */
-            idempotencyKey: v.pipe(v.string(), v.minLength(1)),
+            idempotencyKey: IdempotencyKeyInputSchema,
             /**
              * Optional 32-byte SHA-256 create fingerprint (`Uint8Array` or 64-char hex string, from
              * `hashBatchRequest` / `computeInternalTransferBatchRequestHash`). A different stored
@@ -291,11 +295,14 @@ export const GetInternalTransferBatchInputSchema = v.union(
             "idempotencyKey" in input &&
             !("requestId" in input) &&
             typeof input.idempotencyKey === "string" &&
-            input.idempotencyKey.length > 0 &&
-            "expectedRequestHash" in input &&
-            input.expectedRequestHash !== undefined
+            input.idempotencyKey.length > 0
         ) {
-            return "expectedRequestHash must be a 32-byte Uint8Array or 64-character hex string.";
+            if (!hasNoUnpairedSurrogates(input.idempotencyKey)) {
+                return "idempotencyKey must not contain unpaired Unicode surrogates.";
+            }
+            if ("expectedRequestHash" in input && input.expectedRequestHash !== undefined) {
+                return "expectedRequestHash must be a 32-byte Uint8Array or 64-character hex string.";
+            }
         }
         return "Pass exactly one of requestId or idempotencyKey; expectedRequestHash is only valid with idempotencyKey.";
     },
@@ -310,7 +317,7 @@ export const AbandonInternalTransferBatchInputSchema = v.strictObject({
      * The `idempotencyKey` sent, or that may have been sent, to `internalTransfers.batchCreate`,
      * sent unchanged.
      */
-    idempotencyKey: v.pipe(v.string(), v.minLength(1)),
+    idempotencyKey: IdempotencyKeyInputSchema,
     /**
      * Optional 32-byte SHA-256 create fingerprint (`Uint8Array` or 64-char hex string, from
      * `hashBatchRequest` / `computeInternalTransferBatchRequestHash`). A different existing batch

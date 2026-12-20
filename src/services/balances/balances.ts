@@ -182,7 +182,7 @@ export class BalancesService {
      * are dropped; a new epoch, a sequence gap or a Trading step stalled for 2 seconds reloads the
      * snapshot. `account` selects the snapshot and must name the same account as `accountId`;
      * omit it for the default account scope. A failed snapshot is reported to `onError` and
-     * retried while it is retryable.
+     * retried up to 3 times with jittered backoff while it is retryable.
      */
     subscribe(input: SubscribeBalancesInput): () => void {
         const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");

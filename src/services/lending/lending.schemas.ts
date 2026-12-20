@@ -30,6 +30,7 @@ import { createMutationRequestId } from "../../shared/request-id.js";
 import { buildProtoPatch, defineProtoPatchFields } from "../../utils/proto-patch.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import { fromU128, toU128 } from "../../utils/u128.js";
+import { hasNoUnpairedSurrogates } from "../shared.js";
 import {
     CutKindCodec,
     LENDING_COMMAND_VALUES,
@@ -767,6 +768,7 @@ const LendingCommandInputSchema = v.pipe(
 const LendingClientRequestIdInputSchema = v.pipe(
     v.string(),
     v.minLength(1, "requestId must not be empty."),
+    v.check(hasNoUnpairedSurrogates, "requestId must not contain unpaired Unicode surrogates."),
 );
 
 const LendingPositionRevisionInputSchema = v.pipe(

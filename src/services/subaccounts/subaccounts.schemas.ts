@@ -26,6 +26,7 @@ import {
 } from "../../utils/public-id.js";
 import { QUOTE_NOTIONAL_SCALE, scaledToDecimalOutput } from "../../shared/decimal-surface.js";
 import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
+import { hasNoUnpairedSurrogates } from "../shared.js";
 import {
     SubaccountRoleCodec,
     SubaccountPermissionCodec,
@@ -146,7 +147,15 @@ export const CreateSubaccountInputSchema = v.strictObject({
      * within the root account and never reused. Resending the identical request under the same
      * key returns the sub-account it created with `replayed: true`. Sent exactly as given.
      */
-    idempotencyKey: v.optional(v.string()),
+    idempotencyKey: v.optional(
+        v.pipe(
+            v.string(),
+            v.check(
+                hasNoUnpairedSurrogates,
+                "idempotencyKey must not contain unpaired Unicode surrogates.",
+            ),
+        ),
+    ),
 });
 
 export type CreateSubaccountInput = v.InferInput<typeof CreateSubaccountInputSchema>;
