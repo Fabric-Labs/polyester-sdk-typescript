@@ -24,7 +24,7 @@ import { formatNullablePublicId } from "../../utils/public-id.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import { msToTimestamp } from "../../utils/timestamp.js";
 import { fromU128, toU128, type U128Value } from "../../utils/u128.js";
-import { PositiveUint32InputSchema } from "../shared.js";
+import { IdempotencyKeyInputSchema, PositiveUint32InputSchema } from "../shared.js";
 import {
     SwapOrderStatusCodec,
     SwapPurposeCodec,
@@ -36,7 +36,7 @@ import {
 } from "./swap.codecs.js";
 
 // Sent exactly as given: trimming would make " k " and "k" the same idempotency key.
-const IdempotencyKeySchema = v.pipe(v.string(), v.minLength(1));
+const IdempotencyKeySchema = IdempotencyKeyInputSchema;
 
 /** Positive decimal string → wire U128 in 18-decimal units. */
 function e18AmountInputSchema(field: string) {

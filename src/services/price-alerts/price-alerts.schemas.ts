@@ -14,7 +14,7 @@ import {
 } from "../../shared/schemas.js";
 import { PROTOBUF_UINT64_MAX } from "../../shared/wire-bounds.js";
 import { buildProtoPatch, defineProtoPatchFields } from "../../utils/proto-patch.js";
-import { SymbolIdInputSchema } from "../shared.js";
+import { IdempotencyKeyInputSchema, SymbolIdInputSchema } from "../shared.js";
 import {
     PRICE_ALERT_CHANNEL_VALUES,
     PRICE_ALERT_DIRECTION_VALUES,
@@ -50,7 +50,7 @@ const ChannelsInputSchema = v.pipe(
 );
 
 // sent unchanged: trimming would fold " k " and "k" into the same key.
-const IdempotencyKeySchema = v.optional(v.pipe(v.string(), v.minLength(1)));
+const IdempotencyKeySchema = v.optional(IdempotencyKeyInputSchema);
 
 export const CreatePriceAlertInputSchema = v.pipe(
     v.strictObject({

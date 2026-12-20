@@ -10,8 +10,16 @@ import type {
 
 /** Contract: an incomplete Trading step whose next sequence takes longer than this means reload. */
 export const INCOMPLETE_STEP_TIMEOUT_MS = 2_000;
-const RETRY_BASE_MS = 250;
-const RETRY_MAX_MS = 5_000;
+/** Maximum retry attempts for a failing retryable snapshot before pausing until the next (re)subscribe. */
+export const MAX_SNAPSHOT_RETRIES = 3;
+export const SNAPSHOT_RETRY_BASE_MS = 1_000;
+export const SNAPSHOT_RETRY_MAX_MS = 30_000;
+
+function retryDelayMs(attempt: number, random = Math.random): number {
+    const ceiling = Math.min(SNAPSHOT_RETRY_BASE_MS * 2 ** attempt, SNAPSHOT_RETRY_MAX_MS);
+    // Equal jitter in [ceiling / 2, ceiling) so concurrent account subscriptions do not retry in lockstep.
+    return Math.round(ceiling * (0.5 + random() * 0.5));
+}
 
 /** One consistent view of the account's balances, emitted by `balances.subscribe`. */
 export interface LedgerBalancesEvent {
@@ -33,6 +41,8 @@ interface BalanceSyncParams {
     onSnapshotError: (error: unknown) => void;
     /** Read synchronously: logout marks the socket disconnected before its listeners hear of it. */
     isConnected: () => boolean;
+    /** Optional PRNG in `[0, 1)` for jittered retry backoff; defaults to `Math.random`. */
+    random?: () => number;
 }
 
 type TradingFields = LedgerTradingBalanceUpdate["balances"][number];
@@ -127,13 +137,13 @@ export function createBalanceSync(params: BalanceSyncParams) {
             (error: unknown) => {
                 if (current !== generation) return;
                 params.onSnapshotError(error);
-                if (!isRetryableError(error)) {
-                    // Wait for the next (re)subscribe rather than buffer without bound.
+                if (!isRetryableError(error) || attempt >= MAX_SNAPSHOT_RETRIES) {
+                    // Wait for the next (re)subscribe rather than retry or buffer without bound.
                     stop();
                     state = "failed";
                     return;
                 }
-                const delay = Math.min(RETRY_BASE_MS * 2 ** attempt, RETRY_MAX_MS);
+                const delay = retryDelayMs(attempt, params.random);
                 retryTimer = setTimeout(() => {
                     if (current === generation && params.isConnected()) load(attempt + 1);
                 }, delay);

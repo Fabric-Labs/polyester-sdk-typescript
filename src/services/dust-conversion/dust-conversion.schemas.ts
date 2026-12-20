@@ -16,7 +16,7 @@ import {
     U128Schema,
 } from "../../shared/schemas.js";
 import { fromU128, type U128Value } from "../../utils/u128.js";
-import { PositiveUint32InputSchema } from "../shared.js";
+import { IdempotencyKeyInputSchema, PositiveUint32InputSchema } from "../shared.js";
 import { DustAssetEligibilityCodec, DustConversionStateCodec } from "./dust-conversion.codecs.js";
 
 // Sent exactly as given: trimming would make " k " and "k" the same idempotency key.
@@ -80,7 +80,7 @@ export const CreateDustConversionInputSchema = v.pipe(
         /** `quoteId` from `quote`, at most 30 seconds old. A quote converts once. */
         quoteId: RequiredInputStringSchema,
         /** Stable key collapsing retries for the account; reusing it returns the same conversion. */
-        idempotencyKey: RequiredInputStringSchema,
+        idempotencyKey: IdempotencyKeyInputSchema,
     }),
     v.transform(
         ({ account, quoteId, idempotencyKey }) =>
