@@ -157,8 +157,8 @@ describe("market conversions", () => {
             scale: 8,
         });
         expect(market.quantityScaledToDecimalString(123456789n, 7)).toBe("1.23456789");
-        // 8-dp quantity rounded half-up to 5 display decimals
-        expect(market.quantityScaledToDisplayString("123456789", 7)).toBe("1.23457");
+        // 8-dp quantity truncated toward zero to 5 display decimals
+        expect(market.quantityScaledToDisplayString("123456789", 7)).toBe("1.23456");
     });
 
     it("converts quote amounts using the quote asset scale and display decimals", () => {
@@ -170,11 +170,11 @@ describe("market conversions", () => {
             scale: 6,
         });
         expect(market.quoteAmountScaledToDecimalString("250505999", 7)).toBe("250.505999");
-        expect(market.quoteAmountScaledToDisplayString("250505999", 7)).toBe("250.51");
+        expect(market.quoteAmountScaledToDisplayString("250505999", 7)).toBe("250.5");
     });
 
     it("derives price display precision from the tick size", () => {
-        expect(catalog().market.priceTicksToDisplayString("65000019999999", 7)).toBe("65000.02");
+        expect(catalog().market.priceTicksToDisplayString("65000019999999", 7)).toBe("65000.01");
         expect(catalog().market.priceTicksToDecimalString("65000019999999", 7)).toBe(
             "65000.019999999",
         );
@@ -183,7 +183,7 @@ describe("market conversions", () => {
     it("handles negative scaled values for decimal and display strings", () => {
         const market = catalog().market;
         expect(market.quantityScaledToDecimalString(-123456789n, 7)).toBe("-1.23456789");
-        expect(market.quantityScaledToDisplayString(-123456789n, 7)).toBe("-1.23457");
+        expect(market.quantityScaledToDisplayString(-123456789n, 7)).toBe("-1.23456");
     });
 
     it("truncates without rounding in input normalizers", () => {
@@ -220,7 +220,7 @@ describe("ledger conversions", () => {
             scale: 8,
         });
         expect(ledger.amountScaledToDecimalString("12345678", 1)).toBe("0.12345678");
-        expect(ledger.amountScaledToDisplayString("12345678", 1)).toBe("0.12346");
+        expect(ledger.amountScaledToDisplayString("12345678", 1)).toBe("0.12345");
         expect(ledger.normalizeAmountInput("0.123456789", "BTC")).toBe("0.12345678");
     });
 
@@ -229,6 +229,83 @@ describe("ledger conversions", () => {
         expect(() => ledger.decimalAmountToScaled("1", "NOPE")).toThrow(CatalogLookupError);
         expect(ledger.isKnownAssetId(0)).toBe(false);
         expect(ledger.isKnownAssetId(1)).toBe(true);
+    });
+
+    it("display-formats high-precision decimal balances and fees beyond asset scale", () => {
+        const usdt = {
+            symbol: "USDT",
+            ledgerId: 3,
+            name: "Tether",
+            quantityDisplayDecimals: 4,
+            quantityScale: 6,
+        };
+        const cat = createTestCatalog({
+            assets: [BTC, USDC, usdt],
+            pairs: [
+                BTC_USDC,
+                {
+                    ...BTC_USDC,
+                    symbolId: 8,
+                    symbol: "BTC-USDT",
+                    quoteAsset: "USDT",
+                },
+            ],
+            zipper: ZIPPER_SEED,
+        });
+
+        expect(cat.ledger.formatAmount("446.171680437748035", "USDT")).toBe("446.1716");
+        expect(cat.ledger.formatAmount("446.171680437748035", 3)).toBe("446.1716");
+        expect(cat.ledger.formatAmount("11633.158012453035805", "USDT")).toBe("11633.158");
+        expect(cat.ledger.formatAmount("0.009891671707", "BTC")).toBe("0.00989");
+        expect(cat.ledger.formatAmount("0.123456789012345678", "USDT")).toBe("0.1234");
+        expect(cat.ledger.formatAmount("1.999949", "USDT")).toBe("1.9999");
+        expect(cat.ledger.formatAmount("1.99995", "USDT")).toBe("1.9999");
+        expect(cat.ledger.formatAmount(" 446.171680437748035 ", "USDT")).toBe("446.1716");
+
+        expect(cat.market.formatQuoteAmount("0.0247401", "BTC-USDT")).toBe("0.0247");
+        expect(cat.market.formatQuoteAmount("0.0247501", "BTC-USDT")).toBe("0.0247");
+        expect(cat.market.formatQuantity("0.009895123456789012", "BTC-USDT")).toBe("0.00989");
+        expect(cat.market.formatPrice("65000.0150000000001", "BTC-USDT")).toBe("65000.01");
+
+        // Strict converters still refuse excess precision, and invalid strings still throw.
+        expect(() => cat.ledger.decimalAmountToScaled("446.1716804", "USDT")).toThrow(
+            "amount supports at most 6 decimal places",
+        );
+        expect(() => cat.ledger.formatAmount("-1.5", "USDT")).toThrow(CatalogConversionError);
+        expect(() => cat.ledger.formatAmount("abc", "USDT")).toThrow(CatalogConversionError);
+    });
+});
+
+describe("pair listing filters", () => {
+    it("treats the exact listingAt millisecond as both listed and everListed", () => {
+        const listingAt = 1_797_709_867_511;
+        const cat = createTestCatalog({
+            assets: [BTC, USDC],
+            pairs: [
+                { ...BTC_USDC, symbolId: 7, symbol: "BTC-USDC", listingAt },
+                { ...BTC_USDC, symbolId: 8, symbol: "UNLISTED-USDC", listingAt: null },
+            ],
+            zipper: ZIPPER_SEED,
+        });
+        const market = cat.market;
+        const pair = market.requirePairBySymbol("BTC-USDC");
+
+        expect(market.listPairs({ listed: true, atMs: listingAt - 1 })).not.toContain(pair);
+        expect(market.listPairs({ everListed: true, atMs: listingAt - 1 })).not.toContain(pair);
+
+        expect(market.listPairs({ listed: true, atMs: listingAt })).toContain(pair);
+        expect(market.listPairs({ everListed: true, atMs: listingAt })).toContain(pair);
+        expect(
+            market.listPairs({ listed: true, everListed: false, atMs: listingAt }),
+        ).not.toContain(pair);
+
+        expect(market.listPairs({ listed: true, atMs: listingAt + 1 })).toContain(pair);
+        expect(market.listPairs({ everListed: true, atMs: listingAt + 1 })).toContain(pair);
+
+        // Pairs with no listingAt are never returned by everListed: true.
+        expect(
+            market.listPairs({ everListed: true, atMs: listingAt + 1 }).map((p) => p.symbol),
+        ).toEqual(["BTC-USDC"]);
     });
 });
 

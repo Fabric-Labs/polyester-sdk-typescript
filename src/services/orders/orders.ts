@@ -434,9 +434,9 @@ export class OrdersService {
     }
 
     /**
-     * Replaces 1–50 same-symbol orders and returns an index-stable durable admission receipt. Reuse requestId only when retrying the same logical batch; use the returned batchRequestId for later status reads. An AMENDED actionTaken is cancel-only with no successor; keep tracking oldOrderId until its terminal state is confirmed.
+     * Replaces 1–50 same-symbol orders and returns an index-stable durable admission receipt. Reuse requestId only when retrying the same logical batch; use the returned batchRequestId for later status reads. An AMENDED actionTaken amends the order in place under oldOrderId with no successor, keeping its queue priority (or ends at its filled quantity when the new total quantity is at or below what has already filled); keep tracking oldOrderId.
      *
-     * An item refused for its value (a price off the pair's tick size, or an invalid attached-risk price, distance or slippage) is rejected alone in `results`, with its `code` and an `error` whose violations name the item's own fields without its index (for example `new_price_ticks`), read against the request item at its `itemIndex`; the other items are processed. Resend only the corrected rejected items under a fresh `requestId`. A malformed batch still throws as a whole.
+     * An item refused for its value (a price off the pair's tick size, or an invalid attached-risk price, distance or slippage) is rejected alone in `results`, with its `code` and an `error` whose violations name the item's fields under its index (for example `items[1].new_price_ticks`, where the index is the result's `itemIndex`); the other items are processed. Resend only the corrected rejected items under a fresh `requestId`. A malformed batch still throws as a whole.
      *
      * The receipt answers admission, before each admitted item's change completes. Until then, the next change of the same order is rejected with the retryable item `code` `ORDER_MODIFY_IN_PROGRESS`, or `ORDER_PLACEMENT_PENDING` when it names the returned `replacementOrderId`. Resend only those items, in a new batch under a fresh `requestId`, after a short jittered backoff (for example 50 ms doubling to 1 s). A batch that admitted at least one item replays its admission result under its `requestId` for 90 seconds from acceptance, whereas a batch in which every item was rejected retains no result and a repeat (or another payload under the same key) is evaluated as a new request; admitted items must never be resent, and a batch whose outcome you did not receive is reconciled under its own `requestId`, never resent under a new one.
      *
@@ -482,8 +482,9 @@ export class OrdersService {
      * never that the replacement was rejected: reconcile the individual orders and never resubmit
      * an accepted batch. An
      * item's `updatedTsNs` can be a later recovery time, so do not use it to identify a refusal.
-     * For cancel-only AMENDED items, orderStatus describes oldOrderId and replacementOrderId is
-     * undefined.
+     * For AMENDED items, the order is amended in place under oldOrderId (or ends at its filled
+     * quantity when the new total quantity is at or below what has already filled); orderStatus
+     * describes oldOrderId and replacementOrderId is undefined.
      */
     async getBatchReplaceStatus(
         input: GetBatchReplaceStatusInput,

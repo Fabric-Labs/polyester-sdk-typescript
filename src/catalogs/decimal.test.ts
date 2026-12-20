@@ -52,17 +52,14 @@ function canonicalInteger(intDigits: string): string {
     return intDigits.replace(/^0+(?=\d)/, "") || "0";
 }
 
-// remainder of at least half an ulp rounds away from zero
-function halfUpAwayFromZero(scaled: bigint, scale: number, displayDecimals: number): string {
+// drops fractional digits beyond displayDecimals without rounding up
+function truncateTowardZero(scaled: bigint, scale: number, displayDecimals: number): string {
     const decimals = Math.max(0, Math.trunc(displayDecimals));
     if (decimals >= scale) return scaledToDecimal(scaled, scale);
     const negative = scaled < 0n;
     const abs = negative ? -scaled : scaled;
     const divisor = 10n ** BigInt(scale - decimals);
-    const quotient = abs / divisor;
-    const remainder = abs % divisor;
-    const rounded = remainder * 2n >= divisor ? quotient + 1n : quotient;
-    const body = scaledToDecimal(rounded, decimals);
+    const body = scaledToDecimal(abs / divisor, decimals);
     return negative && body !== "0" ? `-${body}` : body;
 }
 
@@ -138,9 +135,9 @@ describe("decimal conversions", () => {
         fc.integer({ min: 0, max: 18 }),
         fc.bigInt({ min: -(10n ** 40n), max: 10n ** 40n }),
         fc.integer({ min: -3, max: 24 }),
-    ])("rounds half-up away from zero for display", (scale, scaled, displayDecimals) => {
+    ])("truncates toward zero for display", (scale, scaled, displayDecimals) => {
         expect(scaledToDisplay(scaled, scale, displayDecimals)).toBe(
-            halfUpAwayFromZero(scaled, scale, displayDecimals),
+            truncateTowardZero(scaled, scale, displayDecimals),
         );
     });
 
