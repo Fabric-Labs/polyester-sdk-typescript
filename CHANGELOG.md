@@ -1,5 +1,15 @@
 # @polyester/sdk
 
+## 0.38.1
+
+Targets Polyester backend 0.94.12
+
+### Patch Changes
+
+- Fix catalog display formatters throwing on high-precision ledger balances and trade fees, and truncate display values toward zero instead of rounding balances up. Also include exact `listingAt` timestamps in `catalog.market.listPairs({ everListed: true })`, align JSDoc comments across `isRetryableError`, `cancelAll().matchedTriggers`, `batchReplace`, `getBatchReplaceStatus`, and `normalizePriceInput`, and trim `README.md` to a minimal quickstart with docs links. ([#345](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/345))
+
+- Fix `formatUserFacingError()` telling users to try again after a write whose outcome is unknown. An `OutcomeUnknownError` (including `UserOperationSendTimeoutError`) wrapping a timeout or network error now reads "We couldn't confirm whether this went through. Check its status before trying again." instead of the transport error's retry copy. ([#343](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/343))
+
 ## 0.38.0
 
 Targets Polyester backend 0.94.12
