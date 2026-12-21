@@ -369,8 +369,8 @@ export type BalanceSeries = Message<"ledger.read.v1.BalanceSeries"> & {
   accountCode: AccountCode;
 
   /**
-   * Exact balance at each point at fixed 18-decimal ledger scale. Values align
-   * 1:1 with implicit timestamps.
+   * Exact balance at each point's timestamp at fixed 18-decimal ledger scale.
+   * Values align 1:1 with implicit timestamps.
    *
    * @generated from field: repeated polyester.type.v1.U128 balance = 4;
    */
@@ -405,21 +405,29 @@ export type GetBalanceHistoryResponse = Message<"ledger.read.v1.GetBalanceHistor
   bucket: string;
 
   /**
-   * First point timestamp in seconds since epoch (UTC).
+   * First point timestamp in seconds since epoch (UTC): the start of the
+   * returned window, later than the requested range when earlier history is
+   * unavailable. The first point is the value at that time, before any change
+   * in the window.
    *
    * @generated from field: fixed32 start_ts_sec = 3;
    */
   startTsSec: number;
 
   /**
-   * Last point timestamp in seconds since epoch (UTC).
+   * Last point timestamp in seconds since epoch (UTC): the data cutoff of the
+   * read, a few seconds before the request. The last point is the value at
+   * that time.
    *
    * @generated from field: fixed32 end_ts_sec = 4;
    */
   endTsSec: number;
 
   /**
-   * Number of aligned points in each returned series.
+   * Number of points in each returned series. Each point is the value at its
+   * timestamp, including every change at that instant. Point i is at
+   * start_ts_sec + i * bucket, except the last, which is at end_ts_sec and can
+   * follow the point before it by less than one bucket.
    *
    * @generated from field: uint32 points = 5;
    */
@@ -611,8 +619,8 @@ export type EquitySeries = Message<"ledger.read.v1.EquitySeries"> & {
   } | { case: undefined; value?: undefined };
 
   /**
-   * Equity in quote currency (USDT) scaled by 1e4 (4 decimals).
-   * Values align 1:1 with timestamps.
+   * Equity in quote currency (USDT) at each point's timestamp, scaled by 1e4
+   * (4 decimals). Values align 1:1 with timestamps.
    *
    * @generated from field: repeated sint64 equity_q = 2;
    */
@@ -647,14 +655,19 @@ export type GetEquityHistorySeriesResponse = Message<"ledger.read.v1.GetEquityHi
   bucket: string;
 
   /**
-   * First point timestamp in seconds since epoch (UTC).
+   * First point timestamp in seconds since epoch (UTC): the start of the
+   * returned window, later than the requested range when earlier history is
+   * unavailable. The first point is the value at that time, before any change
+   * in the window.
    *
    * @generated from field: fixed32 start_ts_sec = 3;
    */
   startTsSec: number;
 
   /**
-   * Last point timestamp in seconds since epoch (UTC).
+   * Last point timestamp in seconds since epoch (UTC): the data cutoff of the
+   * read, a few seconds before the request. The last point is the value at
+   * that time.
    *
    * @generated from field: fixed32 end_ts_sec = 4;
    */
@@ -668,7 +681,10 @@ export type GetEquityHistorySeriesResponse = Message<"ledger.read.v1.GetEquityHi
   quoteAsset: string;
 
   /**
-   * Number of aligned points in each returned series.
+   * Number of points in each returned series. Each point is the value at its
+   * timestamp, including every change at that instant. Point i is at
+   * start_ts_sec + i * bucket, except the last, which is at end_ts_sec and can
+   * follow the point before it by less than one bucket.
    *
    * @generated from field: uint32 points = 7;
    */
@@ -739,14 +755,19 @@ export type GetPortfolioEquityHistorySeriesResponse = Message<"ledger.read.v1.Ge
   bucket: string;
 
   /**
-   * First point timestamp in seconds since epoch (UTC).
+   * First point timestamp in seconds since epoch (UTC): the start of the
+   * returned window, later than the requested range when earlier history is
+   * unavailable. The first point is the value at that time, before any change
+   * in the window.
    *
    * @generated from field: fixed32 start_ts_sec = 3;
    */
   startTsSec: number;
 
   /**
-   * Last point timestamp in seconds since epoch (UTC).
+   * Last point timestamp in seconds since epoch (UTC): the data cutoff of the
+   * read, a few seconds before the request. The last point is the value at
+   * that time.
    *
    * @generated from field: fixed32 end_ts_sec = 4;
    */
@@ -760,7 +781,10 @@ export type GetPortfolioEquityHistorySeriesResponse = Message<"ledger.read.v1.Ge
   quoteAsset: string;
 
   /**
-   * Number of aligned points in each returned series.
+   * Number of points in each returned series. Each point is the value at its
+   * timestamp, including every change at that instant. Point i is at
+   * start_ts_sec + i * bucket, except the last, which is at end_ts_sec and can
+   * follow the point before it by less than one bucket.
    *
    * @generated from field: uint32 points = 6;
    */

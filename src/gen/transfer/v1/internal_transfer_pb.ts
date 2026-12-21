@@ -78,7 +78,11 @@ export type CreateInternalTransferRequest = Message<"transfer.v1.CreateInternalT
   /**
    * Stable client-supplied idempotency key used to collapse safe retries.
    * 1 to 128 characters of UTF-8 without NUL (U+0000); other keys are
-   * refused with INVALID_ARGUMENT.
+   * refused with error code INVALID_REQUEST (Connect status
+   * invalid_argument). Surrounding Unicode whitespace is trimmed and the
+   * trimmed key is the one stored, so keys that differ only in it are the
+   * same key. The length counts the untrimmed key; a key that is blank once
+   * trimmed is refused too.
    *
    * @generated from field: string idempotency_key = 7;
    */
@@ -330,7 +334,11 @@ export type BatchCreateInternalTransfersRequest = Message<"transfer.v1.BatchCrea
    * account, or the API key. A retry must send the same legs in the same
    * order; different legs under the same key are refused. 1 to 128
    * characters of UTF-8 without NUL (U+0000); other keys are refused with
-   * INVALID_ARGUMENT.
+   * error code INVALID_REQUEST (Connect status invalid_argument).
+   * Surrounding Unicode whitespace is trimmed and the trimmed key is the one
+   * stored, so keys that differ only in it are the same key. The length
+   * counts the untrimmed key; a key that is blank once trimmed is refused
+   * too.
    *
    * @generated from field: string idempotency_key = 2;
    */
@@ -495,7 +503,9 @@ export type GetInternalTransferBatchRequest = Message<"transfer.v1.GetInternalTr
    * to the authenticated caller as that request scoped it: the session's
    * account, or the API key. Reads the batch's stored outcome when its answer
    * was lost. At most 128 characters of UTF-8 without NUL (U+0000); other
-   * keys are refused with INVALID_ARGUMENT.
+   * keys are refused with error code INVALID_REQUEST (Connect status
+   * invalid_argument). Surrounding Unicode whitespace is trimmed, as
+   * BatchCreateInternalTransfers trims the key it stores.
    *
    * @generated from field: string idempotency_key = 2;
    */
@@ -585,7 +595,10 @@ export type AbandonInternalTransferBatchRequest = Message<"transfer.v1.AbandonIn
    * BatchCreateInternalTransfers, scoped to the authenticated caller as that
    * request scopes it: the session's account, or the API key. 1 to 128
    * characters of UTF-8 without NUL (U+0000); other keys are refused with
-   * INVALID_ARGUMENT.
+   * error code INVALID_REQUEST (Connect status invalid_argument).
+   * Surrounding Unicode whitespace is trimmed, as
+   * BatchCreateInternalTransfers trims the key it stores. The length counts
+   * the untrimmed key; a key that is blank once trimmed is refused too.
    *
    * @generated from field: string idempotency_key = 1;
    */

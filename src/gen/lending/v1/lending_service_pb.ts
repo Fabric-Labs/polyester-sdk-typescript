@@ -17,7 +17,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file lending/v1/lending_service.proto.
  */
 export const file_lending_v1_lending_service: GenFile = /*@__PURE__*/
-  fileDesc("CiBsZW5kaW5nL3YxL2xlbmRpbmdfc2VydmljZS5wcm90bxIKbGVuZGluZy52MSL0AQoNU3VwcGx5UmVxdWVzdBIcCg1zdWJhY2NvdW50X2lkGAEgASgGQgBIAIgBARISCghhc3NldF9pZBgCIAEoDUIAEikKCXBvb2xfa2luZBgDIAEoDjIULmxlbmRpbmcudjEuUG9vbEtpbmRCABItCgphbW91bnRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOEIAEhQKCnJlcXVlc3RfaWQYBSABKAlCABIvCglub3RfYWZ0ZXIYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgBCEAoOX3N1YmFjY291bnRfaWQiXwoOU3VwcGx5UmVzcG9uc2USHAoSbGVuZGluZ19yZXF1ZXN0X2lkGAEgASgGQgASLwoLYWRtaXR0ZWRfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wItsCCg9XaXRoZHJhd1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASAGIAQESEgoIYXNzZXRfaWQYAiABKA1CABIpCglwb29sX2tpbmQYAyABKA4yFC5sZW5kaW5nLnYxLlBvb2xLaW5kQgASLQoKYW1vdW50X2UxOBgEIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjhIABIPCgNhbGwYBSABKAhCAEgAEhQKCnJlcXVlc3RfaWQYBiABKAlCABIvCglub3RfYWZ0ZXIYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgASJwoaZXhwZWN0ZWRfcG9zaXRpb25fcmV2aXNpb24YCCABKAZIAogBAUIKCgZhbW91bnQSAEIQCg5fc3ViYWNjb3VudF9pZEIdChtfZXhwZWN0ZWRfcG9zaXRpb25fcmV2aXNpb24iYQoQV2l0aGRyYXdSZXNwb25zZRIcChJsZW5kaW5nX3JlcXVlc3RfaWQYASABKAZCABIvCgthZG1pdHRlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAimAEKF0NhbmNlbFdpdGhkcmF3YWxSZXF1ZXN0EhwKDXN1YmFjY291bnRfaWQYASABKAZCAEgAiAEBEhwKEmxlbmRpbmdfcmVxdWVzdF9pZBgCIAEoBkIAEi8KCW5vdF9hZnRlchgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCAEIQCg5fc3ViYWNjb3VudF9pZCIaChhDYW5jZWxXaXRoZHJhd2FsUmVzcG9uc2Uy/wEKDkxlbmRpbmdTZXJ2aWNlEkEKBlN1cHBseRIZLmxlbmRpbmcudjEuU3VwcGx5UmVxdWVzdBoaLmxlbmRpbmcudjEuU3VwcGx5UmVzcG9uc2UiABJHCghXaXRoZHJhdxIbLmxlbmRpbmcudjEuV2l0aGRyYXdSZXF1ZXN0GhwubGVuZGluZy52MS5XaXRoZHJhd1Jlc3BvbnNlIgASXwoQQ2FuY2VsV2l0aGRyYXdhbBIjLmxlbmRpbmcudjEuQ2FuY2VsV2l0aGRyYXdhbFJlcXVlc3QaJC5sZW5kaW5nLnYxLkNhbmNlbFdpdGhkcmF3YWxSZXNwb25zZSIAGgBCQlpAZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9sZW5kaW5nL3YxO2xlbmRpbmd2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_lending_v1_lending, file_polyester_api_options, file_polyester_type_v1_u128]);
+  fileDesc("CiBsZW5kaW5nL3YxL2xlbmRpbmdfc2VydmljZS5wcm90bxIKbGVuZGluZy52MSL0AQoNU3VwcGx5UmVxdWVzdBIcCg1zdWJhY2NvdW50X2lkGAEgASgGQgBIAIgBARISCghhc3NldF9pZBgCIAEoDUIAEikKCXBvb2xfa2luZBgDIAEoDjIULmxlbmRpbmcudjEuUG9vbEtpbmRCABItCgphbW91bnRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOEIAEhQKCnJlcXVlc3RfaWQYBSABKAlCABIvCglub3RfYWZ0ZXIYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgBCEAoOX3N1YmFjY291bnRfaWQiXwoOU3VwcGx5UmVzcG9uc2USHAoSbGVuZGluZ19yZXF1ZXN0X2lkGAEgASgGQgASLwoLYWRtaXR0ZWRfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wItsCCg9XaXRoZHJhd1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASAGIAQESEgoIYXNzZXRfaWQYAiABKA1CABIpCglwb29sX2tpbmQYAyABKA4yFC5sZW5kaW5nLnYxLlBvb2xLaW5kQgASLQoKYW1vdW50X2UxOBgEIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjhIABIPCgNhbGwYBSABKAhCAEgAEhQKCnJlcXVlc3RfaWQYBiABKAlCABIvCglub3RfYWZ0ZXIYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgASJwoaZXhwZWN0ZWRfcG9zaXRpb25fcmV2aXNpb24YCCABKAZIAogBAUIKCgZhbW91bnQSAEIQCg5fc3ViYWNjb3VudF9pZEIdChtfZXhwZWN0ZWRfcG9zaXRpb25fcmV2aXNpb24iYQoQV2l0aGRyYXdSZXNwb25zZRIcChJsZW5kaW5nX3JlcXVlc3RfaWQYASABKAZCABIvCgthZG1pdHRlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAimAEKF0NhbmNlbFdpdGhkcmF3YWxSZXF1ZXN0EhwKDXN1YmFjY291bnRfaWQYASABKAZCAEgAiAEBEhwKEmxlbmRpbmdfcmVxdWVzdF9pZBgCIAEoBkIAEi8KCW5vdF9hZnRlchgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCAEIQCg5fc3ViYWNjb3VudF9pZCIaChhDYW5jZWxXaXRoZHJhd2FsUmVzcG9uc2UikAIKDFJlcGF5UmVxdWVzdBIcCg1zdWJhY2NvdW50X2lkGAEgASgGQgBIAYgBARISCghhc3NldF9pZBgCIAEoDUIAEikKCXBvb2xfa2luZBgDIAEoDjIULmxlbmRpbmcudjEuUG9vbEtpbmRCABItCgphbW91bnRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOEgAEg8KA2FsbBgFIAEoCEIASAASFAoKcmVxdWVzdF9pZBgGIAEoCUIAEi8KCW5vdF9hZnRlchgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCAEIKCgZhbW91bnQSAEIQCg5fc3ViYWNjb3VudF9pZCJeCg1SZXBheVJlc3BvbnNlEhwKEmxlbmRpbmdfcmVxdWVzdF9pZBgBIAEoBkIAEi8KC2FkbWl0dGVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcDK/AgoOTGVuZGluZ1NlcnZpY2USQQoGU3VwcGx5EhkubGVuZGluZy52MS5TdXBwbHlSZXF1ZXN0GhoubGVuZGluZy52MS5TdXBwbHlSZXNwb25zZSIAEkcKCFdpdGhkcmF3EhsubGVuZGluZy52MS5XaXRoZHJhd1JlcXVlc3QaHC5sZW5kaW5nLnYxLldpdGhkcmF3UmVzcG9uc2UiABJfChBDYW5jZWxXaXRoZHJhd2FsEiMubGVuZGluZy52MS5DYW5jZWxXaXRoZHJhd2FsUmVxdWVzdBokLmxlbmRpbmcudjEuQ2FuY2VsV2l0aGRyYXdhbFJlc3BvbnNlIgASPgoFUmVwYXkSGC5sZW5kaW5nLnYxLlJlcGF5UmVxdWVzdBoZLmxlbmRpbmcudjEuUmVwYXlSZXNwb25zZSIAGgBCQlpAZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9sZW5kaW5nL3YxO2xlbmRpbmd2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_lending_v1_lending, file_polyester_api_options, file_polyester_type_v1_u128]);
 
 /**
  * SupplyRequest supplies an amount of an asset from the account's free
@@ -59,7 +59,7 @@ export type SupplyRequest = Message<"lending.v1.SupplyRequest"> & {
    * The client's identifier of this request: 1 to 64 ASCII characters using
    * letters, digits, period, underscore, colon, slash or hyphen, not
    * starting with "yr:", which is reserved. It names one request of the
-   * account for ever, across every pool and both commands: never use one
+   * account for ever, across every pool and every command: never use one
    * twice. Send a copy of a request under the same request_id and the same
    * terms, not_after included: a copy never takes effect twice.
    *
@@ -299,9 +299,130 @@ export const CancelWithdrawalResponseSchema: GenMessage<CancelWithdrawalResponse
   messageDesc(file_lending_v1_lending_service, 5);
 
 /**
+ * RepayRequest repays what the account has borrowed from one lending pool,
+ * from the account's free balance: an amount, or all of it.
+ *
+ * @generated from message lending.v1.RepayRequest
+ */
+export type RepayRequest = Message<"lending.v1.RepayRequest"> & {
+  /**
+   * Subaccount that repays; omit for the caller's root account. Above 0
+   * when set.
+   *
+   * @generated from field: optional fixed64 subaccount_id = 1;
+   */
+  subaccountId?: bigint | undefined;
+
+  /**
+   * Asset of the pool: an asset ID above 0 and below 2^29.
+   *
+   * @generated from field: uint32 asset_id = 2;
+   */
+  assetId: number;
+
+  /**
+   * Kind of the pool. Required.
+   *
+   * @generated from field: lending.v1.PoolKind pool_kind = 3;
+   */
+  poolKind: PoolKind;
+
+  /**
+   * What to repay. Exactly one is required.
+   *
+   * @generated from oneof lending.v1.RepayRequest.amount
+   */
+  amount: {
+    /**
+     * Amount to repay, in whole units of the asset scaled by 10^18. Above
+     * 0. The amount leaves the free balance when the request is taken. The
+     * pool takes what the account owes it, at most this amount, interest
+     * first and then principal, and what it does not take returns to the
+     * free balance.
+     *
+     * @generated from field: polyester.type.v1.U128 amount_e18 = 4;
+     */
+    value: U128;
+    case: "amountE18";
+  } | {
+    /**
+     * Repay everything the account owes the pool. Only true is accepted. A
+     * repay of all pays the whole debt or is refused: it never leaves a
+     * part of the debt unpaid. To pay as much as the free balance allows
+     * when it is less than the debt, repay an amount instead.
+     *
+     * @generated from field: bool all = 5;
+     */
+    value: boolean;
+    case: "all";
+  } | { case: undefined; value?: undefined };
+
+  /**
+   * The client's identifier of this request, as SupplyRequest.request_id
+   * says: 1 to 64 ASCII characters, not starting with "yr:", never used
+   * twice.
+   *
+   * @generated from field: string request_id = 6;
+   */
+  requestId: string;
+
+  /**
+   * Deadline of the request, inclusive, as SupplyRequest.not_after says.
+   * Required, and at most 15 minutes after the moment the request is taken.
+   * A repay of all sets aside what the account can owe up to this deadline,
+   * so a nearer deadline sets aside less.
+   *
+   * @generated from field: google.protobuf.Timestamp not_after = 7;
+   */
+  notAfter?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message lending.v1.RepayRequest.
+ * Use `create(RepayRequestSchema)` to create a new message.
+ */
+export const RepayRequestSchema: GenMessage<RepayRequest> = /*@__PURE__*/
+  messageDesc(file_lending_v1_lending_service, 6);
+
+/**
+ * RepayResponse says the repay was taken. What it sets aside leaves the
+ * free balance at once; the pool's outcome follows. Read what the account
+ * still owes with the lending account read.
+ *
+ * @generated from message lending.v1.RepayResponse
+ */
+export type RepayResponse = Message<"lending.v1.RepayResponse"> & {
+  /**
+   * Public ID of this request, one per request taken. Unique within the
+   * account only. Under another account, the caller's own included, it
+   * names no request.
+   *
+   * @generated from field: fixed64 lending_request_id = 1;
+   */
+  lendingRequestId: bigint;
+
+  /**
+   * When the request was taken.
+   *
+   * @generated from field: google.protobuf.Timestamp admitted_at = 2;
+   */
+  admittedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message lending.v1.RepayResponse.
+ * Use `create(RepayResponseSchema)` to create a new message.
+ */
+export const RepayResponseSchema: GenMessage<RepayResponse> = /*@__PURE__*/
+  messageDesc(file_lending_v1_lending_service, 7);
+
+/**
  * LendingService supplies to and withdraws from the lending pools with the
- * account's Trading balance. Each command answers whether the request was
- * taken, not its outcome: the outcome is read with the request lookup.
+ * account's Trading balance, and repays what the account has borrowed from
+ * them. Each command answers whether the request was taken, not its
+ * outcome: the outcome of a supply, a withdrawal or a cancel is read with
+ * the request lookup, and what a repay left owed with the lending account
+ * read.
  *
  * A request is taken at most once, and only at or before its not_after.
  * To retry an unanswered request, use the same request_id and terms.
@@ -318,9 +439,9 @@ export const CancelWithdrawalResponseSchema: GenMessage<CancelWithdrawalResponse
  * POSITION_REVISION_EXHAUSTED), or the lookup answers NO_EFFECT or
  * ADMITTED with POOL_REFUSED.
  *
- * Supply and withdraw move funds between the account's own free balance and
- * a pool, never off the platform: like placing an order they need no
- * step-up.
+ * Supply, withdraw and repay move funds between the account's own free
+ * balance and a pool, never off the platform: like placing an order they
+ * need no step-up.
  *
  * @generated from service lending.v1.LendingService
  */
@@ -404,6 +525,41 @@ export const LendingService: GenService<{
     methodKind: "unary";
     input: typeof CancelWithdrawalRequestSchema;
     output: typeof CancelWithdrawalResponseSchema;
+  },
+  /**
+   * Repay what the account has borrowed from one lending pool, from the
+   * account's free balance: an amount, or all of it. Repaying an amount,
+   * the pool takes what the account owes it, at most the amount, interest
+   * first and then principal, and the rest returns to the free balance.
+   * Repaying all, the whole debt is paid or the request is refused: no part
+   * of the debt is left unpaid.
+   *
+   * The answer says whether the request was taken. Read what the account
+   * still owes with the lending account read: the request lookup does not
+   * return a repay.
+   *
+   * Needs the LENDING_REPAY action (owner, admin, treasury, leveraged
+   * trader and trader roles), from a session or an API key.
+   *
+   * Errors: as Supply, and INSUFFICIENT_FUNDS when the free balance does
+   * not cover the amount, or a repay of all finds no debt recorded for the
+   * account in the pool yet, or no free balance to repay with;
+   * POOL_UNAVAILABLE also when a repay of all cannot be sized up to its
+   * not_after: once that not_after has passed, send the intent as a new
+   * request with a nearer one;
+   * REPAY_ALREADY_OPEN when another repay of the account is open on the
+   * same pool: keep this request and send it again once that repay has
+   * ended. A copy of the open repay, under its own request_id and terms,
+   * is answered as it was. After any of these the request stays alive
+   * until its not_after: do not send the intent under a new request_id
+   * before then.
+   *
+   * @generated from rpc lending.v1.LendingService.Repay
+   */
+  repay: {
+    methodKind: "unary";
+    input: typeof RepayRequestSchema;
+    output: typeof RepayResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_lending_v1_lending_service, 0);

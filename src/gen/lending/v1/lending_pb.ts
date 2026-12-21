@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file lending/v1/lending.proto.
  */
 export const file_lending_v1_lending: GenFile = /*@__PURE__*/
-  fileDesc("ChhsZW5kaW5nL3YxL2xlbmRpbmcucHJvdG8SCmxlbmRpbmcudjEiVQoLRXJyb3JEZXRhaWwSIwoEY29kZRgBIAEoDjIVLmxlbmRpbmcudjEuRXJyb3JDb2RlEiEKGWN1cnJlbnRfcG9zaXRpb25fcmV2aXNpb24YAiABKAYqMgoIUG9vbEtpbmQSGQoVUE9PTF9LSU5EX1VOU1BFQ0lGSUVEEAASCwoHUkVHVUxBUhABKpcGCglFcnJvckNvZGUSFQoRRVJST1JfVU5TUEVDSUZJRUQQABISCg5QT09MX05PVF9GT1VORBABEhYKElBBR0VfVE9LRU5fSU5WQUxJRBACEh4KGlNFVFRJTkdTX1JFVklTSU9OX0NPTkZMSUNUEAMSGQoVUkFOS0lOR19BU1NFVF9VTktOT1dOEAQSGQoVQVVUT19MRU5EX1VOQVZBSUxBQkxFEAUSFAoQU1RFUF9VUF9SRVFVSVJFRBAGEhUKEVJFQ0VJUFRfTk9UX0ZPVU5EEAcSEgoOTE9TU19OT1RfRk9VTkQQCBIRCg1MT1RfTk9UX0ZPVU5EEAkSGwoXU0VUVElOR1NfQ0hBTkdFX1BFTkRJTkcQChIVChFBQ0NPVU5UX05PVF9SRUFEWRALEhYKEk5PVF9BRlRFUl9SRVFVSVJFRBAMEhUKEU5PVF9BRlRFUl9UT09fRkFSEA0SEwoPUkVRVUVTVF9FWFBJUkVEEA4SFQoRUkVRVUVTVF9JRF9JTl9VU0UQDxIXChNSRVFVRVNUX0lEX0NPTkZMSUNUEBASFAoQUE9TSVRJT05fQ0hBTkdFRBAREh8KG1BPU0lUSU9OX1JFVklTSU9OX0VYSEFVU1RFRBASEhQKEFBPT0xfVU5BVkFJTEFCTEUQExIWChJJTlNVRkZJQ0lFTlRfRlVORFMQFBIeChpSRVFVRVNUX1JFQ0VJUFRTX0VYSEFVU1RFRBAVEhIKDlBPU0lUSU9OU19GVUxMEBYSFwoTUkVRVUVTVF9JTl9QUk9HUkVTUxAXEg4KCk9WRVJMT0FERUQQGBITCg9PVVRDT01FX1VOS05PV04QGRIXChNSQVRFX0xJTUlUX0VYQ0VFREVEEB0SFwoTU1lTVEVNX1JBVEVfTElNSVRFRBAeEiEKHVJBVEVfTElNSVRfUE9MSUNZX1VOQVZBSUxBQkxFEB8SEwoPU0VUVElOR1NfRlJPWkVOECASFQoRUE9PTF9TVEFURV9CRUhJTkQQIRIdChlBQ0NPVU5UX1NUQVRFX1VOQVZBSUxBQkxFECJCQlpAZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9sZW5kaW5nL3YxO2xlbmRpbmd2MWIGcHJvdG8z");
+  fileDesc("ChhsZW5kaW5nL3YxL2xlbmRpbmcucHJvdG8SCmxlbmRpbmcudjEiVQoLRXJyb3JEZXRhaWwSIwoEY29kZRgBIAEoDjIVLmxlbmRpbmcudjEuRXJyb3JDb2RlEiEKGWN1cnJlbnRfcG9zaXRpb25fcmV2aXNpb24YAiABKAYqMgoIUG9vbEtpbmQSGQoVUE9PTF9LSU5EX1VOU1BFQ0lGSUVEEAASCwoHUkVHVUxBUhABKq8GCglFcnJvckNvZGUSFQoRRVJST1JfVU5TUEVDSUZJRUQQABISCg5QT09MX05PVF9GT1VORBABEhYKElBBR0VfVE9LRU5fSU5WQUxJRBACEh4KGlNFVFRJTkdTX1JFVklTSU9OX0NPTkZMSUNUEAMSGQoVUkFOS0lOR19BU1NFVF9VTktOT1dOEAQSGQoVQVVUT19MRU5EX1VOQVZBSUxBQkxFEAUSFAoQU1RFUF9VUF9SRVFVSVJFRBAGEhUKEVJFQ0VJUFRfTk9UX0ZPVU5EEAcSEgoOTE9TU19OT1RfRk9VTkQQCBIRCg1MT1RfTk9UX0ZPVU5EEAkSGwoXU0VUVElOR1NfQ0hBTkdFX1BFTkRJTkcQChIVChFBQ0NPVU5UX05PVF9SRUFEWRALEhYKEk5PVF9BRlRFUl9SRVFVSVJFRBAMEhUKEU5PVF9BRlRFUl9UT09fRkFSEA0SEwoPUkVRVUVTVF9FWFBJUkVEEA4SFQoRUkVRVUVTVF9JRF9JTl9VU0UQDxIXChNSRVFVRVNUX0lEX0NPTkZMSUNUEBASFAoQUE9TSVRJT05fQ0hBTkdFRBAREh8KG1BPU0lUSU9OX1JFVklTSU9OX0VYSEFVU1RFRBASEhQKEFBPT0xfVU5BVkFJTEFCTEUQExIWChJJTlNVRkZJQ0lFTlRfRlVORFMQFBIeChpSRVFVRVNUX1JFQ0VJUFRTX0VYSEFVU1RFRBAVEhIKDlBPU0lUSU9OU19GVUxMEBYSFwoTUkVRVUVTVF9JTl9QUk9HUkVTUxAXEg4KCk9WRVJMT0FERUQQGBITCg9PVVRDT01FX1VOS05PV04QGRIXChNSQVRFX0xJTUlUX0VYQ0VFREVEEB0SFwoTU1lTVEVNX1JBVEVfTElNSVRFRBAeEiEKHVJBVEVfTElNSVRfUE9MSUNZX1VOQVZBSUxBQkxFEB8SEwoPU0VUVElOR1NfRlJPWkVOECASFQoRUE9PTF9TVEFURV9CRUhJTkQQIRIdChlBQ0NPVU5UX1NUQVRFX1VOQVZBSUxBQkxFECISFgoSUkVQQVlfQUxSRUFEWV9PUEVOECNCQlpAZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9sZW5kaW5nL3YxO2xlbmRpbmd2MWIGcHJvdG8z");
 
 /**
  * ErrorDetail is attached to every lending error that has a domain code.
@@ -191,9 +191,9 @@ export enum ErrorCode {
   ACCOUNT_NOT_READY = 11,
 
   /**
-   * The supply or withdrawal carried no not_after. Every copy of it is
-   * refused the same way, so it never took effect: send the intent again at
-   * once, with a deadline. InvalidArgument.
+   * The supply, withdrawal or repay carried no not_after. Every copy of it
+   * is refused the same way, so it never took effect: send the intent again
+   * at once, with a deadline. InvalidArgument.
    *
    * @generated from enum value: NOT_AFTER_REQUIRED = 12;
    */
@@ -251,7 +251,7 @@ export enum ErrorCode {
   /**
    * The position's revision count, or the account's count of lending
    * requests taken, has reached its bound, so the position, or the account,
-   * takes no further supply or withdrawal. Nothing moved. Final.
+   * takes no further supply, withdrawal or repay. Nothing moved. Final.
    * FailedPrecondition.
    *
    * @generated from enum value: POSITION_REVISION_EXHAUSTED = 18;
@@ -260,8 +260,11 @@ export enum ErrorCode {
 
   /**
    * The pool cannot take a request now: its current state is not known yet.
-   * Nothing was taken; the request stays alive until its not_after, and the
-   * same request may be sent again. Unavailable.
+   * A repay of all is answered this too when what the account owes cannot
+   * be sized up to the request's not_after: once that not_after has
+   * passed, a new request with a nearer one can be sized. Nothing was
+   * taken; the request stays alive until its not_after, and the same
+   * request may be sent again. Unavailable.
    *
    * @generated from enum value: POOL_UNAVAILABLE = 19;
    */
@@ -272,10 +275,13 @@ export enum ErrorCode {
    * position does not cover the withdrawal, or a withdrawal of everything
    * found nothing free. A withdrawal is answered POOL_STATE_BEHIND instead
    * while a supply of the account into the same pool has not reached its
-   * position yet. Nothing was taken, and the refusal is not final: the
-   * request stays alive until its not_after, and a later delivery of it can
-   * still take effect. Send the same request_id and terms again, and do not
-   * send the intent under a new request_id before then. FailedPrecondition.
+   * position yet. For a repay: the free balance does not cover the amount,
+   * or a repay of all found no debt recorded for the account in the pool
+   * yet, or no free balance to repay with. Nothing was taken, and the
+   * refusal is not final: the request stays alive until its not_after, and
+   * a later delivery of it can still take effect. Send the same request_id
+   * and terms again, and do not send the intent under a new request_id
+   * before then. FailedPrecondition.
    *
    * @generated from enum value: INSUFFICIENT_FUNDS = 20;
    */
@@ -330,8 +336,10 @@ export enum ErrorCode {
 
   /**
    * The account's request rate limit, which lending commands share with
-   * order entry, is exhausted. Nothing was taken: send the same request
-   * again later, before its not_after. ResourceExhausted.
+   * order entry, is exhausted, or the share of the venue's admission rate
+   * its main account and its subaccounts hold together is. Nothing was
+   * taken: send the same request again later, before its not_after.
+   * ResourceExhausted.
    *
    * @generated from enum value: RATE_LIMIT_EXCEEDED = 29;
    */
@@ -392,6 +400,19 @@ export enum ErrorCode {
    * @generated from enum value: ACCOUNT_STATE_UNAVAILABLE = 34;
    */
   ACCOUNT_STATE_UNAVAILABLE = 34,
+
+  /**
+   * Another repay of the account is still open on the same pool. One repay
+   * per account and pool is taken at a time, so that two never pay the same
+   * debt twice. Nothing was taken for this request, and the open repay is
+   * unchanged. The request stays alive until its not_after: keep its
+   * request_id and terms, and send it again once the open repay has ended.
+   * A copy of the open repay itself, under its own request_id and terms, is
+   * answered as that repay was. Unavailable.
+   *
+   * @generated from enum value: REPAY_ALREADY_OPEN = 35;
+   */
+  REPAY_ALREADY_OPEN = 35,
 }
 
 /**

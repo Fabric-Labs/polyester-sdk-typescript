@@ -5,9 +5,9 @@
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_polyester_api_options } from "../../polyester/api/options_pb.js";
-import type { ErrorCode } from "../../orders/v1/orders_pb.js";
+import type { ErrorCode, Side } from "../../orders/v1/orders_pb.js";
 import { file_orders_v1_orders } from "../../orders/v1/orders_pb.js";
-import type { CancelReason, Order } from "../../orders/v1/orders_read_pb.js";
+import type { CancelReason, Fill, Order } from "../../orders/v1/orders_read_pb.js";
 import { file_orders_v1_orders_read } from "../../orders/v1/orders_read_pb.js";
 import type { Swap } from "../../swap/v1/swap_pb.js";
 import { file_swap_v1_swap } from "../../swap/v1/swap_pb.js";
@@ -17,7 +17,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file privatews/v1/private_ws.proto.
  */
 export const file_privatews_v1_private_ws: GenFile = /*@__PURE__*/
-  fileDesc("Ch1wcml2YXRld3MvdjEvcHJpdmF0ZV93cy5wcm90bxIMcHJpdmF0ZXdzLnYxIp4CCg1DbGllbnRNZXNzYWdlEiIKBGF1dGgYASABKAsyEi5wcml2YXRld3MudjEuQXV0aEgAEiwKCXN1YnNjcmliZRgCIAEoCzIXLnByaXZhdGV3cy52MS5TdWJzY3JpYmVIABI7ChFzdWJzY3JpYmVfcmVmcmVzaBgDIAEoCzIeLnByaXZhdGV3cy52MS5TdWJzY3JpYmVSZWZyZXNoSAASMAoLdW5zdWJzY3JpYmUYBCABKAsyGS5wcml2YXRld3MudjEuVW5zdWJzY3JpYmVIABIiCgRzeW5jGAUgASgLMhIucHJpdmF0ZXdzLnYxLlN5bmNIABIiCgRwaW5nGAYgASgLMhIucHJpdmF0ZXdzLnYxLlBpbmdIAEIECgJvcCIVCgRBdXRoEg0KBXRva2VuGAEgASgJInMKCVN1YnNjcmliZRIKCgJpZBgBIAEoCRIoCgdjaGFubmVsGAIgASgOMhUucHJpdmF0ZXdzLnYxLkNoYW5uZWxCABIRCgdhY2NvdW50GAMgASgGQgASDQoFdG9rZW4YBCABKAkSDgoGY3Vyc29yGAUgASgJIjoKEFN1YnNjcmliZVJlZnJlc2gSCgoCaWQYASABKAkSCwoDc3ViGAIgASgJEg0KBXRva2VuGAMgASgJIiYKC1Vuc3Vic2NyaWJlEgoKAmlkGAEgASgJEgsKA3N1YhgCIAEoCSIfCgRTeW5jEgoKAmlkGAEgASgJEgsKA3N1YhgCIAEoCSISCgRQaW5nEgoKAmlkGAEgASgJItYHCg1TZXJ2ZXJNZXNzYWdlEgsKA3N1YhgBIAEoCRILCgNzZXEYAiABKAQSNAoNYXV0aGVudGljYXRlZBgKIAEoCzIbLnByaXZhdGV3cy52MS5BdXRoZW50aWNhdGVkSAASNQoOdG9rZW5fZXhwaXJpbmcYCyABKAsyGy5wcml2YXRld3MudjEuVG9rZW5FeHBpcmluZ0gAEi4KCnN1YnNjcmliZWQYDCABKAsyGC5wcml2YXRld3MudjEuU3Vic2NyaWJlZEgAEj8KE3N1YnNjcmliZV9yZWZyZXNoZWQYDSABKAsyIC5wcml2YXRld3MudjEuU3Vic2NyaWJlUmVmcmVzaGVkSAASMgoMdW5zdWJzY3JpYmVkGA4gASgLMhoucHJpdmF0ZXdzLnYxLlVuc3Vic2NyaWJlZEgAEj0KEnN1YnNjcmliZV9leHBpcmluZxgPIAEoCzIfLnByaXZhdGV3cy52MS5TdWJzY3JpYmVFeHBpcmluZ0gAEjUKDnNuYXBzaG90X2JlZ2luGBAgASgLMhsucHJpdmF0ZXdzLnYxLlNuYXBzaG90QmVnaW5IABIzCg1zbmFwc2hvdF9wYWdlGBEgASgLMhoucHJpdmF0ZXdzLnYxLlNuYXBzaG90UGFnZUgAEjEKDHNuYXBzaG90X2VuZBgSIAEoCzIZLnByaXZhdGV3cy52MS5TbmFwc2hvdEVuZEgAEiIKBHVuaXQYEyABKAsyEi5wcml2YXRld3MudjEuVW5pdEgAEigKB2NvdmVyZWQYFCABKAsyFS5wcml2YXRld3MudjEuQ292ZXJlZEgAEiQKBXJlYWR5GBUgASgLMhMucHJpdmF0ZXdzLnYxLlJlYWR5SAASJgoGc3luY2VkGBYgASgLMhQucHJpdmF0ZXdzLnYxLlN5bmNlZEgAEjcKD3Jlc3luY19yZXF1aXJlZBgXIAEoCzIcLnByaXZhdGV3cy52MS5SZXN5bmNSZXF1aXJlZEgAEjAKC3VuYXZhaWxhYmxlGBggASgLMhkucHJpdmF0ZXdzLnYxLlVuYXZhaWxhYmxlSAASLAoJYXZhaWxhYmxlGBkgASgLMhcucHJpdmF0ZXdzLnYxLkF2YWlsYWJsZUgAEisKBWVycm9yGBogASgLMhoucHJpdmF0ZXdzLnYxLlJlcXVlc3RFcnJvckgAEiwKCWhlYXJ0YmVhdBgbIAEoCzIXLnByaXZhdGV3cy52MS5IZWFydGJlYXRIABIiCgRwb25nGBwgASgLMhIucHJpdmF0ZXdzLnYxLlBvbmdIAEIHCgVmcmFtZSInCg1BdXRoZW50aWNhdGVkEhYKDmV4cGlyZXNfdHNfc2VjGAEgASgDIicKDVRva2VuRXhwaXJpbmcSFgoOZXhwaXJlc190c19zZWMYASABKAMiQwoKU3Vic2NyaWJlZBIKCgJpZBgBIAEoCRIRCgdhY2NvdW50GAIgASgGQgASFgoOZXhwaXJlc190c19zZWMYAyABKAMiOAoSU3Vic2NyaWJlUmVmcmVzaGVkEgoKAmlkGAEgASgJEhYKDmV4cGlyZXNfdHNfc2VjGAIgASgDIpEBCgxVbnN1YnNjcmliZWQSCgoCaWQYASABKAkSMQoGcmVhc29uGAIgASgOMiEucHJpdmF0ZXdzLnYxLlVuc3Vic2NyaWJlZC5SZWFzb24iQgoGUmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEg0KCVJFUVVFU1RFRBABEhEKDVRPS0VOX0VYUElSRUQQAiIrChFTdWJzY3JpYmVFeHBpcmluZxIWCg5leHBpcmVzX3RzX3NlYxgBIAEoAyIeCg1TbmFwc2hvdEJlZ2luEg0KBWVwb2NoGAEgASgEIk4KDFNuYXBzaG90UGFnZRIgCgZvcmRlcnMYASADKAsyEC5vcmRlcnMudjEuT3JkZXISHAoFc3dhcHMYAiADKAsyDS5zd2FwLnYxLlN3YXAiPAoLU25hcHNob3RFbmQSDgoGY3Vyc29yGAEgASgJEg0KBWNvdW50GAIgASgNEg4KBmRpZ2VzdBgDIAEoBiLSAQoEVW5pdBITCgtwcmV2X2N1cnNvchgBIAEoCRITCgtuZXh0X2N1cnNvchgCIAEoCRIgCgZvcmRlcnMYAyADKAsyEC5vcmRlcnMudjEuT3JkZXISGwoRcmVtb3ZlZF9vcmRlcl9pZHMYBCADKAZCABInCgZldmVudHMYBSADKAsyFy5wcml2YXRld3MudjEuVW5pdEV2ZW50EhwKBXN3YXBzGAYgAygLMg0uc3dhcC52MS5Td2FwEhoKEHJlbW92ZWRfc3dhcF9pZHMYByADKAZCACIZCgdDb3ZlcmVkEg4KBmN1cnNvchgBIAEoCSIHCgVSZWFkeSIUCgZTeW5jZWQSCgoCaWQYASABKAkiogEKDlJlc3luY1JlcXVpcmVkEjMKBnJlYXNvbhgBIAEoDjIjLnByaXZhdGV3cy52MS5SZXN5bmNSZXF1aXJlZC5SZWFzb24iWwoGUmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEhIKDkNVUlNPUl9VTktOT1dOEAESEgoOQ1VSU09SX0VYUElSRUQQAhIRCg1ISVNUT1JZX1JFU0VUEAMiUwoLVW5hdmFpbGFibGUSLwoGcmVhc29uGAEgASgOMh8ucHJpdmF0ZXdzLnYxLlVuYXZhaWxhYmxlUmVhc29uEhMKCW9yZGVyX2lkcxgCIAMoBkIAIgsKCUF2YWlsYWJsZSLzAQoMUmVxdWVzdEVycm9yEgoKAmlkGAEgASgJEi0KBGNvZGUYAiABKA4yHy5wcml2YXRld3MudjEuUmVxdWVzdEVycm9yLkNvZGUSDwoHbWVzc2FnZRgDIAEoCSKWAQoEQ29kZRIUChBDT0RFX1VOU1BFQ0lGSUVEEAASDQoJRk9SQklEREVOEAESEwoPSU5WQUxJRF9SRVFVRVNUEAISGAoUU1VCU0NSSVBUSU9OX1VOS05PV04QAxISCg5DVVJTT1JfSU5WQUxJRBAEEhoKFlRPT19NQU5ZX1NVQlNDUklQVElPTlMQBRIKCgZCRUhJTkQQBiIhCglIZWFydGJlYXQSFAoMc2VydmVyX3RzX25zGAEgASgDIhIKBFBvbmcSCgoCaWQYASABKAkibwoJVW5pdEV2ZW50EikKBW9yZGVyGAEgASgLMhgucHJpdmF0ZXdzLnYxLk9yZGVyRXZlbnRIABIvCgdvdXRjb21lGAIgASgLMhwucHJpdmF0ZXdzLnYxLkNvbW1hbmRPdXRjb21lSABCBgoEa2luZCLyAgoKT3JkZXJFdmVudBISCghvcmRlcl9pZBgBIAEoBkIAEg8KB3ZlcnNpb24YAiABKA0SKwoEa2luZBgDIAEoDjIdLnByaXZhdGV3cy52MS5PcmRlckV2ZW50LktpbmQSKwoNcmVqZWN0X3JlYXNvbhgHIAEoDjIULm9yZGVycy52MS5FcnJvckNvZGUSLgoNY2FuY2VsX3JlYXNvbhgIIAEoDjIXLm9yZGVycy52MS5DYW5jZWxSZWFzb24SHgoUcmVwbGFjZW1lbnRfb3JkZXJfaWQYBSABKAZCABIgCgRmaWxsGAYgASgLMhIucHJpdmF0ZXdzLnYxLkZpbGwicwoES2luZBIUChBLSU5EX1VOU1BFQ0lGSUVEEAASDAoIQUNDRVBURUQQARIKCgZGSUxMRUQQAhIMCghDQU5DRUxFRBADEgwKCFJFSkVDVEVEEAQSDAoIUkVQTEFDRUQQBRIRCg1BVFRBQ0hFRF9SSVNLEAYirQEKBEZpbGwSEAoIbWF0Y2hfaWQYASABKAQSDwoHb3JkaW5hbBgCIAEoDRIlCgRyb2xlGAMgASgOMhcucHJpdmF0ZXdzLnYxLkZpbGwuUm9sZRISCgpxdHlfc2NhbGVkGAQgASgDEhMKC3ByaWNlX3RpY2tzGAUgASgDIjIKBFJvbGUSFAoQUk9MRV9VTlNQRUNJRklFRBAAEgkKBU1BS0VSEAESCQoFVEFLRVIQAiKsAgoOQ29tbWFuZE91dGNvbWUSLwoEa2luZBgBIAEoDjIhLnByaXZhdGV3cy52MS5Db21tYW5kT3V0Y29tZS5LaW5kEhIKCG9yZGVyX2lkGAIgASgGQgASFgoMbmV3X29yZGVyX2lkGAMgASgGQgASFwoPY2xpZW50X29yZGVyX2lkGAQgASgJEiQKBnJlYXNvbhgFIAEoDjIULm9yZGVycy52MS5FcnJvckNvZGUifgoES2luZBIUChBLSU5EX1VOU1BFQ0lGSUVEEAASEgoOQU1FTkRfUkVKRUNURUQQARITCg9DQU5DRUxfUkVKRUNURUQQAhIUChBSRVBMQUNFX1JFSkVDVEVEEAMSDAoIUkVKRUNURUQQBBITCg9DQU5DRUxfQUxMX0RPTkUQBSo5CgdDaGFubmVsEhcKE0NIQU5ORUxfVU5TUEVDSUZJRUQQABIKCgZPUkRFUlMQARIJCgVTV0FQUxACKpYBChFVbmF2YWlsYWJsZVJlYXNvbhIiCh5VTkFWQUlMQUJMRV9SRUFTT05fVU5TUEVDSUZJRUQQABIPCgtWSUVXX0JFSElORBABEg0KCU5PVF9SRUFEWRACEgwKCEZBSUxPVkVSEAMSGAoUQk9VTkRBUllfVU5BVkFJTEFCTEUQBBIVChFPUkRFUl9VTkFWQUlMQUJMRRAFQkZaRGdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vcHJpdmF0ZXdzL3YxO3ByaXZhdGV3c3YxYgZwcm90bzM=", [file_polyester_api_options, file_orders_v1_orders, file_orders_v1_orders_read, file_swap_v1_swap]);
+  fileDesc("Ch1wcml2YXRld3MvdjEvcHJpdmF0ZV93cy5wcm90bxIMcHJpdmF0ZXdzLnYxIp4CCg1DbGllbnRNZXNzYWdlEiIKBGF1dGgYASABKAsyEi5wcml2YXRld3MudjEuQXV0aEgAEiwKCXN1YnNjcmliZRgCIAEoCzIXLnByaXZhdGV3cy52MS5TdWJzY3JpYmVIABI7ChFzdWJzY3JpYmVfcmVmcmVzaBgDIAEoCzIeLnByaXZhdGV3cy52MS5TdWJzY3JpYmVSZWZyZXNoSAASMAoLdW5zdWJzY3JpYmUYBCABKAsyGS5wcml2YXRld3MudjEuVW5zdWJzY3JpYmVIABIiCgRzeW5jGAUgASgLMhIucHJpdmF0ZXdzLnYxLlN5bmNIABIiCgRwaW5nGAYgASgLMhIucHJpdmF0ZXdzLnYxLlBpbmdIAEIECgJvcCIVCgRBdXRoEg0KBXRva2VuGAEgASgJInMKCVN1YnNjcmliZRIKCgJpZBgBIAEoCRIoCgdjaGFubmVsGAIgASgOMhUucHJpdmF0ZXdzLnYxLkNoYW5uZWxCABIRCgdhY2NvdW50GAMgASgGQgASDQoFdG9rZW4YBCABKAkSDgoGY3Vyc29yGAUgASgJIjoKEFN1YnNjcmliZVJlZnJlc2gSCgoCaWQYASABKAkSCwoDc3ViGAIgASgJEg0KBXRva2VuGAMgASgJIiYKC1Vuc3Vic2NyaWJlEgoKAmlkGAEgASgJEgsKA3N1YhgCIAEoCSIfCgRTeW5jEgoKAmlkGAEgASgJEgsKA3N1YhgCIAEoCSISCgRQaW5nEgoKAmlkGAEgASgJIqwHCg1TZXJ2ZXJNZXNzYWdlEgsKA3N1YhgBIAEoCRILCgNzZXEYAiABKAQSNAoNYXV0aGVudGljYXRlZBgKIAEoCzIbLnByaXZhdGV3cy52MS5BdXRoZW50aWNhdGVkSAASNQoOdG9rZW5fZXhwaXJpbmcYCyABKAsyGy5wcml2YXRld3MudjEuVG9rZW5FeHBpcmluZ0gAEi4KCnN1YnNjcmliZWQYDCABKAsyGC5wcml2YXRld3MudjEuU3Vic2NyaWJlZEgAEj8KE3N1YnNjcmliZV9yZWZyZXNoZWQYDSABKAsyIC5wcml2YXRld3MudjEuU3Vic2NyaWJlUmVmcmVzaGVkSAASMgoMdW5zdWJzY3JpYmVkGA4gASgLMhoucHJpdmF0ZXdzLnYxLlVuc3Vic2NyaWJlZEgAEj0KEnN1YnNjcmliZV9leHBpcmluZxgPIAEoCzIfLnByaXZhdGV3cy52MS5TdWJzY3JpYmVFeHBpcmluZ0gAEjUKDnNuYXBzaG90X2JlZ2luGBAgASgLMhsucHJpdmF0ZXdzLnYxLlNuYXBzaG90QmVnaW5IABIzCg1zbmFwc2hvdF9wYWdlGBEgASgLMhoucHJpdmF0ZXdzLnYxLlNuYXBzaG90UGFnZUgAEjEKDHNuYXBzaG90X2VuZBgSIAEoCzIZLnByaXZhdGV3cy52MS5TbmFwc2hvdEVuZEgAEiIKBHVuaXQYEyABKAsyEi5wcml2YXRld3MudjEuVW5pdEgAEiQKBXJlYWR5GBUgASgLMhMucHJpdmF0ZXdzLnYxLlJlYWR5SAASJgoGc3luY2VkGBYgASgLMhQucHJpdmF0ZXdzLnYxLlN5bmNlZEgAEjcKD3Jlc3luY19yZXF1aXJlZBgXIAEoCzIcLnByaXZhdGV3cy52MS5SZXN5bmNSZXF1aXJlZEgAEjAKC3VuYXZhaWxhYmxlGBggASgLMhkucHJpdmF0ZXdzLnYxLlVuYXZhaWxhYmxlSAASLAoJYXZhaWxhYmxlGBkgASgLMhcucHJpdmF0ZXdzLnYxLkF2YWlsYWJsZUgAEisKBWVycm9yGBogASgLMhoucHJpdmF0ZXdzLnYxLlJlcXVlc3RFcnJvckgAEiwKCWhlYXJ0YmVhdBgbIAEoCzIXLnByaXZhdGV3cy52MS5IZWFydGJlYXRIABIiCgRwb25nGBwgASgLMhIucHJpdmF0ZXdzLnYxLlBvbmdIAEIHCgVmcmFtZSInCg1BdXRoZW50aWNhdGVkEhYKDmV4cGlyZXNfdHNfc2VjGAEgASgDIicKDVRva2VuRXhwaXJpbmcSFgoOZXhwaXJlc190c19zZWMYASABKAMiQwoKU3Vic2NyaWJlZBIKCgJpZBgBIAEoCRIRCgdhY2NvdW50GAIgASgGQgASFgoOZXhwaXJlc190c19zZWMYAyABKAMiOAoSU3Vic2NyaWJlUmVmcmVzaGVkEgoKAmlkGAEgASgJEhYKDmV4cGlyZXNfdHNfc2VjGAIgASgDIpEBCgxVbnN1YnNjcmliZWQSCgoCaWQYASABKAkSMQoGcmVhc29uGAIgASgOMiEucHJpdmF0ZXdzLnYxLlVuc3Vic2NyaWJlZC5SZWFzb24iQgoGUmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEg0KCVJFUVVFU1RFRBABEhEKDVRPS0VOX0VYUElSRUQQAiIrChFTdWJzY3JpYmVFeHBpcmluZxIWCg5leHBpcmVzX3RzX3NlYxgBIAEoAyIeCg1TbmFwc2hvdEJlZ2luEg0KBWVwb2NoGAEgASgEIk4KDFNuYXBzaG90UGFnZRIgCgZvcmRlcnMYASADKAsyEC5vcmRlcnMudjEuT3JkZXISHAoFc3dhcHMYAiADKAsyDS5zd2FwLnYxLlN3YXAiPAoLU25hcHNob3RFbmQSDgoGY3Vyc29yGAEgASgJEg0KBWNvdW50GAIgASgNEg4KBmRpZ2VzdBgDIAEoBiLSAQoEVW5pdBITCgtwcmV2X2N1cnNvchgBIAEoCRITCgtuZXh0X2N1cnNvchgCIAEoCRIgCgZvcmRlcnMYAyADKAsyEC5vcmRlcnMudjEuT3JkZXISGwoRcmVtb3ZlZF9vcmRlcl9pZHMYBCADKAZCABInCgZldmVudHMYBSADKAsyFy5wcml2YXRld3MudjEuVW5pdEV2ZW50EhwKBXN3YXBzGAYgAygLMg0uc3dhcC52MS5Td2FwEhoKEHJlbW92ZWRfc3dhcF9pZHMYByADKAZCACIHCgVSZWFkeSIUCgZTeW5jZWQSCgoCaWQYASABKAkiogEKDlJlc3luY1JlcXVpcmVkEjMKBnJlYXNvbhgBIAEoDjIjLnByaXZhdGV3cy52MS5SZXN5bmNSZXF1aXJlZC5SZWFzb24iWwoGUmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEhIKDkNVUlNPUl9VTktOT1dOEAESEgoOQ1VSU09SX0VYUElSRUQQAhIRCg1ISVNUT1JZX1JFU0VUEAMiUwoLVW5hdmFpbGFibGUSLwoGcmVhc29uGAEgASgOMh8ucHJpdmF0ZXdzLnYxLlVuYXZhaWxhYmxlUmVhc29uEhMKCW9yZGVyX2lkcxgCIAMoBkIAIgsKCUF2YWlsYWJsZSLzAQoMUmVxdWVzdEVycm9yEgoKAmlkGAEgASgJEi0KBGNvZGUYAiABKA4yHy5wcml2YXRld3MudjEuUmVxdWVzdEVycm9yLkNvZGUSDwoHbWVzc2FnZRgDIAEoCSKWAQoEQ29kZRIUChBDT0RFX1VOU1BFQ0lGSUVEEAASDQoJRk9SQklEREVOEAESEwoPSU5WQUxJRF9SRVFVRVNUEAISGAoUU1VCU0NSSVBUSU9OX1VOS05PV04QAxISCg5DVVJTT1JfSU5WQUxJRBAEEhoKFlRPT19NQU5ZX1NVQlNDUklQVElPTlMQBRIKCgZCRUhJTkQQBiIhCglIZWFydGJlYXQSFAoMc2VydmVyX3RzX25zGAEgASgDIhIKBFBvbmcSCgoCaWQYASABKAkibwoJVW5pdEV2ZW50EikKBW9yZGVyGAEgASgLMhgucHJpdmF0ZXdzLnYxLk9yZGVyRXZlbnRIABIvCgdvdXRjb21lGAIgASgLMhwucHJpdmF0ZXdzLnYxLkNvbW1hbmRPdXRjb21lSABCBgoEa2luZCKtAwoKT3JkZXJFdmVudBISCghvcmRlcl9pZBgBIAEoBkIAEg8KB3ZlcnNpb24YAiABKA0SKwoEa2luZBgDIAEoDjIdLnByaXZhdGV3cy52MS5PcmRlckV2ZW50LktpbmQSKwoNcmVqZWN0X3JlYXNvbhgHIAEoDjIULm9yZGVycy52MS5FcnJvckNvZGUSLgoNY2FuY2VsX3JlYXNvbhgIIAEoDjIXLm9yZGVycy52MS5DYW5jZWxSZWFzb24SHgoUcmVwbGFjZW1lbnRfb3JkZXJfaWQYBSABKAZCABIdCgRmaWxsGAYgASgLMg8ub3JkZXJzLnYxLkZpbGwSHQoEc2lkZRgJIAEoDjIPLm9yZGVycy52MS5TaWRlEh0KFWN1bXVsYXRpdmVfcXR5X3NjYWxlZBgKIAEoAyJzCgRLaW5kEhQKEEtJTkRfVU5TUEVDSUZJRUQQABIMCghBQ0NFUFRFRBABEgoKBkZJTExFRBACEgwKCENBTkNFTEVEEAMSDAoIUkVKRUNURUQQBBIMCghSRVBMQUNFRBAFEhEKDUFUVEFDSEVEX1JJU0sQBiKsAgoOQ29tbWFuZE91dGNvbWUSLwoEa2luZBgBIAEoDjIhLnByaXZhdGV3cy52MS5Db21tYW5kT3V0Y29tZS5LaW5kEhIKCG9yZGVyX2lkGAIgASgGQgASFgoMbmV3X29yZGVyX2lkGAMgASgGQgASFwoPY2xpZW50X29yZGVyX2lkGAQgASgJEiQKBnJlYXNvbhgFIAEoDjIULm9yZGVycy52MS5FcnJvckNvZGUifgoES2luZBIUChBLSU5EX1VOU1BFQ0lGSUVEEAASEgoOQU1FTkRfUkVKRUNURUQQARITCg9DQU5DRUxfUkVKRUNURUQQAhIUChBSRVBMQUNFX1JFSkVDVEVEEAMSDAoIUkVKRUNURUQQBBITCg9DQU5DRUxfQUxMX0RPTkUQBSo5CgdDaGFubmVsEhcKE0NIQU5ORUxfVU5TUEVDSUZJRUQQABIKCgZPUkRFUlMQARIJCgVTV0FQUxACKpYBChFVbmF2YWlsYWJsZVJlYXNvbhIiCh5VTkFWQUlMQUJMRV9SRUFTT05fVU5TUEVDSUZJRUQQABIPCgtWSUVXX0JFSElORBABEg0KCU5PVF9SRUFEWRACEgwKCEZBSUxPVkVSEAMSGAoUQk9VTkRBUllfVU5BVkFJTEFCTEUQBBIVChFPUkRFUl9VTkFWQUlMQUJMRRAFQkZaRGdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vcHJpdmF0ZXdzL3YxO3ByaXZhdGV3c3YxYgZwcm90bzM=", [file_polyester_api_options, file_orders_v1_orders, file_orders_v1_orders_read, file_swap_v1_swap]);
 
 /**
  * ClientMessage is one frame a client sends on the private WebSocket,
@@ -166,7 +166,7 @@ export type Subscribe = Message<"privatews.v1.Subscribe"> & {
 
   /**
    * Optional resume position: the last cursor the client applied, from
-   * SnapshotEnd, Unit or Covered. Empty for a fresh snapshot.
+   * SnapshotEnd or Unit. Empty for a fresh snapshot.
    *
    * @generated from field: string cursor = 5;
    */
@@ -297,7 +297,7 @@ export const PingSchema: GenMessage<Ping> = /*@__PURE__*/
  * ServerMessage is one frame the server sends.
  *
  * Sequence: each frame of a subscription's stream (SnapshotBegin,
- * SnapshotPage, SnapshotEnd, Unit, Covered, Ready, Synced, ResyncRequired,
+ * SnapshotPage, SnapshotEnd, Unit, Ready, Synced, ResyncRequired,
  * Unavailable, Available) carries the subscription's `sub` and a `seq` that
  * starts at 1 and increases by exactly 1 per such frame. On a gap or a
  * repeat, drop the subscription and subscribe again. Subscribed,
@@ -420,14 +420,6 @@ export type ServerMessage = Message<"privatews.v1.ServerMessage"> & {
      */
     value: Unit;
     case: "unit";
-  } | {
-    /**
-     * The account moved on with no change.
-     *
-     * @generated from field: privatews.v1.Covered covered = 20;
-     */
-    value: Covered;
-    case: "covered";
   } | {
     /**
      * The subscription has reached its channel's Ready boundary.
@@ -865,27 +857,6 @@ export const UnitSchema: GenMessage<Unit> = /*@__PURE__*/
   messageDesc(file_privatews_v1_private_ws, 17);
 
 /**
- * Covered says the account moved on with no change.
- *
- * @generated from message privatews.v1.Covered
- */
-export type Covered = Message<"privatews.v1.Covered"> & {
-  /**
-   * The resume cursor at the new position.
-   *
-   * @generated from field: string cursor = 1;
-   */
-  cursor: string;
-};
-
-/**
- * Describes the message privatews.v1.Covered.
- * Use `create(CoveredSchema)` to create a new message.
- */
-export const CoveredSchema: GenMessage<Covered> = /*@__PURE__*/
-  messageDesc(file_privatews_v1_private_ws, 18);
-
-/**
  * Ready on ORDERS covers every acknowledgement and order read before subscribe.
  * Any Unavailable that applies when Ready is sent comes before it on the same
  * subscription, so a Ready with no Unavailable outstanding (none, or Available
@@ -903,7 +874,7 @@ export type Ready = Message<"privatews.v1.Ready"> & {
  * Use `create(ReadySchema)` to create a new message.
  */
 export const ReadySchema: GenMessage<Ready> = /*@__PURE__*/
-  messageDesc(file_privatews_v1_private_ws, 19);
+  messageDesc(file_privatews_v1_private_ws, 18);
 
 /**
  * Synced answers a Sync.
@@ -924,7 +895,7 @@ export type Synced = Message<"privatews.v1.Synced"> & {
  * Use `create(SyncedSchema)` to create a new message.
  */
 export const SyncedSchema: GenMessage<Synced> = /*@__PURE__*/
-  messageDesc(file_privatews_v1_private_ws, 20);
+  messageDesc(file_privatews_v1_private_ws, 19);
 
 /**
  * ResyncRequired replaces the subscription's state with the snapshot that
@@ -948,7 +919,7 @@ export type ResyncRequired = Message<"privatews.v1.ResyncRequired"> & {
  * Use `create(ResyncRequiredSchema)` to create a new message.
  */
 export const ResyncRequiredSchema: GenMessage<ResyncRequired> = /*@__PURE__*/
-  messageDesc(file_privatews_v1_private_ws, 21);
+  messageDesc(file_privatews_v1_private_ws, 20);
 
 /**
  * Why the state is replaced.
@@ -991,7 +962,7 @@ export enum ResyncRequired_Reason {
  * Describes the enum privatews.v1.ResyncRequired.Reason.
  */
 export const ResyncRequired_ReasonSchema: GenEnum<ResyncRequired_Reason> = /*@__PURE__*/
-  enumDesc(file_privatews_v1_private_ws, 21, 0);
+  enumDesc(file_privatews_v1_private_ws, 20, 0);
 
 /**
  * Unavailable says the account's live view, or some of its orders, is not
@@ -1027,7 +998,7 @@ export type Unavailable = Message<"privatews.v1.Unavailable"> & {
  * Use `create(UnavailableSchema)` to create a new message.
  */
 export const UnavailableSchema: GenMessage<Unavailable> = /*@__PURE__*/
-  messageDesc(file_privatews_v1_private_ws, 22);
+  messageDesc(file_privatews_v1_private_ws, 21);
 
 /**
  * Available says the account's live view is current again after
@@ -1043,7 +1014,7 @@ export type Available = Message<"privatews.v1.Available"> & {
  * Use `create(AvailableSchema)` to create a new message.
  */
 export const AvailableSchema: GenMessage<Available> = /*@__PURE__*/
-  messageDesc(file_privatews_v1_private_ws, 23);
+  messageDesc(file_privatews_v1_private_ws, 22);
 
 /**
  * RequestError answers a failed request. It does not close the connection.
@@ -1078,7 +1049,7 @@ export type RequestError = Message<"privatews.v1.RequestError"> & {
  * Use `create(RequestErrorSchema)` to create a new message.
  */
 export const RequestErrorSchema: GenMessage<RequestError> = /*@__PURE__*/
-  messageDesc(file_privatews_v1_private_ws, 24);
+  messageDesc(file_privatews_v1_private_ws, 23);
 
 /**
  * A request failure.
@@ -1141,7 +1112,7 @@ export enum RequestError_Code {
  * Describes the enum privatews.v1.RequestError.Code.
  */
 export const RequestError_CodeSchema: GenEnum<RequestError_Code> = /*@__PURE__*/
-  enumDesc(file_privatews_v1_private_ws, 24, 0);
+  enumDesc(file_privatews_v1_private_ws, 23, 0);
 
 /**
  * Heartbeat is sent every second. Treat the connection as stale after 3
@@ -1163,7 +1134,7 @@ export type Heartbeat = Message<"privatews.v1.Heartbeat"> & {
  * Use `create(HeartbeatSchema)` to create a new message.
  */
 export const HeartbeatSchema: GenMessage<Heartbeat> = /*@__PURE__*/
-  messageDesc(file_privatews_v1_private_ws, 25);
+  messageDesc(file_privatews_v1_private_ws, 24);
 
 /**
  * Pong answers a Ping.
@@ -1184,7 +1155,7 @@ export type Pong = Message<"privatews.v1.Pong"> & {
  * Use `create(PongSchema)` to create a new message.
  */
 export const PongSchema: GenMessage<Pong> = /*@__PURE__*/
-  messageDesc(file_privatews_v1_private_ws, 26);
+  messageDesc(file_privatews_v1_private_ws, 25);
 
 /**
  * UnitEvent is what caused a change.
@@ -1221,7 +1192,7 @@ export type UnitEvent = Message<"privatews.v1.UnitEvent"> & {
  * Use `create(UnitEventSchema)` to create a new message.
  */
 export const UnitEventSchema: GenMessage<UnitEvent> = /*@__PURE__*/
-  messageDesc(file_privatews_v1_private_ws, 27);
+  messageDesc(file_privatews_v1_private_ws, 26);
 
 /**
  * OrderEvent is something that happened to an order. No event carries a
@@ -1285,9 +1256,23 @@ export type OrderEvent = Message<"privatews.v1.OrderEvent"> & {
   /**
    * For FILLED: the fill.
    *
-   * @generated from field: privatews.v1.Fill fill = 6;
+   * @generated from field: orders.v1.Fill fill = 6;
    */
   fill?: Fill | undefined;
+
+  /**
+   * The original order side, including on an auction fill.
+   *
+   * @generated from field: orders.v1.Side side = 9;
+   */
+  side: Side;
+
+  /**
+   * Executed base quantity across the replace lineage after this event.
+   *
+   * @generated from field: int64 cumulative_qty_scaled = 10;
+   */
+  cumulativeQtyScaled: bigint;
 };
 
 /**
@@ -1295,7 +1280,7 @@ export type OrderEvent = Message<"privatews.v1.OrderEvent"> & {
  * Use `create(OrderEventSchema)` to create a new message.
  */
 export const OrderEventSchema: GenMessage<OrderEvent> = /*@__PURE__*/
-  messageDesc(file_privatews_v1_private_ws, 28);
+  messageDesc(file_privatews_v1_private_ws, 27);
 
 /**
  * What happened.
@@ -1360,92 +1345,7 @@ export enum OrderEvent_Kind {
  * Describes the enum privatews.v1.OrderEvent.Kind.
  */
 export const OrderEvent_KindSchema: GenEnum<OrderEvent_Kind> = /*@__PURE__*/
-  enumDesc(file_privatews_v1_private_ws, 28, 0);
-
-/**
- * Fill is one fill of an order.
- *
- * @generated from message privatews.v1.Fill
- */
-export type Fill = Message<"privatews.v1.Fill"> & {
-  /**
-   * The match's identifier, equal to the trade's match_id in the Orders
-   * API's user trades.
-   *
-   * @generated from field: uint64 match_id = 1;
-   */
-  matchId: bigint;
-
-  /**
-   * The fill's ordinal among this order's fills, from 1.
-   *
-   * @generated from field: uint32 ordinal = 2;
-   */
-  ordinal: number;
-
-  /**
-   * Maker or taker.
-   *
-   * @generated from field: privatews.v1.Fill.Role role = 3;
-   */
-  role: Fill_Role;
-
-  /**
-   * Filled quantity, scaled by the pair's base_quantity_scale from
-   * GetSpotConfig for the order's symbol_id.
-   *
-   * @generated from field: int64 qty_scaled = 4;
-   */
-  qtyScaled: bigint;
-
-  /**
-   * Fill price, in quote units scaled by 1e9.
-   *
-   * @generated from field: int64 price_ticks = 5;
-   */
-  priceTicks: bigint;
-};
-
-/**
- * Describes the message privatews.v1.Fill.
- * Use `create(FillSchema)` to create a new message.
- */
-export const FillSchema: GenMessage<Fill> = /*@__PURE__*/
-  messageDesc(file_privatews_v1_private_ws, 29);
-
-/**
- * Whether the order provided or took liquidity.
- *
- * @generated from enum privatews.v1.Fill.Role
- */
-export enum Fill_Role {
-  /**
-   * Not set.
-   *
-   * @generated from enum value: ROLE_UNSPECIFIED = 0;
-   */
-  ROLE_UNSPECIFIED = 0,
-
-  /**
-   * The order was resting.
-   *
-   * @generated from enum value: MAKER = 1;
-   */
-  MAKER = 1,
-
-  /**
-   * The order took resting liquidity.
-   *
-   * @generated from enum value: TAKER = 2;
-   */
-  TAKER = 2,
-}
-
-/**
- * Describes the enum privatews.v1.Fill.Role.
- */
-export const Fill_RoleSchema: GenEnum<Fill_Role> = /*@__PURE__*/
-  enumDesc(file_privatews_v1_private_ws, 29, 0);
+  enumDesc(file_privatews_v1_private_ws, 27, 0);
 
 /**
  * CommandOutcome answers a command that changed no order.
@@ -1495,7 +1395,7 @@ export type CommandOutcome = Message<"privatews.v1.CommandOutcome"> & {
  * Use `create(CommandOutcomeSchema)` to create a new message.
  */
 export const CommandOutcomeSchema: GenMessage<CommandOutcome> = /*@__PURE__*/
-  messageDesc(file_privatews_v1_private_ws, 30);
+  messageDesc(file_privatews_v1_private_ws, 28);
 
 /**
  * The answer.
@@ -1552,7 +1452,7 @@ export enum CommandOutcome_Kind {
  * Describes the enum privatews.v1.CommandOutcome.Kind.
  */
 export const CommandOutcome_KindSchema: GenEnum<CommandOutcome_Kind> = /*@__PURE__*/
-  enumDesc(file_privatews_v1_private_ws, 30, 0);
+  enumDesc(file_privatews_v1_private_ws, 28, 0);
 
 /**
  * Channel names what a subscription streams.
