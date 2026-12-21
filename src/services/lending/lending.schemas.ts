@@ -1046,7 +1046,7 @@ export const LendingAccountSchema = v.object({
 export type LendingAccount = v.InferOutput<typeof LendingAccountSchema>;
 
 // ---------------------------------------------------------------------------
-// LendingService (supply, withdraw, cancel) inputs & outputs
+// LendingService (supply, withdraw, cancel, repay) inputs & outputs
 // ---------------------------------------------------------------------------
 
 const LendingCommandRetryEntries = {
@@ -1129,6 +1129,43 @@ export const WithdrawLendingInputSchema = v.pipe(
 );
 
 export type WithdrawLendingInput = v.InferInput<typeof WithdrawLendingInputSchema>;
+
+export const RepayLendingInputSchema = v.pipe(
+    v.strictObject({
+        ...AccountScopeInputEntries,
+        /** Asset ID of the pool (1 to 2^29 - 1). */
+        assetId: LendingAssetIdInputSchema,
+        /** Pool kind. */
+        poolKind: PoolKindInputSchema,
+        /**
+         * Most to repay, a positive decimal string in units of the asset; the pool takes what is
+         * owed, interest first, and returns the rest to the free balance. Exclusive with `all`.
+         */
+        amount: v.optional(LendingAmountInputSchema),
+        /** `true` to repay the whole debt to the pool, or be refused. Exclusive with `amount`. */
+        all: v.optional(v.literal(true)),
+        ...LendingCommandRetryEntries,
+    }),
+    v.check(
+        ({ amount, all }) => (amount === undefined) !== (all === undefined),
+        "Provide exactly one of amount and all.",
+    ),
+    v.transform(({ account, amount, all, requestId, notAfter, ...rest }) => {
+        const subaccountId = accountScopeToSubaccountId(account);
+        return {
+            ...(subaccountId !== undefined ? { subaccountId } : {}),
+            ...rest,
+            amount:
+                amount !== undefined
+                    ? { case: "amountE18" as const, value: amount }
+                    : { case: "all" as const, value: all === true },
+            requestId: requestId ?? createMutationRequestId(),
+            notAfter: msToTimestamp(notAfter),
+        } satisfies MessageInitShape<typeof LendingServiceProto.RepayRequestSchema>;
+    }),
+);
+
+export type RepayLendingInput = v.InferInput<typeof RepayLendingInputSchema>;
 
 export const CancelLendingWithdrawalInputSchema = v.pipe(
     v.strictObject({

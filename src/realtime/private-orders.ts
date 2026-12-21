@@ -831,10 +831,6 @@ export class PrivateOrderStream {
                 this.#deliver(s, (p) => p.onEvent({ type: "unit", unit }));
                 return;
             }
-            case "covered":
-                s.cursor = frame.value.cursor;
-                s.retries = 0;
-                return;
             case "ready":
                 // A resumed subscription on a quiet account delivers no data, only this.
                 s.retries = 0;

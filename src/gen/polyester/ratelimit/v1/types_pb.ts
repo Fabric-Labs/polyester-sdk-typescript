@@ -286,7 +286,8 @@ export enum LimiterScope {
   API_KEY = 2,
 
   /**
-   * The authenticated account owns the capacity.
+   * The authenticated account owns the capacity, or its main account and its
+   * subaccounts together hold it.
    *
    * @generated from enum value: ACCOUNT = 3;
    */

@@ -12,7 +12,7 @@ import {
     AccountScopeInputEntries,
     accountScopeToSubaccountId,
 } from "../../shared/account-scope.js";
-import { TradeSideCodec } from "./trades.codecs.js";
+import { TradeLiquidityCodec, TradeSideCodec } from "./trades.codecs.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
 import { E18_SCALE, scaledToDecimalOutput, type SdkScales } from "../../shared/decimal-surface.js";
 import { fromU128 } from "../../utils/u128.js";
@@ -23,7 +23,7 @@ const UserTradeFieldsSchema = v.object({
     orderId: v.bigint(),
     symbolId: v.number(),
     side: v.number(),
-    isMaker: v.boolean(),
+    liquidity: v.number(),
     feeAsset: v.number(),
     qtyScaled: v.bigint(),
     priceTicks: v.bigint(),
@@ -51,7 +51,8 @@ function toUserTrade(
         orderId: formatPublicIdOrEmpty("order", t.orderId),
         symbolId: t.symbolId,
         sideLabel: enumLabel(OrderSideCodec.protoToOutput, t.side),
-        liquidityLabel: t.isMaker ? ("maker" as const) : ("taker" as const),
+        /** `auction` for a fill in a call auction's uncrossing. */
+        liquidityLabel: enumLabel(TradeLiquidityCodec.protoToOutput, t.liquidity),
         feeAsset,
         qty: scaledToDecimalOutput(t.qtyScaled, scales.baseQty(t.symbolId)),
         price: scaledToDecimalOutput(t.priceTicks, scales.price()),

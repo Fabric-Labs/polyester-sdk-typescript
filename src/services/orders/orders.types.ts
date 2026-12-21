@@ -25,6 +25,7 @@ export type {
     CancelOrderInput,
     CancelOrderResult,
     CreateOrderResult,
+    DryRunResult,
     PreviewOrderResult,
     GetOrderDetailsInput,
     GetBatchReplaceStatusInput,
@@ -50,6 +51,11 @@ export type {
     TrailingStopInput,
 } from "./orders.schemas.js";
 export type {
+    DryRunLegValue,
+    DryRunOrderEffectValue,
+    DryRunTriggerEffectValue,
+    MarketCheckKindValue,
+    MarketCheckResultValue,
     ModifyOrderResultPhaseValue,
     OrderListFailureStageValue,
     OrderListFundingPolicyValue,

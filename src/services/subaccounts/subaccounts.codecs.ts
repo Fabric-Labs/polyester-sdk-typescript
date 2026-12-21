@@ -54,6 +54,7 @@ export const SUBACCOUNT_PERMISSION_VALUES = [
     "export_order_history",
     "export_trade_history",
     "trade_margin",
+    "lending_repay",
 ] as const;
 export type SubaccountPermissionValue = (typeof SUBACCOUNT_PERMISSION_VALUES)[number];
 
@@ -244,6 +245,7 @@ export const SubaccountPermissionCodec = {
         [Proto.SubaccountPermission.EXPORT_ORDER_HISTORY]: "export_order_history",
         [Proto.SubaccountPermission.EXPORT_TRADE_HISTORY]: "export_trade_history",
         [Proto.SubaccountPermission.TRADE_MARGIN]: "trade_margin",
+        [Proto.SubaccountPermission.LENDING_REPAY]: "lending_repay",
     } satisfies ProtoToOutput<Proto.SubaccountPermission, SubaccountPermissionValue>,
 } as const;
 

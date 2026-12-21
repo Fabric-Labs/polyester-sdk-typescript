@@ -1445,19 +1445,15 @@ describe("StrategiesService", () => {
         });
     });
 
-    it.each([
-        [
-            Code.ResourceExhausted,
-            Proto.ErrorCode.INDICATOR_SETTINGS_LIMIT_REACHED,
-            PreconditionFailedError,
-        ],
-        [Code.AlreadyExists, Proto.ErrorCode.IDEMPOTENCY_CONFLICT, AlreadyExistsError],
-    ])("maps %s %s to its typed error", async (code, strategiesCode, type) => {
-        const service = rejectingService(code, { code: strategiesCode });
-        await expect(
-            service.startBacktest({ versionId: "v1", idempotencyKey: "bt-1" }),
-        ).rejects.toBeInstanceOf(type);
-    });
+    it.each([[Code.AlreadyExists, Proto.ErrorCode.IDEMPOTENCY_CONFLICT, AlreadyExistsError]])(
+        "maps %s %s to its typed error",
+        async (code, strategiesCode, type) => {
+            const service = rejectingService(code, { code: strategiesCode });
+            await expect(
+                service.startBacktest({ versionId: "v1", idempotencyKey: "bt-1" }),
+            ).rejects.toBeInstanceOf(type);
+        },
+    );
 
     it("rejects whitespace-padded or invalid idempotency keys on strategy writes without trimming", async () => {
         const { transport, service } = serviceWith({});
@@ -1895,6 +1891,12 @@ describe("StrategiesService", () => {
                         status: Proto.Bot_Status.PAUSED,
                         pauseReason: Proto.Bot_PauseReason.MISSING_EXIT_ORDER,
                     }),
+                    create(Proto.BotSchema, {
+                        botId: 11n,
+                        subaccountId: 4n,
+                        status: Proto.Bot_Status.PAUSED,
+                        pauseReason: Proto.Bot_PauseReason.MARKET_CLOSED,
+                    }),
                 ],
                 nextPageToken: "",
                 statusCounts: [],
@@ -1918,6 +1920,7 @@ describe("StrategiesService", () => {
             { status: "paused", pauseReason: "order_update_unreadable" },
             { status: "paused", pauseReason: "start_failed" },
             { status: "paused", pauseReason: "missing_exit_order" },
+            { status: "paused", pauseReason: "market_closed" },
         ]);
         await expect(
             pauseAndBacktest.service.getCommunity({ listingId: formatPublicId("listing", 10n) }),
@@ -3184,6 +3187,7 @@ describe("StrategiesService", () => {
             [Proto.BotRefusalCode.SHARE_BASIS_UNKNOWN, "share_basis_unknown"],
             [Proto.BotRefusalCode.SHARE_TOO_SMALL, "share_too_small"],
             [Proto.BotRefusalCode.QUANTITY_BELOW_STEP, "quantity_below_step"],
+            [Proto.BotRefusalCode.DRY_RUN_UNAVAILABLE, "dry_run_unavailable"],
         ] as const) {
             const { service } = serviceWith({
                 getBot: create(Proto.GetBotResponseSchema, {

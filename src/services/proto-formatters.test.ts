@@ -131,7 +131,7 @@ describe("protobuf fast-path formatters", () => {
                 orderId: 2n,
                 symbolId: 1,
                 side: ProtoWrite.Side.SELL,
-                isMaker: true,
+                liquidity: ProtoRead.Fill_Role.MAKER,
                 feeAsset: ProtoWrite.FeeAsset.BASE,
                 qtyScaled: 123_456_789n,
                 priceTicks: 100_000_000_000n,
@@ -150,8 +150,10 @@ describe("protobuf fast-path formatters", () => {
     it("format market trades like the market trade schema", () => {
         const trade = create(ProtoMarketData.MarketTradeSchema, {
             symbolId: 1,
-            matchId: 22n,
-            isBuy: true,
+            firstTradeId: 20n,
+            lastTradeId: 22n,
+            aggressorSide: ProtoMarketData.MarketTrade_AggressorSide.NONE,
+            tradeType: ProtoMarketData.MarketTrade_TradeType.AUCTION,
             priceTicks: 1_234_567_000n,
             qtyScaled: 123_456_789n,
             tsNs: 1_700_000_000_000_000_000n,

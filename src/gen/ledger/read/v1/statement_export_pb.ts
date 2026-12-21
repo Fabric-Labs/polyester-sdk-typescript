@@ -54,7 +54,8 @@ export const file_ledger_read_v1_statement_export: GenFile = /*@__PURE__*/
  * liquidity. Each row is a settled fill as in GetUserTrades, selected
  * by execution time. trade_id is match_id within the symbol. Identify a
  * fill across files by (symbol_id, trade_id, order_id). Liquidity is
- * maker or taker. The integrator fee is separate from the trading fee.
+ * maker, taker or auction. Each auction row keeps its own trade ID and
+ * side. The integrator fee is separate from the trading fee.
  *
  * An ACCOUNT_STATEMENT row is the effect of one entry on one account bucket
  * in one asset. An entry is one ledger operation, such as a trade with its

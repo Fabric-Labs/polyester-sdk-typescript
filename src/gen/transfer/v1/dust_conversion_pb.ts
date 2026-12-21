@@ -466,7 +466,11 @@ export type CreateDustConversionRequest = Message<"transfer.v1.CreateDustConvers
   /**
    * Stable client-supplied key collapsing retries for the account. 1 to 128
    * characters of UTF-8 without NUL (U+0000); other keys are refused with
-   * INVALID_ARGUMENT.
+   * error code INVALID_REQUEST (Connect status invalid_argument).
+   * Surrounding Unicode whitespace is trimmed and the trimmed key is the one
+   * stored, so keys that differ only in it are the same key. The length
+   * counts the untrimmed key; a key that is blank once trimmed is refused
+   * too.
    *
    * @generated from field: string idempotency_key = 2;
    */

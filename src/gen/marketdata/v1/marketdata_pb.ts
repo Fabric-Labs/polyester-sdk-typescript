@@ -9,24 +9,30 @@ import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { ListAssetInfoRequestSchema, ListAssetInfoResponseSchema } from "./asset_info_pb.js";
 import { file_marketdata_v1_asset_info } from "./asset_info_pb.js";
 import { file_polyester_api_options } from "../../polyester/api/options_pb.js";
+import type { U128 } from "../../polyester/type/v1/u128_pb.js";
+import { file_polyester_type_v1_u128 } from "../../polyester/type/v1/u128_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file marketdata/v1/marketdata.proto.
  */
 export const file_marketdata_v1_marketdata: GenFile = /*@__PURE__*/
-  fileDesc("Ch5tYXJrZXRkYXRhL3YxL21hcmtldGRhdGEucHJvdG8SDW1hcmtldGRhdGEudjEiiQIKEEdldFRyYWRlc1JlcXVlc3QSEwoJc3ltYm9sX2lkGAEgASgNQgASDwoFbGltaXQYAiABKA1CABIuCgpzdGFydF90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghlbmRfdGltZRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKQoEc2lkZRgFIAEoDjIZLm1hcmtldGRhdGEudjEuU2lkZUZpbHRlckIAEhQKCnBhZ2VfdG9rZW4YBiABKAlCABIbCg5hZnRlcl90cmFkZV9pZBgHIAEoBEgAiAEBOgBCEQoPX2FmdGVyX3RyYWRlX2lkInoKC01hcmtldFRyYWRlEhEKCXN5bWJvbF9pZBgBIAEoDRIQCghtYXRjaF9pZBgCIAEoBBIOCgZpc19idXkYAyABKAgSEwoLcHJpY2VfdGlja3MYBCABKAMSEgoKcXR5X3NjYWxlZBgFIAEoAxINCgV0c19ucxgGIAEoBCI+ChBNYXJrZXRUcmFkZUJhdGNoEioKBmV2ZW50cxgBIAMoCzIaLm1hcmtldGRhdGEudjEuTWFya2V0VHJhZGUiNQoNVHJhZGVFcG9jaEVuZBINCgVlcG9jaBgBIAEoBBIVCg1sYXN0X3RyYWRlX2lkGAIgASgEIswBChFHZXRUcmFkZXNSZXNwb25zZRIqCgZ0cmFkZXMYASADKAsyGi5tYXJrZXRkYXRhLnYxLk1hcmtldFRyYWRlEhkKD25leHRfcGFnZV90b2tlbhgCIAEoCUIAEiEKGWNvbXBsZXRlX3Rocm91Z2hfdHJhZGVfaWQYAyABKAQSGwoTbmV4dF9hZnRlcl90cmFkZV9pZBgEIAEoBBIwCgplcG9jaF9lbmRzGAUgAygLMhwubWFya2V0ZGF0YS52MS5UcmFkZUVwb2NoRW5kIpMCChFHZXRDYW5kbGVzUmVxdWVzdBITCglzeW1ib2xfaWQYASABKA1CABItCgl0aW1lZnJhbWUYAiABKA4yGC5tYXJrZXRkYXRhLnYxLlRpbWVmcmFtZUIAEg8KBWxpbWl0GAMgASgNQgASLgoKc3RhcnRfdGltZRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZW5kX3RpbWUYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmluY2x1ZGVfaW5jb21wbGV0ZRgGIAEoCBIZChFpbmNsdWRlX3JlZmVyZW5jZRgHIAEoCBISCgpwYWdlX3Rva2VuGAggASgJOgAimgIKGEdldENhbmRsZXNDb2x1bW5zUmVxdWVzdBITCglzeW1ib2xfaWQYASABKA1CABItCgl0aW1lZnJhbWUYAiABKA4yGC5tYXJrZXRkYXRhLnYxLlRpbWVmcmFtZUIAEg8KBWxpbWl0GAMgASgNQgASLgoKc3RhcnRfdGltZRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZW5kX3RpbWUYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmluY2x1ZGVfaW5jb21wbGV0ZRgGIAEoCBIZChFpbmNsdWRlX3JlZmVyZW5jZRgHIAEoCBISCgpwYWdlX3Rva2VuGAggASgJOgAijgEKC0NhbmRsZVBvaW50Eg4KBnRzX3NlYxgBIAEoBBIMCgRvcGVuGAIgASgDEgwKBGhpZ2gYAyABKAMSCwoDbG93GAQgASgDEg0KBWNsb3NlGAUgASgDEg4KBnZvbHVtZRgGIAEoAxIRCglpc19jbG9zZWQYByABKAgSFAoMcXVvdGVfdm9sdW1lGAggASgJItMBChJHZXRDYW5kbGVzUmVzcG9uc2USEQoJc3ltYm9sX2lkGAEgASgNEisKCXRpbWVmcmFtZRgCIAEoDjIYLm1hcmtldGRhdGEudjEuVGltZWZyYW1lEisKB2NhbmRsZXMYAyADKAsyGi5tYXJrZXRkYXRhLnYxLkNhbmRsZVBvaW50EjUKEXJlZmVyZW5jZV9jYW5kbGVzGAQgAygLMhoubWFya2V0ZGF0YS52MS5DYW5kbGVQb2ludBIZCg9uZXh0X3BhZ2VfdG9rZW4YBSABKAlCACKLAwoZR2V0Q2FuZGxlc0NvbHVtbnNSZXNwb25zZRIRCglzeW1ib2xfaWQYASABKA0SKwoJdGltZWZyYW1lGAIgASgOMhgubWFya2V0ZGF0YS52MS5UaW1lZnJhbWUSDgoGdHNfc2VjGAMgAygEEgwKBG9wZW4YBCADKAMSDAoEaGlnaBgFIAMoAxILCgNsb3cYBiADKAMSDQoFY2xvc2UYByADKAMSDgoGdm9sdW1lGAggAygDEhgKEHJlZmVyZW5jZV90c19zZWMYCSADKAQSFgoOcmVmZXJlbmNlX29wZW4YCiADKAMSFgoOcmVmZXJlbmNlX2hpZ2gYCyADKAMSFQoNcmVmZXJlbmNlX2xvdxgMIAMoAxIXCg9yZWZlcmVuY2VfY2xvc2UYDSADKAMSGAoQcmVmZXJlbmNlX3ZvbHVtZRgOIAMoAxIZCg9uZXh0X3BhZ2VfdG9rZW4YDyABKAlCABIUCgxxdW90ZV92b2x1bWUYECADKAkSEQoJaXNfY2xvc2VkGBEgAygIIuYBChtHZXRJbmRleFByaWNlQ2FuZGxlc1JlcXVlc3QSEwoJc3ltYm9sX2lkGAEgASgNQgASLQoJdGltZWZyYW1lGAIgASgOMhgubWFya2V0ZGF0YS52MS5UaW1lZnJhbWVCABIPCgVsaW1pdBgDIAEoDUIAEi4KCnN0YXJ0X3RpbWUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGVuZF90aW1lGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpwYWdlX3Rva2VuGAYgASgJOgAi+AEKHEdldEluZGV4UHJpY2VDYW5kbGVzUmVzcG9uc2USEQoJc3ltYm9sX2lkGAEgASgNEisKCXRpbWVmcmFtZRgCIAEoDjIYLm1hcmtldGRhdGEudjEuVGltZWZyYW1lEg4KBnRzX3NlYxgDIAMoBBIMCgRvcGVuGAQgAygDEgwKBGhpZ2gYBSADKAMSCwoDbG93GAYgAygDEg0KBWNsb3NlGAcgAygDEjUKBnNvdXJjZRgIIAMoDjIlLm1hcmtldGRhdGEudjEuSW5kZXhQcmljZUNhbmRsZVNvdXJjZRIZCg9uZXh0X3BhZ2VfdG9rZW4YCSABKAlCACK2AQoGQ2FuZGxlEhEKCXN5bWJvbF9pZBgBIAEoDRIrCgl0aW1lZnJhbWUYAiABKA4yGC5tYXJrZXRkYXRhLnYxLlRpbWVmcmFtZRIOCgZ0c19zZWMYAyABKAQSDAoEb3BlbhgEIAEoAxIMCgRoaWdoGAUgASgDEgsKA2xvdxgGIAEoAxINCgVjbG9zZRgHIAEoAxIOCgZ2b2x1bWUYCCABKAMSFAoMcXVvdGVfdm9sdW1lGAkgASgJItQBCgtBc3NldENvbmZpZxINCgVhc3NldBgBIAEoCRIRCglsZWRnZXJfaWQYAiABKA0SDAoEbmFtZRgDIAEoCRIhChlxdWFudGl0eV9kaXNwbGF5X2RlY2ltYWxzGAQgASgNEhYKDnF1YW50aXR5X3NjYWxlGAUgASgNEiIKGG1hcmtldF9kYXRhX3ZvbHVtZV9zY2FsZRgGIAEoDUIAEh8KEmluY2x1ZGVkX2luX2VxdWl0eRgHIAEoCEgAiAEBQhUKE19pbmNsdWRlZF9pbl9lcXVpdHkiNwoUUGFpck1hcmtldGRhdGFDb25maWcSHwoXb3JkZXJib29rX3ByaWNlX2J1Y2tldHMYASADKAEisgcKClBhaXJDb25maWcSEQoJc3ltYm9sX2lkGAEgASgNEg4KBnN5bWJvbBgCIAEoCRISCgpiYXNlX2Fzc2V0GAMgASgJEhMKC3F1b3RlX2Fzc2V0GAQgASgJEhEKCXRpY2tfc2l6ZRgFIAEoCRIRCglzdGVwX3NpemUYBiABKAkSGgoSbWluX25vdGlvbmFsX3F1b3RlGAcgASgJEhQKDG1pbl9xdHlfYmFzZRgIIAEoCRIfChdhbGxvd19idXlfZmVlX2Zyb21fYmFzZRgJIAEoCBIbChNiYXNlX3F1YW50aXR5X3NjYWxlGAogASgNEhwKFHF1b3RlX3F1YW50aXR5X3NjYWxlGAsgASgNEjcKCm1hcmtldGRhdGEYDCABKAsyIy5tYXJrZXRkYXRhLnYxLlBhaXJNYXJrZXRkYXRhQ29uZmlnEi4KCmxpc3RpbmdfYXQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDGRlbGlzdGluZ19hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKQoGc3RhdHVzGA8gASgOMhkubWFya2V0ZGF0YS52MS5QYWlyU3RhdHVzEicKH2RlZmF1bHRfbWFya2V0X3NsaXBwYWdlX2Jwc19idXkYECABKAUSKAogZGVmYXVsdF9tYXJrZXRfc2xpcHBhZ2VfYnBzX3NlbGwYESABKAUSIAoYbWF4X2NsaWVudF9yZWZfZHJpZnRfYnBzGBIgASgFEh0KFXJlZmVyZW5jZV9wcmljZV9zY2FsZRgTIAEoDRIfChJtYXhfbGltaXRfcXR5X2Jhc2UYFCABKAlIAIgBARIgChNtYXhfbWFya2V0X3F0eV9iYXNlGBUgASgJSAGIAQESJQoYbWF4X29yZGVyX25vdGlvbmFsX3F1b3RlGBYgASgJSAKIAQESIAoYbWF4X29wZW5fb3JkZXJzX3Blcl9wYWlyGBcgASgNEiYKGW1heF9tYXJrZXRfbm90aW9uYWxfcXVvdGUYGCABKAlIA4gBARIsCgpwcmljZV9iYW5kGBkgASgLMhgubWFya2V0ZGF0YS52MS5QcmljZUJhbmRCFQoTX21heF9saW1pdF9xdHlfYmFzZUIWChRfbWF4X21hcmtldF9xdHlfYmFzZUIbChlfbWF4X29yZGVyX25vdGlvbmFsX3F1b3RlQhwKGl9tYXhfbWFya2V0X25vdGlvbmFsX3F1b3RlIk4KCVByaWNlQmFuZBIRCglsb3dlcl9icHMYASABKA0SEQoJdXBwZXJfYnBzGAIgASgNEhsKE3JlZmVyZW5jZV93aW5kb3dfbXMYAyABKA0iFgoUR2V0U3BvdENvbmZpZ1JlcXVlc3QinAEKFUdldFNwb3RDb25maWdSZXNwb25zZRIqCgZhc3NldHMYASADKAsyGi5tYXJrZXRkYXRhLnYxLkFzc2V0Q29uZmlnEigKBXBhaXJzGAIgAygLMhkubWFya2V0ZGF0YS52MS5QYWlyQ29uZmlnEg4KBnRzX3NlYxgDIAEoBBIdChVtYXhfb3Blbl9vcmRlcnNfdG90YWwYBCABKA0isAUKDUxpdmVQcmljZUJhbmQSEQoJc3ltYm9sX2lkGAEgASgNEiwKBXN0YXRlGAIgASgOMh0ubWFya2V0ZGF0YS52MS5QcmljZUJhbmRTdGF0ZRIiChVyZWZlcmVuY2VfcHJpY2VfdGlja3MYAyABKANIAIgBARJBChByZWZlcmVuY2Vfc291cmNlGAQgASgOMicubWFya2V0ZGF0YS52MS5QcmljZUJhbmRSZWZlcmVuY2VTb3VyY2USIAoTbWF4X2J1eV9wcmljZV90aWNrcxgFIAEoA0gBiAEBEiEKFG1pbl9zZWxsX3ByaWNlX3RpY2tzGAYgASgDSAKIAQESIAoTbWluX2J1eV9wcmljZV90aWNrcxgHIAEoA0gDiAEBEiEKFG1heF9zZWxsX3ByaWNlX3RpY2tzGAggASgDSASIAQESFQoNdXBkYXRlZF90c19ucxgJIAEoBBIkChdyZWFuY2hvcl9lbGlnaWJsZV90c19ucxgKIAEoBEgFiAEBEhgKEHJlYW5jaG9yX3BlbmRpbmcYCyABKAgSLAoKcGFyYW1ldGVycxgMIAEoCzIYLm1hcmtldGRhdGEudjEuUHJpY2VCYW5kEg0KBWVwb2NoGA0gASgEEhEKCXVwZGF0ZV9pZBgOIAEoBBITCgthc19vZl90c19ucxgPIAEoBBIZChF2YWxpZF91bnRpbF90c19ucxgQIAEoBEIYChZfcmVmZXJlbmNlX3ByaWNlX3RpY2tzQhYKFF9tYXhfYnV5X3ByaWNlX3RpY2tzQhcKFV9taW5fc2VsbF9wcmljZV90aWNrc0IWChRfbWluX2J1eV9wcmljZV90aWNrc0IXChVfbWF4X3NlbGxfcHJpY2VfdGlja3NCGgoYX3JlYW5jaG9yX2VsaWdpYmxlX3RzX25zIioKE0dldFByaWNlQmFuZFJlcXVlc3QSEwoJc3ltYm9sX2lkGAEgASgNQgAiQgoUR2V0UHJpY2VCYW5kUmVzcG9uc2USKgoEYmFuZBgBIAEoCzIcLm1hcmtldGRhdGEudjEuTGl2ZVByaWNlQmFuZCIdCgtFcnJvckRldGFpbBIOCgZyZWFzb24YASABKAkqNQoKU2lkZUZpbHRlchIUChBTSURFX1VOU1BFQ0lGSUVEEAASBwoDQlVZEAESCAoEU0VMTBACKuIBCglUaW1lZnJhbWUSGQoVVElNRUZSQU1FX1VOU1BFQ0lGSUVEEAASCQoFU0VDXzEQARIJCgVNSU5fMRACEgkKBU1JTl8zEAwSCQoFTUlOXzUQAxIKCgZNSU5fMTUQBBIKCgZNSU5fMzAQBRIKCgZIT1VSXzEQBhIKCgZIT1VSXzIQDRIKCgZIT1VSXzQQBxIKCgZIT1VSXzYQDhIKCgZIT1VSXzgQDxILCgdIT1VSXzEyEAkSCQoFREFZXzEQCBIJCgVEQVlfMxAQEgoKBldFRUtfMRAKEgsKB01PTlRIXzEQCyqRAQoWSW5kZXhQcmljZUNhbmRsZVNvdXJjZRIpCiVJTkRFWF9QUklDRV9DQU5ETEVfU09VUkNFX1VOU1BFQ0lGSUVEEAASJwojSU5ERVhfUFJJQ0VfQ0FORExFX1NPVVJDRV9SRUZFUkVOQ0UQARIjCh9JTkRFWF9QUklDRV9DQU5ETEVfU09VUkNFX0lOREVYEAIqyQEKClBhaXJTdGF0dXMSGwoXUEFJUl9TVEFUVVNfVU5TUEVDSUZJRUQQABIXChNQQUlSX1NUQVRVU19FTkFCTEVEEAESGAoUUEFJUl9TVEFUVVNfRElTQUJMRUQQAhIbChdQQUlSX1NUQVRVU19DQU5DRUxfT05MWRADEhkKFVBBSVJfU1RBVFVTX1BPU1RfT05MWRAEEhsKF1BBSVJfU1RBVFVTX1JFRFVDRV9PTkxZEAUSFgoSUEFJUl9TVEFUVVNfSEFMVEVEEAYqWQoOUHJpY2VCYW5kU3RhdGUSGgoWQkFORF9TVEFURV9VTlNQRUNJRklFRBAAEgoKBkFDVElWRRABEgcKA09GRhACEgkKBUVNUFRZEAMSCwoHVU5LTk9XThAEKnQKGFByaWNlQmFuZFJlZmVyZW5jZVNvdXJjZRIgChxSRUZFUkVOQ0VfU09VUkNFX1VOU1BFQ0lGSUVEEAASDgoKTEFTVF9UUkFERRABEhUKEUxJU1RJTkdfUkVGRVJFTkNFEAISDwoLSU5ERVhfUFJJQ0UQAzKzBQoRTWFya2V0RGF0YVNlcnZpY2USXwoNTGlzdEFzc2V0SW5mbxIjLm1hcmtldGRhdGEudjEuTGlzdEFzc2V0SW5mb1JlcXVlc3QaJC5tYXJrZXRkYXRhLnYxLkxpc3RBc3NldEluZm9SZXNwb25zZSIDkAIBElAKCUdldFRyYWRlcxIfLm1hcmtldGRhdGEudjEuR2V0VHJhZGVzUmVxdWVzdBogLm1hcmtldGRhdGEudjEuR2V0VHJhZGVzUmVzcG9uc2UiABJTCgpHZXRDYW5kbGVzEiAubWFya2V0ZGF0YS52MS5HZXRDYW5kbGVzUmVxdWVzdBohLm1hcmtldGRhdGEudjEuR2V0Q2FuZGxlc1Jlc3BvbnNlIgASaAoRR2V0Q2FuZGxlc0NvbHVtbnMSJy5tYXJrZXRkYXRhLnYxLkdldENhbmRsZXNDb2x1bW5zUmVxdWVzdBooLm1hcmtldGRhdGEudjEuR2V0Q2FuZGxlc0NvbHVtbnNSZXNwb25zZSIAEnEKFEdldEluZGV4UHJpY2VDYW5kbGVzEioubWFya2V0ZGF0YS52MS5HZXRJbmRleFByaWNlQ2FuZGxlc1JlcXVlc3QaKy5tYXJrZXRkYXRhLnYxLkdldEluZGV4UHJpY2VDYW5kbGVzUmVzcG9uc2UiABJcCg1HZXRTcG90Q29uZmlnEiMubWFya2V0ZGF0YS52MS5HZXRTcG90Q29uZmlnUmVxdWVzdBokLm1hcmtldGRhdGEudjEuR2V0U3BvdENvbmZpZ1Jlc3BvbnNlIgASWQoMR2V0UHJpY2VCYW5kEiIubWFya2V0ZGF0YS52MS5HZXRQcmljZUJhbmRSZXF1ZXN0GiMubWFya2V0ZGF0YS52MS5HZXRQcmljZUJhbmRSZXNwb25zZSIAGgBCSFpGZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9tYXJrZXRkYXRhL3YxO21hcmtldGRhdGF2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_marketdata_v1_asset_info, file_polyester_api_options]);
+  fileDesc("Ch5tYXJrZXRkYXRhL3YxL21hcmtldGRhdGEucHJvdG8SDW1hcmtldGRhdGEudjEivQIKEEdldFRyYWRlc1JlcXVlc3QSEwoJc3ltYm9sX2lkGAEgASgNQgASDwoFbGltaXQYAiABKA1CABIuCgpzdGFydF90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghlbmRfdGltZRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKQoEc2lkZRgFIAEoDjIZLm1hcmtldGRhdGEudjEuU2lkZUZpbHRlckIAEhQKCnBhZ2VfdG9rZW4YBiABKAlCABIbCg5hZnRlcl90cmFkZV9pZBgHIAEoBEgAiAEBEh0KEHRocm91Z2hfdHJhZGVfaWQYCCABKARIAYgBAToAQhEKD19hZnRlcl90cmFkZV9pZEITChFfdGhyb3VnaF90cmFkZV9pZCKXAwoLTWFya2V0VHJhZGUSEQoJc3ltYm9sX2lkGAEgASgNEhUKDWxhc3RfdHJhZGVfaWQYAiABKAQSQAoOYWdncmVzc29yX3NpZGUYAyABKA4yKC5tYXJrZXRkYXRhLnYxLk1hcmtldFRyYWRlLkFnZ3Jlc3NvclNpZGUSEwoLcHJpY2VfdGlja3MYBCABKAMSEgoKcXR5X3NjYWxlZBgFIAEoAxINCgV0c19ucxgGIAEoBBIWCg5maXJzdF90cmFkZV9pZBgHIAEoBBI4Cgp0cmFkZV90eXBlGAggASgOMiQubWFya2V0ZGF0YS52MS5NYXJrZXRUcmFkZS5UcmFkZVR5cGUiRAoJVHJhZGVUeXBlEhoKFlRSQURFX1RZUEVfVU5TUEVDSUZJRUQQABIOCgpDT05USU5VT1VTEAESCwoHQVVDVElPThACIkwKDUFnZ3Jlc3NvclNpZGUSHgoaQUdHUkVTU09SX1NJREVfVU5TUEVDSUZJRUQQABIHCgNCVVkQARIICgRTRUxMEAISCAoETk9ORRADIj4KEE1hcmtldFRyYWRlQmF0Y2gSKgoGZXZlbnRzGAEgAygLMhoubWFya2V0ZGF0YS52MS5NYXJrZXRUcmFkZSI1Cg1UcmFkZUVwb2NoRW5kEg0KBWVwb2NoGAEgASgEEhUKDWxhc3RfdHJhZGVfaWQYAiABKAQizAEKEUdldFRyYWRlc1Jlc3BvbnNlEioKBnRyYWRlcxgBIAMoCzIaLm1hcmtldGRhdGEudjEuTWFya2V0VHJhZGUSGQoPbmV4dF9wYWdlX3Rva2VuGAIgASgJQgASIQoZY29tcGxldGVfdGhyb3VnaF90cmFkZV9pZBgDIAEoBBIbChNuZXh0X2FmdGVyX3RyYWRlX2lkGAQgASgEEjAKCmVwb2NoX2VuZHMYBSADKAsyHC5tYXJrZXRkYXRhLnYxLlRyYWRlRXBvY2hFbmQikwIKEUdldENhbmRsZXNSZXF1ZXN0EhMKCXN5bWJvbF9pZBgBIAEoDUIAEi0KCXRpbWVmcmFtZRgCIAEoDjIYLm1hcmtldGRhdGEudjEuVGltZWZyYW1lQgASDwoFbGltaXQYAyABKA1CABIuCgpzdGFydF90aW1lGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghlbmRfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSaW5jbHVkZV9pbmNvbXBsZXRlGAYgASgIEhkKEWluY2x1ZGVfcmVmZXJlbmNlGAcgASgIEhIKCnBhZ2VfdG9rZW4YCCABKAk6ACKaAgoYR2V0Q2FuZGxlc0NvbHVtbnNSZXF1ZXN0EhMKCXN5bWJvbF9pZBgBIAEoDUIAEi0KCXRpbWVmcmFtZRgCIAEoDjIYLm1hcmtldGRhdGEudjEuVGltZWZyYW1lQgASDwoFbGltaXQYAyABKA1CABIuCgpzdGFydF90aW1lGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghlbmRfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSaW5jbHVkZV9pbmNvbXBsZXRlGAYgASgIEhkKEWluY2x1ZGVfcmVmZXJlbmNlGAcgASgIEhIKCnBhZ2VfdG9rZW4YCCABKAk6ACKOAQoLQ2FuZGxlUG9pbnQSDgoGdHNfc2VjGAEgASgEEgwKBG9wZW4YAiABKAMSDAoEaGlnaBgDIAEoAxILCgNsb3cYBCABKAMSDQoFY2xvc2UYBSABKAMSDgoGdm9sdW1lGAYgASgDEhEKCWlzX2Nsb3NlZBgHIAEoCBIUCgxxdW90ZV92b2x1bWUYCCABKAki0wEKEkdldENhbmRsZXNSZXNwb25zZRIRCglzeW1ib2xfaWQYASABKA0SKwoJdGltZWZyYW1lGAIgASgOMhgubWFya2V0ZGF0YS52MS5UaW1lZnJhbWUSKwoHY2FuZGxlcxgDIAMoCzIaLm1hcmtldGRhdGEudjEuQ2FuZGxlUG9pbnQSNQoRcmVmZXJlbmNlX2NhbmRsZXMYBCADKAsyGi5tYXJrZXRkYXRhLnYxLkNhbmRsZVBvaW50EhkKD25leHRfcGFnZV90b2tlbhgFIAEoCUIAIosDChlHZXRDYW5kbGVzQ29sdW1uc1Jlc3BvbnNlEhEKCXN5bWJvbF9pZBgBIAEoDRIrCgl0aW1lZnJhbWUYAiABKA4yGC5tYXJrZXRkYXRhLnYxLlRpbWVmcmFtZRIOCgZ0c19zZWMYAyADKAQSDAoEb3BlbhgEIAMoAxIMCgRoaWdoGAUgAygDEgsKA2xvdxgGIAMoAxINCgVjbG9zZRgHIAMoAxIOCgZ2b2x1bWUYCCADKAMSGAoQcmVmZXJlbmNlX3RzX3NlYxgJIAMoBBIWCg5yZWZlcmVuY2Vfb3BlbhgKIAMoAxIWCg5yZWZlcmVuY2VfaGlnaBgLIAMoAxIVCg1yZWZlcmVuY2VfbG93GAwgAygDEhcKD3JlZmVyZW5jZV9jbG9zZRgNIAMoAxIYChByZWZlcmVuY2Vfdm9sdW1lGA4gAygDEhkKD25leHRfcGFnZV90b2tlbhgPIAEoCUIAEhQKDHF1b3RlX3ZvbHVtZRgQIAMoCRIRCglpc19jbG9zZWQYESADKAgi5gEKG0dldEluZGV4UHJpY2VDYW5kbGVzUmVxdWVzdBITCglzeW1ib2xfaWQYASABKA1CABItCgl0aW1lZnJhbWUYAiABKA4yGC5tYXJrZXRkYXRhLnYxLlRpbWVmcmFtZUIAEg8KBWxpbWl0GAMgASgNQgASLgoKc3RhcnRfdGltZRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZW5kX3RpbWUYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCnBhZ2VfdG9rZW4YBiABKAk6ACL4AQocR2V0SW5kZXhQcmljZUNhbmRsZXNSZXNwb25zZRIRCglzeW1ib2xfaWQYASABKA0SKwoJdGltZWZyYW1lGAIgASgOMhgubWFya2V0ZGF0YS52MS5UaW1lZnJhbWUSDgoGdHNfc2VjGAMgAygEEgwKBG9wZW4YBCADKAMSDAoEaGlnaBgFIAMoAxILCgNsb3cYBiADKAMSDQoFY2xvc2UYByADKAMSNQoGc291cmNlGAggAygOMiUubWFya2V0ZGF0YS52MS5JbmRleFByaWNlQ2FuZGxlU291cmNlEhkKD25leHRfcGFnZV90b2tlbhgJIAEoCUIAIrYBCgZDYW5kbGUSEQoJc3ltYm9sX2lkGAEgASgNEisKCXRpbWVmcmFtZRgCIAEoDjIYLm1hcmtldGRhdGEudjEuVGltZWZyYW1lEg4KBnRzX3NlYxgDIAEoBBIMCgRvcGVuGAQgASgDEgwKBGhpZ2gYBSABKAMSCwoDbG93GAYgASgDEg0KBWNsb3NlGAcgASgDEg4KBnZvbHVtZRgIIAEoAxIUCgxxdW90ZV92b2x1bWUYCSABKAki1AEKC0Fzc2V0Q29uZmlnEg0KBWFzc2V0GAEgASgJEhEKCWxlZGdlcl9pZBgCIAEoDRIMCgRuYW1lGAMgASgJEiEKGXF1YW50aXR5X2Rpc3BsYXlfZGVjaW1hbHMYBCABKA0SFgoOcXVhbnRpdHlfc2NhbGUYBSABKA0SIgoYbWFya2V0X2RhdGFfdm9sdW1lX3NjYWxlGAYgASgNQgASHwoSaW5jbHVkZWRfaW5fZXF1aXR5GAcgASgISACIAQFCFQoTX2luY2x1ZGVkX2luX2VxdWl0eSI3ChRQYWlyTWFya2V0ZGF0YUNvbmZpZxIfChdvcmRlcmJvb2tfcHJpY2VfYnVja2V0cxgBIAMoASKyBwoKUGFpckNvbmZpZxIRCglzeW1ib2xfaWQYASABKA0SDgoGc3ltYm9sGAIgASgJEhIKCmJhc2VfYXNzZXQYAyABKAkSEwoLcXVvdGVfYXNzZXQYBCABKAkSEQoJdGlja19zaXplGAUgASgJEhEKCXN0ZXBfc2l6ZRgGIAEoCRIaChJtaW5fbm90aW9uYWxfcXVvdGUYByABKAkSFAoMbWluX3F0eV9iYXNlGAggASgJEh8KF2FsbG93X2J1eV9mZWVfZnJvbV9iYXNlGAkgASgIEhsKE2Jhc2VfcXVhbnRpdHlfc2NhbGUYCiABKA0SHAoUcXVvdGVfcXVhbnRpdHlfc2NhbGUYCyABKA0SNwoKbWFya2V0ZGF0YRgMIAEoCzIjLm1hcmtldGRhdGEudjEuUGFpck1hcmtldGRhdGFDb25maWcSLgoKbGlzdGluZ19hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoMZGVsaXN0aW5nX2F0GA4gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIpCgZzdGF0dXMYDyABKA4yGS5tYXJrZXRkYXRhLnYxLlBhaXJTdGF0dXMSJwofZGVmYXVsdF9tYXJrZXRfc2xpcHBhZ2VfYnBzX2J1eRgQIAEoBRIoCiBkZWZhdWx0X21hcmtldF9zbGlwcGFnZV9icHNfc2VsbBgRIAEoBRIgChhtYXhfY2xpZW50X3JlZl9kcmlmdF9icHMYEiABKAUSHQoVcmVmZXJlbmNlX3ByaWNlX3NjYWxlGBMgASgNEh8KEm1heF9saW1pdF9xdHlfYmFzZRgUIAEoCUgAiAEBEiAKE21heF9tYXJrZXRfcXR5X2Jhc2UYFSABKAlIAYgBARIlChhtYXhfb3JkZXJfbm90aW9uYWxfcXVvdGUYFiABKAlIAogBARIgChhtYXhfb3Blbl9vcmRlcnNfcGVyX3BhaXIYFyABKA0SJgoZbWF4X21hcmtldF9ub3Rpb25hbF9xdW90ZRgYIAEoCUgDiAEBEiwKCnByaWNlX2JhbmQYGSABKAsyGC5tYXJrZXRkYXRhLnYxLlByaWNlQmFuZEIVChNfbWF4X2xpbWl0X3F0eV9iYXNlQhYKFF9tYXhfbWFya2V0X3F0eV9iYXNlQhsKGV9tYXhfb3JkZXJfbm90aW9uYWxfcXVvdGVCHAoaX21heF9tYXJrZXRfbm90aW9uYWxfcXVvdGUiTgoJUHJpY2VCYW5kEhEKCWxvd2VyX2JwcxgBIAEoDRIRCgl1cHBlcl9icHMYAiABKA0SGwoTcmVmZXJlbmNlX3dpbmRvd19tcxgDIAEoDSIWChRHZXRTcG90Q29uZmlnUmVxdWVzdCKcAQoVR2V0U3BvdENvbmZpZ1Jlc3BvbnNlEioKBmFzc2V0cxgBIAMoCzIaLm1hcmtldGRhdGEudjEuQXNzZXRDb25maWcSKAoFcGFpcnMYAiADKAsyGS5tYXJrZXRkYXRhLnYxLlBhaXJDb25maWcSDgoGdHNfc2VjGAMgASgEEh0KFW1heF9vcGVuX29yZGVyc190b3RhbBgEIAEoDSKwBQoNTGl2ZVByaWNlQmFuZBIRCglzeW1ib2xfaWQYASABKA0SLAoFc3RhdGUYAiABKA4yHS5tYXJrZXRkYXRhLnYxLlByaWNlQmFuZFN0YXRlEiIKFXJlZmVyZW5jZV9wcmljZV90aWNrcxgDIAEoA0gAiAEBEkEKEHJlZmVyZW5jZV9zb3VyY2UYBCABKA4yJy5tYXJrZXRkYXRhLnYxLlByaWNlQmFuZFJlZmVyZW5jZVNvdXJjZRIgChNtYXhfYnV5X3ByaWNlX3RpY2tzGAUgASgDSAGIAQESIQoUbWluX3NlbGxfcHJpY2VfdGlja3MYBiABKANIAogBARIgChNtaW5fYnV5X3ByaWNlX3RpY2tzGAcgASgDSAOIAQESIQoUbWF4X3NlbGxfcHJpY2VfdGlja3MYCCABKANIBIgBARIVCg11cGRhdGVkX3RzX25zGAkgASgEEiQKF3JlYW5jaG9yX2VsaWdpYmxlX3RzX25zGAogASgESAWIAQESGAoQcmVhbmNob3JfcGVuZGluZxgLIAEoCBIsCgpwYXJhbWV0ZXJzGAwgASgLMhgubWFya2V0ZGF0YS52MS5QcmljZUJhbmQSDQoFZXBvY2gYDSABKAQSEQoJdXBkYXRlX2lkGA4gASgEEhMKC2FzX29mX3RzX25zGA8gASgEEhkKEXZhbGlkX3VudGlsX3RzX25zGBAgASgEQhgKFl9yZWZlcmVuY2VfcHJpY2VfdGlja3NCFgoUX21heF9idXlfcHJpY2VfdGlja3NCFwoVX21pbl9zZWxsX3ByaWNlX3RpY2tzQhYKFF9taW5fYnV5X3ByaWNlX3RpY2tzQhcKFV9tYXhfc2VsbF9wcmljZV90aWNrc0IaChhfcmVhbmNob3JfZWxpZ2libGVfdHNfbnMiKgoTR2V0UHJpY2VCYW5kUmVxdWVzdBITCglzeW1ib2xfaWQYASABKA1CACJCChRHZXRQcmljZUJhbmRSZXNwb25zZRIqCgRiYW5kGAEgASgLMhwubWFya2V0ZGF0YS52MS5MaXZlUHJpY2VCYW5kIuMECgtMaXZlQXVjdGlvbhIRCglzeW1ib2xfaWQYASABKA0SLwoFcGhhc2UYAiABKA4yIC5tYXJrZXRkYXRhLnYxLkxpdmVBdWN0aW9uLlBoYXNlEhgKC2Nsb3NlX3RzX25zGAMgASgESACIAQESIwoWaW5kaWNhdGl2ZV9wcmljZV90aWNrcxgEIAEoA0gBiAEBEjYKFWV4ZWN1dGFibGVfcXR5X3NjYWxlZBgFIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSNQoUaW1iYWxhbmNlX3F0eV9zY2FsZWQYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EkAKDmltYmFsYW5jZV9zaWRlGAcgASgOMigubWFya2V0ZGF0YS52MS5MaXZlQXVjdGlvbi5JbWJhbGFuY2VTaWRlEg0KBWVwb2NoGAggASgEEhEKCXVwZGF0ZV9pZBgJIAEoBBITCgthc19vZl90c19ucxgKIAEoBBIZChF2YWxpZF91bnRpbF90c19ucxgLIAEoBCJVCgVQaGFzZRIVChFQSEFTRV9VTlNQRUNJRklFRBAAEg4KCkNPTExFQ1RJTkcQARIMCghFWFRFTkRFRBACEgoKBkNMT1NFRBADEgsKB1VOS05PV04QBCJMCg1JbWJhbGFuY2VTaWRlEh4KGklNQkFMQU5DRV9TSURFX1VOU1BFQ0lGSUVEEAASBwoDQlVZEAESCAoEU0VMTBACEggKBE5PTkUQA0IOCgxfY2xvc2VfdHNfbnNCGQoXX2luZGljYXRpdmVfcHJpY2VfdGlja3MiKAoRR2V0QXVjdGlvblJlcXVlc3QSEwoJc3ltYm9sX2lkGAEgASgNQgAiQQoSR2V0QXVjdGlvblJlc3BvbnNlEisKB2F1Y3Rpb24YASABKAsyGi5tYXJrZXRkYXRhLnYxLkxpdmVBdWN0aW9uIh0KC0Vycm9yRGV0YWlsEg4KBnJlYXNvbhgBIAEoCSo1CgpTaWRlRmlsdGVyEhQKEFNJREVfVU5TUEVDSUZJRUQQABIHCgNCVVkQARIICgRTRUxMEAIq4gEKCVRpbWVmcmFtZRIZChVUSU1FRlJBTUVfVU5TUEVDSUZJRUQQABIJCgVTRUNfMRABEgkKBU1JTl8xEAISCQoFTUlOXzMQDBIJCgVNSU5fNRADEgoKBk1JTl8xNRAEEgoKBk1JTl8zMBAFEgoKBkhPVVJfMRAGEgoKBkhPVVJfMhANEgoKBkhPVVJfNBAHEgoKBkhPVVJfNhAOEgoKBkhPVVJfOBAPEgsKB0hPVVJfMTIQCRIJCgVEQVlfMRAIEgkKBURBWV8zEBASCgoGV0VFS18xEAoSCwoHTU9OVEhfMRALKpEBChZJbmRleFByaWNlQ2FuZGxlU291cmNlEikKJUlOREVYX1BSSUNFX0NBTkRMRV9TT1VSQ0VfVU5TUEVDSUZJRUQQABInCiNJTkRFWF9QUklDRV9DQU5ETEVfU09VUkNFX1JFRkVSRU5DRRABEiMKH0lOREVYX1BSSUNFX0NBTkRMRV9TT1VSQ0VfSU5ERVgQAirJAQoKUGFpclN0YXR1cxIbChdQQUlSX1NUQVRVU19VTlNQRUNJRklFRBAAEhcKE1BBSVJfU1RBVFVTX0VOQUJMRUQQARIYChRQQUlSX1NUQVRVU19ESVNBQkxFRBACEhsKF1BBSVJfU1RBVFVTX0NBTkNFTF9PTkxZEAMSGQoVUEFJUl9TVEFUVVNfUE9TVF9PTkxZEAQSGwoXUEFJUl9TVEFUVVNfUkVEVUNFX09OTFkQBRIWChJQQUlSX1NUQVRVU19IQUxURUQQBipZCg5QcmljZUJhbmRTdGF0ZRIaChZCQU5EX1NUQVRFX1VOU1BFQ0lGSUVEEAASCgoGQUNUSVZFEAESBwoDT0ZGEAISCQoFRU1QVFkQAxILCgdVTktOT1dOEAQqdAoYUHJpY2VCYW5kUmVmZXJlbmNlU291cmNlEiAKHFJFRkVSRU5DRV9TT1VSQ0VfVU5TUEVDSUZJRUQQABIOCgpMQVNUX1RSQURFEAESFQoRTElTVElOR19SRUZFUkVOQ0UQAhIPCgtJTkRFWF9QUklDRRADMogGChFNYXJrZXREYXRhU2VydmljZRJfCg1MaXN0QXNzZXRJbmZvEiMubWFya2V0ZGF0YS52MS5MaXN0QXNzZXRJbmZvUmVxdWVzdBokLm1hcmtldGRhdGEudjEuTGlzdEFzc2V0SW5mb1Jlc3BvbnNlIgOQAgESUAoJR2V0VHJhZGVzEh8ubWFya2V0ZGF0YS52MS5HZXRUcmFkZXNSZXF1ZXN0GiAubWFya2V0ZGF0YS52MS5HZXRUcmFkZXNSZXNwb25zZSIAElMKCkdldENhbmRsZXMSIC5tYXJrZXRkYXRhLnYxLkdldENhbmRsZXNSZXF1ZXN0GiEubWFya2V0ZGF0YS52MS5HZXRDYW5kbGVzUmVzcG9uc2UiABJoChFHZXRDYW5kbGVzQ29sdW1ucxInLm1hcmtldGRhdGEudjEuR2V0Q2FuZGxlc0NvbHVtbnNSZXF1ZXN0GigubWFya2V0ZGF0YS52MS5HZXRDYW5kbGVzQ29sdW1uc1Jlc3BvbnNlIgAScQoUR2V0SW5kZXhQcmljZUNhbmRsZXMSKi5tYXJrZXRkYXRhLnYxLkdldEluZGV4UHJpY2VDYW5kbGVzUmVxdWVzdBorLm1hcmtldGRhdGEudjEuR2V0SW5kZXhQcmljZUNhbmRsZXNSZXNwb25zZSIAElwKDUdldFNwb3RDb25maWcSIy5tYXJrZXRkYXRhLnYxLkdldFNwb3RDb25maWdSZXF1ZXN0GiQubWFya2V0ZGF0YS52MS5HZXRTcG90Q29uZmlnUmVzcG9uc2UiABJZCgxHZXRQcmljZUJhbmQSIi5tYXJrZXRkYXRhLnYxLkdldFByaWNlQmFuZFJlcXVlc3QaIy5tYXJrZXRkYXRhLnYxLkdldFByaWNlQmFuZFJlc3BvbnNlIgASUwoKR2V0QXVjdGlvbhIgLm1hcmtldGRhdGEudjEuR2V0QXVjdGlvblJlcXVlc3QaIS5tYXJrZXRkYXRhLnYxLkdldEF1Y3Rpb25SZXNwb25zZSIAGgBCSFpGZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9tYXJrZXRkYXRhL3YxO21hcmtldGRhdGF2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_marketdata_v1_asset_info, file_polyester_api_options, file_polyester_type_v1_u128]);
 
 /**
  * GetTradesRequest selects recent public trades for one spot market.
  *
- * Results are ordered newest-first by execution timestamp, with match_id as a
+ * Results are ordered newest-first by execution timestamp, with last_trade_id as a
  * tie-breaker. When both start_time and end_time are set, both bounds are
  * inclusive.
  *
  * With after_trade_id set, the request instead walks the symbol's trades by
- * trade identifier (match_id), oldest first and gap-free, to backfill trades
+ * trade identifier (last_trade_id), oldest first and gap-free, to backfill trades
  * missed on a live stream: see after_trade_id.
+ *
+ * With through_trade_id set, the request instead returns the symbol's newest
+ * trades at or before one trade identifier, newest first and gap-free: see
+ * through_trade_id.
  *
  * @generated from message marketdata.v1.GetTradesRequest
  */
@@ -72,6 +78,10 @@ export type GetTradesRequest = Message<"marketdata.v1.GetTradesRequest"> & {
   /**
    * Opaque keyset cursor from a previous response. The cursor is exclusive and
    * bound to symbol, time bounds, side filter, and newest-first sort order.
+   * With through_trade_id, it is bound to symbol and through_trade_id instead:
+   * send it with the same through_trade_id. A page_token from another
+   * request, or one that names no trade of this request, fails with
+   * invalid_argument (PAGE_TOKEN_INVALID).
    *
    * @generated from field: string page_token = 6;
    */
@@ -79,8 +89,8 @@ export type GetTradesRequest = Message<"marketdata.v1.GetTradesRequest"> & {
 
   /**
    * Exclusive trade-identifier cursor for gap-free backfill. When set, the
-   * results are the symbol's trades with match_id greater than
-   * after_trade_id, ascending by match_id, up to limit, and only trades at or
+   * results are the symbol's trades with last_trade_id greater than
+   * after_trade_id, ascending by last_trade_id, up to limit, and only trades at or
    * below the response's complete_through_trade_id: every page is gap-free.
    * Trade identifiers order trades across epochs too, so a walk crosses
    * epoch ends without a gap. The inclusive maximum is 9223372036854775807.
@@ -91,6 +101,24 @@ export type GetTradesRequest = Message<"marketdata.v1.GetTradesRequest"> & {
    * @generated from field: optional uint64 after_trade_id = 7;
    */
   afterTradeId?: bigint | undefined;
+
+  /**
+   * Inclusive trade-identifier bound for reading back from a known trade.
+   * When set, the results are the symbol's newest trades whose
+   * first_trade_id is at or below through_trade_id, newest first, up to
+   * limit. A trade whose range from first_trade_id to last_trade_id contains
+   * through_trade_id is included. Trade identifiers order trades across
+   * epochs too, so a page can continue into an earlier epoch. Pages are
+   * gap-free: no trade at or below through_trade_id is skipped. Pass 0 for
+   * an empty page. The inclusive maximum is 9223372036854775807. A value
+   * newer than the trades available yet fails with unavailable: retry with
+   * backoff. Continue with the response's next_page_token and the same
+   * through_trade_id. Cannot be combined with after_trade_id, start_time,
+   * end_time or side.
+   *
+   * @generated from field: optional uint64 through_trade_id = 8;
+   */
+  throughTradeId?: bigint | undefined;
 };
 
 /**
@@ -116,21 +144,19 @@ export type MarketTrade = Message<"marketdata.v1.MarketTrade"> & {
   symbolId: number;
 
   /**
-   * Stable trade id within the symbol, suitable for pagination and de-duplication.
-   * Trades in epoch e have contiguous ids starting at (e-1) * 2^47 + 1.
-   * The epoch is (match_id >> 47) + 1.
+   * Inclusive last match ID. Within a symbol this is the replacement key.
+   * The epoch is (last_trade_id >> 47) + 1.
    *
-   * @generated from field: uint64 match_id = 2;
+   * @generated from field: uint64 last_trade_id = 2;
    */
-  matchId: bigint;
+  lastTradeId: bigint;
 
   /**
-   * True when the taker/aggressor bought the base asset; false when the
-   * taker/aggressor sold the base asset.
+   * NONE for auctions. BUY or SELL for continuous trades.
    *
-   * @generated from field: bool is_buy = 3;
+   * @generated from field: marketdata.v1.MarketTrade.AggressorSide aggressor_side = 3;
    */
-  isBuy: boolean;
+  aggressorSide: MarketTrade_AggressorSide;
 
   /**
    * Trade price in quote-asset units scaled by 1e9.
@@ -153,6 +179,23 @@ export type MarketTrade = Message<"marketdata.v1.MarketTrade"> & {
    * @generated from field: uint64 ts_ns = 6;
    */
   tsNs: bigint;
+
+  /**
+   * Inclusive first match ID, equal to last_trade_id for a single match.
+   * Within an epoch this follows the previous print's last_trade_id by one.
+   * The first print of epoch e starts at (e-1) * 2^47 + 1.
+   *
+   * @generated from field: uint64 first_trade_id = 7;
+   */
+  firstTradeId: bigint;
+
+  /**
+   * An auction normally produces one print. If the total exceeds int64,
+   * consecutive prints at the same price cover disjoint whole matches.
+   *
+   * @generated from field: marketdata.v1.MarketTrade.TradeType trade_type = 8;
+   */
+  tradeType: MarketTrade_TradeType;
 };
 
 /**
@@ -163,12 +206,87 @@ export const MarketTradeSchema: GenMessage<MarketTrade> = /*@__PURE__*/
   messageDesc(file_marketdata_v1_marketdata, 1);
 
 /**
+ * How this print was executed.
+ *
+ * @generated from enum marketdata.v1.MarketTrade.TradeType
+ */
+export enum MarketTrade_TradeType {
+  /**
+   * Not set.
+   *
+   * @generated from enum value: TRADE_TYPE_UNSPECIFIED = 0;
+   */
+  TRADE_TYPE_UNSPECIFIED = 0,
+
+  /**
+   * A single match in continuous trading.
+   *
+   * @generated from enum value: CONTINUOUS = 1;
+   */
+  CONTINUOUS = 1,
+
+  /**
+   * A call auction at one price.
+   *
+   * @generated from enum value: AUCTION = 2;
+   */
+  AUCTION = 2,
+}
+
+/**
+ * Describes the enum marketdata.v1.MarketTrade.TradeType.
+ */
+export const MarketTrade_TradeTypeSchema: GenEnum<MarketTrade_TradeType> = /*@__PURE__*/
+  enumDesc(file_marketdata_v1_marketdata, 1, 0);
+
+/**
+ * Side that took liquidity, if any.
+ *
+ * @generated from enum marketdata.v1.MarketTrade.AggressorSide
+ */
+export enum MarketTrade_AggressorSide {
+  /**
+   * Not set.
+   *
+   * @generated from enum value: AGGRESSOR_SIDE_UNSPECIFIED = 0;
+   */
+  AGGRESSOR_SIDE_UNSPECIFIED = 0,
+
+  /**
+   * The aggressor bought base.
+   *
+   * @generated from enum value: BUY = 1;
+   */
+  BUY = 1,
+
+  /**
+   * The aggressor sold base.
+   *
+   * @generated from enum value: SELL = 2;
+   */
+  SELL = 2,
+
+  /**
+   * Neither side took liquidity in the auction.
+   *
+   * @generated from enum value: NONE = 3;
+   */
+  NONE = 3,
+}
+
+/**
+ * Describes the enum marketdata.v1.MarketTrade.AggressorSide.
+ */
+export const MarketTrade_AggressorSideSchema: GenEnum<MarketTrade_AggressorSide> = /*@__PURE__*/
+  enumDesc(file_marketdata_v1_marketdata, 1, 1);
+
+/**
  * MarketTradeBatch is one realtime publication on a symbol's public trade
  * stream: every trade queued for the stream when it was sent, at most 256 and
  * at most 64 KiB, in execution order.
  *
- * match_id identifies a trade. Apply trades in array order and in publication
- * order; a trade whose match_id was already received replaces the earlier copy.
+ * last_trade_id identifies a trade. Apply trades in array order and in publication
+ * order; a trade whose last_trade_id was already received replaces the earlier copy.
  * When the subscription reports that missed publications could not be
  * recovered, reload recent trades over REST.
  *
@@ -207,7 +325,7 @@ export type TradeEpochEnd = Message<"marketdata.v1.TradeEpochEnd"> & {
   epoch: bigint;
 
   /**
-   * match_id of the epoch's last trade; (epoch-1) * 2^47 when the epoch
+   * last_trade_id of the epoch's last trade; (epoch-1) * 2^47 when the epoch
    * ended without trades.
    *
    * @generated from field: uint64 last_trade_id = 2;
@@ -229,8 +347,9 @@ export const TradeEpochEndSchema: GenMessage<TradeEpochEnd> = /*@__PURE__*/
  */
 export type GetTradesResponse = Message<"marketdata.v1.GetTradesResponse"> & {
   /**
-   * Trades ordered newest-first by execution timestamp, with match_id as a
-   * tie-breaker; with after_trade_id, ascending by match_id.
+   * Trades ordered newest-first by execution timestamp, with last_trade_id as a
+   * tie-breaker; with after_trade_id, ascending by last_trade_id. With
+   * through_trade_id, newest first.
    *
    * @generated from field: repeated marketdata.v1.MarketTrade trades = 1;
    */
@@ -238,7 +357,8 @@ export type GetTradesResponse = Message<"marketdata.v1.GetTradesResponse"> & {
 
   /**
    * Opaque cursor for the next page. Empty when no more results exist, and
-   * always empty with after_trade_id.
+   * always empty with after_trade_id. With through_trade_id, it continues
+   * with the next older trades.
    *
    * @generated from field: string next_page_token = 2;
    */
@@ -246,7 +366,7 @@ export type GetTradesResponse = Message<"marketdata.v1.GetTradesResponse"> & {
 
   /**
    * Set only with after_trade_id; 0 otherwise. Every trade of the symbol
-   * with match_id at or below this value exists and is returned by this
+   * with last_trade_id at or below this value exists and is returned by this
    * method. Identifiers in that range that no trade has, the rest of an
    * ended epoch and every identifier below a later epoch's first, are
    * covered too. Newer trades may exist that are not available here yet; it
@@ -259,7 +379,7 @@ export type GetTradesResponse = Message<"marketdata.v1.GetTradesResponse"> & {
   /**
    * Set only with after_trade_id; 0 otherwise. The after_trade_id of the
    * next call; it never moves backwards. On a full page (limit trades) it is
-   * the last trade's match_id. Otherwise it is the greater of after_trade_id
+   * the last trade's last_trade_id. Otherwise it is the greater of after_trade_id
    * and complete_through_trade_id, so a walk progresses across epoch ends
    * and empty epochs without trades to carry it. When it equals the
    * request's after_trade_id, nothing newer is available yet: retry later
@@ -1662,6 +1782,278 @@ export const GetPriceBandResponseSchema: GenMessage<GetPriceBandResponse> = /*@_
   messageDesc(file_marketdata_v1_marketdata, 21);
 
 /**
+ * LiveAuction is one pair's call auction state as of as_of_ts_ns. While a
+ * call auction runs, the pair collects limit orders without matching them,
+ * then matches them all at one price when the auction closes. The pair's
+ * status in GetSpotConfig stays ENABLED throughout: show the pair as in an
+ * auction while phase is `COLLECTING` or `EXTENDED`.
+ *
+ * The indicative price and quantities are an advisory estimate, recomputed
+ * about once a second from the orders collected so far, not a firm price:
+ * label them as indicative. The auction's own match decides the price when
+ * it closes. REST responses render prices and quantities as decimal strings
+ * and times as RFC 3339 timestamps.
+ *
+ * GetAuction returns a state confirmed current; the auction streams also send
+ * phase `UNKNOWN`, once, when the state lapses.
+ *
+ * @generated from message marketdata.v1.LiveAuction
+ */
+export type LiveAuction = Message<"marketdata.v1.LiveAuction"> & {
+  /**
+   * Stable numeric pair id from GetSpotConfig.
+   *
+   * @generated from field: uint32 symbol_id = 1;
+   */
+  symbolId: number;
+
+  /**
+   * The call auction's phase. `UNKNOWN` is sent only on the auction streams,
+   * once, when the state lapses; GetAuction never returns it.
+   *
+   * @generated from field: marketdata.v1.LiveAuction.Phase phase = 2;
+   */
+  phase: LiveAuction_Phase;
+
+  /**
+   * When the call auction is scheduled to close and match, in nanoseconds
+   * since the Unix epoch (UTC). It moves later when the auction is extended.
+   * Set only when `phase` is `COLLECTING` or `EXTENDED`.
+   *
+   * @generated from field: optional uint64 close_ts_ns = 3;
+   */
+  closeTsNs?: bigint | undefined;
+
+  /**
+   * The price the auction would match at if it closed now, in quote-asset
+   * units scaled by 1e9. Absent when no price clears, for example while no
+   * buy and sell orders cross, and when no call auction is in progress.
+   *
+   * @generated from field: optional int64 indicative_price_ticks = 4;
+   */
+  indicativePriceTicks?: bigint | undefined;
+
+  /**
+   * The base-asset quantity that would match at the indicative price, scaled
+   * by the pair's base_quantity_scale from GetSpotConfig. Zero when no price
+   * clears.
+   *
+   * @generated from field: polyester.type.v1.U128 executable_qty_scaled = 5;
+   */
+  executableQtyScaled?: U128 | undefined;
+
+  /**
+   * The base-asset quantity on imbalance_side that would stay unmatched at
+   * the indicative price, scaled by the pair's base_quantity_scale from
+   * GetSpotConfig. Zero when imbalance_side is `NONE`.
+   *
+   * @generated from field: polyester.type.v1.U128 imbalance_qty_scaled = 6;
+   */
+  imbalanceQtyScaled?: U128 | undefined;
+
+  /**
+   * The side with more quantity than the indicative price can match.
+   *
+   * @generated from field: marketdata.v1.LiveAuction.ImbalanceSide imbalance_side = 7;
+   */
+  imbalanceSide: LiveAuction_ImbalanceSide;
+
+  /**
+   * The epoch of the pair's order book this state describes. It never
+   * decreases, but at a reset (as_of_ts_ns), and a state of a greater epoch
+   * is newer. Compare update_id only within one epoch. Zero when no call auction of the pair is on
+   * record: it has had none, or its last one was dropped (GetAuction).
+   *
+   * @generated from field: uint64 epoch = 8;
+   */
+  epoch: bigint;
+
+  /**
+   * The order book update this state describes. Compare it only within one
+   * epoch: a greater value is newer. Two states with the same epoch and
+   * update ID can differ, as when an estimate completes between two order
+   * book updates: the later as_of_ts_ns is the newer one, never a conflict.
+   * Zero when no call auction of the pair is on record.
+   *
+   * @generated from field: uint64 update_id = 9;
+   */
+  updateId: bigint;
+
+  /**
+   * When the state was last confirmed current, in nanoseconds since the Unix
+   * epoch (UTC). For CLOSED, the time the pair's price band was last
+   * confirmed current: a call auction that started by then would have been
+   * reported. Keep the state with the greatest epoch, then update ID, then
+   * as-of time; at an equal one, UNKNOWN replaces the state, and a later
+   * confirmation replaces UNKNOWN. A state whose epoch and update ID are both
+   * 0 is a reset: it replaces whatever state is held, and ordering resumes
+   * from it.
+   *
+   * @generated from field: uint64 as_of_ts_ns = 10;
+   */
+  asOfTsNs: bigint;
+
+  /**
+   * Exactly 5 seconds after `as_of_ts_ns`. After it, treat the state as
+   * unknown, not as CLOSED, and read it again.
+   *
+   * @generated from field: uint64 valid_until_ts_ns = 11;
+   */
+  validUntilTsNs: bigint;
+};
+
+/**
+ * Describes the message marketdata.v1.LiveAuction.
+ * Use `create(LiveAuctionSchema)` to create a new message.
+ */
+export const LiveAuctionSchema: GenMessage<LiveAuction> = /*@__PURE__*/
+  messageDesc(file_marketdata_v1_marketdata, 22);
+
+/**
+ * Phase is where the pair's call auction stands.
+ *
+ * @generated from enum marketdata.v1.LiveAuction.Phase
+ */
+export enum LiveAuction_Phase {
+  /**
+   * Never returned.
+   *
+   * @generated from enum value: PHASE_UNSPECIFIED = 0;
+   */
+  PHASE_UNSPECIFIED = 0,
+
+  /**
+   * A call auction is collecting orders until its close time.
+   *
+   * @generated from enum value: COLLECTING = 1;
+   */
+  COLLECTING = 1,
+
+  /**
+   * A call auction could not match at its close and goes on collecting
+   * with a wider price range, until a later close time.
+   *
+   * @generated from enum value: EXTENDED = 2;
+   */
+  EXTENDED = 2,
+
+  /**
+   * No call auction is in progress: the last one ended, or the pair has
+   * had none. The pair trades continuously, as its status says.
+   *
+   * @generated from enum value: CLOSED = 3;
+   */
+  CLOSED = 3,
+
+  /**
+   * No auction state was confirmed current within the last 5 seconds: do
+   * not rely on the state received before, and do not read it as CLOSED.
+   * Only the auction streams send it, once, when the state lapses;
+   * GetAuction answers AUCTION_STALE or AUCTION_UNKNOWN instead, which
+   * means the same. An UNKNOWN state has no close time or indicative price,
+   * zero quantities and imbalance side NONE. Its epoch, update ID and as-of
+   * time are those of the last confirmation of the state it replaces, 0
+   * when there was none, and its valid-until time equals its as-of time.
+   *
+   * @generated from enum value: UNKNOWN = 4;
+   */
+  UNKNOWN = 4,
+}
+
+/**
+ * Describes the enum marketdata.v1.LiveAuction.Phase.
+ */
+export const LiveAuction_PhaseSchema: GenEnum<LiveAuction_Phase> = /*@__PURE__*/
+  enumDesc(file_marketdata_v1_marketdata, 22, 0);
+
+/**
+ * ImbalanceSide is the side with more quantity than the indicative price
+ * can match.
+ *
+ * @generated from enum marketdata.v1.LiveAuction.ImbalanceSide
+ */
+export enum LiveAuction_ImbalanceSide {
+  /**
+   * Never returned.
+   *
+   * @generated from enum value: IMBALANCE_SIDE_UNSPECIFIED = 0;
+   */
+  IMBALANCE_SIDE_UNSPECIFIED = 0,
+
+  /**
+   * Buy orders exceed sell orders at the indicative price.
+   *
+   * @generated from enum value: BUY = 1;
+   */
+  BUY = 1,
+
+  /**
+   * Sell orders exceed buy orders at the indicative price.
+   *
+   * @generated from enum value: SELL = 2;
+   */
+  SELL = 2,
+
+  /**
+   * The quantities balance, or no price clears, or no call auction is in
+   * progress.
+   *
+   * @generated from enum value: NONE = 3;
+   */
+  NONE = 3,
+}
+
+/**
+ * Describes the enum marketdata.v1.LiveAuction.ImbalanceSide.
+ */
+export const LiveAuction_ImbalanceSideSchema: GenEnum<LiveAuction_ImbalanceSide> = /*@__PURE__*/
+  enumDesc(file_marketdata_v1_marketdata, 22, 1);
+
+/**
+ * GetAuctionRequest selects one spot pair.
+ *
+ * @generated from message marketdata.v1.GetAuctionRequest
+ */
+export type GetAuctionRequest = Message<"marketdata.v1.GetAuctionRequest"> & {
+  /**
+   * Stable numeric pair id from GetSpotConfig.
+   *
+   * @generated from field: uint32 symbol_id = 1;
+   */
+  symbolId: number;
+};
+
+/**
+ * Describes the message marketdata.v1.GetAuctionRequest.
+ * Use `create(GetAuctionRequestSchema)` to create a new message.
+ */
+export const GetAuctionRequestSchema: GenMessage<GetAuctionRequest> = /*@__PURE__*/
+  messageDesc(file_marketdata_v1_marketdata, 23);
+
+/**
+ * GetAuctionResponse carries the pair's live call auction state.
+ *
+ * @generated from message marketdata.v1.GetAuctionResponse
+ */
+export type GetAuctionResponse = Message<"marketdata.v1.GetAuctionResponse"> & {
+  /**
+   * The pair's call auction state, confirmed current within the last 5
+   * seconds. GetAuction never returns an UNKNOWN state: it refuses one. The
+   * auction streams send this message with an UNKNOWN state too.
+   *
+   * @generated from field: marketdata.v1.LiveAuction auction = 1;
+   */
+  auction?: LiveAuction | undefined;
+};
+
+/**
+ * Describes the message marketdata.v1.GetAuctionResponse.
+ * Use `create(GetAuctionResponseSchema)` to create a new message.
+ */
+export const GetAuctionResponseSchema: GenMessage<GetAuctionResponse> = /*@__PURE__*/
+  messageDesc(file_marketdata_v1_marketdata, 24);
+
+/**
  * ErrorDetail is attached to a ConnectRPC error the caller can correct:
  * BAD_REQUEST, INVALID_ARGUMENT, UNKNOWN_SYMBOL, NOT_FOUND and
  * PAGE_TOKEN_INVALID. The error message is the stable error code; branch on
@@ -1687,7 +2079,7 @@ export type ErrorDetail = Message<"marketdata.v1.ErrorDetail"> & {
  * Use `create(ErrorDetailSchema)` to create a new message.
  */
 export const ErrorDetailSchema: GenMessage<ErrorDetail> = /*@__PURE__*/
-  messageDesc(file_marketdata_v1_marketdata, 22);
+  messageDesc(file_marketdata_v1_marketdata, 25);
 
 /**
  * SideFilter controls which aggressor side of trades to return.
@@ -1696,7 +2088,7 @@ export const ErrorDetailSchema: GenMessage<ErrorDetail> = /*@__PURE__*/
  */
 export enum SideFilter {
   /**
-   * Return trades from both BUY and SELL aggressors.
+   * Return all prints, including auctions. BUY and SELL exclude auctions.
    *
    * @generated from enum value: SIDE_UNSPECIFIED = 0;
    */
@@ -2082,6 +2474,8 @@ export const MarketDataService: GenService<{
    * inclusive time-range, and opaque keyset pagination filters. With
    * after_trade_id, it walks the symbol's trades by trade identifier,
    * oldest first and gap-free, to backfill trades missed on a live stream.
+   * With through_trade_id, it returns the newest trades at or before one
+   * trade identifier, newest first and gap-free.
    * A bad page_token fails with invalid_argument (PAGE_TOKEN_INVALID).
    *
    * @generated from rpc marketdata.v1.MarketDataService.GetTrades
@@ -2160,6 +2554,29 @@ export const MarketDataService: GenService<{
     methodKind: "unary";
     input: typeof GetPriceBandRequestSchema;
     output: typeof GetPriceBandResponseSchema;
+  },
+  /**
+   * Retrieve a spot pair's live call auction state: its phase, when it
+   * closes, and the indicative price and quantities it would match at now.
+   * Never cached. A call auction in progress is returned only when it was
+   * confirmed current within the last 5 seconds. A pair with no call auction
+   * in progress answers CLOSED, but only while its price band is current, as
+   * GetPriceBand would return it. Otherwise the call fails with unavailable,
+   * and its error code tells a state that went stale (AUCTION_STALE) from one
+   * that is not known (AUCTION_UNKNOWN): never read either as CLOSED. Retry
+   * after a second. A call auction whose close time or last confirmation is
+   * more than 5 seconds old, its end not confirmed, is stale
+   * (AUCTION_STALE), and the auction streams send UNKNOWN once. Once both are
+   * more than 60 seconds old, the call auction is no longer on record and the
+   * pair answers as one with no call auction in progress. An unknown
+   * symbol_id fails with not_found (UNKNOWN_SYMBOL).
+   *
+   * @generated from rpc marketdata.v1.MarketDataService.GetAuction
+   */
+  getAuction: {
+    methodKind: "unary";
+    input: typeof GetAuctionRequestSchema;
+    output: typeof GetAuctionResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_marketdata_v1_marketdata, 0);

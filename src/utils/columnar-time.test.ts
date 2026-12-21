@@ -23,6 +23,20 @@ describe("columnar time helpers", () => {
         expect(expandColumnarTimestampsSec(window)).toEqual([100, 125, 150, 175]);
     });
 
+    it("steps by the bucket and puts the last point at the cutoff", () => {
+        // 5m buckets; the cutoff lands 2 minutes after the third point.
+        const window = { startTsSec: 0, endTsSec: 720, points: 4, bucket: "5m" };
+
+        expect(expandColumnarTimestampsSec(window)).toEqual([0, 300, 600, 720]);
+        expect(
+            expandColumnarTimestampsSec({ startTsSec: 0, endTsSec: 7200, points: 3, bucket: "1h" }),
+        ).toEqual([0, 3600, 7200]);
+        // An unrecognised bucket spreads the points evenly.
+        expect(expandColumnarTimestampsSec({ ...window, bucket: "weekly" })).toEqual([
+            0, 240, 480, 720,
+        ]);
+    });
+
     it("expands a testnet 1d equity window into 5-minute buckets ending at endTsSec", () => {
         // balancesService.getEquityHistory({ range: "1d" }) on testnet: 13:05 -> 01:30 UTC, 150 points.
         const startTsSec = Date.UTC(2026, 10, 5, 13, 5) / 1000;

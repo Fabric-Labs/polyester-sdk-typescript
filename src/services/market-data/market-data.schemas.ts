@@ -18,11 +18,16 @@ import {
 } from "../../shared/schemas.js";
 import { scaledToDecimalOutput, type SdkScales } from "../../shared/decimal-surface.js";
 import { PROTOBUF_UINT32_MAX } from "../../shared/wire-bounds.js";
+import { fromU128 } from "../../utils/u128.js";
 import { AssetDataSource } from "../../gen/marketdata/v1/asset_info_pb.js";
 import type * as Proto from "../../gen/marketdata/v1/marketdata_pb.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
 import {
+    AggressorSideCodec,
     AssetDataSourceCodec,
+    AuctionImbalanceSideCodec,
+    AuctionPhaseCodec,
+    MarketTradeTypeCodec,
     PairStatusCodec,
     PriceBandReferenceSourceCodec,
     PriceBandStateCodec,
@@ -34,8 +39,10 @@ export { PAIR_STATUSES };
 
 const MarketTradeFieldsSchema = v.object({
     symbolId: v.number(),
-    matchId: v.bigint(),
-    isBuy: v.boolean(),
+    firstTradeId: v.bigint(),
+    lastTradeId: v.bigint(),
+    aggressorSide: v.number(),
+    tradeType: v.number(),
     priceTicks: v.bigint(),
     qtyScaled: v.bigint(),
     tsNs: v.optional(v.bigint(), 0n),
@@ -46,12 +53,16 @@ export function formatMarketTrade(
     scales: SdkScales,
     t: v.InferOutput<typeof MarketTradeFieldsSchema>,
 ) {
-    const sideLabel: v.InferOutput<typeof SideSchema> = t.isBuy ? "buy" : "sell";
     return {
         symbolId: t.symbolId,
-        matchId: t.matchId.toString(),
-        isBuy: t.isBuy,
-        sideLabel,
+        /** First match ID the print covers, inclusive; equals `lastTradeId` for a single match. */
+        firstTradeId: t.firstTradeId.toString(),
+        /** Last match ID the print covers, inclusive; identifies the print within its symbol. */
+        lastTradeId: t.lastTradeId.toString(),
+        /** `none` for an auction print. */
+        aggressorSide: enumLabel(AggressorSideCodec.protoToOutput, t.aggressorSide),
+        /** `auction` for a call auction's single aggregated print. */
+        tradeType: enumLabel(MarketTradeTypeCodec.protoToOutput, t.tradeType),
         qty: scaledToDecimalOutput(t.qtyScaled, scales.baseQty(t.symbolId)),
         price: scaledToDecimalOutput(t.priceTicks, scales.price()),
         tsNs: t.tsNs.toString(),
@@ -77,6 +88,7 @@ export const GetMarketTradesInputSchema = v.pipe(
         limit: v.optional(v.pipe(v.number(), v.integer(), v.gtValue(0), v.maxValue(1_000))),
         pageToken: v.optional(v.pipe(v.string(), v.trim()), ""),
         afterTradeId: optionalUint64DecimalFilterSchema("afterTradeId"),
+        throughTradeId: optionalUint64DecimalFilterSchema("throughTradeId"),
     }),
     v.check(
         (input) =>
@@ -95,6 +107,7 @@ export const GetMarketTradesInputSchema = v.pipe(
         limit: input.limit,
         pageToken: input.pageToken,
         afterTradeId: input.afterTradeId,
+        throughTradeId: input.throughTradeId,
     })),
 );
 
@@ -557,3 +570,35 @@ export function formatLivePriceBand(scales: SdkScales, b: Proto.LivePriceBand) {
 }
 
 export type LivePriceBand = ReturnType<typeof formatLivePriceBand>;
+
+export const GetAuctionInputSchema = v.strictObject({ symbolId: SymbolIdInputSchema });
+export type GetAuctionInput = v.InferInput<typeof GetAuctionInputSchema>;
+
+export function formatLiveAuction(scales: SdkScales, a: Proto.LiveAuction) {
+    const qty = (u: Proto.LiveAuction["executableQtyScaled"]) =>
+        scaledToDecimalOutput(fromU128(u), scales.baseQty(a.symbolId));
+    return {
+        symbolId: a.symbolId,
+        phase: enumLabel(AuctionPhaseCodec.protoToOutput, a.phase),
+        /** When the auction closes and matches; moves later when it is extended. Set only while `collecting` or `extended`. */
+        closeAtMs: a.closeTsNs === undefined ? null : tsNsToMs(a.closeTsNs),
+        /** Advisory price the auction would match at now; null when no price clears. */
+        indicativePrice:
+            a.indicativePriceTicks === undefined
+                ? null
+                : scaledToDecimalOutput(a.indicativePriceTicks, scales.price()),
+        /** Base quantity that would match at `indicativePrice`. */
+        executableQty: qty(a.executableQtyScaled),
+        /** Base quantity on `imbalanceSide` that would stay unmatched. */
+        imbalanceQty: qty(a.imbalanceQtyScaled),
+        imbalanceSide: enumLabel(AuctionImbalanceSideCodec.protoToOutput, a.imbalanceSide),
+        /** Newest state wins: compare `epoch`, then `updateId` within one epoch, then `asOfTsNs`. */
+        epoch: a.epoch.toString(),
+        updateId: a.updateId.toString(),
+        asOfTsNs: a.asOfTsNs.toString(),
+        /** Treat the state as unknown, not `closed`, after this and read it again. */
+        validUntilMs: tsNsToMs(a.validUntilTsNs),
+    };
+}
+
+export type LiveAuction = ReturnType<typeof formatLiveAuction>;

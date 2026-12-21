@@ -49,6 +49,7 @@ import {
     OrderRequestIdInputSchema,
 } from "./orders-identifiers.schemas.js";
 import { OrderErrorDetailSchema } from "./order-errors.schemas.js";
+import { DryRunResultSchema } from "./orders-dry-run.schemas.js";
 import { PEG_REFERENCE_VALUES, PegReferenceCodec } from "./order-enums.codecs.js";
 import { MAX_SELLING_SLIPPAGE_BPS } from "../trailing-oneof-inputs.js";
 import { CatalogConversionError } from "../../catalogs/types.js";
@@ -550,6 +551,11 @@ export type NewOrderInput = v.InferInput<ReturnType<typeof createNewOrderInputSc
 const CancelOrderScopeInputEntries = {
     symbolId: v.optional(SymbolIdInputSchema),
     ...AccountScopeInputEntries,
+    /**
+     * Check the request as a submit would now and change nothing; the result carries
+     * `dryRunResult`. Charged to the read (preview) budget.
+     */
+    dryRun: v.optional(v.boolean()),
 };
 
 export const CancelOrderInputSchema = v.pipe(
@@ -585,6 +591,8 @@ export const CancelOrderResultSchema = v.pipe(
         status: enumLabelSchema(CancelOrderStatusCodec.protoToOutput),
         orderId: publicIdSchema("order"),
         tsNs: v.bigint(),
+        /** Set only for a `dryRun` request. */
+        dryRunResult: v.optional(DryRunResultSchema),
     }),
     v.transform(({ tsNs, ...result }) => ({
         ...result,

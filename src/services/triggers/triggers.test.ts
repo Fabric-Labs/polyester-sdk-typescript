@@ -761,6 +761,68 @@ describe("TriggersService", () => {
         ).toEqual({ triggerId: 22n, symbolId: 1, subaccountId: 11n });
     });
 
+    it("sends dryRun on trigger controls and decodes the dry-run result", async () => {
+        const dryRunResult = create(ProtoOrders.DryRunResultSchema, {
+            admissible: true,
+            evaluatedAt: { seconds: 1n, nanos: 0 },
+            triggers: [
+                {
+                    triggerId: 22n,
+                    effect: ProtoOrders.DryRunTriggerEffect_Effect.PAUSED,
+                    pauseKept: true,
+                },
+            ],
+        });
+        const transport = unaryTransportByMethod({
+            pauseTrigger: create(Proto.PauseTriggerResponseSchema, {
+                triggerId: 22n,
+                status: Proto.TriggerStatus.STATUS_ARMED,
+                tsNs: 1_000_000n,
+                dryRunResult,
+            }),
+            cancelOco: create(Proto.CancelOcoResponseSchema, {
+                orderListId: 7n,
+                status: Proto.TriggerStatus.STATUS_ARMED,
+                tsNs: 1_000_000n,
+                dryRunResult: { admissible: true, evaluatedAt: { seconds: 1n, nanos: 0 } },
+            }),
+        });
+        const service = new TriggersService(
+            { authApi: transport.transport },
+            realtimeClientStub().realtime,
+            undefined,
+            testScales(),
+        );
+
+        const paused = await service.pause({
+            triggerId: formatPublicId("trigger", 22n),
+            dryRun: true,
+        });
+        expect(paused.dryRunResult?.triggers).toEqual([
+            {
+                triggerId: formatPublicId("trigger", 22n),
+                effect: "paused",
+                leg: undefined,
+                ifUnfilled: false,
+                pauseKept: true,
+                replacesTriggerId: undefined,
+            },
+        ]);
+        await expect(
+            service.cancelOco({ orderListId: formatPublicId("orderList", 7n), dryRun: true }),
+        ).resolves.toMatchObject({ dryRunResult: { admissible: true } });
+
+        for (const method of ["pauseTrigger", "cancelOco"]) {
+            expect(
+                transport.calls.find((call) => call.method.localName === method)?.message,
+            ).toMatchObject({ dryRun: true });
+        }
+        // get takes no dryRun.
+        await expect(
+            service.get({ triggerId: formatPublicId("trigger", 22n), dryRun: true } as never),
+        ).rejects.toBeInstanceOf(ValidationError);
+    });
+
     it("cancels all matching triggers with a generated request ID", async () => {
         const transport = unaryTransportByMethod({
             cancelAllTriggers: {

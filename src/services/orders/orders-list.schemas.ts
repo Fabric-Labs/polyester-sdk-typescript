@@ -33,6 +33,7 @@ import {
     TriggerPriceSourceCodec,
 } from "./orders.codecs.js";
 import { attachedTriggerInputSchema } from "./orders-risk.schemas.js";
+import { DryRunResultSchema } from "./orders-dry-run.schemas.js";
 import type * as ProtoWrite from "../../gen/orders/v1/orders_pb.js";
 
 const DecimalInputStringSchema = v.pipe(v.string(), v.trim(), v.minLength(1));
@@ -199,12 +200,18 @@ export const CancelOrderListInputSchema = v.pipe(
         ...AccountScopeInputEntries,
         /** The list's `orderListId` from `createOrderList`. */
         orderListId: OrderListIdInputSchema,
+        /**
+         * Check the request as a submit would now and change nothing; the result carries
+         * `dryRunResult`. Charged to the read (preview) budget.
+         */
+        dryRun: v.optional(v.boolean()),
     }),
-    v.transform(({ account, orderListId }) => {
+    v.transform(({ account, orderListId, dryRun }) => {
         const subaccountId = accountScopeToSubaccountId(account);
         return {
             ...(subaccountId === undefined ? {} : { subaccountId }),
             orderListId,
+            dryRun,
         } satisfies MessageInitShape<typeof ProtoWrite.CancelOrderListRequestSchema>;
     }),
 );
@@ -226,6 +233,8 @@ export const CancelOrderListResultSchema = v.pipe(
         symbolId: v.number(),
         updatedAtTsNs: v.bigint(),
         clientListId: v.string(),
+        /** Set only for a `dryRun` request, whose other fields are then empty. */
+        dryRunResult: v.optional(DryRunResultSchema),
     }),
     v.transform(({ updatedAtTsNs, ...result }) => ({
         ...result,

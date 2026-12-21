@@ -10,7 +10,7 @@ import type { SupplyRequest, SupplyResponse, WithdrawRequest, WithdrawResponse }
 import { file_lending_v1_lending_service } from "../../lending/v1/lending_service_pb.js";
 import type { BatchCancelOrdersRequest, BatchCancelOrdersResponse, BatchCreateOrdersRequest, BatchCreateOrdersResponse, BatchReplaceOrdersRequest, BatchReplaceOrdersResponse, CancelAllAfterRequest, CancelAllAfterResponse, CancelAllOrdersRequest, CancelAllOrdersResponse, CancelOrderListRequest, CancelOrderListResponse, CancelOrderRequest, CancelOrderResponse, CreateOrderListRequest, CreateOrderListResponse, CreateOrderRequest, CreateOrderResponse, ErrorDetail, ModifyOrderRequest, ModifyOrderResponse } from "../../orders/v1/orders_pb.js";
 import { file_orders_v1_orders } from "../../orders/v1/orders_pb.js";
-import type { CancelOcoRequest, CancelOcoResponse, CreateOcoRequest, CreateOcoResponse } from "../../triggers/v1/triggers_pb.js";
+import type { BatchCancelTriggersRequest, BatchCancelTriggersResponse, CancelAllTriggersRequest, CancelAllTriggersResponse, CancelOcoRequest, CancelOcoResponse, CancelTriggerRequest, CancelTriggerResponse, CreateOcoRequest, CreateOcoResponse, CreateTriggerRequest, CreateTriggerResponse, ModifyTriggerRequest, ModifyTriggerResponse, PauseTriggerRequest, PauseTriggerResponse, ResumeTriggerRequest, ResumeTriggerResponse } from "../../triggers/v1/triggers_pb.js";
 import { file_triggers_v1_triggers } from "../../triggers/v1/triggers_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -18,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file tradews/v1/trade_ws.proto.
  */
 export const file_tradews_v1_trade_ws: GenFile = /*@__PURE__*/
-  fileDesc("Chl0cmFkZXdzL3YxL3RyYWRlX3dzLnByb3RvEgp0cmFkZXdzLnYxIs0HCgtDbGllbnRGcmFtZRILCgNzZXEYASABKAQSFgoOY29ycmVsYXRpb25faWQYAiABKAkSFAoMdGltZXN0YW1wX21zGAMgASgDEhYKDnJlY3Zfd2luZG93X21zGAQgASgNEicKBHBpbmcYCiABKAsyFy50cmFkZXdzLnYxLlBpbmdSZXF1ZXN0SAASNQoMY3JlYXRlX29yZGVyGAsgASgLMh0ub3JkZXJzLnYxLkNyZWF0ZU9yZGVyUmVxdWVzdEgAEjUKDGNhbmNlbF9vcmRlchgMIAEoCzIdLm9yZGVycy52MS5DYW5jZWxPcmRlclJlcXVlc3RIABI1Cgxtb2RpZnlfb3JkZXIYDSABKAsyHS5vcmRlcnMudjEuTW9kaWZ5T3JkZXJSZXF1ZXN0SAASPgoRY2FuY2VsX2FsbF9vcmRlcnMYDiABKAsyIS5vcmRlcnMudjEuQ2FuY2VsQWxsT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NyZWF0ZV9vcmRlcnMYDyABKAsyIy5vcmRlcnMudjEuQmF0Y2hDcmVhdGVPcmRlcnNSZXF1ZXN0SAASRAoUYmF0Y2hfcmVwbGFjZV9vcmRlcnMYECABKAsyJC5vcmRlcnMudjEuQmF0Y2hSZXBsYWNlT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NhbmNlbF9vcmRlcnMYESABKAsyIy5vcmRlcnMudjEuQmF0Y2hDYW5jZWxPcmRlcnNSZXF1ZXN0SAASPAoQY2FuY2VsX2FsbF9hZnRlchgSIAEoCzIgLm9yZGVycy52MS5DYW5jZWxBbGxBZnRlclJlcXVlc3RIABIzCgpjcmVhdGVfb2NvGBMgASgLMh0udHJpZ2dlcnMudjEuQ3JlYXRlT2NvUmVxdWVzdEgAEjMKCmNhbmNlbF9vY28YFCABKAsyHS50cmlnZ2Vycy52MS5DYW5jZWxPY29SZXF1ZXN0SAASKwoGc3VwcGx5GBUgASgLMhkubGVuZGluZy52MS5TdXBwbHlSZXF1ZXN0SAASLwoId2l0aGRyYXcYFiABKAsyGy5sZW5kaW5nLnYxLldpdGhkcmF3UmVxdWVzdEgAEj4KEWNyZWF0ZV9vcmRlcl9saXN0GBggASgLMiEub3JkZXJzLnYxLkNyZWF0ZU9yZGVyTGlzdFJlcXVlc3RIABI+ChFjYW5jZWxfb3JkZXJfbGlzdBgZIAEoCzIhLm9yZGVycy52MS5DYW5jZWxPcmRlckxpc3RSZXF1ZXN0SABCCQoHcGF5bG9hZCIeCgtQaW5nUmVxdWVzdBIPCgdwYXlsb2FkGAEgASgMIqQCCgtTZXJ2ZXJGcmFtZRILCgNzZXEYASABKAQSFgoOY29ycmVsYXRpb25faWQYAiABKAkSKAoEcG9uZxgKIAEoCzIYLnRyYWRld3MudjEuUG9uZ1Jlc3BvbnNlSAASJgoDYWNrGAsgASgLMhcudHJhZGV3cy52MS5BY2tSZXNwb25zZUgAEisKBnJlamVjdBgMIAEoCzIZLnRyYWRld3MudjEuQ29tbWFuZFJlamVjdEgAEjAKCG92ZXJsb2FkGA0gASgLMhwudHJhZGV3cy52MS5PdmVybG9hZFJlc3BvbnNlSAASNAoIdGVybWluYWwYDiABKAsyIC50cmFkZXdzLnYxLlRlcm1pbmFsU2Vzc2lvbkV2ZW50SABCCQoHcGF5bG9hZCIfCgxQb25nUmVzcG9uc2USDwoHcGF5bG9hZBgBIAEoDCLeBgoLQWNrUmVzcG9uc2USNgoMY3JlYXRlX29yZGVyGAEgASgLMh4ub3JkZXJzLnYxLkNyZWF0ZU9yZGVyUmVzcG9uc2VIABI2CgxjYW5jZWxfb3JkZXIYAiABKAsyHi5vcmRlcnMudjEuQ2FuY2VsT3JkZXJSZXNwb25zZUgAEjYKDG1vZGlmeV9vcmRlchgDIAEoCzIeLm9yZGVycy52MS5Nb2RpZnlPcmRlclJlc3BvbnNlSAASPwoRY2FuY2VsX2FsbF9vcmRlcnMYBCABKAsyIi5vcmRlcnMudjEuQ2FuY2VsQWxsT3JkZXJzUmVzcG9uc2VIABJDChNiYXRjaF9jcmVhdGVfb3JkZXJzGAUgASgLMiQub3JkZXJzLnYxLkJhdGNoQ3JlYXRlT3JkZXJzUmVzcG9uc2VIABJFChRiYXRjaF9yZXBsYWNlX29yZGVycxgGIAEoCzIlLm9yZGVycy52MS5CYXRjaFJlcGxhY2VPcmRlcnNSZXNwb25zZUgAEkMKE2JhdGNoX2NhbmNlbF9vcmRlcnMYByABKAsyJC5vcmRlcnMudjEuQmF0Y2hDYW5jZWxPcmRlcnNSZXNwb25zZUgAEj0KEGNhbmNlbF9hbGxfYWZ0ZXIYCCABKAsyIS5vcmRlcnMudjEuQ2FuY2VsQWxsQWZ0ZXJSZXNwb25zZUgAEjQKCmNyZWF0ZV9vY28YCSABKAsyHi50cmlnZ2Vycy52MS5DcmVhdGVPY29SZXNwb25zZUgAEjQKCmNhbmNlbF9vY28YCiABKAsyHi50cmlnZ2Vycy52MS5DYW5jZWxPY29SZXNwb25zZUgAEiwKBnN1cHBseRgLIAEoCzIaLmxlbmRpbmcudjEuU3VwcGx5UmVzcG9uc2VIABIwCgh3aXRoZHJhdxgMIAEoCzIcLmxlbmRpbmcudjEuV2l0aGRyYXdSZXNwb25zZUgAEj8KEWNyZWF0ZV9vcmRlcl9saXN0GA4gASgLMiIub3JkZXJzLnYxLkNyZWF0ZU9yZGVyTGlzdFJlc3BvbnNlSAASPwoRY2FuY2VsX29yZGVyX2xpc3QYDyABKAsyIi5vcmRlcnMudjEuQ2FuY2VsT3JkZXJMaXN0UmVzcG9uc2VIAEIICgZyZXN1bHQikwEKDUNvbW1hbmRSZWplY3QSDAoEY29kZRgBIAEoCRIOCgZkZXRhaWwYAiABKAkSJQoFZXJyb3IYAyABKAsyFi5vcmRlcnMudjEuRXJyb3JEZXRhaWwSDQoFdHNfbnMYBCABKAMSLgoNbGVuZGluZ19lcnJvchgFIAEoCzIXLmxlbmRpbmcudjEuRXJyb3JEZXRhaWwiMAoQT3ZlcmxvYWRSZXNwb25zZRIMCgRjb2RlGAEgASgJEg4KBmRldGFpbBgCIAEoCSI0ChRUZXJtaW5hbFNlc3Npb25FdmVudBIMCgRjb2RlGAEgASgJEg4KBmRldGFpbBgCIAEoCUJCWkBnaXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL3RyYWRld3MvdjE7dHJhZGV3c3YxYgZwcm90bzM=", [file_lending_v1_lending, file_lending_v1_lending_service, file_orders_v1_orders, file_triggers_v1_triggers]);
+  fileDesc("Chl0cmFkZXdzL3YxL3RyYWRlX3dzLnByb3RvEgp0cmFkZXdzLnYxIowLCgtDbGllbnRGcmFtZRILCgNzZXEYASABKAQSFgoOY29ycmVsYXRpb25faWQYAiABKAkSFAoMdGltZXN0YW1wX21zGAMgASgDEhYKDnJlY3Zfd2luZG93X21zGAQgASgNEicKBHBpbmcYCiABKAsyFy50cmFkZXdzLnYxLlBpbmdSZXF1ZXN0SAASNQoMY3JlYXRlX29yZGVyGAsgASgLMh0ub3JkZXJzLnYxLkNyZWF0ZU9yZGVyUmVxdWVzdEgAEjUKDGNhbmNlbF9vcmRlchgMIAEoCzIdLm9yZGVycy52MS5DYW5jZWxPcmRlclJlcXVlc3RIABI1Cgxtb2RpZnlfb3JkZXIYDSABKAsyHS5vcmRlcnMudjEuTW9kaWZ5T3JkZXJSZXF1ZXN0SAASPgoRY2FuY2VsX2FsbF9vcmRlcnMYDiABKAsyIS5vcmRlcnMudjEuQ2FuY2VsQWxsT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NyZWF0ZV9vcmRlcnMYDyABKAsyIy5vcmRlcnMudjEuQmF0Y2hDcmVhdGVPcmRlcnNSZXF1ZXN0SAASRAoUYmF0Y2hfcmVwbGFjZV9vcmRlcnMYECABKAsyJC5vcmRlcnMudjEuQmF0Y2hSZXBsYWNlT3JkZXJzUmVxdWVzdEgAEkIKE2JhdGNoX2NhbmNlbF9vcmRlcnMYESABKAsyIy5vcmRlcnMudjEuQmF0Y2hDYW5jZWxPcmRlcnNSZXF1ZXN0SAASPAoQY2FuY2VsX2FsbF9hZnRlchgSIAEoCzIgLm9yZGVycy52MS5DYW5jZWxBbGxBZnRlclJlcXVlc3RIABIzCgpjcmVhdGVfb2NvGBMgASgLMh0udHJpZ2dlcnMudjEuQ3JlYXRlT2NvUmVxdWVzdEgAEjMKCmNhbmNlbF9vY28YFCABKAsyHS50cmlnZ2Vycy52MS5DYW5jZWxPY29SZXF1ZXN0SAASKwoGc3VwcGx5GBUgASgLMhkubGVuZGluZy52MS5TdXBwbHlSZXF1ZXN0SAASLwoId2l0aGRyYXcYFiABKAsyGy5sZW5kaW5nLnYxLldpdGhkcmF3UmVxdWVzdEgAEj4KEWNyZWF0ZV9vcmRlcl9saXN0GBggASgLMiEub3JkZXJzLnYxLkNyZWF0ZU9yZGVyTGlzdFJlcXVlc3RIABI+ChFjYW5jZWxfb3JkZXJfbGlzdBgZIAEoCzIhLm9yZGVycy52MS5DYW5jZWxPcmRlckxpc3RSZXF1ZXN0SAASOwoOY3JlYXRlX3RyaWdnZXIYGiABKAsyIS50cmlnZ2Vycy52MS5DcmVhdGVUcmlnZ2VyUmVxdWVzdEgAEjsKDmNhbmNlbF90cmlnZ2VyGBsgASgLMiEudHJpZ2dlcnMudjEuQ2FuY2VsVHJpZ2dlclJlcXVlc3RIABJIChViYXRjaF9jYW5jZWxfdHJpZ2dlcnMYHCABKAsyJy50cmlnZ2Vycy52MS5CYXRjaENhbmNlbFRyaWdnZXJzUmVxdWVzdEgAEjkKDXBhdXNlX3RyaWdnZXIYHSABKAsyIC50cmlnZ2Vycy52MS5QYXVzZVRyaWdnZXJSZXF1ZXN0SAASOwoOcmVzdW1lX3RyaWdnZXIYHiABKAsyIS50cmlnZ2Vycy52MS5SZXN1bWVUcmlnZ2VyUmVxdWVzdEgAEjsKDm1vZGlmeV90cmlnZ2VyGB8gASgLMiEudHJpZ2dlcnMudjEuTW9kaWZ5VHJpZ2dlclJlcXVlc3RIABJEChNjYW5jZWxfYWxsX3RyaWdnZXJzGCAgASgLMiUudHJpZ2dlcnMudjEuQ2FuY2VsQWxsVHJpZ2dlcnNSZXF1ZXN0SABCCQoHcGF5bG9hZCIeCgtQaW5nUmVxdWVzdBIPCgdwYXlsb2FkGAEgASgMIqQCCgtTZXJ2ZXJGcmFtZRILCgNzZXEYASABKAQSFgoOY29ycmVsYXRpb25faWQYAiABKAkSKAoEcG9uZxgKIAEoCzIYLnRyYWRld3MudjEuUG9uZ1Jlc3BvbnNlSAASJgoDYWNrGAsgASgLMhcudHJhZGV3cy52MS5BY2tSZXNwb25zZUgAEisKBnJlamVjdBgMIAEoCzIZLnRyYWRld3MudjEuQ29tbWFuZFJlamVjdEgAEjAKCG92ZXJsb2FkGA0gASgLMhwudHJhZGV3cy52MS5PdmVybG9hZFJlc3BvbnNlSAASNAoIdGVybWluYWwYDiABKAsyIC50cmFkZXdzLnYxLlRlcm1pbmFsU2Vzc2lvbkV2ZW50SABCCQoHcGF5bG9hZCIfCgxQb25nUmVzcG9uc2USDwoHcGF5bG9hZBgBIAEoDCKkCgoLQWNrUmVzcG9uc2USNgoMY3JlYXRlX29yZGVyGAEgASgLMh4ub3JkZXJzLnYxLkNyZWF0ZU9yZGVyUmVzcG9uc2VIABI2CgxjYW5jZWxfb3JkZXIYAiABKAsyHi5vcmRlcnMudjEuQ2FuY2VsT3JkZXJSZXNwb25zZUgAEjYKDG1vZGlmeV9vcmRlchgDIAEoCzIeLm9yZGVycy52MS5Nb2RpZnlPcmRlclJlc3BvbnNlSAASPwoRY2FuY2VsX2FsbF9vcmRlcnMYBCABKAsyIi5vcmRlcnMudjEuQ2FuY2VsQWxsT3JkZXJzUmVzcG9uc2VIABJDChNiYXRjaF9jcmVhdGVfb3JkZXJzGAUgASgLMiQub3JkZXJzLnYxLkJhdGNoQ3JlYXRlT3JkZXJzUmVzcG9uc2VIABJFChRiYXRjaF9yZXBsYWNlX29yZGVycxgGIAEoCzIlLm9yZGVycy52MS5CYXRjaFJlcGxhY2VPcmRlcnNSZXNwb25zZUgAEkMKE2JhdGNoX2NhbmNlbF9vcmRlcnMYByABKAsyJC5vcmRlcnMudjEuQmF0Y2hDYW5jZWxPcmRlcnNSZXNwb25zZUgAEj0KEGNhbmNlbF9hbGxfYWZ0ZXIYCCABKAsyIS5vcmRlcnMudjEuQ2FuY2VsQWxsQWZ0ZXJSZXNwb25zZUgAEjQKCmNyZWF0ZV9vY28YCSABKAsyHi50cmlnZ2Vycy52MS5DcmVhdGVPY29SZXNwb25zZUgAEjQKCmNhbmNlbF9vY28YCiABKAsyHi50cmlnZ2Vycy52MS5DYW5jZWxPY29SZXNwb25zZUgAEiwKBnN1cHBseRgLIAEoCzIaLmxlbmRpbmcudjEuU3VwcGx5UmVzcG9uc2VIABIwCgh3aXRoZHJhdxgMIAEoCzIcLmxlbmRpbmcudjEuV2l0aGRyYXdSZXNwb25zZUgAEj8KEWNyZWF0ZV9vcmRlcl9saXN0GA4gASgLMiIub3JkZXJzLnYxLkNyZWF0ZU9yZGVyTGlzdFJlc3BvbnNlSAASPwoRY2FuY2VsX29yZGVyX2xpc3QYDyABKAsyIi5vcmRlcnMudjEuQ2FuY2VsT3JkZXJMaXN0UmVzcG9uc2VIABI8Cg5jcmVhdGVfdHJpZ2dlchgQIAEoCzIiLnRyaWdnZXJzLnYxLkNyZWF0ZVRyaWdnZXJSZXNwb25zZUgAEjwKDmNhbmNlbF90cmlnZ2VyGBEgASgLMiIudHJpZ2dlcnMudjEuQ2FuY2VsVHJpZ2dlclJlc3BvbnNlSAASSQoVYmF0Y2hfY2FuY2VsX3RyaWdnZXJzGBIgASgLMigudHJpZ2dlcnMudjEuQmF0Y2hDYW5jZWxUcmlnZ2Vyc1Jlc3BvbnNlSAASOgoNcGF1c2VfdHJpZ2dlchgTIAEoCzIhLnRyaWdnZXJzLnYxLlBhdXNlVHJpZ2dlclJlc3BvbnNlSAASPAoOcmVzdW1lX3RyaWdnZXIYFCABKAsyIi50cmlnZ2Vycy52MS5SZXN1bWVUcmlnZ2VyUmVzcG9uc2VIABI8Cg5tb2RpZnlfdHJpZ2dlchgVIAEoCzIiLnRyaWdnZXJzLnYxLk1vZGlmeVRyaWdnZXJSZXNwb25zZUgAEkUKE2NhbmNlbF9hbGxfdHJpZ2dlcnMYFiABKAsyJi50cmlnZ2Vycy52MS5DYW5jZWxBbGxUcmlnZ2Vyc1Jlc3BvbnNlSABCCAoGcmVzdWx0IpMBCg1Db21tYW5kUmVqZWN0EgwKBGNvZGUYASABKAkSDgoGZGV0YWlsGAIgASgJEiUKBWVycm9yGAMgASgLMhYub3JkZXJzLnYxLkVycm9yRGV0YWlsEg0KBXRzX25zGAQgASgDEi4KDWxlbmRpbmdfZXJyb3IYBSABKAsyFy5sZW5kaW5nLnYxLkVycm9yRGV0YWlsIjAKEE92ZXJsb2FkUmVzcG9uc2USDAoEY29kZRgBIAEoCRIOCgZkZXRhaWwYAiABKAkiNAoUVGVybWluYWxTZXNzaW9uRXZlbnQSDAoEY29kZRgBIAEoCRIOCgZkZXRhaWwYAiABKAlCQlpAZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi90cmFkZXdzL3YxO3RyYWRld3N2MWIGcHJvdG8z", [file_lending_v1_lending, file_lending_v1_lending_service, file_orders_v1_orders, file_triggers_v1_triggers]);
 
 /**
  * ClientFrame is the protobuf write-websocket envelope. Its payloads reuse the
@@ -263,6 +263,62 @@ export type ClientFrame = Message<"tradews.v1.ClientFrame"> & {
      */
     value: CancelOrderListRequest;
     case: "cancelOrderList";
+  } | {
+    /**
+     * Create a stop-loss, take-profit, trailing stop, TWAP, ladder or POV. Reuse the same client_trigger_id and intent for retries. Omit subaccount_id on this connection.
+     *
+     * @generated from field: triggers.v1.CreateTriggerRequest create_trigger = 26;
+     */
+    value: CreateTriggerRequest;
+    case: "createTrigger";
+  } | {
+    /**
+     * Cancel by public trigger ID. An ended trigger may answer TRIGGER_STATUS_INVALID or TRIGGER_NOT_FOUND. Omit subaccount_id on this connection.
+     *
+     * @generated from field: triggers.v1.CancelTriggerRequest cancel_trigger = 27;
+     */
+    value: CancelTriggerRequest;
+    case: "cancelTrigger";
+  } | {
+    /**
+     * Cancel 1 to 50 distinct triggers. Retry with the same request_id and ordered trigger_ids for the original retained results within 90 seconds. Omit subaccount_id on this connection.
+     *
+     * @generated from field: triggers.v1.BatchCancelTriggersRequest batch_cancel_triggers = 28;
+     */
+    value: BatchCancelTriggersRequest;
+    case: "batchCancelTriggers";
+  } | {
+    /**
+     * Pause a stop-loss, take-profit or trailing stop. Omit subaccount_id on this connection.
+     *
+     * @generated from field: triggers.v1.PauseTriggerRequest pause_trigger = 29;
+     */
+    value: PauseTriggerRequest;
+    case: "pauseTrigger";
+  } | {
+    /**
+     * Resume a paused trigger. A supplied symbol_id must match its pair. Omit subaccount_id on this connection.
+     *
+     * @generated from field: triggers.v1.ResumeTriggerRequest resume_trigger = 30;
+     */
+    value: ResumeTriggerRequest;
+    case: "resumeTrigger";
+  } | {
+    /**
+     * Patch a stop-loss, take-profit or trailing stop. Preserve explicit zero values in the patch. Omit subaccount_id on this connection.
+     *
+     * @generated from field: triggers.v1.ModifyTriggerRequest modify_trigger = 31;
+     */
+    value: ModifyTriggerRequest;
+    case: "modifyTrigger";
+  } | {
+    /**
+     * Count or cancel matching triggers. Use the same request_id and filters for retries within two minutes. Omit subaccount_id on this connection.
+     *
+     * @generated from field: triggers.v1.CancelAllTriggersRequest cancel_all_triggers = 32;
+     */
+    value: CancelAllTriggersRequest;
+    case: "cancelAllTriggers";
   } | { case: undefined; value?: undefined };
 };
 
@@ -521,6 +577,62 @@ export type AckResponse = Message<"tradews.v1.AckResponse"> & {
      */
     value: CancelOrderListResponse;
     case: "cancelOrderList";
+  } | {
+    /**
+     * Created trigger ID and admission time, before execution.
+     *
+     * @generated from field: triggers.v1.CreateTriggerResponse create_trigger = 16;
+     */
+    value: CreateTriggerResponse;
+    case: "createTrigger";
+  } | {
+    /**
+     * Trigger status after cancellation.
+     *
+     * @generated from field: triggers.v1.CancelTriggerResponse cancel_trigger = 17;
+     */
+    value: CancelTriggerResponse;
+    case: "cancelTrigger";
+  } | {
+    /**
+     * Per-trigger results in request order and aggregate counts.
+     *
+     * @generated from field: triggers.v1.BatchCancelTriggersResponse batch_cancel_triggers = 18;
+     */
+    value: BatchCancelTriggersResponse;
+    case: "batchCancelTriggers";
+  } | {
+    /**
+     * Trigger status after pausing.
+     *
+     * @generated from field: triggers.v1.PauseTriggerResponse pause_trigger = 19;
+     */
+    value: PauseTriggerResponse;
+    case: "pauseTrigger";
+  } | {
+    /**
+     * Trigger status after resuming.
+     *
+     * @generated from field: triggers.v1.ResumeTriggerResponse resume_trigger = 20;
+     */
+    value: ResumeTriggerResponse;
+    case: "resumeTrigger";
+  } | {
+    /**
+     * Trigger status after the patch.
+     *
+     * @generated from field: triggers.v1.ModifyTriggerResponse modify_trigger = 21;
+     */
+    value: ModifyTriggerResponse;
+    case: "modifyTrigger";
+  } | {
+    /**
+     * Matching trigger count and submission or dry-run status.
+     *
+     * @generated from field: triggers.v1.CancelAllTriggersResponse cancel_all_triggers = 22;
+     */
+    value: CancelAllTriggersResponse;
+    case: "cancelAllTriggers";
   } | { case: undefined; value?: undefined };
 };
 

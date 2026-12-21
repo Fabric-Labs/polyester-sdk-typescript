@@ -55,8 +55,10 @@ const flushAsync = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 const marketTrade = {
     symbolId: 101,
-    matchId: 22n,
-    isBuy: false,
+    firstTradeId: 22n,
+    lastTradeId: 22n,
+    aggressorSide: Proto.MarketTrade_AggressorSide.SELL,
+    tradeType: Proto.MarketTrade_TradeType.CONTINUOUS,
     priceTicks: 1_234_567_000n,
     qtyScaled: 123_456_789n,
     tsNs: 1_700_000_000_000_000_000n,
@@ -101,8 +103,10 @@ describe("MarketDataService", () => {
             trades: [
                 expect.objectContaining({
                     symbolId: 101,
-                    matchId: "22",
-                    sideLabel: "sell",
+                    firstTradeId: "22",
+                    lastTradeId: "22",
+                    aggressorSide: "sell",
+                    tradeType: "continuous",
                     qty: "1.23456789",
                     price: "1.234567",
                     tsMs: 1_700_000_000_000,
@@ -130,7 +134,7 @@ describe("MarketDataService", () => {
 
         expect(transport.lastCall()?.message).toMatchObject({ symbolId: 101, afterTradeId: 0n });
         expect(result).toEqual({
-            trades: [expect.objectContaining({ matchId: "22" })],
+            trades: [expect.objectContaining({ lastTradeId: "22" })],
             nextPageToken: "",
             backfill: {
                 completeThroughTradeId: "1099511627776",
@@ -350,7 +354,7 @@ describe("MarketDataService", () => {
         expect(onEvent).toHaveBeenCalledWith(
             expect.objectContaining({
                 symbolId: 101,
-                sideLabel: "sell",
+                aggressorSide: "sell",
                 price: "1.234567",
                 qty: "1.23456789",
             }),
@@ -403,6 +407,122 @@ describe("MarketDataService", () => {
             type: "publication_handler",
         });
         expect(onError.mock.calls[0]?.[0].error.message).toMatch(/market symbolId not found: 999/);
+    });
+
+    it("reads back from a trade with throughTradeId at full uint64 precision", async () => {
+        const transport = unaryTransport({ trades: [], nextPageToken: "" });
+        const service = new MarketDataService(
+            { publicApi: transport.transport },
+            realtimeClientStub().realtime,
+            testScales(),
+        );
+
+        await service.listTrades({
+            symbolId: 101,
+            throughTradeId: "9223372036854775807",
+            pageToken: "older",
+        });
+
+        expect(transport.lastCall()?.message).toMatchObject({
+            symbolId: 101,
+            throughTradeId: 9_223_372_036_854_775_807n,
+            pageToken: "older",
+        });
+    });
+
+    it("decodes an auction print with no aggressor and its trade ID range", async () => {
+        const transport = unaryTransport({
+            trades: [
+                {
+                    ...marketTrade,
+                    firstTradeId: 10n,
+                    lastTradeId: 21n,
+                    aggressorSide: Proto.MarketTrade_AggressorSide.NONE,
+                    tradeType: Proto.MarketTrade_TradeType.AUCTION,
+                },
+            ],
+            nextPageToken: "",
+        });
+        const service = new MarketDataService(
+            { publicApi: transport.transport },
+            realtimeClientStub().realtime,
+            testScales(),
+        );
+
+        const { trades } = await service.listTrades({ symbolId: 101 });
+
+        expect(trades[0]).toMatchObject({
+            firstTradeId: "10",
+            lastTradeId: "21",
+            aggressorSide: "none",
+            tradeType: "auction",
+        });
+    });
+
+    it("reads a live call auction with U128 quantities at the pair's base scale", async () => {
+        const ns = (ms: number) => BigInt(ms) * 1_000_000n;
+        const transport = unaryTransport({
+            auction: create(Proto.LiveAuctionSchema, {
+                symbolId: 101,
+                phase: Proto.LiveAuction_Phase.EXTENDED,
+                closeTsNs: ns(1_700_000_030_000),
+                indicativePriceTicks: 1_750_000_000_000n,
+                executableQtyScaled: { hi: 1n, lo: 0n },
+                imbalanceQtyScaled: { hi: 0n, lo: 250_000_000n },
+                imbalanceSide: Proto.LiveAuction_ImbalanceSide.BUY,
+                epoch: 2n,
+                updateId: 18_446_744_073_709_551_615n,
+                asOfTsNs: 1_700_000_001_000_000_001n,
+                validUntilTsNs: ns(1_700_000_006_000),
+            }),
+        });
+        const service = new MarketDataService(
+            { publicApi: transport.transport },
+            realtimeClientStub().realtime,
+            testScales(),
+        );
+
+        const auction = await service.getAuction({ symbolId: 101 });
+
+        expect(transport.lastCall()?.method.name).toBe("GetAuction");
+        expect(transport.lastCall()?.message).toEqual({ symbolId: 101 });
+        expect(auction).toEqual({
+            symbolId: 101,
+            phase: "extended",
+            closeAtMs: 1_700_000_030_000,
+            indicativePrice: "1750",
+            executableQty: "184467440737.09551616",
+            imbalanceQty: "2.5",
+            imbalanceSide: "buy",
+            epoch: "2",
+            updateId: "18446744073709551615",
+            asOfTsNs: "1700000001000000001",
+            validUntilMs: 1_700_000_006_000,
+        });
+    });
+
+    it("reads a closed call auction without a close time or price as null", async () => {
+        const transport = unaryTransport({
+            auction: create(Proto.LiveAuctionSchema, {
+                symbolId: 101,
+                phase: Proto.LiveAuction_Phase.CLOSED,
+                imbalanceSide: Proto.LiveAuction_ImbalanceSide.NONE,
+            }),
+        });
+        const service = new MarketDataService(
+            { publicApi: transport.transport },
+            realtimeClientStub().realtime,
+            testScales(),
+        );
+
+        await expect(service.getAuction({ symbolId: 101 })).resolves.toMatchObject({
+            phase: "closed",
+            closeAtMs: null,
+            indicativePrice: null,
+            executableQty: "0",
+            imbalanceQty: "0",
+            imbalanceSide: "none",
+        });
     });
 
     it("reads a live price band with absent limits as null, not zero", async () => {

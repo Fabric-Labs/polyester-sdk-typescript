@@ -60,7 +60,7 @@ const userTrade = {
     orderId: 2n,
     symbolId: 101,
     side: ProtoOrders.Side.SELL,
-    isMaker: true,
+    liquidity: ProtoRead.Fill_Role.MAKER,
     feeAsset: ProtoOrders.FeeAsset.QUOTE,
     qtyScaled: 123_456_789n,
     priceTicks: 1_234_567_000n,

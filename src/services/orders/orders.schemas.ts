@@ -26,6 +26,9 @@ export type {
     OrderHistoryInput,
 } from "./orders-input.schemas.js";
 
+export { DryRunResultSchema } from "./orders-dry-run.schemas.js";
+export type { DryRunResult } from "./orders-dry-run.schemas.js";
+
 export {
     GetModifyOrderResultInputSchema,
     GetModifyOrderResultSchema,

@@ -1586,7 +1586,7 @@ describe("Trigger result and output schemas", () => {
             eventType: "fire_refused",
             fireRefusalReason: "self_trade_prevented",
         });
-        expect(refused(212)).toMatchObject({ fireRefusalReason: "unspecified" });
+        expect(refused(9999)).toMatchObject({ fireRefusalReason: "unspecified" });
         expect(refused()).toMatchObject({ fireRefusalReason: undefined });
     });
 

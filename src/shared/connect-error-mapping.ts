@@ -446,6 +446,16 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
         );
     }
     // Arrives as ResourceExhausted, which would otherwise map to a retryable RateLimitError;
+    // it clears only when another API key disarms its cancel-all-after timer.
+    if (detail?.service === "orders" && detail.code === "CANCEL_ALL_AFTER_KEY_LIMIT_REACHED") {
+        return new PreconditionFailedError(
+            withFallback(
+                "Eight other API keys already arm cancel-all-after timers on this account.",
+            ),
+            options,
+        );
+    }
+    // Arrives as ResourceExhausted, which would otherwise map to a retryable RateLimitError;
     // it clears only when an existing auto-withdraw rule is deleted.
     if (detail?.service === "withdraw" && detail.code === "AUTO_WITHDRAW_RULE_LIMIT_REACHED") {
         return new PreconditionFailedError(
@@ -463,16 +473,6 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
         );
     }
 
-    // Arrives as ResourceExhausted, but clears only when a bot stops or reuses an indicator
-    // setting, not on a retry.
-    if (detail?.service === "strategies" && detail.code === "INDICATOR_SETTINGS_LIMIT_REACHED") {
-        return new PreconditionFailedError(
-            withFallback(
-                "The account's bots and backtests would read more distinct indicator settings than allowed.",
-            ),
-            options,
-        );
-    }
     // The detail's retryAfter says when; it can be a day away for the daily backtest limit, and is
     // unset for the limit on backtests at once, which clears when one finishes.
     if (
