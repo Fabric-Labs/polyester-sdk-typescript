@@ -80,7 +80,7 @@ export function timestampToMs(value: unknown): number | null {
     const nanos = timestampNanos("nanos" in value ? value.nanos : undefined);
     if (seconds === null || nanos === null) return null;
 
-    const milliseconds = (seconds * 1_000_000_000n + nanos) / 1_000_000n;
+    const milliseconds = seconds * 1_000n + nanos / 1_000_000n;
     const output = Number(milliseconds);
     return Number.isSafeInteger(output) ? output : null;
 }

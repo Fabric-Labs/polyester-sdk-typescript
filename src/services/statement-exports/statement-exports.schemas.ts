@@ -184,8 +184,9 @@ export const StatementExportSchema = v.pipe(
         idempotencyKey: statement.idempotencyKey,
         status: statement.status,
         /**
-         * End of what the file covers, exclusive: the earlier of `endTime` and when the export
-         * was created. Every movement recorded before both is in the file.
+         * End of what the file covers, exclusive: the earliest of `endTime`, when the export was
+         * created, and just after the newest movement recorded in the ledger then (its timestamp
+         * plus 1 ns), but never before `startTime`. Every movement recorded before it is in the file.
          */
         completeThrough: statement.completeThrough,
         /** Ledger movements, orders or fills written so far, as a uint64 decimal string; the total once ready. */
