@@ -1,5 +1,13 @@
 # @polyester/sdk
 
+## 0.38.2
+
+Targets Polyester backend 0.94.12
+
+### Patch Changes
+
+- Enforce the wire `int64` upper bound in strict market catalog converters (`decimalPriceToTicks`, `decimalQuantityToScaled`, `decimalQuoteAmountToScaled`), accept signed decimal amounts in display formatters such as `catalog.ledger.formatAmount`, preserve small positive representable shares in `povParticipation`, fix numeric nanosecond and pre-epoch millisecond conversions in timestamp utilities, and align the `completeThrough` JSDoc on statement exports with the Statements guide. ([#346](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/346))
+
 ## 0.38.1
 
 Targets Polyester backend 0.94.12
