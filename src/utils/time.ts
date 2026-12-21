@@ -1,5 +1,11 @@
 // Time helpers for gRPC/Connect models.
 
+function floorDivBigInt(numerator: bigint, divisor: bigint): bigint {
+    const quotient = numerator / divisor;
+    const remainder = numerator % divisor;
+    return remainder < 0n ? quotient - 1n : quotient;
+}
+
 /**
  * Convert epoch nanoseconds (bigint or number) to ISO8601 string for display.
  * @param ts - The timestamp to convert to ISO8601 string.
@@ -7,18 +13,13 @@
  */
 export function tsNsToISO(ts: bigint | number | undefined): string {
     if (ts === undefined || ts === null) return "";
-    if (typeof ts === "bigint") {
+    if (typeof ts === "bigint" || typeof ts === "number") {
         // Convert ns -> ms for JS Date; risk of overflow is acceptable for display
         try {
-            return new Date(Number(ts / 1000000n)).toISOString();
+            return new Date(tsNsToMs(ts)).toISOString();
         } catch {
             return ts.toString();
         }
-    }
-    if (typeof ts === "number") {
-        // If value looks like ns, downscale to ms
-        const ms = ts > 1e12 ? Math.floor(ts / 1e6) : ts;
-        return new Date(ms).toISOString();
     }
     return "";
 }
@@ -30,9 +31,8 @@ export function tsNsToISO(ts: bigint | number | undefined): string {
  */
 export function tsNsToMs(ts: bigint | number | undefined): number {
     if (ts === undefined || ts === null) return 0;
-    if (typeof ts === "bigint") return Number(ts / 1000000n);
+    if (typeof ts === "bigint") return Number(floorDivBigInt(ts, 1_000_000n));
     if (typeof ts === "number") {
-        // Treat as ns for consistency with tsNsToISO.
         return Math.floor(ts / 1e6);
     }
     return 0;
@@ -45,9 +45,8 @@ export function tsNsToMs(ts: bigint | number | undefined): number {
  */
 export function tsNsToSeconds(ts: bigint | number | undefined): number {
     if (ts === undefined || ts === null) return 0;
-    if (typeof ts === "bigint") return Number(ts / 1_000_000_000n);
+    if (typeof ts === "bigint") return Number(floorDivBigInt(ts, 1_000_000_000n));
     if (typeof ts === "number") {
-        // Treat as ns for consistency with tsNsToISO.
         return Math.floor(ts / 1e9);
     }
     return 0;
@@ -94,7 +93,7 @@ export function tsObjToNsString(ts?: TimestampLike): string | undefined {
  */
 export function tsUsToMs(ts: bigint | number | undefined): number {
     if (ts === undefined || ts === null) return 0;
-    if (typeof ts === "bigint") return Number(ts / 1_000n);
+    if (typeof ts === "bigint") return Number(floorDivBigInt(ts, 1_000n));
     return Math.floor(ts / 1_000);
 }
 

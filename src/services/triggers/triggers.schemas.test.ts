@@ -2007,9 +2007,23 @@ describe("OCO and batch cancel schemas", () => {
             ).failureReason,
         ).toBe("pov_duration_invalid");
 
-        // Participation helper handles normal, zero, and >64-bit values cleanly.
+        // Participation helper handles normal, zero, tiny representable, and >64-bit values cleanly.
         expect(povParticipation({ executedQty: "2.5", eligibleVolume: "7.5" })).toBe(0.25);
         expect(povParticipation({ executedQty: "0", eligibleVolume: "0" })).toBeNull();
+        expect(povParticipation({ executedQty: "0", eligibleVolume: "10" })).toBe(0);
+        expect(povParticipation({ executedQty: "10", eligibleVolume: "0" })).toBe(1);
+        expect(povParticipation({ executedQty: "1", eligibleVolume: "999999999999999" })).toBe(
+            1e-15,
+        );
+        expect(povParticipation({ executedQty: "1", eligibleVolume: "1000000000000000" })).toBe(
+            1 / 1_000_000_000_000_001,
+        );
+        expect(
+            povParticipation({
+                executedQty: "1",
+                eligibleVolume: "999999999999999999999999999999",
+            }),
+        ).toBe(1e-30);
         expect(
             povParticipation({
                 executedQty: (1n << 70n).toString(),

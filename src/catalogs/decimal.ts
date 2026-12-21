@@ -10,6 +10,7 @@
 export type ScaledIntegerLike = bigint | number | string;
 
 const STRICT_DECIMAL_PATTERN = /^\d+(?:\.\d+)?$/;
+const SIGNED_DECIMAL_PATTERN = /^-?\d+(?:\.\d+)?$/;
 const INPUT_DECIMAL_PATTERN = /^(?:\d+(?:\.\d*)?|\.\d+)$/;
 const SCALED_INTEGER_PATTERN = /^-?\d+$/;
 
@@ -84,19 +85,22 @@ export function scaledToDisplay(scaled: bigint, scale: number, displayDecimals: 
 }
 
 /**
- * Truncates a non-negative decimal string toward zero to `displayDecimals` with
+ * Truncates a signed decimal string toward zero to `displayDecimals` with
  * trailing zeros trimmed. Accepts arbitrary fractional precision (e.g.
- * 18-decimal ledger balances or trade fees). Returns null when the input is not
- * a plain non-negative decimal number.
+ * 18-decimal ledger balances, debits, or trade fees). Returns null when the
+ * input is not a plain decimal number.
  */
 export function tryFormatDecimalDisplay(decimal: string, displayDecimals: number): string | null {
     const raw = decimal.trim();
-    if (!STRICT_DECIMAL_PATTERN.test(raw)) return null;
-    const [intRaw = "0", fracRaw = ""] = raw.split(".");
+    if (!SIGNED_DECIMAL_PATTERN.test(raw)) return null;
+    const negative = raw.startsWith("-");
+    const unsigned = negative ? raw.slice(1) : raw;
+    const [intRaw = "0", fracRaw = ""] = unsigned.split(".");
     const decimals = Math.max(0, Math.trunc(displayDecimals));
     const intPart = intRaw.replace(/^0+(?=\d)/, "") || "0";
     const fracPart = fracRaw.slice(0, decimals).replace(/0+$/, "");
-    return fracPart ? `${intPart}.${fracPart}` : intPart;
+    const body = fracPart ? `${intPart}.${fracPart}` : intPart;
+    return negative && body !== "0" ? `-${body}` : body;
 }
 
 /**

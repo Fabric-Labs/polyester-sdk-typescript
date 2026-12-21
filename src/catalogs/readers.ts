@@ -113,6 +113,7 @@ class DecimalConverter {
         readonly field: string,
         readonly scale: number,
         readonly displayDecimals: number,
+        readonly maxScaled?: bigint,
     ) {}
 
     parse(decimal: string): ParsedCatalogAmount {
@@ -121,6 +122,12 @@ class DecimalConverter {
             throw new CatalogConversionError(
                 this.field,
                 conversionFailureMessage(this.field, decimal, result.failure),
+            );
+        }
+        if (this.maxScaled !== undefined && result.scaled > this.maxScaled) {
+            throw new CatalogConversionError(
+                this.field,
+                `${this.field} exceeds the maximum supported value: ${decimal}`,
             );
         }
         return {
@@ -155,7 +162,7 @@ class DecimalConverter {
         if (formatted === null) {
             throw new CatalogConversionError(
                 this.field,
-                `${this.field} must be a non-negative decimal number: ${decimal}`,
+                `${this.field} must be a decimal number: ${decimal}`,
             );
         }
         return formatted;
@@ -176,7 +183,7 @@ class DecimalConverter {
 function priceConverter(pair: EnrichedPairConfig): DecimalConverter {
     const tickDecimals = significantDecimalPlaces(pair.tickSize);
     const displayDecimals = tickDecimals > 0 ? tickDecimals : PRICE_SCALE;
-    return new DecimalConverter("price", PRICE_SCALE, displayDecimals);
+    return new DecimalConverter("price", PRICE_SCALE, displayDecimals, PROTOBUF_INT64_MAX);
 }
 
 function quantityConverter(pair: EnrichedPairConfig): DecimalConverter {
@@ -184,6 +191,7 @@ function quantityConverter(pair: EnrichedPairConfig): DecimalConverter {
         "quantity",
         pair.baseAsset.quantityScale,
         pair.baseAsset.quantityDisplayDecimals,
+        PROTOBUF_INT64_MAX,
     );
 }
 
@@ -192,6 +200,7 @@ function quoteAmountConverter(pair: EnrichedPairConfig): DecimalConverter {
         "quoteAmount",
         pair.quoteAsset.quantityScale,
         pair.quoteAsset.quantityDisplayDecimals,
+        PROTOBUF_INT64_MAX,
     );
 }
 

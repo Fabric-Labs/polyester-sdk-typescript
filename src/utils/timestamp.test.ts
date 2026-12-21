@@ -21,8 +21,14 @@ describe("protobuf timestamp conversions", () => {
         expect(timestampToMs({ seconds: 1n, nanos: 1_000_000_000 })).toBeNull();
     });
 
+    it("floors pre-epoch timestamps to milliseconds matching tsObjToMs", () => {
+        expect(timestampToMs({ seconds: -1n, nanos: 999_999_999 })).toBe(-1);
+        expect(timestampToMs({ seconds: -1n, nanos: 0 })).toBe(-1_000);
+        expect(timestampToMs({ seconds: -2n, nanos: 999_999_999 })).toBe(-1_001);
+    });
+
     it.prop([nanoseconds])(
-        "preserves the instant and reports safe milliseconds toward zero",
+        "preserves the instant and floors safe milliseconds toward -Infinity",
         (tsNs) => {
             const timestamp = tsNsToTimestamp(tsNs);
             expect(timestamp).toBeDefined();
@@ -31,7 +37,9 @@ describe("protobuf timestamp conversions", () => {
             expect(timestamp.nanos).toBeLessThan(1_000_000_000);
             expect(timestamp.seconds * 1_000_000_000n + BigInt(timestamp.nanos)).toBe(tsNs);
 
-            const milliseconds = tsNs / 1_000_000n;
+            const q = tsNs / 1_000_000n;
+            const r = tsNs % 1_000_000n;
+            const milliseconds = r < 0n ? q - 1n : q;
             const ms = timestampToMs(timestamp);
             if (
                 milliseconds < BigInt(Number.MIN_SAFE_INTEGER) ||

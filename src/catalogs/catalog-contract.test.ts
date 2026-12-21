@@ -267,12 +267,35 @@ describe("ledger conversions", () => {
         expect(cat.market.formatQuantity("0.009895123456789012", "BTC-USDT")).toBe("0.00989");
         expect(cat.market.formatPrice("65000.0150000000001", "BTC-USDT")).toBe("65000.01");
 
-        // Strict converters still refuse excess precision, and invalid strings still throw.
+        expect(cat.ledger.formatAmount("-1", "USDT")).toBe("-1");
+        expect(cat.ledger.formatAmount("-1", 3)).toBe("-1");
+        expect(cat.ledger.formatAmount("-1.022345678901234567", "USDT")).toBe("-1.0223");
+        expect(cat.ledger.formatAmount("-1.022345678901234567", 3)).toBe("-1.0223");
+        expect(cat.ledger.formatAmount("-0", "USDT")).toBe("0");
+        expect(cat.ledger.formatAmount("-0.00001", "USDT")).toBe("0");
+
+        // Strict converters still refuse excess precision, out-of-int64 market values, and invalid strings.
         expect(() => cat.ledger.decimalAmountToScaled("446.1716804", "USDT")).toThrow(
             "amount supports at most 6 decimal places",
         );
-        expect(() => cat.ledger.formatAmount("-1.5", "USDT")).toThrow(CatalogConversionError);
+        expect(cat.market.decimalQuantityToScaled("92233720368.54775807", "BTC-USDT")).toEqual({
+            scaledValue: "9223372036854775807",
+            decimal: "92233720368.54775807",
+            display: "92233720368.54775",
+            scale: 8,
+        });
+        expect(() =>
+            cat.market.decimalQuantityToScaled("92233720368.54775808", "BTC-USDT"),
+        ).toThrow(CatalogConversionError);
+        expect(() =>
+            cat.market.decimalQuoteAmountToScaled("9223372036854.775808", "BTC-USDT"),
+        ).toThrow(CatalogConversionError);
+        expect(() => cat.market.decimalPriceToTicks("9223372036.854775808", "BTC-USDT")).toThrow(
+            CatalogConversionError,
+        );
         expect(() => cat.ledger.formatAmount("abc", "USDT")).toThrow(CatalogConversionError);
+        expect(() => cat.ledger.formatAmount("+1", "USDT")).toThrow(CatalogConversionError);
+        expect(() => cat.ledger.formatAmount("-", "USDT")).toThrow(CatalogConversionError);
     });
 });
 
