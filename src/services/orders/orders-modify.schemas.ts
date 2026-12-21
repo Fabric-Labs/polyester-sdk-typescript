@@ -18,6 +18,7 @@ import {
     ModifyOrderResultPhaseCodec,
 } from "./orders.codecs.js";
 import { createRequiredRiskPolicyInputSchema } from "./orders-risk.schemas.js";
+import { DryRunResultSchema } from "./orders-dry-run.schemas.js";
 import {
     ClientOrderIdInputSchema,
     isAllowedReplacementClientOrderId,
@@ -40,6 +41,11 @@ const ModifyOrderItemBaseInputSchema = v.object({
 const ModifyOrderRequestInputSchema = v.object({
     ...AccountScopeInputEntries,
     requestId: v.optional(OrderRequestIdInputSchema),
+    /**
+     * Check the request as a submit would now and change nothing; the result carries
+     * `dryRunResult`. Charged to the read (preview) budget.
+     */
+    dryRun: v.optional(v.boolean()),
 });
 
 const ModifyOrderKeyInputSchema = v.union([
@@ -200,6 +206,7 @@ export function createModifyOrderInputSchema(scales: SdkScales) {
         v.transform((input) => ({
             subaccountId: accountScopeToSubaccountId(input.account),
             requestId: input.requestId,
+            dryRun: input.dryRun,
             ...toModifyOrderItem(input, scales, ProtoWrite.ModifyBehavior.AMEND_OR_REPLACE),
         })),
     );
@@ -217,6 +224,8 @@ export const ModifyOrderResultSchema = v.pipe(
         stopLossTriggerId: optionalPublicIdSchema("trigger"),
         trailingStopTriggerId: optionalPublicIdSchema("trigger"),
         tsNs: v.bigint(),
+        /** Set only for a `dryRun` request, whose other fields are then empty. */
+        dryRunResult: v.optional(DryRunResultSchema),
     }),
     v.transform(({ tsNs, ...result }) => ({
         ...result,

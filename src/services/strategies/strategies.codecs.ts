@@ -92,6 +92,7 @@ export const STRATEGY_BOT_PAUSE_REASON_VALUES = [
     "order_update_unreadable",
     "start_failed",
     "missing_exit_order",
+    "market_closed",
 ] as const;
 export type StrategyBotPauseReason = (typeof STRATEGY_BOT_PAUSE_REASON_VALUES)[number];
 
@@ -106,6 +107,7 @@ export const BotPauseReasonCodec = {
         [Proto.Bot_PauseReason.ORDER_UPDATE_UNREADABLE]: "order_update_unreadable",
         [Proto.Bot_PauseReason.START_FAILED]: "start_failed",
         [Proto.Bot_PauseReason.MISSING_EXIT_ORDER]: "missing_exit_order",
+        [Proto.Bot_PauseReason.MARKET_CLOSED]: "market_closed",
     } satisfies ProtoToOutput<Proto.Bot_PauseReason, StrategyBotPauseReason>,
 } as const;
 
@@ -467,6 +469,7 @@ export const STRATEGY_BOT_REFUSAL_CODE_VALUES = [
     "share_basis_unknown",
     "share_too_small",
     "quantity_below_step",
+    "dry_run_unavailable",
 ] as const;
 /** Why one of a bot's orders was refused or not sent. */
 export type StrategyBotRefusalCode = (typeof STRATEGY_BOT_REFUSAL_CODE_VALUES)[number];
@@ -521,6 +524,7 @@ export const BotRefusalCodeCodec = {
         [Proto.BotRefusalCode.SHARE_BASIS_UNKNOWN]: "share_basis_unknown",
         [Proto.BotRefusalCode.SHARE_TOO_SMALL]: "share_too_small",
         [Proto.BotRefusalCode.QUANTITY_BELOW_STEP]: "quantity_below_step",
+        [Proto.BotRefusalCode.DRY_RUN_UNAVAILABLE]: "dry_run_unavailable",
     } satisfies ProtoToOutput<Proto.BotRefusalCode, StrategyBotRefusalCode>,
 } as const;
 

@@ -1671,6 +1671,28 @@ describe("error mapping through transports", () => {
         expect(triggerWriteMismatch).toBeInstanceOf(RevisionConflictError);
         expect(triggerWriteMismatch.retryable).toBe(false);
 
+        const orderError = (code: Code, orderCode: OrderErrorCode) =>
+            connectErrorToPolyesterError(
+                new ConnectError("orders", code, undefined, [
+                    {
+                        desc: OrderErrorDetailSchema,
+                        value: create(OrderErrorDetailSchema, { code: orderCode }),
+                    },
+                ]),
+            );
+        const keyLimit = orderError(
+            Code.ResourceExhausted,
+            OrderErrorCode.CANCEL_ALL_AFTER_KEY_LIMIT_REACHED,
+        );
+        expect(keyLimit).toBeInstanceOf(PreconditionFailedError);
+        expect(keyLimit.retryable).toBe(false);
+        const liquidating = orderError(Code.FailedPrecondition, OrderErrorCode.ACCOUNT_LIQUIDATING);
+        expect(liquidating).toBeInstanceOf(PreconditionFailedError);
+        expect(liquidating.retryable).toBe(false);
+        const capitalView = orderError(Code.Unavailable, OrderErrorCode.CAPITAL_VIEW_UNAVAILABLE);
+        expect(capitalView).toBeInstanceOf(ServiceUnavailableError);
+        expect(capitalView.retryable).toBe(true);
+
         const batchUnavailable = connectErrorToPolyesterError(
             new ConnectError("unavailable", Code.Unavailable, undefined, [
                 {

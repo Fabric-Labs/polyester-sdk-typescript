@@ -25,6 +25,10 @@ import {
     AssetInfoSchema,
     GetMarketTradesInputSchema,
     GetPriceBandInputSchema,
+    GetAuctionInputSchema,
+    formatLiveAuction,
+    type GetAuctionInput,
+    type LiveAuction,
     formatLivePriceBand,
     isNewerBand,
     type GetPriceBandInput,
@@ -73,13 +77,18 @@ export class MarketDataService {
     }
 
     /**
-     * Returns recent public trades for one spot market, ordered newest-first by execution timestamp with match id as a tie-breaker. Supports limit, time bounds, side filtering, and match-id pagination.
+     * Returns recent public trades for one spot market, ordered newest-first by execution timestamp with `lastTradeId` as a tie-breaker. Supports limit, time bounds, side filtering, and page tokens.
      *
-     * With `afterTradeId`, it instead walks the symbol's trades by `matchId`, oldest first and
+     * With `afterTradeId`, it instead walks the symbol's trades by `lastTradeId`, oldest first and
      * gap-free, to backfill trades missed on a live stream, and the result carries `backfill`.
      * Start from `"0"`, then pass `backfill.nextAfterTradeId`; when it equals the `afterTradeId`
      * sent, nothing newer is available yet, so retry later with backoff. `afterTradeId` cannot
      * be combined with `side`, `startTsNs`, `endTsNs` or `pageToken`.
+     *
+     * With `throughTradeId`, it reads back from a known trade: the newest trades whose
+     * `firstTradeId` is at or below it, newest first and gap-free. Page older with `pageToken`
+     * and the same `throughTradeId`. One newer than the trades available yet throws
+     * `ServiceUnavailableError`; retry with backoff.
      */
     async listTrades(
         input: GetMarketTradesInput,
@@ -141,6 +150,24 @@ export class MarketDataService {
         const res = await this.#client.getPriceBand(request, toConnectCallOptions(options));
         if (!res.band) throw new Error("GetPriceBand response is missing its band");
         return formatLivePriceBand(this.#scales, res.band);
+    }
+
+    /**
+     * Returns a spot pair's live call auction state: its phase, when it closes, and the
+     * indicative price and quantities it would match at now. Never cached. A state not confirmed
+     * in the last 5 seconds throws `ServiceUnavailableError` (`AUCTION_STALE` or
+     * `AUCTION_UNKNOWN`); never read either as `closed`, and retry after a second. An unknown
+     * `symbolId` throws `ResourceNotFoundError`.
+     */
+    async getAuction(
+        input: GetAuctionInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<LiveAuction> {
+        const request = parse(GetAuctionInputSchema, input);
+        const callOptions = await readyCallOptions(this.#scales, options);
+        const res = await this.#client.getAuction(request, callOptions);
+        if (!res.auction) throw new Error("GetAuction response is missing its auction");
+        return formatLiveAuction(this.#scales, res.auction);
     }
 
     /**
@@ -236,7 +263,7 @@ export class MarketDataService {
     /**
      * Subscribes to public trade prints on public:spot:market:trades:{symbolId}:proto for the requested symbol and emits parsed market trades.
      * Each publication batches trades, emitted one at a time in execution order; a trade
-     * whose `matchId` was already emitted replaces the earlier copy.
+     * whose `lastTradeId` was already emitted replaces the earlier copy.
      */
     subscribeTrades(input: SubscribeTradesInput): () => void {
         const symbolId = parse(SymbolIdInputSchema, input.symbolId);

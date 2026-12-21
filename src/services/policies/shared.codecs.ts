@@ -28,6 +28,7 @@ export const PRODUCT_POLICY_ACTION_LABELS = [
     "export-order-history",
     "export-trade-history",
     "trade-margin",
+    "lending-repay",
 ] as const;
 
 /**
@@ -165,6 +166,7 @@ export const PolicyActionCodec = {
         [Proto.PolicyAction.EXPORT_ORDER_HISTORY]: "export-order-history",
         [Proto.PolicyAction.EXPORT_TRADE_HISTORY]: "export-trade-history",
         [Proto.PolicyAction.TRADE_MARGIN]: "trade-margin",
+        [Proto.PolicyAction.LENDING_REPAY]: "lending-repay",
     } satisfies ProtoToOutput<Proto.PolicyAction, PolicyActionLabel>,
     inputToProto: {
         "trade-spot": Proto.PolicyAction.TRADE_SPOT,
@@ -226,6 +228,7 @@ export const PolicyActionCodec = {
         "export-order-history": Proto.PolicyAction.EXPORT_ORDER_HISTORY,
         "export-trade-history": Proto.PolicyAction.EXPORT_TRADE_HISTORY,
         "trade-margin": Proto.PolicyAction.TRADE_MARGIN,
+        "lending-repay": Proto.PolicyAction.LENDING_REPAY,
     } satisfies Record<PolicyActionLabel, Proto.PolicyAction>,
 } as const;
 

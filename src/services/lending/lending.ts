@@ -41,6 +41,8 @@ import {
     SupplyLendingInputSchema,
     UpdateLendingSettingsInputSchema,
     WithdrawLendingInputSchema,
+    RepayLendingInputSchema,
+    type RepayLendingInput,
     type CancelLendingWithdrawalInput,
     type EmergencyFundSummary,
     type GetLendingAccountInput,
@@ -77,7 +79,7 @@ import {
  * Public reads (`listPools`, `getPool`, `getPoolRateHistory`, `getEmergencyFund`,
  * `listPoolLosses`, `getPoolLoss`) use `publicApi` and need no auth. Account reads
  * (`getRequest`, `listRequests`, `getAccount`), commands (`supply`, `withdraw`,
- * `cancelWithdrawal`) and settings (`getSettings`, `updateSettings`, `setAutoLend`) use
+ * `cancelWithdrawal`, `repay`) and settings (`getSettings`, `updateSettings`, `setAutoLend`) use
  * `authApi`; switching `marginEnabled` to `true` requires a session login and a fresh
  * `options.stepUpToken`.
  *
@@ -238,6 +240,21 @@ export class LendingService {
     ): Promise<LendingCommandResult> {
         const request = parse(WithdrawLendingInputSchema, this.resolveInput(input));
         const response = await this.#commandClient.withdraw(request, toConnectCallOptions(options));
+        return parse(LendingCommandResultSchema, response);
+    }
+
+    /**
+     * Repays `amount`, or the whole debt (`all: true`), that the account owes one pool, from its
+     * free balance. Another repay still open on the pool throws a retryable
+     * `ServiceUnavailableError` (`REPAY_ALREADY_OPEN`): resend the identical input once it ends,
+     * before `notAfter`. Retry rules as for `supply`.
+     */
+    async repay(
+        input: RepayLendingInput,
+        options?: PolyesterMutationOptions,
+    ): Promise<LendingCommandResult> {
+        const request = parse(RepayLendingInputSchema, this.resolveInput(input));
+        const response = await this.#commandClient.repay(request, toConnectCallOptions(options));
         return parse(LendingCommandResultSchema, response);
     }
 

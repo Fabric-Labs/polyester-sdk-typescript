@@ -350,6 +350,7 @@ export class OrdersService {
                 key: validated.key,
                 symbolId: validated.symbolId,
                 subaccountId: validated.subaccountId,
+                dryRun: validated.dryRun,
             },
             toConnectCallOptions(options),
         );

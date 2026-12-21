@@ -536,6 +536,136 @@ describe("OrdersService", () => {
         expect(transport.unary).not.toHaveBeenCalled();
     });
 
+    it("sends dryRun and decodes the dry-run result", async () => {
+        const dryRunResult = create(ProtoWrite.DryRunResultSchema, {
+            admissible: true,
+            evaluatedAt: { seconds: 1_700_000_000n, nanos: 0 },
+            holds: [
+                { assetId: 2, reserve: "5", feeReserve: "0.01", release: "0", feeRelease: "0" },
+            ],
+            orders: [{ orderId: 22n, effect: ProtoWrite.DryRunOrderEffect_Effect.AMENDED }],
+            triggers: [
+                {
+                    triggerId: 0n,
+                    effect: ProtoWrite.DryRunTriggerEffect_Effect.INSTALLED,
+                    leg: ProtoWrite.DryRunTriggerEffect_Leg.STOP_LOSS,
+                    replacesTriggerId: 9n,
+                },
+                { triggerId: 8n, effect: ProtoWrite.DryRunTriggerEffect_Effect.ENDS },
+            ],
+            endedOrderListIds: [7n],
+            unplacedLegs: [
+                {
+                    leg: ProtoWrite.DryRunTriggerEffect_Leg.STOP_LOSS,
+                    code: ProtoWrite.ErrorCode.INSUFFICIENT_MARGIN,
+                },
+            ],
+            marketChecks: [
+                {
+                    kind: ProtoWrite.MarketCheck_Kind.PRICE_BAND,
+                    result: ProtoWrite.MarketCheck_Result.PASSED,
+                    priceTicks: 101_500_000_000n,
+                    observedAt: { seconds: 1_700_000_000n, nanos: 0 },
+                },
+                {
+                    kind: ProtoWrite.MarketCheck_Kind.POST_ONLY_CROSS,
+                    result: ProtoWrite.MarketCheck_Result.NOT_CHECKED,
+                },
+            ],
+            modifyAction: ProtoWrite.ModifyActionTaken.AMENDED,
+        });
+        const transport = unaryTransportByMethod({
+            modifyOrder: create(ProtoWrite.ModifyOrderResponseSchema, {
+                actionTaken: ProtoWrite.ModifyActionTaken.AMENDED,
+                oldOrderId: 22n,
+                finalOrderId: 22n,
+                code: "dry_run",
+                tsNs: 1_000_000n,
+                dryRunResult,
+            }),
+            cancelOrder: create(ProtoWrite.CancelOrderResponseSchema, {
+                status: ProtoWrite.CancelOrderResponse_Status.ACCEPTED,
+                orderId: 22n,
+                tsNs: 1_000_000n,
+                dryRunResult: {
+                    admissible: false,
+                    rejection: { code: ProtoWrite.ErrorCode.NOT_FOUND },
+                    evaluatedAt: { seconds: 1n, nanos: 0 },
+                },
+            }),
+        });
+        const service = new OrdersService(
+            { authApi: transport.transport },
+            realtimeClientStub().realtime,
+            undefined,
+            testScales(),
+        );
+
+        const modified = await service.modify({
+            orderId: formatPublicId("order", 22n),
+            symbolId: 1,
+            requestId: "modify-dry",
+            newQty: "0.25",
+            dryRun: true,
+        });
+        expect(modified.dryRunResult).toEqual({
+            admissible: true,
+            rejection: undefined,
+            evaluatedAt: 1_700_000_000_000,
+            holds: [
+                { assetId: 2, reserve: "5", feeReserve: "0.01", release: "0", feeRelease: "0" },
+            ],
+            orders: [{ orderId: formatPublicId("order", 22n), effect: "amended" }],
+            triggers: [
+                {
+                    triggerId: undefined,
+                    effect: "installed",
+                    leg: "stop_loss",
+                    ifUnfilled: false,
+                    pauseKept: false,
+                    replacesTriggerId: formatPublicId("trigger", 9n),
+                },
+                {
+                    triggerId: formatPublicId("trigger", 8n),
+                    effect: "ends",
+                    leg: undefined,
+                    ifUnfilled: false,
+                    pauseKept: false,
+                    replacesTriggerId: undefined,
+                },
+            ],
+            endedOrderListIds: [formatPublicId("orderList", 7n)],
+            unplacedLegs: [{ leg: "stop_loss", code: "INSUFFICIENT_MARGIN" }],
+            marketChecks: [
+                {
+                    kind: "price_band",
+                    result: "passed",
+                    observedAt: 1_700_000_000_000,
+                    price: "101.5",
+                },
+                { kind: "post_only_cross", result: "not_checked", observedAt: undefined },
+            ],
+            replaysEarlierRequest: false,
+            modifyAction: "amended",
+        });
+
+        const canceled = await service.cancel({
+            orderId: formatPublicId("order", 22n),
+            symbolId: 1,
+            dryRun: true,
+        });
+        expect(canceled.dryRunResult).toMatchObject({
+            admissible: false,
+            rejection: { code: "NOT_FOUND" },
+        });
+
+        for (const method of ["modifyOrder", "cancelOrder"]) {
+            expect(
+                transport.calls.find((call) => call.method.localName === method)?.message,
+            ).toMatchObject({ dryRun: true });
+        }
+    });
+
     it("normalizes cancel and modify mutation payloads", async () => {
         const transport = unaryTransportByMethod({
             cancelOrder: {
@@ -1628,7 +1758,7 @@ describe("OrdersService", () => {
                         symbolId: 1,
                         matchId: 5n,
                         side: ProtoWrite.Side.BUY,
-                        isMaker: true,
+                        liquidity: ProtoRead.Fill_Role.MAKER,
                         priceTicks: 100_000_000_000n,
                         qtyScaled: 50_000_000n,
                         feeAmountE18: { hi: 0n, lo: 1_250_000_000_000_000n },

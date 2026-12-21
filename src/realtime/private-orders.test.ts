@@ -763,7 +763,7 @@ describe("PrivateOrderStream", () => {
         const ws = await confirm("s1");
         const other = subscriber(stream, OTHER_ACCOUNT);
         await confirm("s2");
-        ws.receive("s1", 2n, { case: "covered", value: { cursor: "c1" } });
+        ws.receive("s1", 2n, { case: "unit", value: { nextCursor: "c1" } });
         const unsubscribe = ws.ops("unsubscribe")[0] as { id: string };
 
         ws.receive("s1", 0n, {
@@ -907,13 +907,13 @@ describe("PrivateOrderStream", () => {
         setup();
         const ws = await confirm("s1");
         snapshot(ws, "s1", "c1");
-        ws.receive("s1", 5n, { case: "covered", value: { cursor: "c2" } });
+        ws.receive("s1", 5n, { case: "unit", value: { nextCursor: "c2" } });
         await flush();
         expect(ws.ops("subscribe")).toHaveLength(2);
 
         await confirm("s2");
         ws.receive("s2", 1n, { case: "ready", value: {} });
-        ws.receive("s2", 3n, { case: "covered", value: { cursor: "c3" } });
+        ws.receive("s2", 3n, { case: "unit", value: { nextCursor: "c3" } });
         await flush();
 
         expect(ws.ops("subscribe")).toHaveLength(3);
@@ -933,7 +933,7 @@ describe("PrivateOrderStream", () => {
         expect(types(late.handlers)).toEqual(["snapshot", "ready"]);
 
         // A gap replaces the server subscription; its replacement has not sent Ready yet.
-        ws.receive("s1", 9n, { case: "covered", value: { cursor: "c2" } });
+        ws.receive("s1", 9n, { case: "unit", value: { nextCursor: "c2" } });
         const during = subscriber(stream);
         await flush();
         expect(types(during.handlers)).toEqual(["snapshot"]);
@@ -997,7 +997,7 @@ describe("PrivateOrderStream", () => {
         const { handlers } = setup();
         const ws = await confirm("s1");
         snapshot(ws, "s1", "c1");
-        ws.receive("s1", 9n, { case: "covered", value: { cursor: "c2" } });
+        ws.receive("s1", 9n, { case: "unit", value: { nextCursor: "c2" } });
         await flush();
         const expired = ws.ops("subscribe").at(-1) as { id: string };
         expect(ws.ops("subscribe")).toHaveLength(2);
@@ -1043,7 +1043,7 @@ describe("PrivateOrderStream", () => {
         const { handlers } = setup();
         const ws = await confirm("s1");
         snapshot(ws, "s1", "c1");
-        ws.receive("s1", 5n, { case: "covered", value: { cursor: "c2" } });
+        ws.receive("s1", 5n, { case: "unit", value: { nextCursor: "c2" } });
         expect(handlers.onDisconnected).toHaveBeenCalledOnce();
 
         await confirm("s2");

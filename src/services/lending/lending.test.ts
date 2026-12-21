@@ -643,6 +643,27 @@ describe("LendingService", () => {
             service.supply({ assetId: 2, poolKind: "regular", amount: "1", requestId: "" }),
         ).rejects.toBeInstanceOf(ValidationError);
 
+        await service.repay({
+            assetId: 2,
+            poolKind: "regular",
+            amount: "1.5",
+            requestId: "repay-1",
+            notAfter: 1_700_000_600_000,
+        });
+        expect(authApi.lastCall()?.method.name).toBe("Repay");
+        expect(authApi.lastCall()?.message).toEqual({
+            assetId: 2,
+            poolKind: LendingProto.PoolKind.REGULAR,
+            amount: { case: "amountE18", value: toU128(15n * 10n ** 17n) },
+            requestId: "repay-1",
+            notAfter: ts(1_700_000_600),
+        });
+        await service.repay({ assetId: 2, poolKind: "regular", all: true });
+        expect(authApi.lastCall()?.message).toMatchObject({ amount: { case: "all", value: true } });
+        await expect(service.repay({ assetId: 2, poolKind: "regular" })).rejects.toBeInstanceOf(
+            ValidationError,
+        );
+
         await expect(
             service.cancelWithdrawal({
                 lendingRequestId: formatPublicId("lendingRequest", 7n),
@@ -715,6 +736,13 @@ describe("LendingService", () => {
                 rejectingSettingsService(Code.ResourceExhausted, code).supply(supplyInput),
             ).rejects.toBeInstanceOf(RateLimitError);
         }
+
+        await expect(
+            rejectingSettingsService(
+                Code.Unavailable,
+                LendingProto.ErrorCode.REPAY_ALREADY_OPEN,
+            ).repay({ ...supplyInput, requestId: "repay-1", notAfter: 1_700_000_600_000 }),
+        ).rejects.toMatchObject({ retryable: true, detail: { code: "REPAY_ALREADY_OPEN" } });
 
         await expect(
             rejectingSettingsService(

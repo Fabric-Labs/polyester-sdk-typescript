@@ -378,3 +378,94 @@ export const OrderListFundingPolicyCodec = {
         [ProtoRead.OrderListFundingPolicy.ON_ACTIVATION]: "on_activation",
     } satisfies ProtoToOutput<ProtoRead.OrderListFundingPolicy, OrderListFundingPolicyValue>,
 } as const;
+
+export const DRY_RUN_ORDER_EFFECT_VALUES = [
+    "amended",
+    "replaced",
+    "canceled",
+    "ends_at_filled_quantity",
+] as const;
+export type DryRunOrderEffectValue = (typeof DRY_RUN_ORDER_EFFECT_VALUES)[number];
+
+export const DryRunOrderEffectCodec = {
+    protoToOutput: {
+        [ProtoWrite.DryRunOrderEffect_Effect.EFFECT_UNSPECIFIED]: "unspecified",
+        [ProtoWrite.DryRunOrderEffect_Effect.AMENDED]: "amended",
+        [ProtoWrite.DryRunOrderEffect_Effect.REPLACED]: "replaced",
+        [ProtoWrite.DryRunOrderEffect_Effect.CANCELED]: "canceled",
+        [ProtoWrite.DryRunOrderEffect_Effect.ENDS_AT_FILLED_QUANTITY]: "ends_at_filled_quantity",
+    } satisfies ProtoToOutput<ProtoWrite.DryRunOrderEffect_Effect, DryRunOrderEffectValue>,
+} as const;
+
+export const DRY_RUN_TRIGGER_EFFECT_VALUES = [
+    "ends",
+    "moves_to_replacement",
+    "replaced",
+    "kept",
+    "changed",
+    "paused",
+    "resumed",
+    "installed",
+] as const;
+export type DryRunTriggerEffectValue = (typeof DRY_RUN_TRIGGER_EFFECT_VALUES)[number];
+
+export const DryRunTriggerEffectCodec = {
+    protoToOutput: {
+        [ProtoWrite.DryRunTriggerEffect_Effect.TRIGGER_EFFECT_UNSPECIFIED]: "unspecified",
+        [ProtoWrite.DryRunTriggerEffect_Effect.ENDS]: "ends",
+        [ProtoWrite.DryRunTriggerEffect_Effect.MOVES_TO_REPLACEMENT]: "moves_to_replacement",
+        [ProtoWrite.DryRunTriggerEffect_Effect.REPLACED]: "replaced",
+        [ProtoWrite.DryRunTriggerEffect_Effect.KEPT]: "kept",
+        [ProtoWrite.DryRunTriggerEffect_Effect.CHANGED]: "changed",
+        [ProtoWrite.DryRunTriggerEffect_Effect.PAUSED]: "paused",
+        [ProtoWrite.DryRunTriggerEffect_Effect.RESUMED]: "resumed",
+        [ProtoWrite.DryRunTriggerEffect_Effect.INSTALLED]: "installed",
+    } satisfies ProtoToOutput<ProtoWrite.DryRunTriggerEffect_Effect, DryRunTriggerEffectValue>,
+} as const;
+
+export const DRY_RUN_LEG_VALUES = ["stop_loss", "take_profit", "trailing_stop"] as const;
+export type DryRunLegValue = (typeof DRY_RUN_LEG_VALUES)[number];
+
+export const DryRunLegCodec = {
+    protoToOutput: {
+        [ProtoWrite.DryRunTriggerEffect_Leg.LEG_UNSPECIFIED]: "unspecified",
+        [ProtoWrite.DryRunTriggerEffect_Leg.STOP_LOSS]: "stop_loss",
+        [ProtoWrite.DryRunTriggerEffect_Leg.TAKE_PROFIT]: "take_profit",
+        [ProtoWrite.DryRunTriggerEffect_Leg.TRAILING_STOP]: "trailing_stop",
+    } satisfies ProtoToOutput<ProtoWrite.DryRunTriggerEffect_Leg, DryRunLegValue>,
+} as const;
+
+export const MARKET_CHECK_KIND_VALUES = [
+    "price_band",
+    "post_only_cross",
+    "peg_price",
+    "fok_visible_liquidity",
+    "trigger_state",
+    "trailing_exit_bid",
+] as const;
+export type MarketCheckKindValue = (typeof MARKET_CHECK_KIND_VALUES)[number];
+
+export const MarketCheckKindCodec = {
+    protoToOutput: {
+        [ProtoWrite.MarketCheck_Kind.KIND_UNSPECIFIED]: "unspecified",
+        [ProtoWrite.MarketCheck_Kind.PRICE_BAND]: "price_band",
+        [ProtoWrite.MarketCheck_Kind.POST_ONLY_CROSS]: "post_only_cross",
+        [ProtoWrite.MarketCheck_Kind.PEG_PRICE]: "peg_price",
+        [ProtoWrite.MarketCheck_Kind.FOK_VISIBLE_LIQUIDITY]: "fok_visible_liquidity",
+        [ProtoWrite.MarketCheck_Kind.TRIGGER_STATE]: "trigger_state",
+        [ProtoWrite.MarketCheck_Kind.TRAILING_EXIT_BID]: "trailing_exit_bid",
+    } satisfies ProtoToOutput<ProtoWrite.MarketCheck_Kind, MarketCheckKindValue>,
+} as const;
+
+export const MARKET_CHECK_RESULT_VALUES = ["passed", "refused", "not_checked", "at_risk"] as const;
+export type MarketCheckResultValue = (typeof MARKET_CHECK_RESULT_VALUES)[number];
+
+export const MarketCheckResultCodec = {
+    protoToOutput: {
+        [ProtoWrite.MarketCheck_Result.RESULT_UNSPECIFIED]: "unspecified",
+        [ProtoWrite.MarketCheck_Result.PASSED]: "passed",
+        [ProtoWrite.MarketCheck_Result.REFUSED]: "refused",
+        [ProtoWrite.MarketCheck_Result.NOT_CHECKED]: "not_checked",
+        [ProtoWrite.MarketCheck_Result.AT_RISK]: "at_risk",
+    } satisfies ProtoToOutput<ProtoWrite.MarketCheck_Result, MarketCheckResultValue>,
+} as const;

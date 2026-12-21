@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as v from "valibot";
 import * as ProtoOrders from "../../gen/orders/v1/orders_pb.js";
+import { Fill_Role } from "../../gen/orders/v1/orders_read_pb.js";
 import type { EnrichedPairConfig } from "../../catalogs/index.js";
 import { createCatalogSdkScales } from "../../shared/decimal-surface.js";
 import { createTestCatalog } from "../../testing/catalog.js";
@@ -50,7 +51,7 @@ function trade(overrides: Record<string, unknown> = {}) {
         orderId: 2n,
         symbolId: 7,
         side: ProtoOrders.Side.BUY,
-        isMaker: false,
+        liquidity: Fill_Role.TAKER,
         feeAsset: ProtoOrders.FeeAsset.QUOTE,
         qtyScaled: 1234n,
         priceTicks: 1_000_000_000n,
@@ -83,6 +84,14 @@ describe("UserTradeSchema", () => {
             tsMs: 0,
             matchId: "3",
         });
+    });
+
+    it("labels a call auction fill's liquidity as auction", () => {
+        const schema = createUserTradeSchema(testScales());
+
+        expect(v.parse(schema, trade({ liquidity: Fill_Role.AUCTION })).liquidityLabel).toBe(
+            "auction",
+        );
     });
 
     it("uses exact E18 fee precision regardless of the fee asset quantity scale", () => {

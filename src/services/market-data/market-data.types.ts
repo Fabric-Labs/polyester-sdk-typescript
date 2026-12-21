@@ -4,9 +4,11 @@ export type {
     AssetInfo,
     AssetMarketStats,
     AssetMarketValue,
+    GetAuctionInput,
     GetMarketTradesInput,
     GetPriceBandInput,
     ListAssetInfoInput,
+    LiveAuction,
     LivePriceBand,
     MarketTrade,
     PairConfig,
@@ -15,7 +17,11 @@ export type {
     TradeBackfill,
 } from "./market-data.schemas.js";
 export type {
+    AggressorSideValue,
     AssetDataSourceValue,
+    AuctionImbalanceSideValue,
+    AuctionPhaseValue,
+    MarketTradeTypeValue,
     PriceBandReferenceSourceValue,
     PriceBandStateValue,
 } from "./market-data.codecs.js";

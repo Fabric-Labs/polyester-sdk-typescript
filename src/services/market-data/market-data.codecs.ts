@@ -68,3 +68,56 @@ export const PriceBandReferenceSourceCodec = {
         [Proto.PriceBandReferenceSource.INDEX_PRICE]: "index_price",
     } satisfies ProtoToOutput<Proto.PriceBandReferenceSource, PriceBandReferenceSourceValue>,
 } as const;
+
+export const AGGRESSOR_SIDE_VALUES = ["buy", "sell", "none"] as const;
+/** The side that took liquidity; `none` for an auction print, where neither side did. */
+export type AggressorSideValue = (typeof AGGRESSOR_SIDE_VALUES)[number];
+
+export const AggressorSideCodec = {
+    protoToOutput: {
+        [Proto.MarketTrade_AggressorSide.AGGRESSOR_SIDE_UNSPECIFIED]: "unspecified",
+        [Proto.MarketTrade_AggressorSide.BUY]: "buy",
+        [Proto.MarketTrade_AggressorSide.SELL]: "sell",
+        [Proto.MarketTrade_AggressorSide.NONE]: "none",
+    } satisfies ProtoToOutput<Proto.MarketTrade_AggressorSide, AggressorSideValue>,
+} as const;
+
+export const MARKET_TRADE_TYPE_VALUES = ["continuous", "auction"] as const;
+export type MarketTradeTypeValue = (typeof MARKET_TRADE_TYPE_VALUES)[number];
+
+export const MarketTradeTypeCodec = {
+    protoToOutput: {
+        [Proto.MarketTrade_TradeType.TRADE_TYPE_UNSPECIFIED]: "unspecified",
+        [Proto.MarketTrade_TradeType.CONTINUOUS]: "continuous",
+        [Proto.MarketTrade_TradeType.AUCTION]: "auction",
+    } satisfies ProtoToOutput<Proto.MarketTrade_TradeType, MarketTradeTypeValue>,
+} as const;
+
+export const AUCTION_PHASE_VALUES = ["collecting", "extended", "closed", "unknown"] as const;
+/**
+ * `collecting`/`extended`: a call auction is collecting orders until `closeTsNs`. `closed`: none
+ * is in progress. `unknown`: the state lapsed; never read it as `closed`.
+ */
+export type AuctionPhaseValue = (typeof AUCTION_PHASE_VALUES)[number];
+
+export const AuctionPhaseCodec = {
+    protoToOutput: {
+        [Proto.LiveAuction_Phase.PHASE_UNSPECIFIED]: "unspecified",
+        [Proto.LiveAuction_Phase.COLLECTING]: "collecting",
+        [Proto.LiveAuction_Phase.EXTENDED]: "extended",
+        [Proto.LiveAuction_Phase.CLOSED]: "closed",
+        [Proto.LiveAuction_Phase.UNKNOWN]: "unknown",
+    } satisfies ProtoToOutput<Proto.LiveAuction_Phase, AuctionPhaseValue>,
+} as const;
+
+export const AUCTION_IMBALANCE_SIDE_VALUES = ["buy", "sell", "none"] as const;
+export type AuctionImbalanceSideValue = (typeof AUCTION_IMBALANCE_SIDE_VALUES)[number];
+
+export const AuctionImbalanceSideCodec = {
+    protoToOutput: {
+        [Proto.LiveAuction_ImbalanceSide.IMBALANCE_SIDE_UNSPECIFIED]: "unspecified",
+        [Proto.LiveAuction_ImbalanceSide.BUY]: "buy",
+        [Proto.LiveAuction_ImbalanceSide.SELL]: "sell",
+        [Proto.LiveAuction_ImbalanceSide.NONE]: "none",
+    } satisfies ProtoToOutput<Proto.LiveAuction_ImbalanceSide, AuctionImbalanceSideValue>,
+} as const;

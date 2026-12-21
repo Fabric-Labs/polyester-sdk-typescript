@@ -62,6 +62,7 @@ export type {
     PoolRateHistoryPage,
     RateGap,
     RatePoint,
+    RepayLendingInput,
     SetAutoLendInput,
     SetAutoLendResult,
     StoredAutoLend,

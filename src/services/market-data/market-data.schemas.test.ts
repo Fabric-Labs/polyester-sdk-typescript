@@ -115,8 +115,10 @@ describe("market data schemas", () => {
 
         const trade = v.parse(schema, {
             symbolId: 101,
-            matchId: 22n,
-            isBuy: false,
+            firstTradeId: 21n,
+            lastTradeId: 22n,
+            aggressorSide: 2,
+            tradeType: 1,
             priceTicks: 1_234_567_000n,
             qtyScaled: 123_456_789n,
             tsNs: 1_700_000_000_000_000_000n,
@@ -124,7 +126,10 @@ describe("market data schemas", () => {
 
         expect(trade).toMatchObject({
             symbolId: 101,
-            sideLabel: "sell",
+            firstTradeId: "21",
+            lastTradeId: "22",
+            aggressorSide: "sell",
+            tradeType: "continuous",
             qty: "1.23456789",
             price: "1.234567",
             tsMs: 1_700_000_000_000,
@@ -137,8 +142,10 @@ describe("market data schemas", () => {
         expect(() =>
             v.parse(schema, {
                 symbolId: 999,
-                matchId: 22n,
-                isBuy: false,
+                firstTradeId: 22n,
+                lastTradeId: 22n,
+                aggressorSide: 2,
+                tradeType: 1,
                 priceTicks: 1n,
                 qtyScaled: 1n,
                 tsNs: 0n,

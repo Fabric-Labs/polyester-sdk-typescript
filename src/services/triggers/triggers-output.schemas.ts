@@ -12,6 +12,7 @@ import { scaledToDecimalOutput, type SdkScales } from "../../shared/decimal-surf
 import { tsNsToMs, tsObjToMs, tsObjToNsString } from "../../utils/time.js";
 import { formatOptionalPublicId, formatPublicIdOrEmpty } from "../../utils/public-id.js";
 import { fromU128 } from "../../utils/u128.js";
+import { DryRunResultSchema } from "../orders/orders-dry-run.schemas.js";
 import { OrderErrorDetailSchema } from "../orders/order-errors.schemas.js";
 import {
     BatchCancelTriggerStatusCodec,
@@ -45,6 +46,8 @@ const TriggerMutationResultBaseSchema = v.pipe(
         triggerId: publicIdSchema("trigger"),
         status: TriggerResultStatusSchema,
         tsNs: v.bigint(),
+        /** Set only for a `dryRun` request. */
+        dryRunResult: v.optional(DryRunResultSchema),
     }),
     v.transform(({ tsNs, ...result }) => ({
         ...result,
@@ -99,6 +102,8 @@ export const CancelOcoResultSchema = v.pipe(
         orderListId: publicIdSchema("orderList"),
         status: TriggerResultStatusSchema,
         tsNs: v.bigint(),
+        /** Set only for a `dryRun` request. */
+        dryRunResult: v.optional(DryRunResultSchema),
     }),
     v.transform(({ tsNs, ...result }) => ({
         ...result,

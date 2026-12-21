@@ -94,6 +94,22 @@ const TriggerScopedInputSchema = v.pipe(
     })),
 );
 
+const DryRunInputEntries = {
+    /**
+     * Check the request as a submit would now and change nothing; the result carries
+     * `dryRunResult`. Charged to the read (preview) budget.
+     */
+    dryRun: v.optional(v.boolean()),
+};
+
+const TriggerControlInputSchema = v.pipe(
+    v.strictObject({ ...TriggerScopedInputEntries, ...DryRunInputEntries }),
+    v.transform(({ account, ...input }) => ({
+        ...input,
+        subaccountId: accountScopeToSubaccountId(account),
+    })),
+);
+
 /** Absolute price distance, as a decimal price string (e.g. "0.50"). */
 const PriceDistanceInputSchema = v.strictObject({
     kind: v.literal("distance"),
@@ -626,7 +642,7 @@ export const ListTriggersInputSchema = v.pipe(
 /** Public filters for listing triggers. */
 export type ListTriggersInput = v.InferInput<typeof ListTriggersInputSchema>;
 
-export const CancelTriggerInputSchema = TriggerScopedInputSchema;
+export const CancelTriggerInputSchema = TriggerControlInputSchema;
 export type CancelTriggerInput = v.InferInput<typeof CancelTriggerInputSchema>;
 
 /** 1 to 50 distinct trigger IDs; `requestId` is generated when omitted. */
@@ -680,6 +696,7 @@ export const CancelOcoInputSchema = v.pipe(
     v.strictObject({
         ...AccountScopeInputEntries,
         orderListId: positivePublicIdInputSchema("orderList", "orderListId"),
+        ...DryRunInputEntries,
     }),
     v.transform(({ account, ...input }) => ({
         ...input,
@@ -740,16 +757,17 @@ export function createCreateOcoInputSchema(scales: SdkScales) {
  */
 export type CreateOcoInput = v.InferInput<ReturnType<typeof createCreateOcoInputSchema>>;
 
-export const GetTriggerInputSchema = CancelTriggerInputSchema;
+export const GetTriggerInputSchema = TriggerScopedInputSchema;
 export type GetTriggerInput = v.InferInput<typeof GetTriggerInputSchema>;
 
-export const PauseTriggerInputSchema = TriggerScopedInputSchema;
+export const PauseTriggerInputSchema = TriggerControlInputSchema;
 export type PauseTriggerInput = v.InferInput<typeof PauseTriggerInputSchema>;
 
 export const ResumeTriggerInputSchema = v.pipe(
     v.strictObject({
         ...TriggerScopedInputEntries,
         symbolId: v.optional(SymbolIdInputSchema),
+        ...DryRunInputEntries,
     }),
     v.transform(({ account, ...input }) => ({
         ...input,
@@ -768,6 +786,7 @@ export function createModifyTriggerInputSchema(scales: SdkScales) {
             trailingDistance: v.optional(TrailingDistanceInputSchema),
             activationPrice: v.optional(ActivationPricePatchInputSchema),
             maxSlippage: v.optional(MaxSlippageInputSchema),
+            ...DryRunInputEntries,
         }),
         v.check(
             (input) =>
@@ -780,6 +799,7 @@ export function createModifyTriggerInputSchema(scales: SdkScales) {
         v.transform(({ account, ...input }) => ({
             triggerId: input.triggerId,
             subaccountId: accountScopeToSubaccountId(account),
+            dryRun: input.dryRun,
             // Zero targets the trigger's own market.
             symbolId: input.symbolId ?? 0,
             triggerPriceTicks:
