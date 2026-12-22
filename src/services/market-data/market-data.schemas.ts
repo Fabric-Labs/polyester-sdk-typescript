@@ -603,14 +603,21 @@ export function formatLiveAuction(scales: SdkScales, a: Proto.LiveAuction) {
 
 export type LiveAuction = ReturnType<typeof formatLiveAuction>;
 
+/** Whether a state is a reset: the pair has no call auction on record. */
+export function isAuctionReset(auction: LiveAuction): boolean {
+    return auction.epoch === "0" && auction.updateId === "0";
+}
+
 /**
  * Newer by `epoch`, then `updateId`, then `asOfTsNs`; at an equal one, `unknown` replaces a state.
  * A reset (`epoch` and `updateId` both 0) is newer than any state confirmed before its
- * `asOfTsNs`, and every other state is newer than a reset.
+ * `asOfTsNs`, and every other state is newer than a reset. `epoch` can restart at a reset, so
+ * drop states confirmed before the last one first.
  */
 export function isNewerAuction(auction: LiveAuction, than: LiveAuction): boolean {
-    const reset = auction.epoch === "0" && auction.updateId === "0";
-    const keys = reset ? (["asOfTsNs"] as const) : (["epoch", "updateId", "asOfTsNs"] as const);
+    const keys = isAuctionReset(auction)
+        ? (["asOfTsNs"] as const)
+        : (["epoch", "updateId", "asOfTsNs"] as const);
     for (const key of keys) {
         const d = BigInt(auction[key]) - BigInt(than[key]);
         if (d !== 0n) return d > 0n;

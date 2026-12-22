@@ -1249,6 +1249,30 @@ describe("MarketDataService.subscribeAuction", () => {
         expect(emitted()).toEqual([`collecting ${id(3, 42)}`]);
     });
 
+    it("drops states confirmed before a reset that arrive after it, even once epoch restarted", async () => {
+        const { realtime, publish, emitted } = setup(() => response(auction(COLLECTING, 4n, 10n)));
+        realtime.params?.onConnected?.();
+        await settle();
+
+        publish(auction(CLOSED, 0n, 0n, NOW_MS + 30));
+        publish(auction(COLLECTING, 4n, 11n, NOW_MS + 20)); // before the reset: late
+        publish(auction(COLLECTING, 1n, 1n, NOW_MS + 40)); // epoch restarted at the reset
+        publish(auction(COLLECTING, 4n, 11n, NOW_MS + 20)); // greater epoch, still late
+        publish(auction(COLLECTING, 1n, 2n, NOW_MS + 50));
+
+        // A reconnect seed from before the reset stays dropped too.
+        realtime.params?.onDisconnected?.();
+        realtime.params?.onConnected?.();
+        await settle();
+
+        expect(emitted()).toEqual([
+            `collecting ${id(4, 10)}`,
+            `closed ${id(0, 0, NOW_MS + 30)}`,
+            `collecting ${id(1, 1, NOW_MS + 40)}`,
+            `collecting ${id(1, 2, NOW_MS + 50)}`,
+        ]);
+    });
+
     it("drops a reset the stream sent before the seed it buffered behind", async () => {
         let resolveSeed!: (value: unknown) => void;
         const { realtime, publish, emitted } = setup(

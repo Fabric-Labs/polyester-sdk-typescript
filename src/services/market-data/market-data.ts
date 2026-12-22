@@ -27,6 +27,7 @@ import {
     GetPriceBandInputSchema,
     GetAuctionInputSchema,
     formatLiveAuction,
+    isAuctionReset,
     isNewerAuction,
     type GetAuctionInput,
     type LiveAuction,
@@ -290,6 +291,8 @@ export class MarketDataService {
         const channel = `public:spot:market:auction:${symbolId}:proto`;
         const scales = this.#scales;
         let current: LiveAuction | undefined;
+        /** When the last reset was confirmed: a state confirmed before it is late, whatever its `epoch`. */
+        let resetAsOfTsNs = 0n;
         let lapseTimer: ReturnType<typeof setTimeout> | undefined;
 
         // Shaped like the stream's UNKNOWN: the confirmation it replaces, 0 when none.
@@ -312,7 +315,12 @@ export class MarketDataService {
         // Applies `states` in arrival order and emits the result when it is newer than the current state.
         const apply = (...states: LiveAuction[]): void => {
             let next = current;
-            for (const state of states) if (!next || isNewerAuction(state, next)) next = state;
+            for (const state of states) {
+                if (BigInt(state.asOfTsNs) < resetAsOfTsNs) continue;
+                if (next && !isNewerAuction(state, next)) continue;
+                next = state;
+                if (isAuctionReset(state)) resetAsOfTsNs = BigInt(state.asOfTsNs);
+            }
             if (!next || next === current) return;
             clearTimeout(lapseTimer);
             const lapsed = next.phase !== "unknown" && next.validUntilMs <= Date.now();
