@@ -85,6 +85,38 @@ Every release's notes, stable and devnet, open with `Targets Polyester backend
 <release>`, read from `manifest.json` `backendRelease`, which the contract
 publisher sets on each sync.
 
+### Hotfixing the stable release
+
+Use this to ship a fix to npm `latest` while `main` holds changes the production
+backend does not support yet. `release/<major>.<minor>.x` branches run the same
+workflow as `main`, minus the devnet snapshot.
+
+1. Land the fix on `main` first, with a patch changeset.
+2. Cut the line from the current stable tag, unless the branch already exists:
+
+    ```bash
+    git fetch origin
+    git push origin 'v0.38.2^{commit}:refs/heads/release/0.38.x'
+    ```
+
+3. Cherry-pick the fix and open a pull request against that branch. CI runs, and
+   the preview package lets you try the build in an app before releasing it.
+
+    ```bash
+    git switch -c hotfix/balance-reload origin/release/0.38.x
+    git cherry-pick -x <commit on main>
+    gh pr create --base release/0.38.x
+    ```
+
+4. Merge it, then merge the version pull request titled `... (release/0.38.x)`.
+   That publishes the patch to `latest`.
+5. Merge the `chore(release): bring v0.38.3 to main` pull request the workflow
+   opens, before `main`'s own version pull request. Otherwise a patch release
+   from `main` can land on the same version and publish nothing.
+
+The workflow refuses minor changesets on these branches, and any line that npm
+`latest` has moved past.
+
 Package exports always point at built `dist` output. `prepack` does a clean
 build and CI verifies the exports before anything ships.
 

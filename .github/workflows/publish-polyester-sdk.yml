@@ -5,6 +5,8 @@ on:
     push:
         branches:
             - main
+            # Hotfix lines cut from a stable tag. See "Hotfixing the stable release" in CONTRIBUTING.md.
+            - "release/*.x"
 
 permissions:
     contents: write
@@ -12,13 +14,15 @@ permissions:
     pull-requests: write
 
 concurrency:
-    group: release-polyester-sdk-main
+    group: release-polyester-sdk-${{ github.ref_name }}
     cancel-in-progress: false
 
 jobs:
     release:
         name: Create release pull request or publish
         runs-on: ubuntu-latest
+        outputs:
+            published: ${{ steps.changesets.outputs.published }}
 
         steps:
             - name: Check out repository
@@ -27,9 +31,9 @@ jobs:
                   fetch-depth: 0
 
             - name: Validate manual release ref
-              if: github.event_name == 'workflow_dispatch' && github.ref_name != 'main'
+              if: github.event_name == 'workflow_dispatch' && github.ref_name != 'main' && !startsWith(github.ref_name, 'release/')
               run: |
-                  echo "workflow_dispatch is only allowed from main"
+                  echo "workflow_dispatch is only allowed from main and release/*.x"
                   exit 1
 
             - name: Set up Node.js
@@ -42,6 +46,25 @@ jobs:
               uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
               with:
                   bun-version-file: .bun-version
+
+            # `changeset publish` always moves `latest`, so a hotfix may only continue the version
+            # `latest` is on, and only as a patch: main owns the next minor.
+            - name: Validate hotfix
+              if: github.ref_name != 'main'
+              run: |
+                  VERSION=$(node -p 'require("./package.json").version')
+                  LATEST=$(npm view @polyester/sdk version)
+                  if ! node -e '
+                      const [a, b] = process.argv.slice(1).map((v) => v.split(".").map(Number));
+                      process.exit(a[0] === b[0] && a[1] === b[1] && a[2] >= b[2] ? 0 : 1);
+                  ' "$VERSION" "$LATEST"; then
+                      echo "::error::$GITHUB_REF_NAME is at $VERSION but npm latest is $LATEST. Hotfix from v$LATEST instead."
+                      exit 1
+                  fi
+                  if grep -rlE --include='*.md' "^[\"']?@polyester/sdk[\"']?: *(minor|major)" .changeset; then
+                      echo "::error::Hotfixes are patch only; the changesets above are not."
+                      exit 1
+                  fi
 
             - name: Install dependencies
               run: bun install --frozen-lockfile
@@ -61,10 +84,11 @@ jobs:
               run: bun run ci
 
             - name: Create release pull request or publish to npm
+              id: changesets
               uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51
               with:
                   commit-message: "chore(release): version polyester sdk"
-                  pr-title: "chore(release): version polyester sdk"
+                  pr-title: "chore(release): version polyester sdk${{ github.ref_name != 'main' && format(' ({0})', github.ref_name) || '' }}"
                   version-script: bun run version-packages
                   publish-script: bun run release
                   create-github-releases: true
@@ -73,9 +97,39 @@ jobs:
                   # The changelog generator reads PR links with this token.
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+    # The version bump, CHANGELOG section and used-up changesets exist only on the hotfix branch.
+    # Without them main can compute a version npm already has, and publishing that does nothing.
+    port:
+        name: Open pull request bringing the hotfix version to main
+        needs: release
+        if: github.ref_name != 'main' && needs.release.outputs.published == 'true'
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+              with:
+                  fetch-depth: 0
+
+            - name: Cherry-pick the version commit onto main
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  VERSION=$(node -p 'require("./package.json").version')
+                  COMMIT=$(git log -1 --format=%H -- CHANGELOG.md)
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git switch --no-track -c "port/v$VERSION" origin/main
+                  git cherry-pick "$COMMIT"
+                  git push origin "port/v$VERSION"
+                  gh pr create --base main --head "port/v$VERSION" \
+                      --title "chore(release): bring v$VERSION to main" \
+                      --body "v$VERSION is on npm. This brings its version bump and changelog to main and drops the changesets it released. Merge it before main's own version pull request."
+
     devnet:
         name: Publish devnet snapshot
         needs: release
+        if: github.ref_name == 'main'
         runs-on: ubuntu-latest
 
         steps:

@@ -222,6 +222,8 @@ export class MarketOverviewService {
             fetchSnapshot,
             readPublication: (batch) => batch.markets.filter(matchesSymbol),
             bufferPublicationKey: (market) => market.symbolId,
+            // Same rule as applyMarkets: rows can arrive out of order before the snapshot.
+            bufferReplaces: (held, next) => held.version === 0n || next.version > held.version,
             applySnapshot: (markets, bufferedMarkets) => {
                 const snapshotLastTradeTsNs = new Map<number, bigint>();
                 for (const market of markets) {
