@@ -27,6 +27,7 @@ import {
     GetPriceBandInputSchema,
     GetAuctionInputSchema,
     formatLiveAuction,
+    isNewerAuction,
     type GetAuctionInput,
     type LiveAuction,
     formatLivePriceBand,
@@ -54,11 +55,15 @@ interface SubscribePriceBandInput extends BaseSubscribeInput<LivePriceBand> {
     symbolId: number;
 }
 
-/** True for `getPriceBand`'s refusal of a band not confirmed in the last 5 seconds. */
-function isPriceBandUnknownError(error: unknown): boolean {
+interface SubscribeAuctionInput extends BaseSubscribeInput<LiveAuction> {
+    symbolId: number;
+}
+
+/** True for `getPriceBand`'s or `getAuction`'s refusal of a state not confirmed in the last 5 seconds. */
+function isUnconfirmedError(error: unknown): boolean {
     return (
         error instanceof ServiceUnavailableError &&
-        /^PRICE_BAND_(STALE|UNKNOWN)$/.test(error.message)
+        /^(PRICE_BAND|AUCTION)_(STALE|UNKNOWN)$/.test(error.message)
     );
 }
 
@@ -241,7 +246,7 @@ export class MarketDataService {
             fetchSnapshot: () =>
                 this.getPriceBand({ symbolId }).catch((error: unknown) => {
                     // After a reconnect, a refusal must unseat the band already emitted.
-                    if (isPriceBandUnknownError(error)) return unknownBand(current);
+                    if (isUnconfirmedError(error)) return unknownBand(current);
                     throw error;
                 }),
             readPublication: (res) => (res.band ? [res.band] : []),
@@ -249,6 +254,101 @@ export class MarketDataService {
                 apply(seed, ...buffered.map((band) => formatLivePriceBand(scales, band))),
             applyLivePublications: (bands) =>
                 apply(...bands.map((band) => formatLivePriceBand(scales, band))),
+            onOpen: input.onOpen,
+            onClose: input.onClose,
+            onError: input.onError,
+        });
+
+        return () => {
+            clearTimeout(lapseTimer);
+            stream.unsubscribe();
+        };
+    }
+
+    /**
+     * Streams one pair's live call auction state from public:spot:market:auction:{symbolId}:proto,
+     * emitting the same `LiveAuction` as `getAuction`. Each connection is seeded with
+     * `getAuction`; the stream sends a changed state at once and re-sends a current one about
+     * every 2 seconds. Show the pair as in an auction while `phase` is `collecting` or `extended`.
+     *
+     * Only a newer state is emitted: greater `epoch`, then `updateId`, then `asOfTsNs`. Two states
+     * with the same `epoch` and `updateId` can differ; the later `asOfTsNs` wins. A state whose
+     * `epoch` and `updateId` are both `"0"` is a reset (the pair has no call auction on record): it
+     * replaces any state confirmed before its `asOfTsNs`, and ordering resumes from it. Repeated,
+     * late and replayed messages, and a seed the stream already passed, are dropped.
+     *
+     * `unknown` is its own phase: never read it as `closed`. It has no close time or price, zero
+     * quantities, and the `epoch`, `updateId` and `asOfTsNs` of the state it replaces. It arrives
+     * when the seed is refused `AUCTION_STALE` / `AUCTION_UNKNOWN`, when the stream says so, and
+     * when `validUntilMs` passes (by the local clock) with no newer message, never as `onError`.
+     * An emitted state other than `unknown` is current until the next emission, so callers need
+     * no `validUntilMs` timer of their own. A seed that fails otherwise (network, unknown
+     * `symbolId`) goes to `onError` as `type: "snapshot"`, and the stream still delivers.
+     */
+    subscribeAuction(input: SubscribeAuctionInput): () => void {
+        const symbolId = parse(SymbolIdInputSchema, input.symbolId);
+        const channel = `public:spot:market:auction:${symbolId}:proto`;
+        const scales = this.#scales;
+        let current: LiveAuction | undefined;
+        let lapseTimer: ReturnType<typeof setTimeout> | undefined;
+
+        // Shaped like the stream's UNKNOWN: the confirmation it replaces, 0 when none.
+        const unknownAuction = (from?: LiveAuction): LiveAuction => {
+            const asOfTsNs = BigInt(from?.asOfTsNs ?? 0);
+            return formatLiveAuction(
+                scales,
+                create(Proto.LiveAuctionSchema, {
+                    symbolId,
+                    phase: Proto.LiveAuction_Phase.UNKNOWN,
+                    imbalanceSide: Proto.LiveAuction_ImbalanceSide.NONE,
+                    epoch: BigInt(from?.epoch ?? 0),
+                    updateId: BigInt(from?.updateId ?? 0),
+                    asOfTsNs,
+                    validUntilTsNs: asOfTsNs,
+                }),
+            );
+        };
+
+        // Applies `states` in arrival order and emits the result when it is newer than the current state.
+        const apply = (...states: LiveAuction[]): void => {
+            let next = current;
+            for (const state of states) if (!next || isNewerAuction(state, next)) next = state;
+            if (!next || next === current) return;
+            clearTimeout(lapseTimer);
+            const lapsed = next.phase !== "unknown" && next.validUntilMs <= Date.now();
+            current = lapsed ? unknownAuction(next) : next;
+            if (current.phase !== "unknown") {
+                const live = current;
+                lapseTimer = setTimeout(() => {
+                    // disconnect() disposes the stream without the caller's unsubscribe.
+                    if (stream.isDisposed()) return;
+                    try {
+                        apply(unknownAuction(live));
+                    } catch (error) {
+                        input.onError?.(publicationHandlerErrorContext(channel, error));
+                    }
+                }, live.validUntilMs - Date.now());
+            }
+            input.onEvent(current);
+        };
+
+        const stream = snapshotThenStream({
+            realtime: this.#realtime,
+            channel,
+            schema: Proto.GetAuctionResponseSchema,
+            snapshotErrorLog: "Failed to fetch auction",
+            snapshotFailureMode: "live",
+            fetchSnapshot: () =>
+                this.getAuction({ symbolId }).catch((error: unknown) => {
+                    // After a reconnect, a refusal must unseat the state already emitted.
+                    if (isUnconfirmedError(error)) return unknownAuction(current);
+                    throw error;
+                }),
+            readPublication: (res) => (res.auction ? [res.auction] : []),
+            applySnapshot: (seed, buffered) =>
+                apply(seed, ...buffered.map((auction) => formatLiveAuction(scales, auction))),
+            applyLivePublications: (states) =>
+                apply(...states.map((auction) => formatLiveAuction(scales, auction))),
             onOpen: input.onOpen,
             onClose: input.onClose,
             onError: input.onError,
