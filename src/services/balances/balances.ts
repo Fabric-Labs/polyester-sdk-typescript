@@ -180,9 +180,11 @@ export class BalancesService {
      * the whole balance list after each change: a `snapshot` on every (re)subscribe, then each
      * complete Trading step in sequence and each newer Funding balance. Repeats and stale epochs
      * are dropped; a new epoch, a sequence gap or a Trading step stalled for 2 seconds reloads the
-     * snapshot. `account` selects the snapshot and must name the same account as `accountId`;
-     * omit it for the default account scope. A failed snapshot is reported to `onError` and
-     * retried up to 3 times with jittered backoff while it is retryable.
+     * snapshot. While snapshots stay behind the stream, repeated reloads for a gap or a new epoch
+     * back off with jitter, up to 30 seconds apart, and catch up from the updates received meanwhile.
+     * `account` selects the snapshot and must name the same account as `accountId`; omit it for the
+     * default account scope. A failed snapshot is reported to `onError` and retried up to 3 times
+     * with jittered backoff while it is retryable.
      */
     subscribe(input: SubscribeBalancesInput): () => void {
         const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
