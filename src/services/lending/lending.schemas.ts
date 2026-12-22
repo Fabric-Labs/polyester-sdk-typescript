@@ -44,6 +44,7 @@ import {
     OPEN_ORDER_PRIORITY_VALUES,
     OpenOrderPriorityCodec,
     POOL_KIND_VALUES,
+    POOL_STATUS_VALUES,
     PoolKindCodec,
     PoolRefusalCodec,
     PoolStatusCodec,
@@ -316,6 +317,80 @@ export type LendingPool = v.InferOutput<typeof LendingPoolSchema>;
 export const ListLendingPoolsResultSchema = v.object({
     pools: v.optional(v.array(LendingPoolSchema), []),
 });
+
+/** A JSON stream's enum name as the SDK's snake_case label; one the SDK does not know reads `unspecified`. */
+function jsonEnumLabelSchema<const T extends string>(labels: readonly T[]) {
+    return v.pipe(
+        v.string(),
+        v.transform((name): T | "unspecified" => {
+            const label = name.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase();
+            return labels.includes(label as T) ? (label as T) : "unspecified";
+        }),
+    );
+}
+
+/**
+ * One pool from `lending.subscribePools`: the figures `listPools` returns, decimal strings in
+ * units of the pool's asset, with the update's stream `position` in place of `version`.
+ */
+export const LendingPoolUpdateSchema = v.pipe(
+    v.object({
+        assetId: v.number(),
+        poolKind: jsonEnumLabelSchema(POOL_KIND_VALUES),
+        status: jsonEnumLabelSchema(POOL_STATUS_VALUES),
+        supplyAvailable: v.boolean(),
+        borrowAvailable: v.boolean(),
+        supplied: v.string(),
+        borrowed: v.string(),
+        utilizationPercent: v.string(),
+        borrowAprPercent: v.string(),
+        lenderApyPercent: v.string(),
+        lenderRatio: v.string(),
+        supplyCap: v.string(),
+        borrowCap: v.string(),
+        supplyHeadroom: v.string(),
+        borrowHeadroom: v.string(),
+        withdrawableNow: v.string(),
+        withdrawalQueueEntries: v.string(),
+        withdrawalQueueAmount: v.string(),
+        curve: v.optional(PoolCurveSchema),
+        interestChargedUndistributed: v.string(),
+        covering: v.optional(
+            v.object({ pendingLoss: v.string(), nextCutDecisionTime: v.optional(v.string()) }),
+        ),
+        position: v.object({ epoch: v.string(), sequence: v.string() }),
+    }),
+    v.transform(({ curve, covering, ...pool }) => ({
+        ...pool,
+        curve: curve ?? null,
+        /** Present while the pool is covering a loss; null otherwise. */
+        covering: covering
+            ? {
+                  pendingLoss: covering.pendingLoss,
+                  nextCutDecisionTime:
+                      covering.nextCutDecisionTime === undefined
+                          ? null
+                          : Date.parse(covering.nextCutDecisionTime),
+              }
+            : null,
+        /** The update's place in the pool's stream: newer by `epoch`, then `sequence`; positions can skip. */
+        position: pool.position,
+    })),
+);
+
+export type LendingPoolUpdate = v.InferOutput<typeof LendingPoolUpdateSchema>;
+
+/** One change from `lending.subscribeRequests`: refresh the named request with `getRequest`. */
+export const LendingRequestUpdateSchema = v.object({
+    /** `request`: the request changed. `withdrawal_queue`: its queue entry changed, or left the queue. */
+    kind: jsonEnumLabelSchema(["request", "withdrawal_queue"] as const),
+    /** Public ID (`lrq_…`) of the request, for `getRequest`. */
+    lendingRequestId: v.string(),
+    assetId: v.number(),
+    poolKind: jsonEnumLabelSchema(POOL_KIND_VALUES),
+});
+
+export type LendingRequestUpdate = v.InferOutput<typeof LendingRequestUpdateSchema>;
 
 export const RatePointSchema = v.pipe(
     v.object({

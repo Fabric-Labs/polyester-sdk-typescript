@@ -1,6 +1,6 @@
 import { create } from "@bufbuild/protobuf";
 import { Code, ConnectError } from "@connectrpc/connect";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as LendingExplorerProto from "../../gen/lending/v1/lending_explorer_pb.js";
 import * as LendingProto from "../../gen/lending/v1/lending_pb.js";
 import * as LendingReadProto from "../../gen/lending/v1/lending_read_pb.js";
@@ -17,6 +17,7 @@ import {
     ValidationError,
 } from "../../shared/errors.js";
 import {
+    realtimeClientStub,
     rejectingUnaryTransport,
     subaccountResolverStub,
     unaryTransport,
@@ -77,11 +78,13 @@ function createService(
 ) {
     const publicApi = unaryTransport(opts.publicResponse ?? {});
     const authApi = unaryTransport(opts.authResponse ?? {});
+    const realtime = realtimeClientStub();
     const service = new LendingService(
         { publicApi: publicApi.transport, authApi: authApi.transport },
+        realtime.realtime,
         subaccountResolverStub(opts.resolverDefault ?? null),
     );
-    return { publicApi, authApi, service };
+    return { publicApi, authApi, realtime, service };
 }
 
 function rejectingSettingsService(
@@ -97,7 +100,10 @@ function rejectingSettingsService(
     ]);
     const raw = rejectingUnaryTransport(err);
     const mapped = createErrorMappingTransport(raw);
-    return new LendingService({ publicApi: mapped, authApi: mapped });
+    return new LendingService(
+        { publicApi: mapped, authApi: mapped },
+        realtimeClientStub().realtime,
+    );
 }
 
 describe("LendingService", () => {
@@ -739,5 +745,152 @@ describe("LendingService", () => {
                 poolKind: "regular",
             }),
         ).rejects.toBeInstanceOf(ResourceNotFoundError);
+    });
+});
+
+describe("LendingService streams", () => {
+    const json = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
+    /** A `public:lending:pools` publication, as the backend sends it. */
+    function poolUpdate(epoch: string, sequence: string, overrides: Record<string, unknown> = {}) {
+        return {
+            assetId: 7,
+            poolKind: "REGULAR",
+            status: "ENABLED",
+            supplyAvailable: true,
+            borrowAvailable: false,
+            supplied: "250",
+            borrowed: "125",
+            utilizationPercent: "50",
+            borrowAprPercent: "6",
+            lenderApyPercent: "2.9",
+            lenderRatio: "0.000001",
+            supplyCap: "1000",
+            borrowCap: "500",
+            supplyHeadroom: "750",
+            borrowHeadroom: "375",
+            withdrawableNow: "125",
+            withdrawalQueueEntries: "0",
+            withdrawalQueueAmount: "0",
+            curve: {
+                baseBorrowAprPercent: "1",
+                kinkUtilizationPercent: "80",
+                kinkBorrowAprPercent: "9",
+                fullBorrowAprPercent: "15",
+                utilizationCapPercent: "95",
+                borrowAprCeilingPercent: "18",
+            },
+            interestChargedUndistributed: "0",
+            position: { epoch, sequence },
+            ...overrides,
+        };
+    }
+
+    it("streams pool updates as listed pools, newest position per pool only", () => {
+        const { realtime, service } = createService();
+        const onEvent = vi.fn();
+        const onOpen = vi.fn();
+        service.subscribePools({ onEvent, onOpen });
+        const sub = realtime.subscribeParams!;
+        expect(sub.channel).toBe("public:lending:pools");
+
+        sub.handlers.onSubscribed?.();
+        sub.handlers.onPublication(
+            json(
+                poolUpdate("1", "72", {
+                    covering: { pendingLoss: "3.5", nextCutDecisionTime: "2026-12-19T12:00:00Z" },
+                }),
+            ),
+        );
+        sub.handlers.onPublication(json(poolUpdate("1", "71"))); // older
+        sub.handlers.onPublication(json(poolUpdate("1", "72"))); // repeated
+        sub.handlers.onPublication(json(poolUpdate("1", "71", { assetId: 8 }))); // another pool
+        sub.handlers.onPublication(json(poolUpdate("2", "1"))); // new epoch
+        sub.handlers.onPublication(poolUpdate("2", "5")); // an injected realtime may pass objects
+
+        expect(onOpen).toHaveBeenCalledTimes(1);
+        expect(
+            onEvent.mock.calls.map(
+                ([p]) => `${p.assetId} ${p.position.epoch}/${p.position.sequence}`,
+            ),
+        ).toEqual(["7 1/72", "8 1/71", "7 2/1", "7 2/5"]);
+        expect(onEvent.mock.calls[0]?.[0]).toEqual({
+            assetId: 7,
+            poolKind: "regular",
+            status: "enabled",
+            supplyAvailable: true,
+            borrowAvailable: false,
+            supplied: "250",
+            borrowed: "125",
+            utilizationPercent: "50",
+            borrowAprPercent: "6",
+            lenderApyPercent: "2.9",
+            lenderRatio: "0.000001",
+            supplyCap: "1000",
+            borrowCap: "500",
+            supplyHeadroom: "750",
+            borrowHeadroom: "375",
+            withdrawableNow: "125",
+            withdrawalQueueEntries: "0",
+            withdrawalQueueAmount: "0",
+            curve: poolUpdate("1", "72").curve,
+            interestChargedUndistributed: "0",
+            covering: { pendingLoss: "3.5", nextCutDecisionTime: Date.UTC(2026, 11, 19, 12) },
+            position: { epoch: "1", sequence: "72" },
+        });
+    });
+
+    it("reports an undecodable pool update to onError and keeps streaming", () => {
+        const { realtime, service } = createService();
+        const onEvent = vi.fn();
+        const onError = vi.fn();
+        service.subscribePools({ onEvent, onError });
+        const sub = realtime.subscribeParams!;
+
+        sub.handlers.onPublication(new TextEncoder().encode("{"));
+        sub.handlers.onPublication(json({ assetId: 7 }));
+        sub.handlers.onPublication(json(poolUpdate("1", "1")));
+
+        expect(onError).toHaveBeenCalledTimes(2);
+        expect(onError).toHaveBeenCalledWith(
+            expect.objectContaining({ channel: "public:lending:pools", type: "decode" }),
+        );
+        expect(onEvent).toHaveBeenCalledTimes(1);
+    });
+
+    it("streams the account's lending request updates", () => {
+        const { realtime, service } = createService();
+        const onEvent = vi.fn();
+        const onClose = vi.fn();
+        const accountId = formatPublicId("account", 42n);
+        service.subscribeRequests({ accountId, onEvent, onClose });
+        const sub = realtime.subscribeParams!;
+        expect(sub.channel).toBe(`private:lending:account:${accountId}`);
+
+        sub.handlers.onPublication(
+            json({
+                assetId: 7,
+                kind: "withdrawalQueue",
+                lendingRequestId: "lrq_4pZ7GHReyv",
+                poolKind: "REGULAR",
+            }),
+        );
+        sub.handlers.onPublication(
+            json({ assetId: 7, kind: "request", lendingRequestId: "lrq_1", poolKind: "REGULAR" }),
+        );
+        sub.handlers.onUnsubscribed?.();
+
+        expect(onEvent.mock.calls.map(([u]) => u)).toEqual([
+            {
+                kind: "withdrawal_queue",
+                lendingRequestId: "lrq_4pZ7GHReyv",
+                assetId: 7,
+                poolKind: "regular",
+            },
+            { kind: "request", lendingRequestId: "lrq_1", assetId: 7, poolKind: "regular" },
+        ]);
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(() => service.subscribeRequests({ accountId: "42", onEvent })).toThrow(
+            ValidationError,
+        );
     });
 });
