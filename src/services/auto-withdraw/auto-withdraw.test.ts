@@ -284,6 +284,55 @@ describe("AutoWithdrawService U128 decimal conversions and presence", () => {
         expect(transport.calls).toHaveLength(0);
     });
 
+    it.each([
+        [
+            "a sweep maximum below its minimum",
+            { type: "sweep", destinations: [{}, {}, { minAmount: "10", maxAmount: "5" }] },
+            "payout.destinations.2.maxAmount must be greater than 0 and at least minAmount: 5",
+        ],
+        [
+            "a sweep amount that is no decimal",
+            { type: "sweep", destinations: [{}, { keepAtLeast: "-1" }] },
+            "payout.destinations.1.keepAtLeast must be a non-negative decimal number: -1",
+        ],
+        [
+            "a zero fixed amount",
+            { type: "fixed", destinations: [{ amount: "1" }, { amount: "0" }] },
+            "payout.destinations.1.amount must be greater than 0: 0",
+        ],
+    ])("names the destination of %s", async (_name, { type, destinations }, message) => {
+        const { transport, service } = serviceWith();
+        const payout = {
+            type,
+            destinations: destinations.map((amounts, index) => ({
+                ...(type === "sweep" ? destination : {}),
+                target: { ...destination.target, assetId: index + 1 },
+                ...amounts,
+            })),
+        };
+        const error = await service
+            .setRule(setInput({ payout: payout as never }))
+            .catch((e: unknown) => e);
+        expect(error).toBeInstanceOf(ValidationError);
+        expect((error as ValidationError).message).toContain(message);
+        expect(transport.calls).toHaveLength(0);
+    });
+
+    it("names the conversion source of a bad amount", async () => {
+        const { transport, service } = serviceWith();
+        await expect(
+            service.setRule(
+                setInput({
+                    conversion: {
+                        payoutAssetId: 2,
+                        sources: [{ assetId: 3 }, { assetId: 4, maxPerRun: "x" }],
+                    },
+                }),
+            ),
+        ).rejects.toThrow("conversion.sources.1.maxPerRun must be a non-negative decimal number");
+        expect(transport.calls).toHaveLength(0);
+    });
+
     it("rejects a USD minimum with more than 18 decimals and omits it when null", async () => {
         const { transport, service } = serviceWith();
         await expect(

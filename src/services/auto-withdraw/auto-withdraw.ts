@@ -127,8 +127,10 @@ export class AutoWithdrawService {
      * latest version of one (`ruleId` set with its latest `expectedVersion`), returning the new
      * version. A stale version throws `RevisionConflictError`; exceeding the account's rule limit
      * throws `PreconditionFailedError` (`AUTO_WITHDRAW_RULE_LIMIT_REACHED`, with `detail.maxRules`).
-     * Requires a fresh `stepUpToken`, and with a `conversion` also the swap permission on the
-     * account (else `PermissionError`).
+     * Requires a fresh `stepUpToken`, and with a `conversion` also the `swap` permission on the
+     * account (else `PermissionError`). A conversion's swaps place spot orders, so on a subaccount
+     * the policy must include `trade-spot` too, else the rule is refused with
+     * `SPOT_TRADING_NOT_PERMITTED`.
      */
     async setRule(
         input: SetAutoWithdrawRuleInput,
@@ -151,9 +153,9 @@ export class AutoWithdrawService {
      * current one unchanged when the rule is already in that state. Each change creates a version,
      * so pass the latest `version` as `expectedVersion`; a stale one throws
      * `RevisionConflictError`. Pausing needs no step-up. Resuming needs a fresh `stepUpToken`,
-     * checks every destination again like `setRule` (including the swap permission for a
-     * conversion rule), and clears a pause the rule set itself; a refused destination leaves the
-     * rule paused.
+     * checks every destination again like `setRule` (including, for a conversion rule, the `swap`
+     * permission and a subaccount policy's `trade-spot`), and clears a pause the rule set itself;
+     * a refusal leaves the rule paused.
      */
     async setRuleEnabled(
         input: SetAutoWithdrawRuleEnabledInput,

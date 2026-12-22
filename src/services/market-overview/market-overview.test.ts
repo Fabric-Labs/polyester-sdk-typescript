@@ -982,6 +982,35 @@ describe("MarketOverviewService", () => {
         }
     });
 
+    it("emits the highest buffered version when rows arrive out of order before the snapshot", async () => {
+        const snapshot = deferred<Record<string, unknown>>();
+        const realtime = realtimeClientStub();
+        const onEvent = vi.fn();
+        const service = new MarketOverviewService(
+            { publicApi: unaryTransport(() => snapshot.promise).transport },
+            realtime.realtime,
+            testScales(),
+        );
+        const publish = (version: bigint) =>
+            realtime.params?.onPublication(
+                create(Proto.MarketOverviewBatchSchema, { markets: [market({ version })] }),
+            );
+
+        const stop = service.subscribe({ onEvent });
+        try {
+            realtime.params?.onConnected?.();
+            await flushMicrotasks();
+            publish(9n);
+            publish(8n);
+            snapshot.resolve({ markets: [market({ version: 5n })], nextPageToken: "" });
+            await flushMicrotasks();
+
+            expect(onEvent.mock.calls.map(([rows]) => rows[0].version)).toEqual(["9"]);
+        } finally {
+            stop();
+        }
+    });
+
     it("keeps the snapshot's newer price band over an equal-time buffered row", async () => {
         const snapshot = deferred<Record<string, unknown>>();
         const transport = unaryTransport(() => snapshot.promise);

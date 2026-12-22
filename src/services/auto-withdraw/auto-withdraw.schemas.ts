@@ -163,37 +163,46 @@ export type AutoWithdrawTargetInput = v.InferInput<typeof AutoWithdrawTargetInpu
  * Pays the balance of one asset above what is kept when the payout is calculated, between
  * `minAmount` and `maxAmount` per run. Amounts are decimal asset strings (up to 18 decimals).
  */
-const AutoWithdrawSweepDestinationInputSchema = v.pipe(
-    v.strictObject({
-        target: AutoWithdrawTargetInputSchema,
-        minAmount: v.string(),
-        maxAmount: v.string(),
-        /**
-         * Amount kept when the payout is calculated: auto-withdraw sends only what is above this
-         * amount; omit or null to keep nothing. Other activity on the account between calculation
-         * and payout can leave less on the account.
-         */
-        keepAtLeast: v.optional(v.nullable(v.string())),
-    }),
-    v.transform(({ target, minAmount, maxAmount, keepAtLeast }) => {
-        const min = decimalInputToE18("minAmount", minAmount);
-        const max = decimalInputToE18("maxAmount", maxAmount);
-        if (max === 0n || max < min) {
-            throw new ValidationError(
-                `maxAmount must be greater than 0 and at least minAmount: ${maxAmount}`,
-            );
-        }
-        return removeUndefined({
-            target,
-            minAmountE18: toU128(min),
-            maxAmountE18: toU128(max),
-            keepAtLeastE18:
-                keepAtLeast == null
-                    ? undefined
-                    : toU128(decimalInputToE18("keepAtLeast", keepAtLeast)),
-        });
-    }),
-);
+const AutoWithdrawSweepDestinationInputSchema = v.strictObject({
+    target: AutoWithdrawTargetInputSchema,
+    minAmount: v.string(),
+    maxAmount: v.string(),
+    /**
+     * Amount kept when the payout is calculated: auto-withdraw sends only what is above this
+     * amount; omit or null to keep nothing. Other activity on the account between calculation
+     * and payout can leave less on the account.
+     */
+    keepAtLeast: v.optional(v.nullable(v.string())),
+});
+
+// Amounts are encoded with their array index, so an error names the item it is about.
+function encodeSweepDestination(
+    {
+        target,
+        minAmount,
+        maxAmount,
+        keepAtLeast,
+    }: v.InferOutput<typeof AutoWithdrawSweepDestinationInputSchema>,
+    index: number,
+) {
+    const path = `payout.destinations.${index}`;
+    const min = decimalInputToE18(`${path}.minAmount`, minAmount);
+    const max = decimalInputToE18(`${path}.maxAmount`, maxAmount);
+    if (max === 0n || max < min) {
+        throw new ValidationError(
+            `${path}.maxAmount must be greater than 0 and at least minAmount: ${maxAmount}`,
+        );
+    }
+    return removeUndefined({
+        target,
+        minAmountE18: toU128(min),
+        maxAmountE18: toU128(max),
+        keepAtLeastE18:
+            keepAtLeast == null
+                ? undefined
+                : toU128(decimalInputToE18(`${path}.keepAtLeast`, keepAtLeast)),
+    });
+}
 
 export type AutoWithdrawSweepDestinationInput = v.InferInput<
     typeof AutoWithdrawSweepDestinationInputSchema
@@ -218,7 +227,7 @@ const AutoWithdrawSweepPayoutInputSchema = v.pipe(
     v.transform(({ destinations, minUsdValue }) => ({
         case: "sweep" as const,
         value: removeUndefined({
-            destinations,
+            destinations: destinations.map(encodeSweepDestination),
             minUsdValueE18:
                 minUsdValue == null
                     ? undefined
@@ -227,18 +236,25 @@ const AutoWithdrawSweepPayoutInputSchema = v.pipe(
     })),
 );
 
-/** Pays the destination exactly `amount` of its asset (a positive decimal); the network fee comes on top. */
-const AutoWithdrawFixedDestinationInputSchema = v.pipe(
-    v.strictObject({
-        target: AutoWithdrawTargetInputSchema,
-        amount: v.string(),
-    }),
-    v.transform(({ target, amount }) => {
-        const amountE18 = decimalInputToE18("amount", amount);
-        if (amountE18 === 0n) throw new ValidationError(`amount must be greater than 0: ${amount}`);
-        return { target, amountE18: toU128(amountE18) };
-    }),
-);
+/**
+ * Pays the destination `amount` of its asset (a positive decimal), never less; the account pays
+ * the network fee on top. If the fee falls between signing and execution, the recipient can
+ * receive up to one network fee more.
+ */
+const AutoWithdrawFixedDestinationInputSchema = v.strictObject({
+    target: AutoWithdrawTargetInputSchema,
+    amount: v.string(),
+});
+
+function encodeFixedDestination(
+    { target, amount }: v.InferOutput<typeof AutoWithdrawFixedDestinationInputSchema>,
+    index: number,
+) {
+    const field = `payout.destinations.${index}.amount`;
+    const amountE18 = decimalInputToE18(field, amount);
+    if (amountE18 === 0n) throw new ValidationError(`${field} must be greater than 0: ${amount}`);
+    return { target, amountE18: toU128(amountE18) };
+}
 
 export type AutoWithdrawFixedDestinationInput = v.InferInput<
     typeof AutoWithdrawFixedDestinationInputSchema
@@ -260,7 +276,7 @@ const AutoWithdrawFixedPayoutInputSchema = v.pipe(
     }),
     v.transform(({ destinations }) => ({
         case: "fixed" as const,
-        value: { destinations },
+        value: { destinations: destinations.map(encodeFixedDestination) },
     })),
 );
 
@@ -280,31 +296,40 @@ export type AutoWithdrawPayoutInput = v.InferInput<typeof AutoWithdrawPayoutInpu
  * Both `keepAtLeast` and `maxPerRun` preserve presence on the wire: omitting `maxPerRun` (or
  * passing `null`) means no cap, whereas `"0"` explicitly caps the sale at zero (sells nothing).
  */
-const AutoWithdrawConversionSourceInputSchema = v.pipe(
-    v.strictObject({
-        assetId: PositiveUint32InputSchema,
-        /**
-         * Amount kept when the run is sized: only the balance above this amount can be sold.
-         * Omit or null to keep nothing.
-         */
-        keepAtLeast: v.optional(v.nullable(v.string())),
-        /**
-         * Maximum sold when the run is sized. Omit or null for no cap; `"0"` sells nothing.
-         */
-        maxPerRun: v.optional(v.nullable(v.string())),
-    }),
-    v.transform(({ assetId, keepAtLeast, maxPerRun }) =>
-        removeUndefined({
-            assetId,
-            keepAtLeastE18:
-                keepAtLeast == null
-                    ? undefined
-                    : toU128(decimalInputToE18("keepAtLeast", keepAtLeast)),
-            maxPerRunE18:
-                maxPerRun == null ? undefined : toU128(decimalInputToE18("maxPerRun", maxPerRun)),
-        }),
-    ),
-);
+const AutoWithdrawConversionSourceInputSchema = v.strictObject({
+    assetId: PositiveUint32InputSchema,
+    /**
+     * Amount kept when the run is sized: only the balance above this amount can be sold.
+     * Omit or null to keep nothing.
+     */
+    keepAtLeast: v.optional(v.nullable(v.string())),
+    /**
+     * Maximum sold when the run is sized. Omit or null for no cap; `"0"` sells nothing.
+     */
+    maxPerRun: v.optional(v.nullable(v.string())),
+});
+
+function encodeConversionSource(
+    {
+        assetId,
+        keepAtLeast,
+        maxPerRun,
+    }: v.InferOutput<typeof AutoWithdrawConversionSourceInputSchema>,
+    index: number,
+) {
+    const path = `conversion.sources.${index}`;
+    return removeUndefined({
+        assetId,
+        keepAtLeastE18:
+            keepAtLeast == null
+                ? undefined
+                : toU128(decimalInputToE18(`${path}.keepAtLeast`, keepAtLeast)),
+        maxPerRunE18:
+            maxPerRun == null
+                ? undefined
+                : toU128(decimalInputToE18(`${path}.maxPerRun`, maxPerRun)),
+    });
+}
 
 export type AutoWithdrawConversionSourceInput = v.InferInput<
     typeof AutoWithdrawConversionSourceInputSchema
@@ -313,7 +338,8 @@ export type AutoWithdrawConversionSourceInput = v.InferInput<
 /**
  * Converts the listed source assets into `payoutAssetId` through swaps from the account before
  * each run pays. Only a sweep rule converts, and its single destination must pay `payoutAssetId`.
- * Creating or resuming a rule with a conversion also needs the swap permission on the account.
+ * Creating or resuming a rule with a conversion also needs the `swap` permission on the account,
+ * and on a subaccount a policy that includes `trade-spot`: a swap's orders are spot orders.
  */
 const AutoWithdrawRuleConversionInputSchema = v.pipe(
     v.strictObject({
@@ -341,7 +367,7 @@ const AutoWithdrawRuleConversionInputSchema = v.pipe(
     v.transform(({ payoutAssetId, sources, twapDurationMs }) =>
         removeUndefined({
             payoutAssetId,
-            sources,
+            sources: sources.map(encodeConversionSource),
             twapDurationMs: twapDurationMs == null ? undefined : BigInt(twapDurationMs),
         }),
     ),
@@ -593,7 +619,7 @@ const AutoWithdrawFixedDestinationSchema = v.pipe(
     }),
     v.transform(({ target, amountE18, networkFeeE18 }) => ({
         target,
-        /** Net amount the destination receives, as a decimal string. */
+        /** Net amount the destination receives, as a decimal string: never less, at most one network fee more. */
         amount: e18ToDecimal(amountE18),
         /** Current network fee the account pays on top; null when unavailable. */
         networkFee: optionalE18ToDecimal(networkFeeE18),
