@@ -430,7 +430,7 @@ export type SetAutoLendRequest = Message<"lending.v1.SetAutoLendRequest"> & {
   /**
    * Free balance to keep out of the pool, in units of the asset × 10^18;
    * 0 supplies all of it. Required. Every U128 value, 0 to 2^128 - 1, is an
-   * amount the engine accepts, so no range rule applies.
+   * accepted amount, so no range rule applies.
    *
    * @generated from field: polyester.type.v1.U128 floor_e18 = 5;
    */

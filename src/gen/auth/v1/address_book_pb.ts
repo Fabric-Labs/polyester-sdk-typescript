@@ -1944,8 +1944,8 @@ export type GetAddressBookViewRequest = Message<"auth.v1.GetAddressBookViewReque
 
   /**
    * Minimum revision observed in AddressBookViewInvalidated. When set, the
-   * server waits for its local projection to reach this revision instead of
-   * returning an older view.
+   * server waits until the view reaches this revision instead of returning an
+   * older view.
    *
    * @generated from field: uint64 minimum_view_revision = 7;
    */
@@ -2007,7 +2007,7 @@ export type GetAddressBookViewResponse = Message<"auth.v1.GetAddressBookViewResp
   recentDestinationsTruncated: boolean;
 
   /**
-   * Revision of the complete scope projection returned by this response.
+   * Revision of the address-book view returned by this response.
    *
    * @generated from field: uint64 view_revision = 7;
    */

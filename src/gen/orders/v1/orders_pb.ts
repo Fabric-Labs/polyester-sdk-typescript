@@ -473,10 +473,12 @@ export type OrderIntent = Message<"orders.v1.OrderIntent"> & {
    * A caller without TRADE_MARGIN is refused with
    * ERROR_CODE_ROLE_MARGIN_TRADE_DENY, ERROR_CODE_API_KEY_MARGIN_TRADE_DENY or
    * ERROR_CODE_POLICY_MARGIN_TRADE_DENY, even when the balance covers the
-   * order. No role holds TRADE_MARGIN yet (the main account's owner can grant
-   * it on sub-account and standard API-key policies, but the caller's role
-   * must hold it too), so today every order, order preview and batch create
-   * item that sets this is refused with ERROR_CODE_ROLE_MARGIN_TRADE_DENY.
+   * order. The caller's role must hold it: the owner, admin and leveraged
+   * trader roles do, for a signed-in session and for an API key, and a
+   * connected app never holds it. An API key's policy must hold it too, and
+   * so must the sub-account's policy when the order is for a sub-account:
+   * only the main account's owner grants it there, on sub-account and
+   * standard API-key policies.
    * For a caller that holds TRADE_MARGIN, an order the balance does not cover
    * is refused, never placed as a cash order: with
    * ERROR_CODE_ACCOUNT_MARGIN_NOT_ENABLED when margin is off for the account,
@@ -4009,7 +4011,7 @@ export type CancelOrderListRequest = Message<"orders.v1.CancelOrderListRequest">
   /**
    * True checks the cancel without making it: the response's
    * `dry_run_result` says what the same request would do now, and nothing
-   * is canceled, fenced or released. Default false. A dry run is charged to
+   * is canceled, blocked or released. Default false. A dry run is charged to
    * the account's trading read budget, never its cancel budget, and needs
    * only the spot read action; a refusal the cancel itself would get, the
    * trade action's included, is reported in `dry_run_result` with the same
@@ -6312,9 +6314,9 @@ export enum ErrorCode {
   TRAILING_LIMIT_PRICE_BUY_ONLY = 329,
 
   /**
-   * Markets on the same trading engine as this one are busy with earlier
-   * requests from accounts served with yours, so this request was not
-   * admitted and nothing was reserved. Retry shortly.
+   * This market and others served with it are busy with earlier requests from
+   * accounts served with yours, so this request was not admitted and nothing
+   * was reserved. Retry shortly.
    *
    * @generated from enum value: ERROR_CODE_CELL_BACKLOGGED = 332;
    */
@@ -6391,32 +6393,39 @@ export enum ErrorCode {
   TWAP_SIZE_VARIANCE_INVALID = 343,
 
   /**
-   * The role, the API key's policy or the sub-account's policy does not allow
-   * orders that may borrow, and the role is the one named: it does not hold
+   * The caller's role does not allow orders that may borrow: it does not hold
    * TRADE_MARGIN. The order was not placed. Answered for an order, an order
    * preview and a batch create item that sets allow_borrow, even when the
-   * balance covers the order. Retrying returns the same answer until the
-   * role is granted TRADE_MARGIN, which is not possible yet: send the order
-   * without allow_borrow.
+   * balance covers the order. The role is asked before the API key's policy
+   * and the sub-account's policy. The owner, admin and leveraged trader roles
+   * hold TRADE_MARGIN, and a connected app never does. Retrying returns the
+   * same answer until the caller's role holds it: send the order without
+   * allow_borrow.
    *
    * @generated from enum value: ERROR_CODE_ROLE_MARGIN_TRADE_DENY = 347;
    */
   ROLE_MARGIN_TRADE_DENY = 347,
 
   /**
-   * As ERROR_CODE_ROLE_MARGIN_TRADE_DENY, and the API key's policy is the one
-   * named: the role holds TRADE_MARGIN and the key's policy does not.
-   * Retrying returns the same answer until the key's policy holds it.
+   * The API key's policy does not allow orders that may borrow: the caller's
+   * role holds TRADE_MARGIN and the key's policy does not. The order was not
+   * placed. Answered as ERROR_CODE_ROLE_MARGIN_TRADE_DENY is, for the same
+   * requests. Only the main account's owner grants TRADE_MARGIN on a key's
+   * policy. Retrying returns the same answer until the key's policy holds
+   * it.
    *
    * @generated from enum value: ERROR_CODE_API_KEY_MARGIN_TRADE_DENY = 348;
    */
   API_KEY_MARGIN_TRADE_DENY = 348,
 
   /**
-   * As ERROR_CODE_ROLE_MARGIN_TRADE_DENY, and the sub-account's policy is the
-   * one named: the role, and the API key's policy when a key places the
-   * order, hold TRADE_MARGIN and the sub-account's policy does not. Retrying
-   * returns the same answer until the sub-account's policy holds it.
+   * The sub-account's policy does not allow orders that may borrow: the
+   * caller's role, and the API key's policy when a key places the order, hold
+   * TRADE_MARGIN and the sub-account's policy does not. The order was not
+   * placed. Answered as ERROR_CODE_ROLE_MARGIN_TRADE_DENY is, for the same
+   * requests. Only the main account's owner grants TRADE_MARGIN on a
+   * sub-account's policy. Retrying returns the same answer until the
+   * sub-account's policy holds it.
    *
    * @generated from enum value: ERROR_CODE_POLICY_MARGIN_TRADE_DENY = 349;
    */

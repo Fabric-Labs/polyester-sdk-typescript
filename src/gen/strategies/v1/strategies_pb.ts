@@ -1618,10 +1618,10 @@ export type ScenarioResult = Message<"strategies.v1.ScenarioResult"> & {
   logs: string[];
 
   /**
-   * Why the example failed: the handler's error, the host's reason for
-   * refusing a call's whole decision, or that a call took longer than
-   * allowed or the runtime failed on this run, which running the examples
-   * again retries. Empty otherwise.
+   * Why the example failed: the handler's error, the reason a call's whole
+   * decision was refused, or that a call took longer than allowed or the
+   * runtime failed on this run, which running the examples again retries.
+   * Empty otherwise.
    *
    * @generated from field: string error = 6;
    */
@@ -5017,7 +5017,7 @@ export type BotFunding = Message<"strategies.v1.BotFunding"> & {
    * its completed funding changes, one entry per asset. The bot's
    * investment is initial_funding plus added. Empty when no change
    * completed. Transfers made otherwise are not counted. It is the history
-   * of confirmed credits: a later core reset of the environment clears the
+   * of confirmed credits: a later reset of the environment clears the
    * bot's balances and keeps added.
    *
    * @generated from field: repeated strategies.v1.Money added = 4;
@@ -6074,7 +6074,7 @@ export enum BotFundingChange_Status {
 
   /**
    * The credit to the bot's subaccount was confirmed, in the environment
-   * current then. A later core reset of the environment may clear or
+   * current then. A later reset of the environment may clear or
    * refund the subaccount's balances; the change itself stays.
    * delivery says whether the bot received a balance update covering it.
    *
@@ -6133,7 +6133,7 @@ export enum BotFundingChange_Refusal {
   TRANSFER_NOT_READY = 3,
 
   /**
-   * The environment had a core reset before the credit was confirmed. Its
+   * The environment was reset before the credit was confirmed. Its
    * funds may have reached the bot's subaccount before the reset, which
    * may have cleared or refunded its balances.
    *
@@ -6189,8 +6189,8 @@ export enum BotFundingChange_Delivery {
 
   /**
    * No balance update confirmed to cover the credit will come for this
-   * change: for example, the bot stopped or its environment had a core
-   * reset before one came, or the change completed before delivery was
+   * change: for example, the bot stopped or its environment was reset
+   * before one came, or the change completed before delivery was
    * tracked. It doesn't mean the bot never saw the funds through its
    * ordinary balance updates.
    *
@@ -14542,7 +14542,8 @@ export enum BotRefusalCode {
   AUTH_RECV_WINDOW_INVALID = 40,
 
   /**
-   * The exchange couldn't record the order against replays right now.
+   * The order passed the duplicate check, but the exchange couldn't record it
+   * right now to prevent later duplicates.
    *
    * @generated from enum value: AUTH_REPLAY_CAPACITY_EXHAUSTED = 41;
    */

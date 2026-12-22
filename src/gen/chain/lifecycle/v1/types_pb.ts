@@ -213,31 +213,29 @@ export enum LifecycleReason {
   ZIPPER_DEPOSIT_DELIVERED_TO_WALLET = 106,
 
   /**
-   * Ledger mirror rejected a command before it could be durably applied.
+   * The transfer was refused before it was applied.
    *
    * @generated from enum value: LEDGER_MIRROR_REJECTED = 200;
    */
   LEDGER_MIRROR_REJECTED = 200,
 
   /**
-   * Ledger settlement rejected the mirror command because the source account did
-   * not have enough credits for the transfer.
+   * The transfer was refused because the source account did not have enough
+   * funds.
    *
    * @generated from enum value: LEDGER_MIRROR_TRANSFER_EXCEEDS_CREDITS = 201;
    */
   LEDGER_MIRROR_TRANSFER_EXCEEDS_CREDITS = 201,
 
   /**
-   * Ledger settlement reported that the transfer already exists for this mirror
-   * command identity.
+   * This transfer was already recorded.
    *
    * @generated from enum value: LEDGER_MIRROR_TRANSFER_EXISTS = 202;
    */
   LEDGER_MIRROR_TRANSFER_EXISTS = 202,
 
   /**
-   * Ledger settlement reported that the pending transfer referenced by the
-   * command was not found.
+   * The pending transfer this step refers to was not found.
    *
    * @generated from enum value: LEDGER_MIRROR_PENDING_TRANSFER_NOT_FOUND = 203;
    */
@@ -381,8 +379,8 @@ export const FlowDomainSchema: GenEnum<FlowDomain> = /*@__PURE__*/
   enumDesc(file_chain_lifecycle_v1_types, 3);
 
 /**
- * LifecycleSource identifies the subsystem that emitted a normalized fact or
- * visible milestone.
+ * LifecycleSource identifies where a lifecycle fact or visible milestone came
+ * from.
  *
  * @generated from enum chain.lifecycle.v1.LifecycleSource
  */
@@ -407,7 +405,8 @@ export enum LifecycleSource {
   SOURCE_POLYESTER_CHAIN = 2,
 
   /**
-   * Executor-owned lifecycle fact.
+   * Fact reported by the execution of a withdrawal from Trading or of a Quick
+   * Swap deposit refund.
    *
    * @generated from enum value: SOURCE_EXECUTOR = 3;
    */

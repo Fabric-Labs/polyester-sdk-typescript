@@ -1523,7 +1523,7 @@ export enum UnavailableReason {
   FAILOVER = 3,
 
   /**
-   * The read fence could not be established for now.
+   * The server can't confirm right now that the view is current.
    *
    * @generated from enum value: BOUNDARY_UNAVAILABLE = 4;
    */

@@ -449,7 +449,7 @@ export const BatchSignProtectedActionsResponseSchema: GenMessage<BatchSignProtec
   messageDesc(file_chain_guard_v1_guard_signer, 14);
 
 /**
- * RotateGuardSignerWalletRequest asks the backend to generate a replacement
+ * RotateGuardSignerWalletRequest asks Polyester to generate a replacement
  * guard signer wallet and sign the on-chain rotation approval.
  *
  * @generated from message chain.guard.v1.RotateGuardSignerWalletRequest
@@ -472,7 +472,7 @@ export const RotateGuardSignerWalletRequestSchema: GenMessage<RotateGuardSignerW
   messageDesc(file_chain_guard_v1_guard_signer, 15);
 
 /**
- * RotateGuardSignerWalletResponse returns the backend-generated replacement
+ * RotateGuardSignerWalletResponse returns the Polyester-generated replacement
  * signer and the approval needed to submit signer rotation on-chain.
  *
  * @generated from message chain.guard.v1.RotateGuardSignerWalletResponse

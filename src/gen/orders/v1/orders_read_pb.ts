@@ -1654,7 +1654,8 @@ export const GetUserTradesRequestSchema: GenMessage<GetUserTradesRequest> = /*@_
 export type GetUserTradesResponse = Message<"orders.v1.GetUserTradesResponse"> & {
   /**
    * Trades ordered by timestamp, symbol, match and physical order, descending.
-   * Projection is eventual: an empty page is not proof of order-state reconciliation.
+   * New trades can take a moment to appear, so an empty page does not prove
+   * that an order had no fills.
    *
    * @generated from field: repeated orders.v1.UserTrade trades = 1;
    */
