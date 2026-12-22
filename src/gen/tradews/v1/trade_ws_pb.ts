@@ -257,7 +257,8 @@ export type ClientFrame = Message<"tradews.v1.ClientFrame"> & {
     case: "createOrderList";
   } | {
     /**
-     * Fence activation and cancel any live member.
+     * Prevent a pending order from activating and request cancellation of any live
+     * order in the list. Fills stand.
      *
      * @generated from field: orders.v1.CancelOrderListRequest cancel_order_list = 25;
      */

@@ -74,14 +74,14 @@ export type AppConnectionRequest = Message<"auth.v1.AppConnectionRequest"> & {
   /**
    * OAuth scopes the app asks for. "account:read" lets the app read the
    * account as the signed-in website does: balances, orders, trades and
-   * account settings. "strategies:manage", which an app asks for only
-   * together with "account:read": Build, test and propose trading bots, and
-   * stop running bots. It can't deploy a bot or move funds. "orders:trade"
-   * lets the app place, modify and cancel spot orders, including trigger
-   * and one-cancels-the-other (OCO) orders. It can pause or resume triggers
-   * and cancel all orders. This scope requires "account:read" and is available
-   * only on /mcp/trade. Connected apps cannot withdraw, transfer funds or
-   * change account security settings.
+   * account settings. Where Trading Bots is available, an app can also ask for
+   * "strategies:manage", only together with "account:read": build, test and
+   * propose trading bots, and stop running bots. It can't deploy a bot or
+   * move funds. "orders:trade" lets the app place, modify and cancel spot
+   * orders, including trigger and one-cancels-the-other (OCO) orders. It can pause
+   * or resume triggers and cancel all orders. This scope requires
+   * "account:read" and is available only on /mcp/trade. Connected apps cannot
+   * withdraw, transfer funds or change account security settings.
    *
    * @generated from field: repeated string scopes = 2;
    */

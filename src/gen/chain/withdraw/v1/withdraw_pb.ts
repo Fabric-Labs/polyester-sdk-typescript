@@ -138,7 +138,7 @@ export const ErrorDetailSchema: GenMessage<ErrorDetail> = /*@__PURE__*/
 
 /**
  * TradingWithdrawIntentPayload is the client-signed typed withdraw request.
- * Account scope and backend intent ids are derived server-side.
+ * Polyester sets the account scope and the withdraw ID.
  *
  * @generated from message chain.withdraw.v1.TradingWithdrawIntentPayload
  */
@@ -226,8 +226,8 @@ export const TradingWithdrawIntentPayloadSchema: GenMessage<TradingWithdrawInten
   messageDesc(file_chain_withdraw_v1_withdraw, 3);
 
 /**
- * CreateTradingWithdrawRequest creates or returns one durable backend-authorized
- * Trading withdraw intent from typed protobuf fields and an API-key signature.
+ * CreateTradingWithdrawRequest creates or returns one authorized Trading
+ * withdrawal from typed protobuf fields and an API-key signature.
  *
  * @generated from message chain.withdraw.v1.CreateTradingWithdrawRequest
  */

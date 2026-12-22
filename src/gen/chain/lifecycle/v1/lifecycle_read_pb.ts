@@ -1137,10 +1137,13 @@ export type FlowStepView = Message<"chain.lifecycle.v1.FlowStepView"> & {
   /**
    * Amount represented by this step in 18-decimal unified asset units. Steps
    * may carry the actual net movement amount when fees have already been taken.
-   * Unset on the step that pays out a deposit Zipper's compliance screening
-   * rejected: `FLOW_STEP_REFUNDED`, Zipper's return of the deposit, and
-   * `FLOW_STEP_FAILED` with `ZIPPER_COMPLIANCE_TRANSFERRED`. Zipper pays out
-   * the deposit less its fees and does not report the amount it paid or the
+   * Unset on the step that pays out a deposit Zipper never credited:
+   * `FLOW_STEP_REFUNDED`, Zipper's return of the deposit, and
+   * `FLOW_STEP_FAILED` with `ZIPPER_COMPLIANCE_TRANSFERRED`. A deposit is
+   * returned after its compliance screening rejected it, or directly when it
+   * could not be credited, for example a Quick Swap deposit that reached its
+   * address after the address took its one deposit. Zipper pays out the
+   * deposit less its fees and does not report the amount it paid or the
    * fees, so the deposited amount on the flow's summary is not the amount
    * paid.
    *
@@ -1491,8 +1494,8 @@ export type FlowDetailView = Message<"chain.lifecycle.v1.FlowDetailView"> & {
   observedSteps: FlowStepView[];
 
   /**
-   * True when this detail was served from live in-memory state rather than
-   * historical terminal state.
+   * True when this detail shows the flow's live state rather than its recorded
+   * final state.
    *
    * @generated from field: bool from_live_state = 3;
    */
