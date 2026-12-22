@@ -15,7 +15,10 @@ import {
     type PolyesterRequestOptions,
 } from "../../shared/request-options.js";
 import type { PolyesterRealtime } from "../../realtime/types.js";
-import { connectReadyGated } from "../../realtime/ready-gated-subscription.js";
+import {
+    connectReadyGated,
+    connectReadyGatedProtoChannel,
+} from "../../realtime/ready-gated-subscription.js";
 import type { PrivateOrdersEvent } from "../../realtime/private-orders.js";
 import {
     formatPublicId,
@@ -127,6 +130,11 @@ function isOrderNotFoundError(error: unknown): boolean {
             mapped.detail.code === "NOT_FOUND") ||
         isLegacyUnknownOrderNotFound(error, mapped)
     );
+}
+
+export interface SubscribeOrderListsInput extends BaseSubscribeInput<OrderList> {
+    /** `acc_`-prefixed root account or subaccount ID. */
+    accountId: string;
 }
 
 export interface SubscribeOrdersInput extends BaseSubscribeInput<Order> {
@@ -639,6 +647,41 @@ export class OrdersService {
                 response.orderLists.map((list) => formatOrderList(this.#scales, list)),
             ),
             nextPageToken: response.nextPageToken,
+        };
+    }
+
+    /**
+     * Streams the account's order list revisions from `private:spot:order-lists:{accountId}:proto`,
+     * each as the `OrderList` that `getOrderList` returns. Keep the copy of each `orderListId`
+     * with the highest `revision` and ignore any other: a reconnect can repeat an earlier one.
+     * Read the list again with `getOrderList` after a gap in its revisions, and read the lists
+     * you hold again after a reconnect (`onOpen` after `onClose`).
+     */
+    subscribeOrderLists(input: SubscribeOrderListsInput): () => void {
+        const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
+        const channel = `private:spot:order-lists:${accountId}:proto`;
+        const scales = this.#scales;
+        let open = true;
+        // A list naming a pair missing from the catalog waits for it to refresh.
+        const queue = createCatalogRefreshQueue(scales, channel, input.onError, () => open);
+        const stop = connectReadyGatedProtoChannel(this.#realtime, {
+            channel,
+            schema: ProtoRead.OrderListSchema,
+            ready: () => scales.ready(),
+            onPublication: (list) =>
+                queue(!hasKnownSymbol(scales, list.symbolId), () =>
+                    input.onEvent(formatOrderList(scales, list)),
+                ),
+            onConnected: () => queue(false, () => input.onOpen?.()),
+            onDisconnected: () => queue(false, () => input.onClose?.()),
+            onDropped: () => {
+                open = false;
+            },
+            onError: input.onError,
+        });
+        return () => {
+            open = false;
+            stop();
         };
     }
 

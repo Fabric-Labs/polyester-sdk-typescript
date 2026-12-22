@@ -1,7 +1,7 @@
 import type { MessageInitShape } from "@bufbuild/protobuf";
 import type { Transport } from "@connectrpc/connect";
 import { vi } from "vitest";
-import type { RealtimeClient } from "../realtime/client.js";
+import type { RealtimeClient, SubscribeHandlers } from "../realtime/client.js";
 import type { SubaccountResolver } from "../services/subaccount-resolver.js";
 
 type UnaryResponseMessage = Record<string, unknown>;
@@ -105,6 +105,8 @@ export function realtimeClientStub(): {
     realtime: RealtimeClient;
     connectProtoChannel: ReturnType<typeof vi.fn>;
     params: Parameters<RealtimeClient["connectProtoChannel"]>[0] | undefined;
+    /** The channel and handlers of the last plain `subscribe` (JSON channels). */
+    subscribeParams: { channel: string; handlers: SubscribeHandlers<unknown> } | undefined;
     privateOrdersParams: Parameters<RealtimeClient["connectPrivateOrders"]>[0] | undefined;
     privateSwapsParams: Parameters<RealtimeClient["connectPrivateSwaps"]>[0] | undefined;
     unsubscribe: ReturnType<typeof vi.fn>;
@@ -115,7 +117,12 @@ export function realtimeClientStub(): {
     let params: Parameters<RealtimeClient["connectProtoChannel"]>[0] | undefined;
     let privateOrdersParams: Parameters<RealtimeClient["connectPrivateOrders"]>[0] | undefined;
     let privateSwapsParams: Parameters<RealtimeClient["connectPrivateSwaps"]>[0] | undefined;
+    let subscribeParams: { channel: string; handlers: SubscribeHandlers<unknown> } | undefined;
     const unsubscribe = vi.fn();
+    const subscribe = vi.fn((channel: string, handlers: SubscribeHandlers<unknown>) => {
+        subscribeParams = { channel, handlers };
+        return unsubscribe;
+    });
     const connectProtoChannel = vi.fn(
         (nextParams: Parameters<RealtimeClient["connectProtoChannel"]>[0]) => {
             params = nextParams;
@@ -152,6 +159,7 @@ export function realtimeClientStub(): {
 
     return {
         realtime: {
+            subscribe,
             connectProtoChannel,
             connectPrivateOrders,
             connectPrivateSwaps,
@@ -161,6 +169,9 @@ export function realtimeClientStub(): {
         connectProtoChannel,
         get params() {
             return params;
+        },
+        get subscribeParams() {
+            return subscribeParams;
         },
         get privateOrdersParams() {
             return privateOrdersParams;
