@@ -1,5 +1,17 @@
 # @polyester/sdk
 
+## 0.38.4
+
+Targets Polyester backend 0.94.12
+
+### Patch Changes
+
+- Adds `apiKeys.policies.subscribePolicies`, which streams the root account's API key policy updates from `private:auth:api-policies:{accountId}:proto`, or with `delegated: true` the policies of keys on subaccounts it administers, as `get` returns them. ([#360](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/360))
+
+- Adds `lending.subscribePools`, which streams `public:lending:pools` as `LendingPoolUpdate`s: the figures `listPools` returns, `version` included. It emits every update in the order it arrives; `version` compares for equality only. Adds `lending.subscribeRequests`, which streams `private:lending:account:{accountId}` as `LendingRequestUpdate`s, each naming a lending request to read again with `getRequest`. ([#360](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/360))
+
+- Adds `orders.subscribeOrderLists`, which streams an account's order list revisions from `private:spot:order-lists:{accountId}:proto` as the `OrderList` that `getOrderList` returns. Keep the highest `revision` per `orderListId`, and read lists again with `getOrderList` after a gap or a reconnect. ([#360](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/360))
+
 ## 0.38.3
 
 Targets Polyester backend 0.94.12
