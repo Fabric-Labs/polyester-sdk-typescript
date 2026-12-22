@@ -331,7 +331,7 @@ function jsonEnumLabelSchema<const T extends string>(labels: readonly T[]) {
 
 /**
  * One pool from `lending.subscribePools`: the figures `listPools` returns, decimal strings in
- * units of the pool's asset, with the update's stream `position` in place of `version`.
+ * units of the pool's asset.
  */
 export const LendingPoolUpdateSchema = v.pipe(
     v.object({
@@ -358,7 +358,7 @@ export const LendingPoolUpdateSchema = v.pipe(
         covering: v.optional(
             v.object({ pendingLoss: v.string(), nextCutDecisionTime: v.optional(v.string()) }),
         ),
-        position: v.object({ epoch: v.string(), sequence: v.string() }),
+        version: v.string(),
     }),
     v.transform(({ curve, covering, ...pool }) => ({
         ...pool,
@@ -373,8 +373,11 @@ export const LendingPoolUpdateSchema = v.pipe(
                           : Date.parse(covering.nextCutDecisionTime),
               }
             : null,
-        /** The update's place in the pool's stream: newer by `epoch`, then `sequence`; positions can skip. */
-        position: pool.position,
+        /**
+         * Opaque version of the pool's figures, as `listPools` returns it: compare for equality
+         * only, never for order.
+         */
+        version: pool.version,
     })),
 );
 
