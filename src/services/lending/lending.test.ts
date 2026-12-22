@@ -779,7 +779,7 @@ describe("LendingService", () => {
 describe("LendingService streams", () => {
     const json = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
     /** A `public:lending:pools` publication, as the backend sends it. */
-    function poolUpdate(epoch: string, sequence: string, overrides: Record<string, unknown> = {}) {
+    function poolUpdate(version: string, overrides: Record<string, unknown> = {}) {
         return {
             assetId: 7,
             poolKind: "REGULAR",
@@ -808,12 +808,12 @@ describe("LendingService streams", () => {
                 borrowAprCeilingPercent: "18",
             },
             interestChargedUndistributed: "0",
-            position: { epoch, sequence },
+            version,
             ...overrides,
         };
     }
 
-    it("streams pool updates as listed pools, newest position per pool only", () => {
+    it("streams pool updates as listed pools, every one in the order it arrives", () => {
         const { realtime, service } = createService();
         const onEvent = vi.fn();
         const onOpen = vi.fn();
@@ -824,23 +824,22 @@ describe("LendingService streams", () => {
         sub.handlers.onSubscribed?.();
         sub.handlers.onPublication(
             json(
-                poolUpdate("1", "72", {
+                poolUpdate("v1", {
                     covering: { pendingLoss: "3.5", nextCutDecisionTime: "2026-12-19T12:00:00Z" },
                 }),
             ),
         );
-        sub.handlers.onPublication(json(poolUpdate("1", "71"))); // older
-        sub.handlers.onPublication(json(poolUpdate("1", "72"))); // repeated
-        sub.handlers.onPublication(json(poolUpdate("1", "71", { assetId: 8 }))); // another pool
-        sub.handlers.onPublication(json(poolUpdate("2", "1"))); // new epoch
-        sub.handlers.onPublication(poolUpdate("2", "5")); // an injected realtime may pass objects
+        sub.handlers.onPublication(json(poolUpdate("v1", { assetId: 8 }))); // another pool
+        sub.handlers.onPublication(json(poolUpdate("v2")));
+        sub.handlers.onPublication(poolUpdate("v1")); // an injected realtime may pass objects
 
         expect(onOpen).toHaveBeenCalledTimes(1);
-        expect(
-            onEvent.mock.calls.map(
-                ([p]) => `${p.assetId} ${p.position.epoch}/${p.position.sequence}`,
-            ),
-        ).toEqual(["7 1/72", "8 1/71", "7 2/1", "7 2/5"]);
+        expect(onEvent.mock.calls.map(([p]) => `${p.assetId} ${p.version}`)).toEqual([
+            "7 v1",
+            "8 v1",
+            "7 v2",
+            "7 v1",
+        ]);
         expect(onEvent.mock.calls[0]?.[0]).toEqual({
             assetId: 7,
             poolKind: "regular",
@@ -860,10 +859,10 @@ describe("LendingService streams", () => {
             withdrawableNow: "125",
             withdrawalQueueEntries: "0",
             withdrawalQueueAmount: "0",
-            curve: poolUpdate("1", "72").curve,
+            curve: poolUpdate("v1").curve,
             interestChargedUndistributed: "0",
             covering: { pendingLoss: "3.5", nextCutDecisionTime: Date.UTC(2026, 11, 19, 12) },
-            position: { epoch: "1", sequence: "72" },
+            version: "v1",
         });
     });
 
@@ -876,7 +875,7 @@ describe("LendingService streams", () => {
 
         sub.handlers.onPublication(new TextEncoder().encode("{"));
         sub.handlers.onPublication(json({ assetId: 7 }));
-        sub.handlers.onPublication(json(poolUpdate("1", "1")));
+        sub.handlers.onPublication(json(poolUpdate("v1")));
 
         expect(onError).toHaveBeenCalledTimes(2);
         expect(onError).toHaveBeenCalledWith(
