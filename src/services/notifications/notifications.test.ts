@@ -169,6 +169,39 @@ describe("NotificationsService", () => {
         });
     });
 
+    it("decodes TRIGGER_CHANGED_BEFORE_SEND on a Telegram approval outcome", async () => {
+        const { service } = serviceWith({
+            notification: rawNotification({
+                type: Proto.NotificationType.TELEGRAM_APPROVAL,
+                category: Proto.NotificationCategory.SECURITY,
+                detail: {
+                    case: "telegramApproval",
+                    value: {
+                        approvalId: 11n,
+                        action: Proto.TelegramApprovalAction.MODIFY_TRIGGER,
+                        accountId: 12n,
+                        summary: "Modify trigger",
+                        parameters: [],
+                        approvedAt: ts(1_700_000_050),
+                        outcome: {
+                            result: Proto.TelegramApprovalResult.NOT_SENT,
+                            notSentReason:
+                                Proto.TelegramApprovalNotSentReason.TRIGGER_CHANGED_BEFORE_SEND,
+                        },
+                    },
+                },
+            }),
+        });
+
+        await expect(
+            service.get({ notificationId: formatPublicId("notification", 501n) }),
+        ).resolves.toMatchObject({
+            detail: {
+                outcome: { result: "not_sent", notSentReason: "trigger_changed_before_send" },
+            },
+        });
+    });
+
     it("formats a broker allowlist notice with public IDs and an exact chain ID", async () => {
         const { service } = serviceWith({
             notification: rawNotification({

@@ -110,6 +110,7 @@ export type TelegramApprovalResult = (typeof TELEGRAM_APPROVAL_RESULT_VALUES)[nu
 export const TELEGRAM_APPROVAL_NOT_SENT_REASON_VALUES = [
     "expired_before_send",
     "send_not_started",
+    "trigger_changed_before_send",
 ] as const;
 /** Why an approved Telegram action was never sent (`result === "not_sent"`). */
 export type TelegramApprovalNotSentReason =
@@ -258,6 +259,8 @@ export const TelegramApprovalNotSentReasonCodec = {
         [Proto.TelegramApprovalNotSentReason.REASON_UNSPECIFIED]: "unspecified",
         [Proto.TelegramApprovalNotSentReason.EXPIRED_BEFORE_SEND]: "expired_before_send",
         [Proto.TelegramApprovalNotSentReason.SEND_NOT_STARTED]: "send_not_started",
+        [Proto.TelegramApprovalNotSentReason.TRIGGER_CHANGED_BEFORE_SEND]:
+            "trigger_changed_before_send",
     } satisfies ProtoToOutput<Proto.TelegramApprovalNotSentReason, TelegramApprovalNotSentReason>,
 } as const;
 
