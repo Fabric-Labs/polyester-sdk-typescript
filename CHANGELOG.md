@@ -1,5 +1,17 @@
 # @polyester/sdk
 
+## 0.38.3
+
+Targets Polyester backend 0.94.12
+
+### Patch Changes
+
+- `autoWithdraw.setRule` names the destination or conversion source in its amount errors, such as `payout.destinations.2.maxAmount`. Its docs now say a conversion on a subaccount also needs `trade-spot` in the policy, and that a fixed payout's recipient can receive up to one network fee more than `amount`. ([#357](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/357))
+
+- `balances.subscribe` no longer requests a snapshot every round trip while snapshots answer from behind the stream. The first reload for a sequence gap or a new epoch is still immediate; further ones back off with jitter (1s to 30s), and the updates received meanwhile are kept, so balances catch up as soon as a snapshot reaches them. A snapshot that still answers the previous epoch no longer makes the subscription ignore the new one. ([#357](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/357))
+
+- `marketOverview.subscribe` keeps the row with the greatest version when updates arrive out of order before the first snapshot, instead of the last one to arrive. ([#357](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/357))
+
 ## 0.38.2
 
 Targets Polyester backend 0.94.12
