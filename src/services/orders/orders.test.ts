@@ -2016,6 +2016,60 @@ describe("OrdersService", () => {
         ).resolves.toBeNull();
     });
 
+    it("streams order list revisions, held in order while the catalog refreshes", async () => {
+        const { scales } = scalesListingPairOnRefresh();
+        const realtime = realtimeClientStub();
+        const service = new OrdersService(
+            { authApi: unaryTransportByMethod({}).transport },
+            realtime.realtime,
+            undefined,
+            scales,
+        );
+        const accountId = formatPublicId("account", 42n);
+        const calls: unknown[] = [];
+        const onError = vi.fn();
+        service.subscribeOrderLists({
+            accountId,
+            onEvent: (list) => calls.push([list.orderListId, list.symbolId, list.revision]),
+            onOpen: () => calls.push(["open"]),
+            onClose: () => calls.push(["close"]),
+            onError,
+        });
+
+        expect(realtime.params?.channel).toBe(`private:spot:order-lists:${accountId}:proto`);
+        expect(realtime.params?.schema).toBe(ProtoRead.OrderListSchema);
+        const list = (orderListId: bigint, symbolId: number, revision: number) =>
+            create(ProtoRead.OrderListSchema, {
+                orderListId,
+                symbolId,
+                revision,
+                phase: ProtoWrite.OrderListPhase.WAITING_WORKING,
+                working: { side: ProtoWrite.Side.BUY, baseQtyScaled: 1_000_000n, priceTicks: 1n },
+            });
+        realtime.params?.onConnected?.();
+        await flushAsync(); // let the catalog ready gate open
+
+        realtime.params?.onPublication(list(7n, 1, 1));
+        realtime.params?.onPublication(list(8n, 999, 1)); // listed only after a refresh
+        realtime.params?.onPublication(list(7n, 1, 2));
+        realtime.params?.onPublication(list(9n, 777, 1)); // never listed
+        realtime.params?.onDisconnected?.();
+        await flushAsync();
+        await flushAsync();
+
+        expect(calls).toEqual([
+            ["open"],
+            [formatPublicId("orderList", 7n), 1, 1],
+            [formatPublicId("orderList", 8n), 999, 1],
+            [formatPublicId("orderList", 7n), 1, 2],
+            ["close"],
+        ]);
+        expect(onError).toHaveBeenCalledTimes(1);
+        expect(() => service.subscribeOrderLists({ accountId: "42", onEvent: vi.fn() })).toThrow(
+            ValidationError,
+        );
+    });
+
     it("reads an order's list membership on details and order pages", async () => {
         const member = protoOrder({
             orderList: { orderListId: 7n, role: ProtoRead.OrderListRole.LIST_PENDING },

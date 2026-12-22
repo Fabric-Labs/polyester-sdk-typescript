@@ -1,8 +1,8 @@
 import * as Proto from "../../../gen/auth/v1/policies_pb.js";
 import { AUTH_STEP_UP_HEADER_NAME } from "../../../shared/request-options.js";
-import { unaryTransport } from "../../../testing/service-harness.js";
+import { realtimeClientStub, unaryTransport } from "../../../testing/service-harness.js";
 import { formatPublicId } from "../../../utils/public-id.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as v from "valibot";
 import {
     ApplyApiKeyPolicyInputSchema,
@@ -33,7 +33,10 @@ function apiKeyPolicy() {
 describe("ApiKeyPoliciesService", () => {
     it("returns the default API key policy without an RPC when no policy ID is supplied", async () => {
         const transport = unaryTransport({ policy: apiKeyPolicy() });
-        const service = new ApiKeyPoliciesService({ authApi: transport.transport });
+        const service = new ApiKeyPoliciesService(
+            { authApi: transport.transport },
+            realtimeClientStub().realtime,
+        );
 
         await expect(service.get({})).resolves.toEqual(DEFAULT_API_KEY_POLICY);
         // An API key with no policy decodes `policyId` as "", which must round-trip here.
@@ -50,7 +53,10 @@ describe("ApiKeyPoliciesService", () => {
     it("normalizes list/get requests and parses policy responses", async () => {
         const responses = [{ policies: [apiKeyPolicy()] }, { policy: apiKeyPolicy() }];
         const transport = unaryTransport((_call, index) => responses[index] ?? {});
-        const service = new ApiKeyPoliciesService({ authApi: transport.transport });
+        const service = new ApiKeyPoliciesService(
+            { authApi: transport.transport },
+            realtimeClientStub().realtime,
+        );
         const signal = new AbortController().signal;
 
         await expect(service.list({ keyId: " key-1 " }, { signal })).resolves.toMatchObject([
@@ -82,7 +88,10 @@ describe("ApiKeyPoliciesService", () => {
 
     it("keeps missing get responses on the default policy contract", async () => {
         const transport = unaryTransport({});
-        const service = new ApiKeyPoliciesService({ authApi: transport.transport });
+        const service = new ApiKeyPoliciesService(
+            { authApi: transport.transport },
+            realtimeClientStub().realtime,
+        );
 
         await expect(service.get({ policyId: formatPublicId("policy", 9n) })).resolves.toEqual(
             DEFAULT_API_KEY_POLICY,
@@ -93,7 +102,10 @@ describe("ApiKeyPoliciesService", () => {
     it("returns the attached policy, a template's new copy, or null when cleared", async () => {
         const copy = unaryTransport({ policyId: 12n });
         await expect(
-            new ApiKeyPoliciesService({ authApi: copy.transport }).apply({
+            new ApiKeyPoliciesService(
+                { authApi: copy.transport },
+                realtimeClientStub().realtime,
+            ).apply({
                 keyId: "ak_1234567890abcdef1234567890abcdef",
                 policyId: formatPublicId("policy", 9n),
             }),
@@ -101,7 +113,10 @@ describe("ApiKeyPoliciesService", () => {
 
         const cleared = unaryTransport({ policyId: 0n });
         await expect(
-            new ApiKeyPoliciesService({ authApi: cleared.transport }).apply({
+            new ApiKeyPoliciesService(
+                { authApi: cleared.transport },
+                realtimeClientStub().realtime,
+            ).apply({
                 keyId: "ak_1234567890abcdef1234567890abcdef",
                 policyId: null,
             }),
@@ -110,7 +125,10 @@ describe("ApiKeyPoliciesService", () => {
 
     it("normalizes mutation requests and forwards step-up call metadata", async () => {
         const transport = unaryTransport({ policy: apiKeyPolicy() });
-        const service = new ApiKeyPoliciesService({ authApi: transport.transport });
+        const service = new ApiKeyPoliciesService(
+            { authApi: transport.transport },
+            realtimeClientStub().realtime,
+        );
         const cases = [
             {
                 run: () =>
@@ -184,6 +202,52 @@ describe("ApiKeyPoliciesService", () => {
             expect(new Headers(call?.headers).get(AUTH_STEP_UP_HEADER_NAME)).toBe("fresh-token");
             expect(call?.message).not.toHaveProperty("stepUpToken");
         }
+    });
+
+    it.each([
+        [false, ""],
+        [true, "delegated:"],
+    ])("streams API key policy updates (delegated: %s)", (delegated, scope) => {
+        const realtime = realtimeClientStub();
+        const service = new ApiKeyPoliciesService(
+            { authApi: unaryTransport({}).transport },
+            realtime.realtime,
+        );
+        const onEvent = vi.fn();
+        const onOpen = vi.fn();
+        const onClose = vi.fn();
+        const accountId = formatPublicId("account", 1n);
+
+        service.subscribePolicies({ accountId, delegated, onEvent, onOpen, onClose });
+
+        expect(realtime.params?.channel).toBe(
+            `private:auth:api-policies:${scope}${accountId}:proto`,
+        );
+        expect(realtime.params?.schema).toBe(Proto.ApiPolicyViewSchema);
+        realtime.params?.onConnected?.();
+        realtime.params?.onPublication(apiKeyPolicy() as never);
+        realtime.params?.onDisconnected?.();
+
+        expect(onOpen).toHaveBeenCalledTimes(1);
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(onEvent).toHaveBeenCalledWith(
+            expect.objectContaining({
+                id: formatPublicId("policy", 7n),
+                name: "Restricted key",
+                actions: ["read-balances"],
+            }),
+        );
+    });
+
+    it("rejects a non-account ID before subscribing", () => {
+        const realtime = realtimeClientStub();
+        const service = new ApiKeyPoliciesService(
+            { authApi: unaryTransport({}).transport },
+            realtime.realtime,
+        );
+
+        expect(() => service.subscribePolicies({ accountId: "pol_1", onEvent: vi.fn() })).toThrow();
+        expect(realtime.connectProtoChannel).not.toHaveBeenCalled();
     });
 
     it("rejects retired policy limit fields", () => {

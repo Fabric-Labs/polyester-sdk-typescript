@@ -1,7 +1,9 @@
 import * as Proto from "../../../gen/auth/v1/policies_pb.js";
-import { formatNullablePublicId } from "../../../utils/public-id.js";
+import { formatNullablePublicId, requireCanonicalPublicId } from "../../../utils/public-id.js";
 import { createClient, type Client } from "@connectrpc/connect";
 import type { AuthApiTransports } from "../../../shared/transports.js";
+import type { PolyesterRealtime } from "../../../realtime/index.js";
+import type { BaseSubscribeInput } from "../../../shared/types.js";
 import type * as v from "valibot";
 import { parse } from "../../../shared/validation.js";
 import { removeUndefined } from "../../../utils/remove-undefined.js";
@@ -23,14 +25,26 @@ import {
 } from "./api-key-policies.schemas.js";
 import { PolicyIdSchema } from "../shared.js";
 
+interface SubscribeApiKeyPoliciesInput extends BaseSubscribeInput<ApiKeyPolicy> {
+    /** The root account's `acc_`-prefixed public ID. */
+    accountId: string;
+    /**
+     * Stream the policies of keys on subaccounts the account holds a delegated role on instead of
+     * its own. Signed-in sessions only: API keys are refused.
+     */
+    delegated?: boolean;
+}
+
 /**
- * Manages reusable API key policy templates and their assignment to API keys.
+ * Manages reusable API key policy templates, their assignment to API keys, and realtime policy updates.
  */
 export class ApiKeyPoliciesService {
     #client: Client<typeof Proto.PolicyService>;
+    #realtime: PolyesterRealtime;
 
-    constructor(transports: AuthApiTransports) {
+    constructor(transports: AuthApiTransports, realtime: PolyesterRealtime) {
         this.#client = createClient(Proto.PolicyService, transports.authApi);
+        this.#realtime = realtime;
     }
 
     /**
@@ -122,5 +136,23 @@ export class ApiKeyPoliciesService {
             toConnectCallOptions(options),
         );
         return { policyId: formatNullablePublicId("policy", res.policyId) };
+    }
+
+    /**
+     * Subscribes to the root account's API key policy updates on
+     * `private:auth:api-policies:{accountId}:proto` (or `:delegated:` with `delegated`) and emits
+     * each changed policy as `get` returns it. API keys need `read-api-policies`.
+     */
+    subscribePolicies(input: SubscribeApiKeyPoliciesInput): () => void {
+        const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
+        const scope = input.delegated ? "delegated:" : "";
+        return this.#realtime.connectProtoChannel({
+            channel: `private:auth:api-policies:${scope}${accountId}:proto`,
+            schema: Proto.ApiPolicyViewSchema,
+            onPublication: (data) => input.onEvent(parse(ApiKeyPolicySchema, data)),
+            onConnected: () => input.onOpen?.(),
+            onDisconnected: () => input.onClose?.(),
+            onError: input.onError,
+        });
     }
 }
