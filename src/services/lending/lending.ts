@@ -170,27 +170,17 @@ export class LendingService {
 
     /**
      * Streams pool updates from `public:lending:pools`, each the pool's current figures as
-     * `listPools` returns them, with its stream `position` in place of `version`. Read
-     * `listPools` for the starting set, then replace a pool with each update for its `assetId`
-     * and `poolKind`; read it again after a reconnect (`onOpen` after `onClose`). Only an update
-     * newer than the last one emitted for its pool is emitted (greater `epoch`, then `sequence`;
-     * positions can skip). `listPools` carries no position, so an update in flight while it was
-     * read can be older than the read; the pool's next update corrects it.
+     * `listPools` returns them. Read `listPools` for the starting set, then replace a pool with
+     * each update for its `assetId` and `poolKind`, in the order they arrive; read it again on
+     * each later `onOpen`. `version` says whether two figures are the same, not which is newer, so
+     * an update in flight while `listPools` was read can be older than the read; the pool's next
+     * update corrects it.
      */
     subscribePools(input: BaseSubscribeInput<LendingPoolUpdate>): () => void {
-        const latest = new Map<string, readonly [bigint, bigint]>();
         return connectJsonChannel(this.#realtime, {
             channel: "public:lending:pools",
             parse: (data) => parse(LendingPoolUpdateSchema, data),
-            onPublication: (pool) => {
-                const key = `${pool.assetId}:${pool.poolKind}`;
-                const held = latest.get(key);
-                const epoch = BigInt(pool.position.epoch);
-                const sequence = BigInt(pool.position.sequence);
-                if (held && (epoch < held[0] || (epoch === held[0] && sequence <= held[1]))) return;
-                latest.set(key, [epoch, sequence]);
-                input.onEvent(pool);
-            },
+            onPublication: input.onEvent,
             onConnected: input.onOpen,
             onDisconnected: input.onClose,
             onError: input.onError,
