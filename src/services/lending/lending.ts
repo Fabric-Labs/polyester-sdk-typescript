@@ -13,6 +13,10 @@ import type { AuthAndPublicApiTransports } from "../../shared/transports.js";
 import { parse } from "../../shared/validation.js";
 import { removeUndefined } from "../../utils/remove-undefined.js";
 import { resolveAccountScopedInput, type SubaccountResolver } from "../subaccount-resolver.js";
+import type { PolyesterRealtime } from "../../realtime/types.js";
+import { connectJsonChannel } from "../../realtime/json-channel.js";
+import type { BaseSubscribeInput } from "../../shared/types.js";
+import { requireCanonicalPublicId } from "../../utils/public-id.js";
 import {
     CancelLendingWithdrawalInputSchema,
     EmergencyFundSummarySchema,
@@ -25,6 +29,8 @@ import {
     LendingAccountSchema,
     LendingCommandResultSchema,
     LendingPoolSchema,
+    LendingPoolUpdateSchema,
+    LendingRequestUpdateSchema,
     LendingRequestLookupSchema,
     LendingRequestsPageSchema,
     LendingSettingsStateSchema,
@@ -54,6 +60,8 @@ import {
     type LendingAccount,
     type LendingCommandResult,
     type LendingPool,
+    type LendingPoolUpdate,
+    type LendingRequestUpdate,
     type LendingRequestLookup,
     type LendingRequestsPage,
     type LendingSettingsState,
@@ -96,9 +104,15 @@ export class LendingService {
     #commandClient: Client<typeof LendingServiceProto.LendingService>;
     #settingsClient: Client<typeof LendingSettingsProto.LendingSettingsService>;
     #explorerClient: Client<typeof LendingExplorerProto.LendingExplorerService>;
+    #realtime: PolyesterRealtime;
     #resolver?: SubaccountResolver;
 
-    constructor(transports: AuthAndPublicApiTransports, resolver?: SubaccountResolver) {
+    constructor(
+        transports: AuthAndPublicApiTransports,
+        realtime: PolyesterRealtime,
+        resolver?: SubaccountResolver,
+    ) {
+        this.#realtime = realtime;
         this.#readClient = createClient(LendingReadProto.LendingReadService, transports.publicApi);
         this.#accountReadClient = createClient(
             LendingReadProto.LendingReadService,
@@ -152,6 +166,56 @@ export class LendingService {
             toConnectCallOptions(options),
         );
         return parse(PoolRateHistoryPageSchema, response);
+    }
+
+    /**
+     * Streams pool updates from `public:lending:pools`, each the pool's current figures as
+     * `listPools` returns them, with its stream `position` in place of `version`. Read
+     * `listPools` for the starting set, then replace a pool with each update for its `assetId`
+     * and `poolKind`; read it again after a reconnect (`onOpen` after `onClose`). Only an update
+     * newer than the last one emitted for its pool is emitted (greater `epoch`, then `sequence`;
+     * positions can skip). `listPools` carries no position, so an update in flight while it was
+     * read can be older than the read; the pool's next update corrects it.
+     */
+    subscribePools(input: BaseSubscribeInput<LendingPoolUpdate>): () => void {
+        const latest = new Map<string, readonly [bigint, bigint]>();
+        return connectJsonChannel(this.#realtime, {
+            channel: "public:lending:pools",
+            parse: (data) => parse(LendingPoolUpdateSchema, data),
+            onPublication: (pool) => {
+                const key = `${pool.assetId}:${pool.poolKind}`;
+                const held = latest.get(key);
+                const epoch = BigInt(pool.position.epoch);
+                const sequence = BigInt(pool.position.sequence);
+                if (held && (epoch < held[0] || (epoch === held[0] && sequence <= held[1]))) return;
+                latest.set(key, [epoch, sequence]);
+                input.onEvent(pool);
+            },
+            onConnected: input.onOpen,
+            onDisconnected: input.onClose,
+            onError: input.onError,
+        });
+    }
+
+    /**
+     * Streams changes to the account's lending requests and withdrawal queue entries from
+     * `private:lending:account:{accountId}` (`acc_`-prefixed root account or subaccount ID; needs
+     * lending read access). Each update names a request: read it with `getRequest` (same account)
+     * for its current result and queue position. Read `listRequests` on each `onOpen`, since
+     * updates sent while disconnected are not replayed.
+     */
+    subscribeRequests(
+        input: BaseSubscribeInput<LendingRequestUpdate> & { accountId: string },
+    ): () => void {
+        const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
+        return connectJsonChannel(this.#realtime, {
+            channel: `private:lending:account:${accountId}`,
+            parse: (data) => parse(LendingRequestUpdateSchema, data),
+            onPublication: input.onEvent,
+            onConnected: input.onOpen,
+            onDisconnected: input.onClose,
+            onError: input.onError,
+        });
     }
 
     // --- LendingReadService (authenticated account reads) ---

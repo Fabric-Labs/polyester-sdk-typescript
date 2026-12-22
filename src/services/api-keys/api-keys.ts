@@ -53,7 +53,7 @@ export class ApiKeysService {
         realtime: PolyesterRealtime,
         resolver?: SubaccountResolver,
     ) {
-        this.policies = new ApiKeyPoliciesService(transports);
+        this.policies = new ApiKeyPoliciesService(transports, realtime);
         this.#client = createClient(Proto.ApiKeyService, transports.authApi);
         this.#realtime = realtime;
         this.#resolver = resolver;
