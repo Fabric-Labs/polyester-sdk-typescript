@@ -1090,3 +1090,293 @@ describe("MarketDataService.subscribePriceBand", () => {
         expect(emitted()).toEqual([`active ${id(3, 41)}`]);
     });
 });
+
+describe("MarketDataService.subscribeAuction", () => {
+    const NOW_MS = 1_800_000_000_000;
+    const ns = (ms: number) => BigInt(ms) * 1_000_000n;
+    const channel = "public:spot:market:auction:101:proto";
+    const { COLLECTING, CLOSED, UNKNOWN } = Proto.LiveAuction_Phase;
+
+    /** A confirmed state; `asOfMs` defaults to now and `validUntil` is 5 s later. */
+    function auction(
+        phase: Proto.LiveAuction_Phase,
+        epoch: bigint,
+        updateId: bigint,
+        asOfMs = NOW_MS,
+        init = {},
+    ) {
+        const live = phase === COLLECTING;
+        return create(Proto.LiveAuctionSchema, {
+            symbolId: 101,
+            phase,
+            closeTsNs: live ? ns(NOW_MS + 30_000) : undefined,
+            indicativePriceTicks: live ? 61_000_000_000_000n : undefined,
+            executableQtyScaled: { hi: 0n, lo: live ? 125_000_000n : 0n },
+            imbalanceQtyScaled: { hi: 0n, lo: live ? 40_000_000n : 0n },
+            imbalanceSide: live
+                ? Proto.LiveAuction_ImbalanceSide.BUY
+                : Proto.LiveAuction_ImbalanceSide.NONE,
+            epoch,
+            updateId,
+            asOfTsNs: ns(asOfMs),
+            validUntilTsNs: ns(phase === UNKNOWN ? asOfMs : asOfMs + 5_000),
+            ...init,
+        });
+    }
+    const response = (a: Proto.LiveAuction) =>
+        create(Proto.GetAuctionResponseSchema, { auction: a });
+
+    function setup(seed: () => unknown) {
+        const realtime = realtimeClientStub();
+        const transport = unaryTransport(seed as never);
+        const service = new MarketDataService(
+            { publicApi: transport.transport },
+            realtime.realtime,
+            testScales(),
+        );
+        const onEvent = vi.fn();
+        const onError = vi.fn();
+        const unsubscribe = service.subscribeAuction({ symbolId: 101, onEvent, onError });
+        const publish = (a: Proto.LiveAuction) => realtime.params?.onPublication(response(a));
+        const emitted = () =>
+            onEvent.mock.calls.map(([a]) => `${a.phase} ${a.epoch}/${a.updateId}/${a.asOfTsNs}`);
+        return { realtime, transport, onEvent, onError, unsubscribe, publish, emitted };
+    }
+    const settle = () => vi.advanceTimersByTimeAsync(0);
+    const id = (epoch: number, updateId: number, asOfMs = NOW_MS) =>
+        `${epoch}/${updateId}/${ns(asOfMs)}`;
+
+    beforeEach(() => {
+        vi.useFakeTimers({ now: NOW_MS });
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it("seeds from getAuction on the auction proto channel and emits the formatted state", async () => {
+        const { realtime, transport, onEvent, onError } = setup(() =>
+            response(auction(COLLECTING, 3n, 10n)),
+        );
+
+        expect(realtime.params?.channel).toBe(channel);
+        expect(realtime.params?.schema).toBe(Proto.GetAuctionResponseSchema);
+        realtime.params?.onConnected?.();
+        await settle();
+
+        expect(transport.lastCall()?.method.name).toBe("GetAuction");
+        expect(transport.lastCall()?.message).toEqual({ symbolId: 101 });
+        expect(onEvent).toHaveBeenCalledTimes(1);
+        expect(onEvent).toHaveBeenCalledWith({
+            symbolId: 101,
+            phase: "collecting",
+            closeAtMs: NOW_MS + 30_000,
+            indicativePrice: "61000",
+            executableQty: "1.25",
+            imbalanceQty: "0.4",
+            imbalanceSide: "buy",
+            epoch: "3",
+            updateId: "10",
+            asOfTsNs: ns(NOW_MS).toString(),
+            validUntilMs: NOW_MS + 5_000,
+        });
+        expect(onError).not.toHaveBeenCalled();
+    });
+
+    it("emits only newer states by epoch, then updateId, then asOf, through reconnect replays", async () => {
+        const { realtime, publish, emitted } = setup(() => response(auction(COLLECTING, 3n, 41n)));
+        realtime.params?.onConnected?.();
+        await settle();
+
+        publish(auction(COLLECTING, 3n, 40n)); // older updateId
+        publish(auction(COLLECTING, 3n, 41n)); // duplicate
+        publish(auction(COLLECTING, 2n, 99n)); // older epoch, greater updateId
+        // Same position, a later estimate with other content: newer, not a conflict.
+        publish(auction(COLLECTING, 3n, 41n, NOW_MS + 1_000, { indicativePriceTicks: 1n }));
+        publish(auction(COLLECTING, 4n, 1n, NOW_MS + 1_000)); // new epoch restarts updateId
+
+        // Reconnect: the re-seed and the recovered history are older than what was emitted.
+        realtime.params?.onDisconnected?.();
+        realtime.params?.onConnected?.();
+        publish(auction(COLLECTING, 3n, 41n, NOW_MS + 1_000));
+        await settle();
+        publish(auction(COLLECTING, 4n, 1n, NOW_MS + 1_000));
+
+        expect(emitted()).toEqual([
+            `collecting ${id(3, 41)}`,
+            `collecting ${id(3, 41, NOW_MS + 1_000)}`,
+            `collecting ${id(4, 1, NOW_MS + 1_000)}`,
+        ]);
+    });
+
+    it("takes a reset (epoch and updateId 0) over the state before it, and orders on from it", async () => {
+        const { realtime, publish, emitted } = setup(() => response(auction(COLLECTING, 3n, 10n)));
+        realtime.params?.onConnected?.();
+        await settle();
+
+        // The contract's dropped call auction: UNKNOWN, then CLOSED (0, 0), then the next one.
+        publish(auction(UNKNOWN, 3n, 10n));
+        publish(auction(CLOSED, 0n, 0n, NOW_MS + 60_000));
+        publish(auction(CLOSED, 0n, 0n, NOW_MS + 59_000)); // a reset confirmed earlier: late
+        publish(auction(CLOSED, 0n, 0n, NOW_MS + 62_000)); // the refresh
+        publish(auction(COLLECTING, 4n, 1n, NOW_MS + 63_000));
+        publish(auction(CLOSED, 0n, 0n, NOW_MS + 62_000)); // a late reset again
+        publish(auction(COLLECTING, 3n, 10n, NOW_MS + 64_000)); // older epoch
+
+        expect(emitted()).toEqual([
+            `collecting ${id(3, 10)}`,
+            `unknown ${id(3, 10)}`,
+            `closed ${id(0, 0, NOW_MS + 60_000)}`,
+            `closed ${id(0, 0, NOW_MS + 62_000)}`,
+            `collecting ${id(4, 1, NOW_MS + 63_000)}`,
+        ]);
+    });
+
+    it.each([
+        ["the stream got ahead of the seed", 42n, 41n],
+        ["the seed got ahead of the stream", 41n, 42n],
+    ])("emits only the newest state when %s", async (_case, streamed, seeded) => {
+        let resolveSeed!: (value: unknown) => void;
+        const { realtime, publish, emitted } = setup(
+            () => new Promise((resolve) => (resolveSeed = resolve)),
+        );
+        realtime.params?.onConnected?.();
+        await settle();
+
+        publish(auction(COLLECTING, 3n, streamed));
+        resolveSeed(response(auction(COLLECTING, 3n, seeded)));
+        await settle();
+
+        expect(emitted()).toEqual([`collecting ${id(3, 42)}`]);
+    });
+
+    it("drops a reset the stream sent before the seed it buffered behind", async () => {
+        let resolveSeed!: (value: unknown) => void;
+        const { realtime, publish, emitted } = setup(
+            () => new Promise((resolve) => (resolveSeed = resolve)),
+        );
+        realtime.params?.onConnected?.();
+        await settle();
+
+        publish(auction(CLOSED, 0n, 0n, NOW_MS - 1_000));
+        resolveSeed(response(auction(COLLECTING, 4n, 1n)));
+        await settle();
+
+        expect(emitted()).toEqual([`collecting ${id(4, 1)}`]);
+    });
+
+    it("keeps UNKNOWN on a tie and replaces it with a later confirmation", async () => {
+        const { realtime, publish, emitted, onEvent } = setup(() =>
+            response(auction(COLLECTING, 3n, 41n)),
+        );
+        realtime.params?.onConnected?.();
+        await settle();
+
+        publish(auction(UNKNOWN, 3n, 41n)); // same confirmation: UNKNOWN wins
+        publish(auction(COLLECTING, 3n, 41n)); // a late copy of the confirmation it replaced
+        publish(auction(UNKNOWN, 3n, 41n)); // repeated UNKNOWN
+        publish(auction(COLLECTING, 3n, 41n, NOW_MS + 2_000)); // the state returns
+
+        expect(emitted()).toEqual([
+            `collecting ${id(3, 41)}`,
+            `unknown ${id(3, 41)}`,
+            `collecting ${id(3, 41, NOW_MS + 2_000)}`,
+        ]);
+        expect(onEvent.mock.calls[1]?.[0]).toMatchObject({
+            phase: "unknown",
+            closeAtMs: null,
+            indicativePrice: null,
+            executableQty: "0",
+            imbalanceQty: "0",
+            imbalanceSide: "none",
+            validUntilMs: NOW_MS,
+        });
+    });
+
+    it.each(["AUCTION_STALE", "AUCTION_UNKNOWN"])(
+        "emits an unknown state, not an error, when the seed is refused %s",
+        async (code) => {
+            const { realtime, publish, emitted, onError } = setup(() => {
+                throw new ServiceUnavailableError(code);
+            });
+            realtime.params?.onConnected?.();
+            await settle();
+
+            expect(emitted()).toEqual(["unknown 0/0/0"]);
+            expect(onError).not.toHaveBeenCalled();
+
+            publish(auction(CLOSED, 0n, 0n));
+            expect(emitted()).toEqual(["unknown 0/0/0", `closed ${id(0, 0)}`]);
+        },
+    );
+
+    it("emits unknown at once when the reconnect seed is refused", async () => {
+        let refuse = false;
+        const { realtime, emitted } = setup(() => {
+            if (refuse) throw new ServiceUnavailableError("AUCTION_STALE");
+            return response(auction(CLOSED, 0n, 0n));
+        });
+        realtime.params?.onConnected?.();
+        await settle();
+
+        refuse = true;
+        realtime.params?.onDisconnected?.();
+        realtime.params?.onConnected?.();
+        await settle();
+
+        expect(emitted()).toEqual([`closed ${id(0, 0)}`, `unknown ${id(0, 0)}`]);
+    });
+
+    it("reports other seed failures and still delivers the stream", async () => {
+        const { realtime, publish, emitted, onError } = setup(() => {
+            throw new ResourceNotFoundError("UNKNOWN_SYMBOL");
+        });
+        realtime.params?.onConnected?.();
+        await settle();
+
+        expect(onError).toHaveBeenCalledWith(
+            expect.objectContaining({ channel, type: "snapshot" }),
+        );
+        publish(auction(COLLECTING, 3n, 41n));
+        expect(emitted()).toEqual([`collecting ${id(3, 41)}`]);
+    });
+
+    it("emits unknown, not closed, when validUntil passes with no newer state, and stops after unsubscribe", async () => {
+        const { realtime, publish, emitted, unsubscribe } = setup(() =>
+            response(auction(CLOSED, 0n, 0n, NOW_MS - 5_000)),
+        );
+        realtime.params?.onConnected?.();
+        await settle();
+        expect(emitted()).toEqual([`unknown ${id(0, 0, NOW_MS - 5_000)}`]); // a stale seed
+
+        publish(auction(CLOSED, 0n, 0n));
+        await vi.advanceTimersByTimeAsync(2_000);
+        publish(auction(CLOSED, 0n, 0n, NOW_MS + 2_000)); // the re-send pushes validUntil out
+        await vi.advanceTimersByTimeAsync(4_999);
+        expect(emitted()).toHaveLength(3);
+
+        await vi.advanceTimersByTimeAsync(1);
+        expect(emitted()).toEqual([
+            `unknown ${id(0, 0, NOW_MS - 5_000)}`,
+            `closed ${id(0, 0)}`,
+            `closed ${id(0, 0, NOW_MS + 2_000)}`,
+            `unknown ${id(0, 0, NOW_MS + 2_000)}`,
+        ]);
+
+        publish(auction(COLLECTING, 4n, 1n, NOW_MS + 8_000));
+        unsubscribe();
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(emitted()).toHaveLength(5);
+        expect(realtime.unsubscribe).toHaveBeenCalledTimes(1);
+    });
+
+    it("emits nothing after realtime.disconnect() drops the subscription", async () => {
+        const { realtime, emitted } = setup(() => response(auction(COLLECTING, 3n, 41n)));
+        realtime.params?.onConnected?.();
+        await settle();
+
+        realtime.params?.onDropped?.();
+        await vi.advanceTimersByTimeAsync(10_000);
+
+        expect(emitted()).toEqual([`collecting ${id(3, 41)}`]);
+    });
+});
