@@ -152,6 +152,7 @@ export const HeatmapLevelsSchema: GenMessage<HeatmapLevels> = /*@__PURE__*/
  * Arrays are aligned by index and prices are sorted ascending for both sides:
  * - price_ticks[i] <-> qty_scaled[i]
  * Delete semantics: qty_scaled[i] = 0 means delete level at price_ticks[i].
+ * In a HeatmapLiveBucket the levels are the whole view and not changes.
  *
  * @generated from message marketdata.v1.HeatmapDeltaLevels
  */
@@ -359,14 +360,22 @@ export type HeatmapLiveBucket = Message<"marketdata.v1.HeatmapLiveBucket"> & {
   isFinal: boolean;
 
   /**
-   * Sparse bid-side level changes represented by this bucket.
+   * Bid levels of the order book as this bucket leaves it, within the stored
+   * depth, or the request's depth limit where it has one. This is the whole
+   * view, not changes to an earlier bucket: do not carry levels over from
+   * another bucket or payload. A quantity of zero means that the level is
+   * empty; not every level that emptied is listed.
    *
    * @generated from field: marketdata.v1.HeatmapDeltaLevels bids = 5;
    */
   bids?: HeatmapDeltaLevels | undefined;
 
   /**
-   * Sparse ask-side level changes represented by this bucket.
+   * Ask levels of the order book as this bucket leaves it, within the stored
+   * depth, or the request's depth limit where it has one. This is the whole
+   * view, not changes to an earlier bucket: do not carry levels over from
+   * another bucket or payload. A quantity of zero means that the level is
+   * empty; not every level that emptied is listed.
    *
    * @generated from field: marketdata.v1.HeatmapDeltaLevels asks = 6;
    */
@@ -420,13 +429,20 @@ export const HeatmapLiveBucketSchema: GenMessage<HeatmapLiveBucket> = /*@__PURE_
  * HeatmapDeltaChain is the historical payload for all intervals.
  * Reconstruct by applying deltas over base_keyframe, oldest first: set each
  * listed level's quantity, and delete it when the quantity is zero. After each
- * bucket the result is exactly the top-N levels per side of the requested
- * depth and quantity mode, the same at every page limit. No further clipping
- * is needed.
+ * bucket the result is the top-N levels per side of the requested depth and
+ * quantity mode. Every page limit returns the same buckets with the same
+ * levels, except that the deepest levels of a side can be wrong or differ
+ * between page limits. No further clipping is needed.
+ * Updates can be missing from the history. A level they changed can then stay
+ * wrong until a later stored book snapshot shows the difference and a bucket
+ * with changes, the snapshot's own or a later one, returns the correction. On a
+ * quiet market that can take long, and that bucket can lie after the end of the
+ * requested window.
  * - CLOSE: the order book at the bucket's close. It equals the base_keyframe
  *   of a chain anchored at that bucket.
  * - PEAK: each price's highest quantity during the bucket, among the prices
- *   that held liquidity during it.
+ *   that held liquidity during it. After missing updates, the quantity can be
+ *   too low.
  *
  * @generated from message marketdata.v1.HeatmapDeltaChain
  */
@@ -503,20 +519,24 @@ export type GetOrderbookHeatmapResponse = Message<"marketdata.v1.GetOrderbookHea
 
   /**
    * Book sequence anchor for realtime continuation; apply live updates where book_seq_end is greater than this value.
+   * It is the end of the stored history and does not include `live_bucket`.
+   * Zero with `has_live_anchor` true means that every live update applies.
    *
    * @generated from field: uint64 live_from_book_seq_end = 6;
    */
   liveFromBookSeqEnd: bigint;
 
   /**
-   * True when live_from_book_seq_end is available and can be used as a realtime continuation anchor.
+   * True when live_from_book_seq_end can be used as a realtime continuation
+   * anchor, also when it is zero.
    *
    * @generated from field: bool has_live_anchor = 7;
    */
   hasLiveAnchor: boolean;
 
   /**
-   * Opaque cursor for the next page. Empty when no more results exist.
+   * Opaque cursor for the next page. Empty when no more results exist. A page
+   * can hold fewer delta buckets than `limit` and still have a next page.
    *
    * @generated from field: string next_page_token = 8;
    */
@@ -539,6 +559,11 @@ export type GetOrderbookHeatmapResponse = Message<"marketdata.v1.GetOrderbookHea
   /**
    * Optional latest live bucket for the requested interval and depth.
    * Present only when it is newer than the historical anchor and its quantity semantics match quantity_mode.
+   * It can arrive again as a live update: keep the payload with the highest
+   * `book_seq_end` per `ts_sec`. At an equal `book_seq_end`, a final bucket
+   * replaces an open one.
+   * A level with quantity zero is empty and does not count towards the requested
+   * depth, so a side can list more entries than that depth.
    *
    * @generated from field: marketdata.v1.HeatmapLiveBucket live_bucket = 12;
    */
@@ -628,7 +653,9 @@ export const HeatmapService: GenService<{
    * Retrieve historical orderbook heatmap data for a spot symbol.
    * - All intervals (1s/1m/5m/1h) return snapshot + sparse delta chain.
    * - Response may also include the latest live bucket state when available.
-   * Response always includes realtime stitching anchors.
+   * The response includes a realtime stitching anchor when has_live_anchor is
+   * true. It is false when no anchor matches the returned history, for example
+   * just after a market starts; request the history again to get one.
    * Replayable history starts after the oldest available snapshot. Update
    * buckets at or before it are omitted, and pagination ends with an empty
    * next_page_token.

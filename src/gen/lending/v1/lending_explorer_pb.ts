@@ -333,7 +333,9 @@ export type ListEmergencyFundEntriesRequest = Message<"lending.v1.ListEmergencyF
   endTime?: Timestamp | undefined;
 
   /**
-   * Maximum number of entries to return; 0 means 100, at most 500.
+   * Maximum number of entries to return; 0 means 100, at most 500. A page
+   * can hold fewer entries than this, or none, and still not be the last
+   * (see next_page_token).
    *
    * @generated from field: uint32 limit = 7;
    */
@@ -378,7 +380,11 @@ export type ListEmergencyFundEntriesResponse = Message<"lending.v1.ListEmergency
   entries: FundEntry[];
 
   /**
-   * Cursor for the next page. Empty when no more results exist.
+   * Cursor for the next page. Empty when no more results exist. Keep asking
+   * while there is a next_page_token, whatever the number of entries a page
+   * holds. A request that filters by kind reads a bounded number of
+   * movements, so one of its pages can hold fewer entries than limit, or
+   * none, and still have a next_page_token.
    *
    * @generated from field: string next_page_token = 2;
    */
@@ -820,8 +826,12 @@ export type FundLot = Message<"lending.v1.FundLot"> & {
   considerationE18?: U128 | undefined;
 
   /**
-   * What its disposal has recovered so far, in units of the debt asset ×
-   * 10^18.
+   * What its sales have brought in so far, in units of the debt asset ×
+   * 10^18. It can be above what has reached its owner's backstop. Proceeds
+   * are credited once, when the whole holding is sold, so a holding that
+   * is partly sold shows proceeds that are not credited yet. A credit can
+   * be on its way. And a credit is a whole number of the debt asset's
+   * smallest unit, so a remainder below one unit stays with the holding.
    *
    * @generated from field: polyester.type.v1.U128 recovered_e18 = 8;
    */
@@ -2009,8 +2019,9 @@ export enum FundEntryKind {
   COVER_OUT = 3,
 
   /**
-   * A pool claim bought in a liquidation's claim sale. Out; receipt_id names
-   * the liquidation and lot_id the holding it opened.
+   * What a backstop paid for a pool claim or for collateral in a
+   * liquidation. Out. receipt_id names the liquidation and lot_id the holding
+   * it opened.
    *
    * @generated from enum value: PURCHASE_OUT = 4;
    */
@@ -2024,14 +2035,16 @@ export enum FundEntryKind {
   DISPOSAL_PROCEEDS_IN = 5,
 
   /**
-   * Money added to the backstop on an operator's instruction. In.
+   * Money added to the backstop on an operator's instruction. In. Not
+   * returned yet (see ListEmergencyFundEntries).
    *
    * @generated from enum value: FUNDING_IN = 6;
    */
   FUNDING_IN = 6,
 
   /**
-   * Money released from the backstop on an operator's instruction. Out.
+   * Money released from the backstop on an operator's instruction. Out. Not
+   * returned yet (see ListEmergencyFundEntries).
    *
    * @generated from enum value: RELEASE_OUT = 7;
    */
@@ -2466,7 +2479,15 @@ export const LendingExplorerService: GenService<{
   },
   /**
    * List the committed movements into and out of one pool's emergency fund
-   * and the treasury's backstop of it, newest first.
+   * and the treasury's backstop of it, newest first. The entries of an owner
+   * add up to its cash: each entry's balance_after_e18 is the sum of the
+   * owner's entries up to it. They reach as far as the cash GetEmergencyFund
+   * reports.
+   *
+   * No movement is left out. A movement of a kind this list does not return
+   * yet (FUNDING_IN, RELEASE_OUT) ends the list there with UNAVAILABLE, for
+   * every filter, so the entries never add up to another figure than the
+   * cash. So does a pool whose backstop cash is not reconciled.
    *
    * Errors: POOL_NOT_FOUND when no pool exists for the asset and kind;
    * PAGE_TOKEN_INVALID for a well-formed page_token that is not a token of
