@@ -20,6 +20,7 @@ export type {
     SubaccountIdInput,
     SubaccountInvite,
     SubaccountInviteStatus,
+    SubaccountLimit,
     SubaccountMember,
     SubaccountPermission,
     SubaccountPermissionDefinition,

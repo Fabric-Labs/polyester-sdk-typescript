@@ -17,7 +17,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file lending/v1/lending_read.proto.
  */
 export const file_lending_v1_lending_read: GenFile = /*@__PURE__*/
-  fileDesc("Ch1sZW5kaW5nL3YxL2xlbmRpbmdfcmVhZC5wcm90bxIKbGVuZGluZy52MSLVAQoJUG9vbEN1cnZlEh8KF2Jhc2VfYm9ycm93X2Fwcl9wZXJjZW50GAEgASgJEiAKGGtpbmtfdXRpbGl6YXRpb25fcGVyY2VudBgCIAEoCRIfChdraW5rX2JvcnJvd19hcHJfcGVyY2VudBgDIAEoCRIfChdmdWxsX2JvcnJvd19hcHJfcGVyY2VudBgEIAEoCRIfChd1dGlsaXphdGlvbl9jYXBfcGVyY2VudBgFIAEoCRIiChpib3Jyb3dfYXByX2NlaWxpbmdfcGVyY2VudBgGIAEoCSJ9CgxQb29sQ292ZXJpbmcSMQoQcGVuZGluZ19sb3NzX2UxOBgBIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSOgoWbmV4dF9jdXRfZGVjaXNpb25fdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi8wYKBFBvb2wSEAoIYXNzZXRfaWQYASABKA0SJwoJcG9vbF9raW5kGAIgASgOMhQubGVuZGluZy52MS5Qb29sS2luZBImCgZzdGF0dXMYAyABKA4yFi5sZW5kaW5nLnYxLlBvb2xTdGF0dXMSGAoQc3VwcGx5X2F2YWlsYWJsZRgEIAEoCBIYChBib3Jyb3dfYXZhaWxhYmxlGAUgASgIEi0KDHN1cHBsaWVkX2UxOBgGIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLQoMYm9ycm93ZWRfZTE4GAcgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIbChN1dGlsaXphdGlvbl9wZXJjZW50GAggASgJEhoKEmJvcnJvd19hcHJfcGVyY2VudBgJIAEoCRIaChJsZW5kZXJfYXB5X3BlcmNlbnQYCiABKAkSLwoOc3VwcGx5X2NhcF9lMTgYCyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei8KDmJvcnJvd19jYXBfZTE4GAwgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI0ChNzdXBwbHlfaGVhZHJvb21fZTE4GA0gASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI0ChNib3Jyb3dfaGVhZHJvb21fZTE4GA4gASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI1ChR3aXRoZHJhd2FibGVfbm93X2UxOBgPIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSIAoYd2l0aGRyYXdhbF9xdWV1ZV9lbnRyaWVzGBAgASgEEjwKG3dpdGhkcmF3YWxfcXVldWVfYW1vdW50X2UxOBgRIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSJAoFY3VydmUYEiABKAsyFS5sZW5kaW5nLnYxLlBvb2xDdXJ2ZRJDCiJpbnRlcmVzdF9jaGFyZ2VkX3VuZGlzdHJpYnV0ZWRfZTE4GBMgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIqCghjb3ZlcmluZxgUIAEoCzIYLmxlbmRpbmcudjEuUG9vbENvdmVyaW5nEg8KB3ZlcnNpb24YFSABKAkSFAoMbGVuZGVyX3JhdGlvGBYgASgJIj0KEExpc3RQb29sc1JlcXVlc3QSKQoJcG9vbF9raW5kGAEgASgOMhQubGVuZGluZy52MS5Qb29sS2luZEIAIjQKEUxpc3RQb29sc1Jlc3BvbnNlEh8KBXBvb2xzGAEgAygLMhAubGVuZGluZy52MS5Qb29sIk8KDkdldFBvb2xSZXF1ZXN0EhIKCGFzc2V0X2lkGAEgASgNQgASKQoJcG9vbF9raW5kGAIgASgOMhQubGVuZGluZy52MS5Qb29sS2luZEIAIjEKD0dldFBvb2xSZXNwb25zZRIeCgRwb29sGAEgASgLMhAubGVuZGluZy52MS5Qb29sIu4BCglSYXRlUG9pbnQSLgoKc3RhcnRfdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSYm9ycm93X2Fwcl9wZXJjZW50GAIgASgJEhsKE3V0aWxpemF0aW9uX3BlcmNlbnQYAyABKAkSLQoMc3VwcGxpZWRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBItCgxib3Jyb3dlZF9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EhoKEmxlbmRlcl9hcHJfcGVyY2VudBgGIAEoCSJnCgdSYXRlR2FwEi4KCnN0YXJ0X3RpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGVuZF90aW1lGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKTAgoZR2V0UG9vbFJhdGVIaXN0b3J5UmVxdWVzdBISCghhc3NldF9pZBgBIAEoDUIAEikKCXBvb2xfa2luZBgCIAEoDjIULmxlbmRpbmcudjEuUG9vbEtpbmRCABIsCghpbnRlcnZhbBgDIAEoDjIYLmxlbmRpbmcudjEuUmF0ZUludGVydmFsQgASMAoKc3RhcnRfdGltZRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCABIuCghlbmRfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCABIPCgVsaW1pdBgGIAEoDUIAEhQKCnBhZ2VfdG9rZW4YByABKAlCADoAIn8KGkdldFBvb2xSYXRlSGlzdG9yeVJlc3BvbnNlEiUKBnBvaW50cxgBIAMoCzIVLmxlbmRpbmcudjEuUmF0ZVBvaW50EiEKBGdhcHMYAiADKAsyEy5sZW5kaW5nLnYxLlJhdGVHYXASFwoPbmV4dF9wYWdlX3Rva2VuGAMgASgJIrYCChNMZW5kaW5nUmVxdWVzdFRlcm1zEhIKCGFzc2V0X2lkGAEgASgNQgASKQoJcG9vbF9raW5kGAIgASgOMhQubGVuZGluZy52MS5Qb29sS2luZEIAEi0KB2NvbW1hbmQYAyABKA4yGi5sZW5kaW5nLnYxLkxlbmRpbmdDb21tYW5kQgASKwoKYW1vdW50X2UxOBgEIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSCwoDYWxsGAUgASgIEi8KCW5vdF9hZnRlchgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCABInChpleHBlY3RlZF9wb3NpdGlvbl9yZXZpc2lvbhgHIAEoBkgAiAEBQh0KG19leHBlY3RlZF9wb3NpdGlvbl9yZXZpc2lvbiKIAwoOTGVuZGluZ1JlcXVlc3QSHAoSbGVuZGluZ19yZXF1ZXN0X2lkGAEgASgGQgASLgoFdGVybXMYAiABKAsyHy5sZW5kaW5nLnYxLkxlbmRpbmdSZXF1ZXN0VGVybXMSLwoLYWRtaXR0ZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKBnJlc3VsdBgEIAEoDjIgLmxlbmRpbmcudjEuTGVuZGluZ1JlcXVlc3RSZXN1bHQSLAoLc2V0dGxlZF9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei0KDHBvb2xfcmVmdXNhbBgGIAEoDjIXLmxlbmRpbmcudjEuUG9vbFJlZnVzYWwSMQoNY292ZXJlZF91bnRpbBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNQoQd2l0aGRyYXdhbF9xdWV1ZRgIIAEoCzIbLmxlbmRpbmcudjEuV2l0aGRyYXdhbFF1ZXVlIkcKD1dpdGhkcmF3YWxRdWV1ZRIeChF3aXRoZHJhd2Fsc19haGVhZBgBIAEoBEgAiAEBQhQKEl93aXRoZHJhd2Fsc19haGVhZCK+AQoYR2V0TGVuZGluZ1JlcXVlc3RSZXF1ZXN0EhwKDXN1YmFjY291bnRfaWQYASABKAZCAEgBiAEBEh4KEmxlbmRpbmdfcmVxdWVzdF9pZBgCIAEoBkIASAASFgoKcmVxdWVzdF9pZBgDIAEoCUIASAASLgoFdGVybXMYBCABKAsyHy5sZW5kaW5nLnYxLkxlbmRpbmdSZXF1ZXN0VGVybXNCCgoGdGFyZ2V0EgBCEAoOX3N1YmFjY291bnRfaWQiyQEKGUdldExlbmRpbmdSZXF1ZXN0UmVzcG9uc2USMAoGYW5zd2VyGAEgASgOMiAubGVuZGluZy52MS5MZW5kaW5nUmVxdWVzdEFuc3dlchIrCgdyZXF1ZXN0GAIgASgLMhoubGVuZGluZy52MS5MZW5kaW5nUmVxdWVzdBI3ChF1bnJlc29sdmVkX3JlYXNvbhgDIAEoDjIcLmxlbmRpbmcudjEuVW5yZXNvbHZlZFJlYXNvbhIUCgphZG1pc3Npb25zGAQgAygGQgAicwoaTGlzdExlbmRpbmdSZXF1ZXN0c1JlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASACIAQESDwoFbGltaXQYAiABKA1CABIUCgpwYWdlX3Rva2VuGAMgASgJQgBCEAoOX3N1YmFjY291bnRfaWQiZAobTGlzdExlbmRpbmdSZXF1ZXN0c1Jlc3BvbnNlEiwKCHJlcXVlc3RzGAEgAygLMhoubGVuZGluZy52MS5MZW5kaW5nUmVxdWVzdBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkimQMKD0xlbmRpbmdQb3NpdGlvbhIQCghhc3NldF9pZBgBIAEoDRInCglwb29sX2tpbmQYAiABKA4yFC5sZW5kaW5nLnYxLlBvb2xLaW5kEi0KDHN1cHBsaWVkX2UxOBgDIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSNwoWc3VwcGxpZWRfcHJpbmNpcGFsX2UxOBgEIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSNgoVc3VwcGxpZWRfaW50ZXJlc3RfZTE4GAUgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIuCg1zdXBwbHlfc2hhcmVzGAYgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBItCgxib3Jyb3dlZF9lMTgYByABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjYKFWJvcnJvd2VkX3VuYm9va2VkX2UxOBgIIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSFAoMcG9vbF92ZXJzaW9uGAkgASgJIkoKGEdldExlbmRpbmdBY2NvdW50UmVxdWVzdBIcCg1zdWJhY2NvdW50X2lkGAEgASgGQgBIAIgBAUIQCg5fc3ViYWNjb3VudF9pZCJcChlHZXRMZW5kaW5nQWNjb3VudFJlc3BvbnNlEg8KB3ZlcnNpb24YASABKAkSLgoJcG9zaXRpb25zGAIgAygLMhsubGVuZGluZy52MS5MZW5kaW5nUG9zaXRpb24qRAoKUG9vbFN0YXR1cxIbChdQT09MX1NUQVRVU19VTlNQRUNJRklFRBAAEgsKB0VOQUJMRUQQARIMCghESVNBQkxFRBACKkYKDFJhdGVJbnRlcnZhbBIYChRJTlRFUlZBTF9VTlNQRUNJRklFRBAAEg4KCk9ORV9NSU5VVEUQARIMCghPTkVfSE9VUhACKkMKDkxlbmRpbmdDb21tYW5kEhcKE0NPTU1BTkRfVU5TUEVDSUZJRUQQABIKCgZTVVBQTFkQARIMCghXSVRIRFJBVxACKlsKFExlbmRpbmdSZXF1ZXN0QW5zd2VyEhYKEkFOU1dFUl9VTlNQRUNJRklFRBAAEgwKCEFETUlUVEVEEAESDQoJTk9fRUZGRUNUEAISDgoKVU5SRVNPTFZFRBADKq0BChBVbnJlc29sdmVkUmVhc29uEiEKHVVOUkVTT0xWRURfUkVBU09OX1VOU1BFQ0lGSUVEEAASFwoTREVBRExJTkVfTk9UX1BBU1NFRBABEhIKDlRFUk1TX1JFUVVJUkVEEAISGAoUQ09ORklSTUFUSU9OX1BFTkRJTkcQAxIYChRDT05GSVJNQVRJT05fQkxPQ0tFRBAEEhUKEVJFUVVFU1RfSURfUkVVU0VEEAYqcgoUTGVuZGluZ1JlcXVlc3RSZXN1bHQSFgoSUkVTVUxUX1VOU1BFQ0lGSUVEEAASCwoHUEVORElORxABEgoKBlFVRVVFRBACEggKBERPTkUQAxINCglDQU5DRUxMRUQQBBIQCgxQT09MX1JFRlVTRUQQBSqoAwoLUG9vbFJlZnVzYWwSHAoYUE9PTF9SRUZVU0FMX1VOU1BFQ0lGSUVEEAASFgoSU1VQUExZX0NBUF9SRUFDSEVEEAESEQoNUE9PTF9DT1ZFUklORxACEhQKEFBPT0xfTk9UX0VOQUJMRUQQAxIYChRBTU9VTlRfQkVMT1dfTUlOSU1VTRAEEhoKFlJPVU5ESU5HX0NPU1RfVE9PX0hJR0gQBRIeChpQT09MX0lOVEVSVkFMX0JVREdFVF9TUEVOVBAGEhcKE1NVUFBMWV9TSEFSRVNfTElNSVQQBxINCglQT09MX0JVU1kQCBIbChdTSEFSRV9QUklDRV9VTkFWQUlMQUJMRRAJEhYKElNVUFBMWV9OT1RfU0VUVExFRBAKEhsKF1dJVEhEUkFXQUxfUEFZU19OT1RISU5HEAsSEAoMUE9PTF9DSEFOR0VEEAwSFQoRUE9TSVRJT05fT1VUREFURUQQDRIRCg1OT1RfUFJPQ0VTU0VEEA4SEwoPUE9PTF9RVUVVRV9GVUxMEA8SGQoVV0lUSERSQVdBTF9SRVNVUFBMSUVEEBAywQQKEkxlbmRpbmdSZWFkU2VydmljZRJKCglMaXN0UG9vbHMSHC5sZW5kaW5nLnYxLkxpc3RQb29sc1JlcXVlc3QaHS5sZW5kaW5nLnYxLkxpc3RQb29sc1Jlc3BvbnNlIgASRAoHR2V0UG9vbBIaLmxlbmRpbmcudjEuR2V0UG9vbFJlcXVlc3QaGy5sZW5kaW5nLnYxLkdldFBvb2xSZXNwb25zZSIAEmUKEkdldFBvb2xSYXRlSGlzdG9yeRIlLmxlbmRpbmcudjEuR2V0UG9vbFJhdGVIaXN0b3J5UmVxdWVzdBomLmxlbmRpbmcudjEuR2V0UG9vbFJhdGVIaXN0b3J5UmVzcG9uc2UiABJiChFHZXRMZW5kaW5nUmVxdWVzdBIkLmxlbmRpbmcudjEuR2V0TGVuZGluZ1JlcXVlc3RSZXF1ZXN0GiUubGVuZGluZy52MS5HZXRMZW5kaW5nUmVxdWVzdFJlc3BvbnNlIgASaAoTTGlzdExlbmRpbmdSZXF1ZXN0cxImLmxlbmRpbmcudjEuTGlzdExlbmRpbmdSZXF1ZXN0c1JlcXVlc3QaJy5sZW5kaW5nLnYxLkxpc3RMZW5kaW5nUmVxdWVzdHNSZXNwb25zZSIAEmIKEUdldExlbmRpbmdBY2NvdW50EiQubGVuZGluZy52MS5HZXRMZW5kaW5nQWNjb3VudFJlcXVlc3QaJS5sZW5kaW5nLnYxLkdldExlbmRpbmdBY2NvdW50UmVzcG9uc2UiABoAQkJaQGdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vbGVuZGluZy92MTtsZW5kaW5ndjFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_lending_v1_lending, file_polyester_api_options, file_polyester_type_v1_u128]);
+  fileDesc("Ch1sZW5kaW5nL3YxL2xlbmRpbmdfcmVhZC5wcm90bxIKbGVuZGluZy52MSLVAQoJUG9vbEN1cnZlEh8KF2Jhc2VfYm9ycm93X2Fwcl9wZXJjZW50GAEgASgJEiAKGGtpbmtfdXRpbGl6YXRpb25fcGVyY2VudBgCIAEoCRIfChdraW5rX2JvcnJvd19hcHJfcGVyY2VudBgDIAEoCRIfChdmdWxsX2JvcnJvd19hcHJfcGVyY2VudBgEIAEoCRIfChd1dGlsaXphdGlvbl9jYXBfcGVyY2VudBgFIAEoCRIiChpib3Jyb3dfYXByX2NlaWxpbmdfcGVyY2VudBgGIAEoCSJ9CgxQb29sQ292ZXJpbmcSMQoQcGVuZGluZ19sb3NzX2UxOBgBIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSOgoWbmV4dF9jdXRfZGVjaXNpb25fdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAivQcKBFBvb2wSEAoIYXNzZXRfaWQYASABKA0SJwoJcG9vbF9raW5kGAIgASgOMhQubGVuZGluZy52MS5Qb29sS2luZBImCgZzdGF0dXMYAyABKA4yFi5sZW5kaW5nLnYxLlBvb2xTdGF0dXMSGAoQc3VwcGx5X2F2YWlsYWJsZRgEIAEoCBIYChBib3Jyb3dfYXZhaWxhYmxlGAUgASgIEi0KDHN1cHBsaWVkX2UxOBgGIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLQoMYm9ycm93ZWRfZTE4GAcgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIbChN1dGlsaXphdGlvbl9wZXJjZW50GAggASgJEhoKEmJvcnJvd19hcHJfcGVyY2VudBgJIAEoCRIaChJsZW5kZXJfYXB5X3BlcmNlbnQYCiABKAkSLwoOc3VwcGx5X2NhcF9lMTgYCyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei8KDmJvcnJvd19jYXBfZTE4GAwgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI0ChNzdXBwbHlfaGVhZHJvb21fZTE4GA0gASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI0ChNib3Jyb3dfaGVhZHJvb21fZTE4GA4gASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI1ChR3aXRoZHJhd2FibGVfbm93X2UxOBgPIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSIAoYd2l0aGRyYXdhbF9xdWV1ZV9lbnRyaWVzGBAgASgEEjwKG3dpdGhkcmF3YWxfcXVldWVfYW1vdW50X2UxOBgRIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSJAoFY3VydmUYEiABKAsyFS5sZW5kaW5nLnYxLlBvb2xDdXJ2ZRJDCiJpbnRlcmVzdF9jaGFyZ2VkX3VuZGlzdHJpYnV0ZWRfZTE4GBMgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIqCghjb3ZlcmluZxgUIAEoCzIYLmxlbmRpbmcudjEuUG9vbENvdmVyaW5nEg8KB3ZlcnNpb24YFSABKAkSFAoMbGVuZGVyX3JhdGlvGBYgASgJEi8KDm1pbl9zdXBwbHlfZTE4GBcgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIXCg9hbW91bnRfZGVjaW1hbHMYGCABKA0iPQoQTGlzdFBvb2xzUmVxdWVzdBIpCglwb29sX2tpbmQYASABKA4yFC5sZW5kaW5nLnYxLlBvb2xLaW5kQgAiNAoRTGlzdFBvb2xzUmVzcG9uc2USHwoFcG9vbHMYASADKAsyEC5sZW5kaW5nLnYxLlBvb2wiTwoOR2V0UG9vbFJlcXVlc3QSEgoIYXNzZXRfaWQYASABKA1CABIpCglwb29sX2tpbmQYAiABKA4yFC5sZW5kaW5nLnYxLlBvb2xLaW5kQgAiMQoPR2V0UG9vbFJlc3BvbnNlEh4KBHBvb2wYASABKAsyEC5sZW5kaW5nLnYxLlBvb2wi7gEKCVJhdGVQb2ludBIuCgpzdGFydF90aW1lGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIaChJib3Jyb3dfYXByX3BlcmNlbnQYAiABKAkSGwoTdXRpbGl6YXRpb25fcGVyY2VudBgDIAEoCRItCgxzdXBwbGllZF9lMTgYBCABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei0KDGJvcnJvd2VkX2UxOBgFIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSGgoSbGVuZGVyX2Fwcl9wZXJjZW50GAYgASgJImcKB1JhdGVHYXASLgoKc3RhcnRfdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZW5kX3RpbWUYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIpMCChlHZXRQb29sUmF0ZUhpc3RvcnlSZXF1ZXN0EhIKCGFzc2V0X2lkGAEgASgNQgASKQoJcG9vbF9raW5kGAIgASgOMhQubGVuZGluZy52MS5Qb29sS2luZEIAEiwKCGludGVydmFsGAMgASgOMhgubGVuZGluZy52MS5SYXRlSW50ZXJ2YWxCABIwCgpzdGFydF90aW1lGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIAEi4KCGVuZF90aW1lGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIAEg8KBWxpbWl0GAYgASgNQgASFAoKcGFnZV90b2tlbhgHIAEoCUIAOgAifwoaR2V0UG9vbFJhdGVIaXN0b3J5UmVzcG9uc2USJQoGcG9pbnRzGAEgAygLMhUubGVuZGluZy52MS5SYXRlUG9pbnQSIQoEZ2FwcxgCIAMoCzITLmxlbmRpbmcudjEuUmF0ZUdhcBIXCg9uZXh0X3BhZ2VfdG9rZW4YAyABKAkitgIKE0xlbmRpbmdSZXF1ZXN0VGVybXMSEgoIYXNzZXRfaWQYASABKA1CABIpCglwb29sX2tpbmQYAiABKA4yFC5sZW5kaW5nLnYxLlBvb2xLaW5kQgASLQoHY29tbWFuZBgDIAEoDjIaLmxlbmRpbmcudjEuTGVuZGluZ0NvbW1hbmRCABIrCgphbW91bnRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBILCgNhbGwYBSABKAgSLwoJbm90X2FmdGVyGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIAEicKGmV4cGVjdGVkX3Bvc2l0aW9uX3JldmlzaW9uGAcgASgGSACIAQFCHQobX2V4cGVjdGVkX3Bvc2l0aW9uX3JldmlzaW9uIogDCg5MZW5kaW5nUmVxdWVzdBIcChJsZW5kaW5nX3JlcXVlc3RfaWQYASABKAZCABIuCgV0ZXJtcxgCIAEoCzIfLmxlbmRpbmcudjEuTGVuZGluZ1JlcXVlc3RUZXJtcxIvCgthZG1pdHRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoGcmVzdWx0GAQgASgOMiAubGVuZGluZy52MS5MZW5kaW5nUmVxdWVzdFJlc3VsdBIsCgtzZXR0bGVkX2UxOBgFIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSLQoMcG9vbF9yZWZ1c2FsGAYgASgOMhcubGVuZGluZy52MS5Qb29sUmVmdXNhbBIxCg1jb3ZlcmVkX3VudGlsGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI1ChB3aXRoZHJhd2FsX3F1ZXVlGAggASgLMhsubGVuZGluZy52MS5XaXRoZHJhd2FsUXVldWUiRwoPV2l0aGRyYXdhbFF1ZXVlEh4KEXdpdGhkcmF3YWxzX2FoZWFkGAEgASgESACIAQFCFAoSX3dpdGhkcmF3YWxzX2FoZWFkIr4BChhHZXRMZW5kaW5nUmVxdWVzdFJlcXVlc3QSHAoNc3ViYWNjb3VudF9pZBgBIAEoBkIASAGIAQESHgoSbGVuZGluZ19yZXF1ZXN0X2lkGAIgASgGQgBIABIWCgpyZXF1ZXN0X2lkGAMgASgJQgBIABIuCgV0ZXJtcxgEIAEoCzIfLmxlbmRpbmcudjEuTGVuZGluZ1JlcXVlc3RUZXJtc0IKCgZ0YXJnZXQSAEIQCg5fc3ViYWNjb3VudF9pZCLJAQoZR2V0TGVuZGluZ1JlcXVlc3RSZXNwb25zZRIwCgZhbnN3ZXIYASABKA4yIC5sZW5kaW5nLnYxLkxlbmRpbmdSZXF1ZXN0QW5zd2VyEisKB3JlcXVlc3QYAiABKAsyGi5sZW5kaW5nLnYxLkxlbmRpbmdSZXF1ZXN0EjcKEXVucmVzb2x2ZWRfcmVhc29uGAMgASgOMhwubGVuZGluZy52MS5VbnJlc29sdmVkUmVhc29uEhQKCmFkbWlzc2lvbnMYBCADKAZCACJzChpMaXN0TGVuZGluZ1JlcXVlc3RzUmVxdWVzdBIcCg1zdWJhY2NvdW50X2lkGAEgASgGQgBIAIgBARIPCgVsaW1pdBgCIAEoDUIAEhQKCnBhZ2VfdG9rZW4YAyABKAlCAEIQCg5fc3ViYWNjb3VudF9pZCJkChtMaXN0TGVuZGluZ1JlcXVlc3RzUmVzcG9uc2USLAoIcmVxdWVzdHMYASADKAsyGi5sZW5kaW5nLnYxLkxlbmRpbmdSZXF1ZXN0EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSKZAwoPTGVuZGluZ1Bvc2l0aW9uEhAKCGFzc2V0X2lkGAEgASgNEicKCXBvb2xfa2luZBgCIAEoDjIULmxlbmRpbmcudjEuUG9vbEtpbmQSLQoMc3VwcGxpZWRfZTE4GAMgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI3ChZzdXBwbGllZF9wcmluY2lwYWxfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI2ChVzdXBwbGllZF9pbnRlcmVzdF9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei4KDXN1cHBseV9zaGFyZXMYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4Ei0KDGJvcnJvd2VkX2UxOBgHIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSNgoVYm9ycm93ZWRfdW5ib29rZWRfZTE4GAggASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBIUCgxwb29sX3ZlcnNpb24YCSABKAkiXAoUTGVuZGluZ0FjY291bnRIZWFsdGgSFQoNaGVhbHRoX2ZhY3RvchgBIAEoCRItCgl2YWx1ZWRfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkoKGEdldExlbmRpbmdBY2NvdW50UmVxdWVzdBIcCg1zdWJhY2NvdW50X2lkGAEgASgGQgBIAIgBAUIQCg5fc3ViYWNjb3VudF9pZCK/AQoZR2V0TGVuZGluZ0FjY291bnRSZXNwb25zZRIPCgd2ZXJzaW9uGAEgASgJEi4KCXBvc2l0aW9ucxgCIAMoCzIbLmxlbmRpbmcudjEuTGVuZGluZ1Bvc2l0aW9uEi8KDWhlYWx0aF9zdGF0dXMYAyABKA4yGC5sZW5kaW5nLnYxLkhlYWx0aFN0YXR1cxIwCgZoZWFsdGgYBCABKAsyIC5sZW5kaW5nLnYxLkxlbmRpbmdBY2NvdW50SGVhbHRoKkQKClBvb2xTdGF0dXMSGwoXUE9PTF9TVEFUVVNfVU5TUEVDSUZJRUQQABILCgdFTkFCTEVEEAESDAoIRElTQUJMRUQQAipGCgxSYXRlSW50ZXJ2YWwSGAoUSU5URVJWQUxfVU5TUEVDSUZJRUQQABIOCgpPTkVfTUlOVVRFEAESDAoIT05FX0hPVVIQAipDCg5MZW5kaW5nQ29tbWFuZBIXChNDT01NQU5EX1VOU1BFQ0lGSUVEEAASCgoGU1VQUExZEAESDAoIV0lUSERSQVcQAipbChRMZW5kaW5nUmVxdWVzdEFuc3dlchIWChJBTlNXRVJfVU5TUEVDSUZJRUQQABIMCghBRE1JVFRFRBABEg0KCU5PX0VGRkVDVBACEg4KClVOUkVTT0xWRUQQAyqtAQoQVW5yZXNvbHZlZFJlYXNvbhIhCh1VTlJFU09MVkVEX1JFQVNPTl9VTlNQRUNJRklFRBAAEhcKE0RFQURMSU5FX05PVF9QQVNTRUQQARISCg5URVJNU19SRVFVSVJFRBACEhgKFENPTkZJUk1BVElPTl9QRU5ESU5HEAMSGAoUQ09ORklSTUFUSU9OX0JMT0NLRUQQBBIVChFSRVFVRVNUX0lEX1JFVVNFRBAGKnIKFExlbmRpbmdSZXF1ZXN0UmVzdWx0EhYKElJFU1VMVF9VTlNQRUNJRklFRBAAEgsKB1BFTkRJTkcQARIKCgZRVUVVRUQQAhIICgRET05FEAMSDQoJQ0FOQ0VMTEVEEAQSEAoMUE9PTF9SRUZVU0VEEAUqqAMKC1Bvb2xSZWZ1c2FsEhwKGFBPT0xfUkVGVVNBTF9VTlNQRUNJRklFRBAAEhYKElNVUFBMWV9DQVBfUkVBQ0hFRBABEhEKDVBPT0xfQ09WRVJJTkcQAhIUChBQT09MX05PVF9FTkFCTEVEEAMSGAoUQU1PVU5UX0JFTE9XX01JTklNVU0QBBIaChZST1VORElOR19DT1NUX1RPT19ISUdIEAUSHgoaUE9PTF9JTlRFUlZBTF9CVURHRVRfU1BFTlQQBhIXChNTVVBQTFlfU0hBUkVTX0xJTUlUEAcSDQoJUE9PTF9CVVNZEAgSGwoXU0hBUkVfUFJJQ0VfVU5BVkFJTEFCTEUQCRIWChJTVVBQTFlfTk9UX1NFVFRMRUQQChIbChdXSVRIRFJBV0FMX1BBWVNfTk9USElORxALEhAKDFBPT0xfQ0hBTkdFRBAMEhUKEVBPU0lUSU9OX09VVERBVEVEEA0SEQoNTk9UX1BST0NFU1NFRBAOEhMKD1BPT0xfUVVFVUVfRlVMTBAPEhkKFVdJVEhEUkFXQUxfUkVTVVBQTElFRBAQKnUKDEhlYWx0aFN0YXR1cxIdChlIRUFMVEhfU1RBVFVTX1VOU1BFQ0lGSUVEEAASCgoGVkFMVUVEEAESCwoHTk9fREVCVBACEhUKEVBSSUNFX1VOQVZBSUxBQkxFEAMSFgoSSEVBTFRIX1VOQVZBSUxBQkxFEAQywQQKEkxlbmRpbmdSZWFkU2VydmljZRJKCglMaXN0UG9vbHMSHC5sZW5kaW5nLnYxLkxpc3RQb29sc1JlcXVlc3QaHS5sZW5kaW5nLnYxLkxpc3RQb29sc1Jlc3BvbnNlIgASRAoHR2V0UG9vbBIaLmxlbmRpbmcudjEuR2V0UG9vbFJlcXVlc3QaGy5sZW5kaW5nLnYxLkdldFBvb2xSZXNwb25zZSIAEmUKEkdldFBvb2xSYXRlSGlzdG9yeRIlLmxlbmRpbmcudjEuR2V0UG9vbFJhdGVIaXN0b3J5UmVxdWVzdBomLmxlbmRpbmcudjEuR2V0UG9vbFJhdGVIaXN0b3J5UmVzcG9uc2UiABJiChFHZXRMZW5kaW5nUmVxdWVzdBIkLmxlbmRpbmcudjEuR2V0TGVuZGluZ1JlcXVlc3RSZXF1ZXN0GiUubGVuZGluZy52MS5HZXRMZW5kaW5nUmVxdWVzdFJlc3BvbnNlIgASaAoTTGlzdExlbmRpbmdSZXF1ZXN0cxImLmxlbmRpbmcudjEuTGlzdExlbmRpbmdSZXF1ZXN0c1JlcXVlc3QaJy5sZW5kaW5nLnYxLkxpc3RMZW5kaW5nUmVxdWVzdHNSZXNwb25zZSIAEmIKEUdldExlbmRpbmdBY2NvdW50EiQubGVuZGluZy52MS5HZXRMZW5kaW5nQWNjb3VudFJlcXVlc3QaJS5sZW5kaW5nLnYxLkdldExlbmRpbmdBY2NvdW50UmVzcG9uc2UiABoAQkJaQGdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vbGVuZGluZy92MTtsZW5kaW5ndjFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_lending_v1_lending, file_polyester_api_options, file_polyester_type_v1_u128]);
 
 /**
  * PoolCurve is the pool's borrow rate curve: the borrow APR the pool targets
@@ -301,6 +301,28 @@ export type Pool = Message<"lending.v1.Pool"> & {
    * @generated from field: string lender_ratio = 22;
    */
   lenderRatio: string;
+
+  /**
+   * The least amount one supply may carry, in units of the asset × 10^18;
+   * 0 when the pool sets none. A supply below it is never booked. When
+   * nothing else stops the request first, it is answered as taken and the
+   * pool then refuses it: its request reads ADMITTED with POOL_REFUSED and
+   * AMOUNT_BELOW_MINIMUM, and nothing moves. Check it before sending.
+   *
+   * @generated from field: polyester.type.v1.U128 min_supply_e18 = 23;
+   */
+  minSupplyE18?: U128 | undefined;
+
+  /**
+   * The most decimal places an amount of this asset may carry, in whole
+   * units of the asset; 0 for an asset counted in whole units only. A
+   * supply, a withdrawal by amount and a repay of an amount with more are
+   * refused INVALID_ARGUMENT before they are taken. It never changes for an
+   * asset. Whether the pool takes supply now is supply_available.
+   *
+   * @generated from field: uint32 amount_decimals = 24;
+   */
+  amountDecimals: number;
 };
 
 /**
@@ -1031,6 +1053,43 @@ export const LendingPositionSchema: GenMessage<LendingPosition> = /*@__PURE__*/
   messageDesc(file_lending_v1_lending_read, 18);
 
 /**
+ * LendingAccountHealth is the margin health of an account that owes, as
+ * the venue last valued it.
+ *
+ * @generated from message lending.v1.LendingAccountHealth
+ */
+export type LendingAccountHealth = Message<"lending.v1.LendingAccountHealth"> & {
+  /**
+   * What the account holds, each asset at its index price and its
+   * maintenance threshold, divided by what it owes at index prices. Open
+   * orders count at what they hold now. A liquidation can start only when
+   * it is below "1". A decimal string with up to 6 fractional digits,
+   * rounded down, for example "1.7": a factor below 1 never reads as "1".
+   *
+   * @generated from field: string health_factor = 1;
+   */
+  healthFactor: string;
+
+  /**
+   * When the venue valued `health_factor`. An account that owes is normally
+   * valued about once a second, so `health` is usually at most about a
+   * second older than the positions in the same answer. `health_factor` is
+   * as of this time and can be older than the answer. Show this time with
+   * the factor, or treat a factor with an old time as unknown.
+   *
+   * @generated from field: google.protobuf.Timestamp valued_at = 2;
+   */
+  valuedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message lending.v1.LendingAccountHealth.
+ * Use `create(LendingAccountHealthSchema)` to create a new message.
+ */
+export const LendingAccountHealthSchema: GenMessage<LendingAccountHealth> = /*@__PURE__*/
+  messageDesc(file_lending_v1_lending_read, 19);
+
+/**
  * GetLendingAccountRequest names the account whose lending side to read.
  *
  * @generated from message lending.v1.GetLendingAccountRequest
@@ -1050,12 +1109,14 @@ export type GetLendingAccountRequest = Message<"lending.v1.GetLendingAccountRequ
  * Use `create(GetLendingAccountRequestSchema)` to create a new message.
  */
 export const GetLendingAccountRequestSchema: GenMessage<GetLendingAccountRequest> = /*@__PURE__*/
-  messageDesc(file_lending_v1_lending_read, 19);
+  messageDesc(file_lending_v1_lending_read, 20);
 
 /**
  * GetLendingAccountResponse is the account's lending side read at one point
  * in time: no position in it comes from another moment of the account than
- * the others. It carries no balance: read balances with the balance API.
+ * the others. `health` is of the account's last valuation, at
+ * `health.valued_at`, which can be about a second before the positions. It
+ * carries no balance: read balances with the balance API.
  *
  * @generated from message lending.v1.GetLendingAccountResponse
  */
@@ -1078,6 +1139,21 @@ export type GetLendingAccountResponse = Message<"lending.v1.GetLendingAccountRes
    * @generated from field: repeated lending.v1.LendingPosition positions = 2;
    */
   positions: LendingPosition[];
+
+  /**
+   * Whether the account's margin health has a figure. A status other than
+   * `VALUED` never fails the read.
+   *
+   * @generated from field: lending.v1.HealthStatus health_status = 3;
+   */
+  healthStatus: HealthStatus;
+
+  /**
+   * The account's margin health. Set only when `health_status` is `VALUED`.
+   *
+   * @generated from field: lending.v1.LendingAccountHealth health = 4;
+   */
+  health?: LendingAccountHealth | undefined;
 };
 
 /**
@@ -1085,7 +1161,7 @@ export type GetLendingAccountResponse = Message<"lending.v1.GetLendingAccountRes
  * Use `create(GetLendingAccountResponseSchema)` to create a new message.
  */
 export const GetLendingAccountResponseSchema: GenMessage<GetLendingAccountResponse> = /*@__PURE__*/
-  messageDesc(file_lending_v1_lending_read, 20);
+  messageDesc(file_lending_v1_lending_read, 21);
 
 /**
  * PoolStatus says whether a lending pool is open.
@@ -1392,8 +1468,8 @@ export enum PoolRefusal {
   POOL_NOT_ENABLED = 3,
 
   /**
-   * The amount is below the pool's minimum, or too small to buy or pay
-   * anything.
+   * The amount is below the pool's minimum (Pool.min_supply_e18), or too
+   * small to buy or pay anything.
    *
    * @generated from enum value: AMOUNT_BELOW_MINIMUM = 4;
    */
@@ -1501,6 +1577,60 @@ export const PoolRefusalSchema: GenEnum<PoolRefusal> = /*@__PURE__*/
   enumDesc(file_lending_v1_lending_read, 6);
 
 /**
+ * HealthStatus says whether the account's margin health has a figure.
+ *
+ * @generated from enum lending.v1.HealthStatus
+ */
+export enum HealthStatus {
+  /**
+   * Not set.
+   *
+   * @generated from enum value: HEALTH_STATUS_UNSPECIFIED = 0;
+   */
+  HEALTH_STATUS_UNSPECIFIED = 0,
+
+  /**
+   * The account owes and its health is valued: `health` is set.
+   *
+   * @generated from enum value: VALUED = 1;
+   */
+  VALUED = 1,
+
+  /**
+   * The account owes nothing, so no health figure applies. `health` is
+   * unset.
+   *
+   * @generated from enum value: NO_DEBT = 2;
+   */
+  NO_DEBT = 2,
+
+  /**
+   * An asset the account holds or owes has no current index price, so its
+   * health cannot be valued. `health` is unset. The positions are still
+   * answered. Transient: read again after a second.
+   *
+   * @generated from enum value: PRICE_UNAVAILABLE = 3;
+   */
+  PRICE_UNAVAILABLE = 3,
+
+  /**
+   * The account owes and its health has no figure right now, for a reason
+   * other than a missing price: for example it started to owe within the
+   * last second. `health` is unset. The positions are still answered.
+   * Transient: read again after a second.
+   *
+   * @generated from enum value: HEALTH_UNAVAILABLE = 4;
+   */
+  HEALTH_UNAVAILABLE = 4,
+}
+
+/**
+ * Describes the enum lending.v1.HealthStatus.
+ */
+export const HealthStatusSchema: GenEnum<HealthStatus> = /*@__PURE__*/
+  enumDesc(file_lending_v1_lending_read, 7);
+
+/**
  * LendingReadService serves the lending pools, public and read-only, and
  * the account's lending requests and its lending side.
  * The pool methods need no authentication and are rate-limited per client
@@ -1601,9 +1731,11 @@ export const LendingReadService: GenService<{
   },
   /**
    * Get the account's lending side at one point in time: what it has
-   * supplied to and borrowed from each pool. A request in progress is not
-   * netted out: see ListLendingRequests. Just after a supply or a withdrawal
-   * the answer can take up to a second, while the new figures settle.
+   * supplied to and borrowed from each pool, and the margin health of an
+   * account that owes. A request in progress is not netted out: see
+   * ListLendingRequests. Just after a supply or a withdrawal the answer can
+   * take up to a second, while the new figures settle. Health that has no
+   * figure does not fail the read: see `health_status`.
    *
    * Needs the READ_LENDING_POSITIONS action, which every role has, viewers
    * included.

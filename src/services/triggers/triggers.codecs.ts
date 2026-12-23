@@ -80,6 +80,7 @@ export const TRIGGER_CANCEL_REASON_LABEL_VALUES = [
     "pair_drain_pov",
     "market_halted",
     "cancel_all",
+    "liquidation",
     "missing_reason_code",
     "internal_error",
 ] as const;
@@ -299,6 +300,7 @@ export const TriggerCancelReasonCodec = {
         [Proto.TriggerCancelReason.PAIR_DRAIN_POV]: "pair_drain_pov",
         [Proto.TriggerCancelReason.MARKET_HALTED]: "market_halted",
         [Proto.TriggerCancelReason.CANCEL_ALL]: "cancel_all",
+        [Proto.TriggerCancelReason.LIQUIDATION]: "liquidation",
         [Proto.TriggerCancelReason.MISSING_REASON_CODE]: "missing_reason_code",
         [Proto.TriggerCancelReason.INTERNAL_ERROR]: "internal_error",
     } satisfies ProtoToOutput<Proto.TriggerCancelReason, TriggerCancelReasonLabelValue>,

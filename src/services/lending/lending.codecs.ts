@@ -125,6 +125,25 @@ export const LiquidationEndReasonCodec = {
     } satisfies ProtoToOutput<LendingExplorerProto.LiquidationEndReason, LiquidationEndReason>,
 } as const;
 
+export const LENDING_HEALTH_STATUS_VALUES = [
+    "valued",
+    "no_debt",
+    "price_unavailable",
+    "health_unavailable",
+] as const;
+export type LendingHealthStatus = (typeof LENDING_HEALTH_STATUS_VALUES)[number];
+export type LendingHealthStatusOutput = DecodedEnum<LendingHealthStatus>;
+
+export const LendingHealthStatusCodec = {
+    protoToOutput: {
+        [LendingReadProto.HealthStatus.HEALTH_STATUS_UNSPECIFIED]: "unspecified",
+        [LendingReadProto.HealthStatus.VALUED]: "valued",
+        [LendingReadProto.HealthStatus.NO_DEBT]: "no_debt",
+        [LendingReadProto.HealthStatus.PRICE_UNAVAILABLE]: "price_unavailable",
+        [LendingReadProto.HealthStatus.HEALTH_UNAVAILABLE]: "health_unavailable",
+    } satisfies ProtoToOutput<LendingReadProto.HealthStatus, LendingHealthStatus>,
+} as const;
+
 export const LENDING_COMMAND_VALUES = ["supply", "withdraw"] as const;
 export type LendingCommand = (typeof LENDING_COMMAND_VALUES)[number];
 export type LendingCommandOutput = DecodedEnum<LendingCommand>;

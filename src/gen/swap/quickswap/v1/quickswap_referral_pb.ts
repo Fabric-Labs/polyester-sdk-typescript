@@ -1440,6 +1440,11 @@ export const QuickSwapReferralService: GenService<{
    * - FAILED_PRECONDITION: EARNINGS_ACCOUNT_INVALID.
    * - ALREADY_EXISTS: REFERRAL_PARTNER_EXISTS, or PARTNER_APPLICATION_EXISTS
    *   when the caller applied for a partnership.
+   * - UNAUTHENTICATED: AUTH_SESSION_ENDED when the session was signed out or
+   *   has ended: sign in again, then send the request again.
+   * - UNAVAILABLE: AUTH_TEMPORARILY_UNAVAILABLE when the session could not
+   *   be confirmed right now: this attempt recorded nothing, so send the
+   *   same request again.
    *
    * @generated from rpc swap.quickswap.v1.QuickSwapReferralService.EnrollReferralPartner
    */

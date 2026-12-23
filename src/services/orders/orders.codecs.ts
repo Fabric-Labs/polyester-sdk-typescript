@@ -67,6 +67,8 @@ export const ORDER_CANCEL_REASON_VALUES = [
     "stp_decrement",
     "price_band",
     "cancel_on_disconnect",
+    "liquidation",
+    "borrow_paused",
     "system",
 ] as const;
 export type OrderCancelReasonValue = (typeof ORDER_CANCEL_REASON_VALUES)[number];
@@ -94,6 +96,8 @@ export const OrderCancelReasonCodec = {
         [ProtoRead.CancelReason.STP_DECREMENT]: "stp_decrement",
         [ProtoRead.CancelReason.PRICE_BAND]: "price_band",
         [ProtoRead.CancelReason.CANCEL_ON_DISCONNECT]: "cancel_on_disconnect",
+        [ProtoRead.CancelReason.LIQUIDATION]: "liquidation",
+        [ProtoRead.CancelReason.BORROW_PAUSED]: "borrow_paused",
         [ProtoRead.CancelReason.SYSTEM]: "system",
     } satisfies ProtoToOutput<ProtoRead.CancelReason, OrderCancelReasonValue>,
 } as const;

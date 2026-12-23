@@ -1203,7 +1203,7 @@ export const ChoiceOptionSchema: GenMessage<ChoiceOption> = /*@__PURE__*/
  * reply only: once the conversation has a newer user message, show them as
  * answered and let nothing pick them. The assistant offers choices only when
  * it cannot go on without the user's answer and no sensible default settles
- * it, and never in place of the approval of an order, a transfer or any other
+ * it, and never in place of the approval of an order, a swap or any other
  * action.
  *
  * @generated from message ai.v1.ChoicesOffered
@@ -3585,8 +3585,8 @@ export type TriggerChangePreview = Message$1<"ai.v1.TriggerChangePreview"> & {
   } | { case: undefined; value?: undefined };
 
   /**
-   * True for a resume when the watched price is already past the trigger
-   * price: the trigger fires as soon as it resumes.
+   * True for a resume when the watched price has already passed the trigger
+   * price: the trigger can then place its order right away on resume.
    *
    * @generated from field: bool fires_on_resume = 16;
    */

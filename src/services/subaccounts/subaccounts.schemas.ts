@@ -333,10 +333,11 @@ export const SubaccountSchema = v.pipe(
          */
         idempotencyKey: v.optional(v.string(), ""),
         /**
-         * True once a strategy bot has held this sub-account, and never cleared: keep it out of
-         * funding-source choices, since a bot's funds never fund another bot
-         * (`FUNDING_SOURCE_IS_BOT`). Its policy stays the bot's trading-only one, which can only be
-         * cleared (`AUTH_STRATEGY_BOT_MANAGED`).
+         * True for a sub-account created for a strategy bot, also when the deploy failed before the
+         * bot started, or ever held by one, and never cleared: keep it out of funding-source
+         * choices, since a bot's funds never fund another bot (`FUNDING_SOURCE_IS_BOT`). Its
+         * policy stays the bot's trading-only one, which can only be cleared
+         * (`AUTH_STRATEGY_BOT_MANAGED`).
          */
         strategyBot: v.optional(v.boolean(), false),
     }),
@@ -348,6 +349,18 @@ export const SubaccountSchema = v.pipe(
 );
 
 export type Subaccount = v.InferOutput<typeof SubaccountSchema>;
+
+export const SubaccountLimitSchema = v.object({
+    /** Most sub-accounts the main account may have; it grows with its VIP level. */
+    limit: v.number(),
+    /**
+     * Sub-accounts counted against `limit`: disabled ones included, those of strategy bots not. Can
+     * exceed `limit`.
+     */
+    used: v.number(),
+});
+
+export type SubaccountLimit = v.InferOutput<typeof SubaccountLimitSchema>;
 
 export const SubaccountMemberSchema = v.object({
     accountId: publicIdSchema("account"),

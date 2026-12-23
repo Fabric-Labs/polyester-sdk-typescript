@@ -1686,6 +1686,21 @@ describe("error mapping through transports", () => {
         );
         expect(keyLimit).toBeInstanceOf(PreconditionFailedError);
         expect(keyLimit.retryable).toBe(false);
+        const subaccountLimit = connectErrorToPolyesterError(
+            authDetailError(
+                "",
+                Code.ResourceExhausted,
+                AuthErrorCode.AUTH_SUBACCOUNT_LIMIT_REACHED,
+            ),
+        );
+        expect(subaccountLimit).toBeInstanceOf(PreconditionFailedError);
+        expect(subaccountLimit.retryable).toBe(false);
+        const creditOrder = orderError(
+            Code.FailedPrecondition,
+            OrderErrorCode.CREDIT_ORDER_NOT_MODIFIABLE,
+        );
+        expect(creditOrder).toBeInstanceOf(PreconditionFailedError);
+        expect(creditOrder.retryable).toBe(false);
         const liquidating = orderError(Code.FailedPrecondition, OrderErrorCode.ACCOUNT_LIQUIDATING);
         expect(liquidating).toBeInstanceOf(PreconditionFailedError);
         expect(liquidating.retryable).toBe(false);

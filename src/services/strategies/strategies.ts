@@ -251,7 +251,9 @@ export class StrategiesService {
      * caller's versions (`versionId`), the latter two saved as revision 1. The strategy cap
      * throws `PreconditionFailedError` (`STRATEGY_CAP_REACHED`, with `strategyCap`); an unknown
      * source throws `ResourceNotFoundError` (`TEMPLATE_NOT_FOUND`, `VERSION_NOT_FOUND`); reusing
-     * `idempotencyKey` for another request throws `AlreadyExistsError`. Needs `draft-strategies`.
+     * `idempotencyKey` for another request throws `AlreadyExistsError`. A key stays used after its
+     * strategy is deleted: the same request then throws `ResourceNotFoundError`
+     * (`STRATEGY_NOT_FOUND`). Needs `draft-strategies`.
      */
     async create(
         input: CreateStrategyInput,
@@ -539,7 +541,10 @@ export class StrategiesService {
      * `SUBACCOUNT_AUTHORIZATION_REQUIRED`). Each call waits up to about 20 seconds; call again
      * while it answers `setting_access`, or `funding` without `wait`. With `wait`, do what it says
      * first, e.g. add `wait.address` to the internal whitelist. Safe to retry on timeout or error:
-     * calling again continues the same deploy and never starts a second bot.
+     * calling again continues the same deploy and never starts a second bot. That includes a
+     * retryable `ServiceUnavailableError` (`AUTH_TEMPORARILY_UNAVAILABLE`), when this attempt moved
+     * no funds, and an ended session (`AuthenticationError`, `AUTH_SESSION_ENDED`) once signed in
+     * again.
      */
     async deployBot(
         input: DeployBotInput,
@@ -824,8 +829,11 @@ export class StrategiesService {
      * read `requiredFunding` without recording or moving funds (throws `FUNDING_BELOW_SPEND` with
      * `detail.requiredFunding` when the quote funding does not cover the raise). A bot trading a
      * market no longer open to bots throws `PreconditionFailedError` (`MARKET_NOT_ALLOWED`, with
-     * `detail.markets`), as `proposeDeploy` does. Owner's own
-     * recently MFA-elevated session only; API keys and connected-app sessions are refused.
+     * `detail.markets`), as `proposeDeploy` does. An ended session throws `AuthenticationError`
+     * (`AUTH_SESSION_ENDED`): sign in again. A retryable `ServiceUnavailableError`
+     * (`AUTH_TEMPORARILY_UNAVAILABLE`) means this attempt did nothing: send the same request with
+     * the same `idempotencyKey`. Owner's own recently MFA-elevated session only; API keys and
+     * connected-app sessions are refused.
      */
     async addBotFunds(
         input: AddBotFundsInput,
@@ -1044,7 +1052,9 @@ export class StrategiesService {
      * it. An unknown or unpublished listing throws `ResourceNotFoundError` (`LISTING_NOT_FOUND`);
      * the strategy cap throws `PreconditionFailedError` (`STRATEGY_CAP_REACHED`, with
      * `strategyCap`); reusing `idempotencyKey` for another request throws `AlreadyExistsError`
-     * (`IDEMPOTENCY_CONFLICT`). Needs `fork-strategies`; connected-app sessions are refused.
+     * (`IDEMPOTENCY_CONFLICT`). A key stays used after its strategy is deleted: the same request
+     * then throws `ResourceNotFoundError` (`STRATEGY_NOT_FOUND`). Needs `fork-strategies`;
+     * connected-app sessions are refused.
      */
     async fork(
         input: ForkStrategyInput,

@@ -1712,6 +1712,19 @@ describe("Trigger result and output schemas", () => {
                 }),
             ),
         ).toMatchObject({ status: "canceled", cancelReason: "market_halted" });
+
+        expect(
+            v.parse(
+                createTriggerSchema(testScales()),
+                baseWireTrigger({
+                    status: Proto.TriggerStatus.STATUS_CANCELED,
+                    terminalReason: {
+                        case: "cancelReason",
+                        value: Proto.TriggerCancelReason.LIQUIDATION,
+                    },
+                }),
+            ),
+        ).toMatchObject({ status: "canceled", cancelReason: "liquidation" });
     });
 });
 

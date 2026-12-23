@@ -484,6 +484,22 @@ describe("SubaccountsService", () => {
         expect(subaccounts.map((s) => s.idempotencyKey)).toEqual(["deploy-1842", ""]);
     });
 
+    it("returns the subaccount limit, and no key when the backend leaves it out", async () => {
+        const list = (init: { subaccountLimit?: { limit: number; used: number } }) => {
+            const { transport } = unaryTransport(create(Proto.ListSubaccountsResponseSchema, init));
+            return new SubaccountsService(
+                { publicApi: transport, authApi: transport },
+                realtimeClientStub().realtime,
+            ).list();
+        };
+
+        expect((await list({ subaccountLimit: { limit: 3, used: 5 } })).subaccountLimit).toEqual({
+            limit: 3,
+            used: 5,
+        });
+        expect(await list({})).not.toHaveProperty("subaccountLimit");
+    });
+
     it("normalizes list invite/member/activity requests and parses responses", async () => {
         const responses = [
             { invites: [invite()] },

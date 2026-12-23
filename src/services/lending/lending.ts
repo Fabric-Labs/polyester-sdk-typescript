@@ -247,10 +247,11 @@ export class LendingService {
 
     /**
      * Reads the account's lending side at one point in time: what it has supplied to and borrowed
-     * from each pool, ordered by `assetId` then `poolKind`, with one opaque `version`. Requests in
-     * progress are not netted out. Just after a supply or withdrawal the figures can take a
-     * second to settle; meanwhile it throws a retryable `ServiceUnavailableError`
-     * (`ACCOUNT_STATE_UNAVAILABLE`).
+     * from each pool, ordered by `assetId` then `poolKind`, with one opaque `version`, and the
+     * margin `health` of an account that owes, as of its `valuedAt`. Requests in progress are not
+     * netted out. Just after a supply or withdrawal the figures can take a second to settle;
+     * meanwhile it throws a retryable `ServiceUnavailableError` (`ACCOUNT_STATE_UNAVAILABLE`).
+     * Health without a figure never fails the read: see `healthStatus`.
      */
     async getAccount(
         input: GetLendingAccountInput = {},
@@ -271,7 +272,9 @@ export class LendingService {
      * request was taken; read its outcome with `getRequest`. `requestId` is generated and
      * `notAfter` defaults to 10 minutes ahead when omitted; see the class doc before resending.
      * `OUTCOME_UNKNOWN` and a timeout throw `OutcomeUnknownError`: resend the identical input or
-     * read the request.
+     * read the request. An ended session throws `AuthenticationError` (`AUTH_SESSION_ENDED`): sign
+     * in again. A retryable `ServiceUnavailableError` (`AUTH_TEMPORARILY_UNAVAILABLE`) means this
+     * attempt did nothing: resend the identical input.
      */
     async supply(
         input: SupplyLendingInput,
@@ -286,7 +289,7 @@ export class LendingService {
      * Withdraws `amount`, or everything the position holds free (`all: true`), from one pool to the
      * account's free balance. The pool pays what it can at once and queues the rest. A stale
      * `expectedPositionRevision` throws `RevisionConflictError` with
-     * `detail.currentPositionRevision`. Retry rules as for `supply`.
+     * `detail.currentPositionRevision`. Session errors and retry rules as for `supply`.
      */
     async withdraw(
         input: WithdrawLendingInput,
@@ -368,7 +371,10 @@ export class LendingService {
     /**
      * Sets an account's auto-lend switch and free-balance floor for one pool using
      * `expectedRevision` (`"0"` to create a setting the pool does not have yet).
-     * `SETTINGS_FROZEN` (`PreconditionFailedError`) is not retryable: contact support.
+     * `SETTINGS_FROZEN` (`PreconditionFailedError`) is not retryable: contact support. With
+     * `enabled: true`, an ended session throws `AuthenticationError` (`AUTH_SESSION_ENDED`): sign in
+     * again; a retryable `ServiceUnavailableError` (`AUTH_TEMPORARILY_UNAVAILABLE`) means this
+     * attempt changed nothing: send the same request again.
      */
     async setAutoLend(
         input: SetAutoLendInput,

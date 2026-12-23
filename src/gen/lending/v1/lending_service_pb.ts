@@ -49,7 +49,10 @@ export type SupplyRequest = Message<"lending.v1.SupplyRequest"> & {
   poolKind: PoolKind;
 
   /**
-   * Amount to supply, in whole units of the asset scaled by 10^18. Above 0.
+   * Amount to supply, in whole units of the asset scaled by 10^18. Above 0,
+   * with at most the pool's Pool.amount_decimals decimal places. A supply
+   * below the pool's Pool.min_supply_e18 is never booked, and can be
+   * answered as taken before the pool refuses it: check it before sending.
    *
    * @generated from field: polyester.type.v1.U128 amount_e18 = 4;
    */
@@ -154,7 +157,7 @@ export type WithdrawRequest = Message<"lending.v1.WithdrawRequest"> & {
   amount: {
     /**
      * Amount to withdraw, in whole units of the asset scaled by 10^18. Above
-     * 0.
+     * 0, with at most the pool's Pool.amount_decimals decimal places.
      *
      * @generated from field: polyester.type.v1.U128 amount_e18 = 4;
      */
@@ -335,7 +338,8 @@ export type RepayRequest = Message<"lending.v1.RepayRequest"> & {
   amount: {
     /**
      * Amount to repay, in whole units of the asset scaled by 10^18. Above
-     * 0. The amount leaves the free balance when the request is taken. The
+     * 0, with at most the pool's Pool.amount_decimals decimal places. The
+     * amount leaves the free balance when the request is taken. The
      * pool takes what the account owes it, at most this amount, interest
      * first and then principal, and what it does not take returns to the
      * free balance.
@@ -453,9 +457,16 @@ export const LendingService: GenService<{
    * Needs the LENDING_SUPPLY action (owner, admin, treasury, leveraged
    * trader and trader roles), from a session or an API key.
    *
+   * A supply below the pool's minimum (Pool.min_supply_e18) is never
+   * booked. When nothing else stops it first (a refusal below, or a pool
+   * that is not enabled or is covering a loss), it is answered as taken and
+   * the pool refuses it afterwards: the request lookup reads ADMITTED with
+   * POOL_REFUSED and AMOUNT_BELOW_MINIMUM. Nothing moves.
+   *
    * Errors: NOT_AFTER_REQUIRED, NOT_AFTER_TOO_FAR and INVALID_ARGUMENT
-   * (a field that breaks its rule, a reserved request_id) are final: send
-   * the intent again at once.
+   * (a field that breaks its rule, an amount with more decimal places than
+   * Pool.amount_decimals, a reserved request_id) are final: send the intent
+   * again at once.
    * POSITION_REVISION_EXHAUSTED is final. The position or account has
    * reached its limit, and the request had no effect. Use a new request_id
    * if you replace the request.
@@ -470,6 +481,13 @@ export const LendingService: GenService<{
    * the same request again. OUTCOME_UNKNOWN when no answer came in time:
    * send the same request again, or read it with the request lookup.
    * PERMISSION_DENIED when the caller lacks the action.
+   * AUTH_SESSION_ENDED when the web session was signed out or has ended:
+   * sign in again. AUTH_TEMPORARILY_UNAVAILABLE when the web session could
+   * not be confirmed right now: send the same request again, under the same
+   * request_id and terms. Both say that this attempt did nothing. An earlier
+   * copy of the request may still have been taken: its outcome stays
+   * readable with GetLendingRequest. An API key gets neither from this
+   * check.
    *
    * @generated from rpc lending.v1.LendingService.Supply
    */
@@ -486,7 +504,8 @@ export const LendingService: GenService<{
    * Needs the LENDING_WITHDRAW action (owner, admin, treasury, leveraged
    * trader and trader roles), from a session or an API key.
    *
-   * Errors: as Supply, and POSITION_CHANGED when expected_position_revision
+   * Errors: as Supply, the two about the web session included, and
+   * POSITION_CHANGED when expected_position_revision
    * is not the position's revision (ErrorDetail carries the current one);
    * INSUFFICIENT_FUNDS when the position's free part does not cover the
    * amount, or a withdrawal of everything finds nothing free;

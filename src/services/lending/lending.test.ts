@@ -65,6 +65,8 @@ function rawPool(overrides: Record<string, unknown> = {}) {
             nextCutDecisionTime: ts(1_700_003_600),
         },
         version: "R42XHbwHXH6AJtq7MS5LnQ",
+        minSupplyE18: e18(1n),
+        amountDecimals: 6,
         ...overrides,
     });
 }
@@ -111,7 +113,11 @@ describe("LendingService", () => {
         const { publicApi, authApi, service } = createService({
             publicResponse: {
                 pools: [rawPool()],
-                pool: rawPool({ covering: undefined }),
+                pool: rawPool({
+                    covering: undefined,
+                    minSupplyE18: undefined,
+                    amountDecimals: 0,
+                }),
                 points: [
                     create(LendingReadProto.RatePointSchema, {
                         startTime: ts(1_700_000_000),
@@ -146,10 +152,13 @@ describe("LendingService", () => {
             lenderRatio: "1.000000000000000000123456789",
             covering: { pendingLoss: "12", nextCutDecisionTime: 1_700_003_600_000 },
             version: "R42XHbwHXH6AJtq7MS5LnQ",
+            minSupply: "1",
+            amountDecimals: 6,
         });
 
         const pool = await service.getPool({ assetId: 2, poolKind: "regular" });
         expect(pool.covering).toBeNull();
+        expect(pool).toMatchObject({ minSupply: "0", amountDecimals: 0 });
 
         const history = await service.getPoolRateHistory({
             assetId: 2,
@@ -475,6 +484,11 @@ describe("LendingService", () => {
                 ],
                 nextPageToken: "YWJjZA",
                 version: "q0l1hF0y5mV3x2cXJ8mM2g",
+                healthStatus: LendingReadProto.HealthStatus.VALUED,
+                health: create(LendingReadProto.LendingAccountHealthSchema, {
+                    healthFactor: "1.7",
+                    valuedAt: ts(1_700_000_100),
+                }),
                 positions: [
                     create(LendingReadProto.LendingPositionSchema, {
                         assetId: 2,
@@ -585,6 +599,26 @@ describe("LendingService", () => {
                     poolVersion: "R42XHbwHXH6AJtq7MS5LnQ",
                 },
             ],
+            healthStatus: "valued",
+            health: { healthFactor: "1.7", valuedAt: 1_700_000_100_000 },
+        });
+    });
+
+    it.each([
+        [LendingReadProto.HealthStatus.NO_DEBT, "no_debt"],
+        [LendingReadProto.HealthStatus.PRICE_UNAVAILABLE, "price_unavailable"],
+        [LendingReadProto.HealthStatus.HEALTH_UNAVAILABLE, "health_unavailable"],
+        [LendingReadProto.HealthStatus.HEALTH_STATUS_UNSPECIFIED, "unspecified"],
+        [999 as LendingReadProto.HealthStatus, "unspecified"],
+    ])("reads health status %s as %s with null health", async (healthStatus, label) => {
+        const { service } = createService({
+            authResponse: create(LendingReadProto.GetLendingAccountResponseSchema, {
+                healthStatus,
+            }),
+        });
+        await expect(service.getAccount()).resolves.toMatchObject({
+            healthStatus: label,
+            health: null,
         });
     });
 
@@ -809,6 +843,8 @@ describe("LendingService streams", () => {
             },
             interestChargedUndistributed: "0",
             version,
+            minSupply: "1",
+            amountDecimals: 6,
             ...overrides,
         };
     }
@@ -863,6 +899,8 @@ describe("LendingService streams", () => {
             interestChargedUndistributed: "0",
             covering: { pendingLoss: "3.5", nextCutDecisionTime: Date.UTC(2026, 11, 19, 12) },
             version: "v1",
+            minSupply: "1",
+            amountDecimals: 6,
         });
     });
 

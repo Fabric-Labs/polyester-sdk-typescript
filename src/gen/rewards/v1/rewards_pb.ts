@@ -414,6 +414,8 @@ export const RewardCampaignService: GenService<{
   /**
    * Record a write-once external payout destination for an award owned by the authenticated root account.
    *
+   * UNAUTHENTICATED with AUTH_SESSION_ENDED when the web session was signed out or has ended: sign in again. UNAVAILABLE with AUTH_TEMPORARILY_UNAVAILABLE when the web session could not be confirmed right now: this attempt recorded nothing, so send the same request again with the same request_id.
+   *
    * @generated from rpc rewards.v1.RewardCampaignService.SetMyRewardDestination
    */
   setMyRewardDestination: {

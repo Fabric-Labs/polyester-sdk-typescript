@@ -33,6 +33,7 @@ import {
     RespondSubaccountInviteInputSchema,
     SubaccountActivityInputSchema,
     SubaccountSchema,
+    SubaccountLimitSchema,
     SubaccountMemberSchema,
     SubaccountInviteSchema,
     SubaccountActivityEventSchema,
@@ -45,6 +46,7 @@ import {
     type CreateSubaccountResult,
     type SubaccountChallenge,
     type Subaccount,
+    type SubaccountLimit,
     type SubaccountMember,
     type SubaccountInvite,
     type SubaccountEvent,
@@ -93,15 +95,23 @@ export class SubaccountsService {
 
     /**
      * Returns subaccounts owned by or shared with the caller plus totalCreated, including soft-deleted ones. Use `createChallenge` for the canonical next smart-account address and salt. API keys need `read-subaccounts` and see only the subaccounts within their scope.
+     *
+     * `subaccountLimit` says how many sub-accounts the main account may create and how many count
+     * against that. Absent means unknown, not zero (sub-account-scoped API keys, or the limit
+     * cannot be read right now), so let the user try.
      */
     async list(options?: PolyesterRequestOptions): Promise<{
         totalCreated: number;
         subaccounts: v.InferOutput<typeof SubaccountSchema>[];
+        subaccountLimit?: SubaccountLimit;
     }> {
         const res = await this.#client.listSubaccounts({}, toConnectCallOptions(options));
         return {
             totalCreated: res.totalCreated,
             subaccounts: parse(v.array(SubaccountSchema), res.subaccounts),
+            ...(res.subaccountLimit && {
+                subaccountLimit: parse(SubaccountLimitSchema, res.subaccountLimit),
+            }),
         };
     }
 
@@ -185,6 +195,9 @@ export class SubaccountsService {
      * includes a retry carrying a new challenge after the first request did create the
      * sub-account, so find it in `list()` by its `idempotencyKey` instead. A resend that throws
      * `ResourceNotFoundError` means the sub-account this key created was deleted; do not retry it.
+     *
+     * At the main account's `subaccountLimit` (see `list`) it throws a non-retryable
+     * `PreconditionFailedError` (`AUTH_SUBACCOUNT_LIMIT_REACHED`) and creates nothing.
      */
     async create(
         input: v.InferInput<typeof CreateSubaccountInputSchema>,
