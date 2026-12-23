@@ -14,6 +14,7 @@ import { signAsync } from "@noble/ed25519";
 import { AuthErrorCode, AuthErrorDetailSchema } from "../gen/auth/v1/auth_pb.js";
 import { RateLimitService } from "../gen/ratelimit/v1/ratelimit_pb.js";
 import { ApiKeyService } from "../gen/auth/v1/api_keys_pb.js";
+import { LendingService } from "../gen/lending/v1/lending_service_pb.js";
 import { OrdersService } from "../gen/orders/v1/orders_pb.js";
 import { TriggersService } from "../gen/triggers/v1/triggers_pb.js";
 import {
@@ -1378,7 +1379,7 @@ describe("server timeouts on non-idempotent writes", () => {
         expect(error).toBeInstanceOf(TimeoutError);
     });
 
-    it("reports a client-side timeout on order, trigger, and api-key writes as OutcomeUnknownError", async () => {
+    it("reports a client-side timeout on order, trigger, api-key, and lending writes as OutcomeUnknownError", async () => {
         vi.spyOn(globalThis, "fetch").mockImplementation(
             (_input, init) =>
                 new Promise<Response>((_resolve, reject) => {
@@ -1396,12 +1397,16 @@ describe("server timeouts on non-idempotent writes", () => {
         const orders = createClient(OrdersService, transport);
         const triggers = createClient(TriggersService, transport);
         const apiKeys = createClient(ApiKeyService, transport);
+        const lending = createClient(LendingService, transport);
 
         const writeErrors = await Promise.all(
             [
                 orders.createOrder({}, toConnectCallOptions({ timeoutMs: 10 })),
                 triggers.createTrigger({}, toConnectCallOptions({ timeoutMs: 10 })),
                 apiKeys.createApiKey({}, toConnectCallOptions({ timeoutMs: 10 })),
+                lending.supply({}, toConnectCallOptions({ timeoutMs: 10 })),
+                lending.withdraw({}, toConnectCallOptions({ timeoutMs: 10 })),
+                lending.repay({}, toConnectCallOptions({ timeoutMs: 10 })),
             ].map((p) => p.catch((e: unknown) => e)),
         );
         for (const error of writeErrors) {
