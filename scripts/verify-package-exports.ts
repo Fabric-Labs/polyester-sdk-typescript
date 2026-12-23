@@ -978,6 +978,8 @@ async function verifyServiceInference(): Promise<void> {
     const lendingPools = await client.lending.listPools({ poolKind: "regular" });
     expectType<import("@polyester/sdk").LendingPool[]>(lendingPools);
     expectNotAny(lendingPools[0], true);
+    expectType<string | undefined>(lendingPools[0]?.minSupply);
+    expectType<number | undefined>(lendingPools[0]?.amountDecimals);
     const lendingSettings = await client.lending.getSettings();
     expectType<import("@polyester/sdk").LendingSettingsState>(lendingSettings);
     expectNotAny(lendingSettings, true);
@@ -1034,6 +1036,10 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").LendingAccount>(lendingAccount);
     expectType<import("@polyester/sdk").LendingPosition[]>(lendingAccount.positions);
     expectType<string>(lendingAccount.version);
+    expectType<import("@polyester/sdk").LendingHealthStatusOutput>(lendingAccount.healthStatus);
+    expectType<import("@polyester/sdk").LendingAccountHealth | null>(lendingAccount.health);
+    expectType<string | undefined>(lendingAccount.health?.healthFactor);
+    expectType<number | undefined>(lendingAccount.health?.valuedAt);
     expectType<"lrq">(publicIdPrefixes.lendingRequest);
     expectNotAny(lendingPb.PoolKind, true);
     expectNotAny(lendingReadPb.LendingReadService, true);
@@ -1271,6 +1277,9 @@ async function verifyServiceInference(): Promise<void> {
     });
     expectType<import("@polyester/sdk").SubaccountChallenge>(subaccountChallenge);
     expectType<number>(subaccountChallenge.smartAccountSaltNonce);
+    const { subaccountLimit } = await client.subaccounts.list();
+    expectType<import("@polyester/sdk").SubaccountLimit | undefined>(subaccountLimit);
+    expectType<number | undefined>(subaccountLimit?.used);
     // @ts-expect-error Wallet challenges are login-only; the purpose field was removed.
     client.auth.createWalletChallenge({ ...challengeInput, purpose: "login" });
     // @ts-expect-error Nonce authentication was removed from the protocol.

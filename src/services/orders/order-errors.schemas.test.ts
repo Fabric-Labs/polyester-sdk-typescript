@@ -24,6 +24,7 @@ describe("OrderErrorDetailSchema", () => {
         ],
         [ProtoWrite.ErrorCode.ORDER_LIST_NOT_SUPPORTED, "ORDER_LIST_NOT_SUPPORTED"],
         [ProtoWrite.ErrorCode.ORDER_LIST_MEMBER_NOT_MODIFIABLE, "ORDER_LIST_MEMBER_NOT_MODIFIABLE"],
+        [ProtoWrite.ErrorCode.CREDIT_ORDER_NOT_MODIFIABLE, "CREDIT_ORDER_NOT_MODIFIABLE"],
     ] as const)("maps order rejection %s to %s", (code, expected) => {
         expect(
             v.parse(OrderErrorDetailSchema, {

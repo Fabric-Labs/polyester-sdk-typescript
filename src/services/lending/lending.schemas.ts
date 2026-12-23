@@ -23,6 +23,7 @@ import {
     optionalPublicIdSchema,
     publicIdInputSchema,
     publicIdSchema,
+    TimestampMsSchema,
     U128Schema,
 } from "../../shared/schemas.js";
 import { PROTOBUF_TIMESTAMP_MAX_MS, PROTOBUF_UINT64_MAX } from "../../shared/wire-bounds.js";
@@ -35,6 +36,7 @@ import {
     CutKindCodec,
     LENDING_COMMAND_VALUES,
     LendingCommandCodec,
+    LendingHealthStatusCodec,
     LendingRequestAnswerCodec,
     LendingRequestResultCodec,
     LendingUnresolvedReasonCodec,
@@ -272,6 +274,8 @@ export const LendingPoolSchema = v.pipe(
         interestChargedUndistributedE18: U128DecimalSchema,
         covering: v.optional(PoolCoveringSchema),
         version: v.string(),
+        minSupplyE18: U128DecimalSchema,
+        amountDecimals: v.number(),
     }),
     v.transform((p) => ({
         assetId: p.assetId,
@@ -309,6 +313,17 @@ export const LendingPoolSchema = v.pipe(
          * figures; compare for equality only, never for order.
          */
         version: p.version,
+        /**
+         * Least amount one supply may carry, a decimal string; `"0"` when the pool sets none. Check
+         * it before sending: a supply below it can be answered as taken and then refused by the
+         * pool (`admitted`, `pool_refused`, `amount_below_minimum`).
+         */
+        minSupply: p.minSupplyE18,
+        /**
+         * Most decimal places an amount of the asset may have; 0 means whole units only. A supply,
+         * withdrawal by amount or repay with more is refused as invalid.
+         */
+        amountDecimals: p.amountDecimals,
     })),
 );
 
@@ -359,6 +374,17 @@ export const LendingPoolUpdateSchema = v.pipe(
             v.object({ pendingLoss: v.string(), nextCutDecisionTime: v.optional(v.string()) }),
         ),
         version: v.string(),
+        /**
+         * Least amount one supply may carry, a decimal string; `"0"` when the pool sets none. Check
+         * it before sending: a supply below it can be answered as taken and then refused by the
+         * pool (`admitted`, `pool_refused`, `amount_below_minimum`).
+         */
+        minSupply: v.string(),
+        /**
+         * Most decimal places an amount of the asset may have; 0 means whole units only. A supply,
+         * withdrawal by amount or repay with more is refused as invalid.
+         */
+        amountDecimals: v.number(),
     }),
     v.transform(({ curve, covering, ...pool }) => ({
         ...pool,
@@ -1111,15 +1137,43 @@ export const LendingPositionSchema = v.pipe(
 
 export type LendingPosition = v.InferOutput<typeof LendingPositionSchema>;
 
-export const LendingAccountSchema = v.object({
+export const LendingAccountHealthSchema = v.object({
     /**
-     * Opaque version of the figures. Two answers with the same version carry the same figures;
-     * compare for equality only, never for order.
+     * What the account holds, at maintenance thresholds, divided by what it owes. A liquidation can
+     * start only when it is below `"1"`. A decimal string rounded down: compare it as a decimal.
      */
-    version: v.string(),
-    /** Every pool the account has supplied to or borrowed from, by asset ID then pool kind. */
-    positions: v.optional(v.array(LendingPositionSchema), []),
+    healthFactor: v.string(),
+    /** When `healthFactor` was valued, epoch ms; can be older than the answer. */
+    valuedAt: TimestampMsSchema,
 });
+
+export type LendingAccountHealth = v.InferOutput<typeof LendingAccountHealthSchema>;
+
+export const LendingAccountSchema = v.pipe(
+    v.object({
+        version: v.string(),
+        positions: v.optional(v.array(LendingPositionSchema), []),
+        healthStatus: enumLabelSchema(LendingHealthStatusCodec.protoToOutput),
+        health: v.optional(LendingAccountHealthSchema),
+    }),
+    v.transform((account) => ({
+        /**
+         * Opaque version of the figures. Two answers with the same version carry the same figures;
+         * compare for equality only, never for order.
+         */
+        version: account.version,
+        /** Every pool the account has supplied to or borrowed from, by asset ID then pool kind. */
+        positions: account.positions,
+        /**
+         * Whether `health` has a figure: only `valued` does. `price_unavailable` and
+         * `health_unavailable` are transient: read again after a second, and never treat them as a
+         * health factor of zero.
+         */
+        healthStatus: account.healthStatus,
+        /** The account's margin health with `healthStatus: "valued"`; null otherwise. */
+        health: account.health ?? null,
+    })),
+);
 
 export type LendingAccount = v.InferOutput<typeof LendingAccountSchema>;
 
@@ -1148,7 +1202,10 @@ export const SupplyLendingInputSchema = v.pipe(
         assetId: LendingAssetIdInputSchema,
         /** Pool kind. */
         poolKind: PoolKindInputSchema,
-        /** Amount to supply from the free balance, a positive decimal string in units of the asset. */
+        /**
+         * Amount to supply from the free balance, a positive decimal string in units of the asset:
+         * at least the pool's `minSupply`, with at most its `amountDecimals` decimal places.
+         */
         amount: LendingAmountInputSchema,
         ...LendingCommandRetryEntries,
     }),
@@ -1173,7 +1230,10 @@ export const WithdrawLendingInputSchema = v.pipe(
         assetId: LendingAssetIdInputSchema,
         /** Pool kind. */
         poolKind: PoolKindInputSchema,
-        /** Amount to withdraw, a positive decimal string in units of the asset. Exclusive with `all`. */
+        /**
+         * Amount to withdraw, a positive decimal string in units of the asset with at most the
+         * pool's `amountDecimals` decimal places. Exclusive with `all`.
+         */
         amount: v.optional(LendingAmountInputSchema),
         /** `true` to withdraw everything the position holds free. Exclusive with `amount`. */
         all: v.optional(v.literal(true)),
@@ -1216,8 +1276,9 @@ export const RepayLendingInputSchema = v.pipe(
         /** Pool kind. */
         poolKind: PoolKindInputSchema,
         /**
-         * Most to repay, a positive decimal string in units of the asset; the pool takes what is
-         * owed, interest first, and returns the rest to the free balance. Exclusive with `all`.
+         * Most to repay, a positive decimal string in units of the asset with at most the pool's
+         * `amountDecimals` decimal places; the pool takes what is owed, interest first, and returns
+         * the rest to the free balance. Exclusive with `all`.
          */
         amount: v.optional(LendingAmountInputSchema),
         /** `true` to repay the whole debt to the pool, or be refused. Exclusive with `amount`. */

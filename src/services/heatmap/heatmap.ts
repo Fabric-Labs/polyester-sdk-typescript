@@ -61,6 +61,12 @@ export class HeatmapService implements OrderbookHeatmapProvider {
 
     /**
      * Fetches order book heatmap data for a symbol, interval, depth, and quantity mode using either an absolute time range or cursor pagination. The response includes a keyframe anchor, delta buckets, pagination metadata, and live-anchor fields when available.
+     *
+     * Page until `nextPageToken` is empty: a page can be shorter than `limit`. Then, only when
+     * `hasLiveAnchor` is true, apply live buckets with `bookSeqEnd` greater than
+     * `liveFromBookSeqEnd`; the anchor can be `"0"`, and every live update then applies. It is the
+     * anchor of the newest history, so after a window with an `endTime` load the history through
+     * `lastPersistedTsSec` first. When `hasLiveAnchor` is false, request the history again to get one.
      */
     async getOrderbookHeatmap(
         input: GetOrderbookHeatmapInput,
@@ -91,7 +97,10 @@ export class HeatmapService implements OrderbookHeatmapProvider {
     }
 
     /**
-     * Subscribes to live heatmap buckets on public:spot:market:heatmap:{interval}:{symbolId}:proto and emits parsed bid/ask delta buckets for the selected interval.
+     * Subscribes to live heatmap buckets on public:spot:market:heatmap:{interval}:{symbolId}:proto and emits parsed buckets for the selected interval.
+     * A bucket's `bids` and `asks` are the whole view of the book as it leaves it, not deltas: do
+     * not carry levels over from another bucket. A zero quantity means the level is empty, and not
+     * every emptied level is listed.
      * A bucket, final or not, can arrive again with more updates: keep the one with the highest
      * `bookSeqEnd` per `tsSec`, and at an equal `bookSeqEnd` let `isFinal: true` supersede an open
      * update. A bucket's final payload can arrive after an update of a newer bucket, so track

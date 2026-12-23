@@ -391,7 +391,8 @@ export class OrdersService {
      * `newClientOrderId` for the successor order if the order is replaced (`newClientOrderId` is
      * not a patch on its own). The symbol ID routes policy checks and quantity scaling. A requestId
      * is generated when omitted; provide a stable value when retrying the same logical
-     * modification.
+     * modification. An order funded by borrowing is refused with `CREDIT_ORDER_NOT_MODIFIABLE`,
+     * unchanged: cancel it and place another.
      */
     async modify(
         input: ModifyOrderInput,
@@ -445,7 +446,7 @@ export class OrdersService {
     /**
      * Replaces 1–50 same-symbol orders and returns an index-stable durable admission receipt. Reuse requestId only when retrying the same logical batch; use the returned batchRequestId for later status reads. An AMENDED actionTaken amends the order in place under oldOrderId with no successor, keeping its queue priority (or ends at its filled quantity when the new total quantity is at or below what has already filled); keep tracking oldOrderId.
      *
-     * An item refused for its value (a price off the pair's tick size, or an invalid attached-risk price, distance or slippage) is rejected alone in `results`, with its `code` and an `error` whose violations name the item's fields under its index (for example `items[1].new_price_ticks`, where the index is the result's `itemIndex`); the other items are processed. Resend only the corrected rejected items under a fresh `requestId`. A malformed batch still throws as a whole.
+     * An item refused for its value (a price off the pair's tick size, or an invalid attached-risk price, distance or slippage) is rejected alone in `results`, with its `code` and an `error` whose violations name the item's fields under its index (for example `items[1].new_price_ticks`, where the index is the result's `itemIndex`); the other items are processed. Resend only the corrected rejected items under a fresh `requestId`. An order funded by borrowing is refused with `CREDIT_ORDER_NOT_MODIFIABLE`, unchanged: cancel it and place another. A malformed batch still throws as a whole.
      *
      * The receipt answers admission, before each admitted item's change completes. Until then, the next change of the same order is rejected with the retryable item `code` `ORDER_MODIFY_IN_PROGRESS`, or `ORDER_PLACEMENT_PENDING` when it names the returned `replacementOrderId`. Resend only those items, in a new batch under a fresh `requestId`, after a short jittered backoff (for example 50 ms doubling to 1 s). A batch that admitted at least one item replays its admission result under its `requestId` for 90 seconds from acceptance, whereas a batch in which every item was rejected retains no result and a repeat (or another payload under the same key) is evaluated as a new request; admitted items must never be resent, and a batch whose outcome you did not receive is reconciled under its own `requestId`, never resent under a new one.
      *

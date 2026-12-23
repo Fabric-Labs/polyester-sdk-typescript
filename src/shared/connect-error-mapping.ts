@@ -516,6 +516,14 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
             options,
         );
     }
+    // Arrives as ResourceExhausted, which would otherwise map to a retryable RateLimitError;
+    // it clears only when the main account's sub-account limit rises.
+    if (detail?.service === "auth" && detail.code === "AUTH_SUBACCOUNT_LIMIT_REACHED") {
+        return new PreconditionFailedError(
+            withFallback("The main account has created the most sub-accounts it may have."),
+            options,
+        );
+    }
     if (detail?.service === "auth" && detail.code === "AUTH_POLICY_IN_USE") {
         return new PolicyInUseError(withFallback("Policy is still in use."), options);
     }
