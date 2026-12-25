@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file chain/withdraw/v1/withdraw.proto.
  */
 export const file_chain_withdraw_v1_withdraw: GenFile = /*@__PURE__*/
-  fileDesc("CiBjaGFpbi93aXRoZHJhdy92MS93aXRoZHJhdy5wcm90bxIRY2hhaW4ud2l0aGRyYXcudjEiMgodQ3JlYXRlVHJhZGluZ1dpdGhkcmF3UmVzcG9uc2USEQoJaW50ZW50X2lkGAEgASgJIjgKI0NyZWF0ZVdhbGxldFRyYWRpbmdXaXRoZHJhd1Jlc3BvbnNlEhEKCWludGVudF9pZBgBIAEoCSKAAgoLRXJyb3JEZXRhaWwSKgoEY29kZRgBIAEoDjIcLmNoYWluLndpdGhkcmF3LnYxLkVycm9yQ29kZRISCgpmaWVsZF9wYXRoGAIgASgJEi4KDW1pbl9mbG9vcl9lMTgYAyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjAKDHBheWFibGVfZnJvbRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJbWF4X3J1bGVzGAUgASgNEhEKCW1heF9saW1pdBgGIAEoDRIpCgh1bml0X2UxOBgHIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgiuAIKHFRyYWRpbmdXaXRoZHJhd0ludGVudFBheWxvYWQSOgoGYWN0aW9uGAEgASgOMiguY2hhaW4ud2l0aGRyYXcudjEuVHJhZGluZ1dpdGhkcmF3QWN0aW9uQgASEgoIYXNzZXRfaWQYAiABKA1CABIcChRkZXN0aW5hdGlvbl9jaGFpbl9pZBgDIAEoBBItCgphbW91bnRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOEIAEhkKD2RlYWRsaW5lX3RzX3NlYxgFIAEoBEIAEigKBW5vbmNlGAYgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOEIAEhsKE2Rlc3RpbmF0aW9uX2FkZHJlc3MYByABKAkSGQoPaWRlbXBvdGVuY3lfa2V5GAggASgJQgAifwocQ3JlYXRlVHJhZGluZ1dpdGhkcmF3UmVxdWVzdBJCCgdwYXlsb2FkGAEgASgLMi8uY2hhaW4ud2l0aGRyYXcudjEuVHJhZGluZ1dpdGhkcmF3SW50ZW50UGF5bG9hZEIAEhsKEXBheWxvYWRfc2lnbmF0dXJlGAIgASgMQgAitwEKIkNyZWF0ZVdhbGxldFRyYWRpbmdXaXRoZHJhd1JlcXVlc3QSQgoHcGF5bG9hZBgBIAEoCzIvLmNoYWluLndpdGhkcmF3LnYxLlRyYWRpbmdXaXRoZHJhd0ludGVudFBheWxvYWRCABIXCg1zdWJhY2NvdW50X2lkGAIgASgEQgASFwoNc2lnbmVyX3dhbGxldBgDIAEoCUIAEhsKEXBheWxvYWRfc2lnbmF0dXJlGAQgASgMQgAifAoYVHJhZGluZ1RvRnVuZGluZ0JhdGNoTGVnEhIKCGFzc2V0X2lkGAEgASgNQgASLQoKYW1vdW50X2UxOBgCIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjhCABIdChNkZXN0aW5hdGlvbl9hZGRyZXNzGAMgASgJQgAilgIKKENyZWF0ZVdhbGxldFRyYWRpbmdUb0Z1bmRpbmdCYXRjaFJlcXVlc3QSOwoEbGVncxgBIAMoCzIrLmNoYWluLndpdGhkcmF3LnYxLlRyYWRpbmdUb0Z1bmRpbmdCYXRjaExlZ0IAEhcKDXN1YmFjY291bnRfaWQYAiABKARCABIZCg9kZWFkbGluZV90c19zZWMYAyABKARCABIoCgVub25jZRgEIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjhCABIZCg9pZGVtcG90ZW5jeV9rZXkYBSABKAlCABIXCg1zaWduZXJfd2FsbGV0GAYgASgJQgASGwoRcGF5bG9hZF9zaWduYXR1cmUYByABKAxCACKiAQoeVHJhZGluZ1RvRnVuZGluZ0JhdGNoTGVnUmVzdWx0EhEKCWxlZ19pbmRleBgBIAEoDRIRCglpbnRlbnRfaWQYAiABKAkSEAoIYXNzZXRfaWQYAyABKA0SKwoKYW1vdW50X2UxOBgEIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSGwoTZGVzdGluYXRpb25fYWRkcmVzcxgFIAEoCSKAAQopQ3JlYXRlV2FsbGV0VHJhZGluZ1RvRnVuZGluZ0JhdGNoUmVzcG9uc2USEgoIYmF0Y2hfaWQYASABKAlCABI/CgRsZWdzGAIgAygLMjEuY2hhaW4ud2l0aGRyYXcudjEuVHJhZGluZ1RvRnVuZGluZ0JhdGNoTGVnUmVzdWx0ImMKIlZhbGlkYXRlV2l0aGRyYXdEZXN0aW5hdGlvblJlcXVlc3QSHgoUZGVzdGluYXRpb25fY2hhaW5faWQYASABKARCABIdChNkZXN0aW5hdGlvbl9hZGRyZXNzGAIgASgJQgAisAEKI1ZhbGlkYXRlV2l0aGRyYXdEZXN0aW5hdGlvblJlc3BvbnNlEg0KBXZhbGlkGAEgASgIEkIKBGNvZGUYAiABKA4yNC5jaGFpbi53aXRoZHJhdy52MS5XaXRoZHJhd0Rlc3RpbmF0aW9uVmFsaWRhdGlvbkNvZGUSDwoHbWVzc2FnZRgDIAEoCRIlCh1jYW5vbmljYWxfZGVzdGluYXRpb25fYWRkcmVzcxgEIAEoCSIzChhHZXRXYWxsZXRCYWxhbmNlc1JlcXVlc3QSFwoNc3ViYWNjb3VudF9pZBgBIAEoBkIAIpkBCg1XYWxsZXRCYWxhbmNlEhcKD3ppcHBlZF9hc3NldF9pZBgBIAEoDRIYChB1bmlmaWVkX2Fzc2V0X2lkGAIgASgNEhAKCGNoYWluX2lkGAMgASgNEhYKDnp0b2tlbl9hZGRyZXNzGAQgASgJEisKCmFtb3VudF9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4IrUBChlHZXRXYWxsZXRCYWxhbmNlc1Jlc3BvbnNlEh0KFXNtYXJ0X2FjY291bnRfYWRkcmVzcxgBIAEoCRIyCghiYWxhbmNlcxgCIAMoCzIgLmNoYWluLndpdGhkcmF3LnYxLldhbGxldEJhbGFuY2USRQoSdW5hdmFpbGFibGVfYXNzZXRzGAMgAygLMikuY2hhaW4ud2l0aGRyYXcudjEuVW5hdmFpbGFibGVXYWxsZXRBc3NldCK2AQoWVW5hdmFpbGFibGVXYWxsZXRBc3NldBIXCg96aXBwZWRfYXNzZXRfaWQYASABKA0SGAoQdW5pZmllZF9hc3NldF9pZBgCIAEoDRIQCghjaGFpbl9pZBgDIAEoDRIWCg56dG9rZW5fYWRkcmVzcxgEIAEoCRI/CgZyZWFzb24YBSABKA4yLy5jaGFpbi53aXRoZHJhdy52MS5XYWxsZXRBc3NldFVuYXZhaWxhYmxlUmVhc29uKuAbCglFcnJvckNvZGUSGgoWRVJST1JfQ09ERV9VTlNQRUNJRklFRBAAEiEKHUVSUk9SX0NPREVfSU5TVUZGSUNJRU5UX0ZVTkRTEAESHgoaRVJST1JfQ09ERV9JTlZBTElEX1JFUVVFU1QQAhIeChpFUlJPUl9DT0RFX1VOQVVUSEVOVElDQVRFRBADEiAKHEVSUk9SX0NPREVfUEVSTUlTU0lPTl9ERU5JRUQQBBIiCh5FUlJPUl9DT0RFX1JBVEVfTElNSVRfRVhDRUVERUQQBRIiCh5FUlJPUl9DT0RFX1NFUlZJQ0VfVU5BVkFJTEFCTEUQBhIdChlFUlJPUl9DT0RFX0lOVEVSTkFMX0VSUk9SEAcSJAogRVJST1JfQ09ERV9JTlZBTElEX1NVQkFDQ09VTlRfSUQQCBIjCh9FUlJPUl9DT0RFX1NVQkFDQ09VTlRfTk9UX0ZPVU5EEAkSHQoZRVJST1JfQ09ERV9JTlZBTElEX0FDVElPThAKEiEKHUVSUk9SX0NPREVfVU5TVVBQT1JURURfTEVER0VSEAsSIAocRVJST1JfQ09ERV9VTlNVUFBPUlRFRF9BU1NFVBAMEh0KGUVSUk9SX0NPREVfSU5WQUxJRF9BTU9VTlQQDRIoCiRFUlJPUl9DT0RFX0lOVkFMSURfREVTVElOQVRJT05fQ0hBSU4QDhIqCiZFUlJPUl9DT0RFX0lOVkFMSURfREVTVElOQVRJT05fQUREUkVTUxAPEjMKL0VSUk9SX0NPREVfRVhURVJOQUxfREVTVElOQVRJT05fTk9UX1dISVRFTElTVEVEEBASMQotRVJST1JfQ09ERV9JTlRFUk5BTF9SRUNJUElFTlRfTk9UX1dISVRFTElTVEVEEBESIwofRVJST1JfQ09ERV9BTU9VTlRfQkVMT1dfTUlOSU1VTRASEiQKIEVSUk9SX0NPREVfQU1PVU5UX0VYQ0VFRFNfU1VQUExZEBMSLworRVJST1JfQ09ERV9TT1VSQ0VfU01BUlRfQUNDT1VOVF9VTkFWQUlMQUJMRRAUEiEKHUVSUk9SX0NPREVfU0lHTkFUVVJFX1JFUVVJUkVEEBUSKwonRVJST1JfQ09ERV9TSUdOQVRVUkVfU0NIRU1FX1VOU1VQUE9SVEVEEBYSJAogRVJST1JfQ09ERV9TSUdORVJfV0FMTEVUX0lOVkFMSUQQFxIlCiFFUlJPUl9DT0RFX1dBTExFVF9CSU5ESU5HX0lOVkFMSUQQGBIsCihFUlJPUl9DT0RFX1dBTExFVF9CSU5ESU5HX1NDT1BFX01JU01BVENIEBkSLQopRVJST1JfQ09ERV9XQUxMRVRfQklORElOR19TSUdORVJfTUlTTUFUQ0gQGhIgChxFUlJPUl9DT0RFX0FQSV9LRVlfTk9UX0ZPVU5EEBsSJgoiRVJST1JfQ09ERV9BUElfS0VZX0JJTkRJTkdfSU5WQUxJRBAcEi0KKUVSUk9SX0NPREVfQVBJX0tFWV9CSU5ESU5HX1NDT1BFX01JU01BVENIEB0SMgouRVJST1JfQ09ERV9BUElfS0VZX0JJTkRJTkdfUFVCTElDX0tFWV9NSVNNQVRDSBAeEiMKH0VSUk9SX0NPREVfSURFTVBPVEVOQ1lfQ09ORkxJQ1QQHxIiCh5FUlJPUl9DT0RFX0ZVTkRTX0xPQ0tfQ09ORkxJQ1QQIBInCiNFUlJPUl9DT0RFX0NBUElUQUxfVklFV19VTkFWQUlMQUJMRRAhEikKJUVSUk9SX0NPREVfQ0hBSU5fTUVUQURBVEFfVU5BVkFJTEFCTEUQIhIeChpFUlJPUl9DT0RFX0ZFRV9VTkFWQUlMQUJMRRAjEiEKHUVSUk9SX0NPREVfU1VQUExZX1VOQVZBSUxBQkxFECQSIgoeRVJST1JfQ09ERV9TVEVQX1VQX1VOQVZBSUxBQkxFECUSMQotRVJST1JfQ09ERV9ERVNUSU5BVElPTl9WQUxJREFUSU9OX1VOQVZBSUxBQkxFECYSKAokRVJST1JfQ09ERV9BQ0NPVU5UX1NIQVJEX1VOQVZBSUxBQkxFECcSIgoeRVJST1JfQ09ERV9GQUlMRURfUFJFQ09ORElUSU9OECgSGAoURVJST1JfQ09ERV9OT1RfRk9VTkQQKRIXChNFUlJPUl9DT0RFX0NPTkZMSUNUECoSLQopRVJST1JfQ09ERV9JTlZBTElEX0FVVE9fV0lUSERSQVdfU0NIRURVTEUQKxItCilFUlJPUl9DT0RFX0FNT1VOVF9FWENFRURTX1JPVVRFX1BSRUNJU0lPThAsEiIKHkVSUk9SX0NPREVfREVTVElOQVRJT05fSU5WQUxJRBAtEiUKIUVSUk9SX0NPREVfTUlOX0FNT1VOVF9CRUxPV19GTE9PUhAuEiAKHEVSUk9SX0NPREVfUk9VVEVfVU5TVVBQT1JURUQQLxIfChtFUlJPUl9DT0RFX1ZFUlNJT05fQ09ORkxJQ1QQMBIwCixFUlJPUl9DT0RFX0VYVEVSTkFMX0RFU1RJTkFUSU9OX0NPT0xJTkdfRE9XThAxEh4KGkVSUk9SX0NPREVfUk9VVEVfU1VTUEVOREVEEDISLworRVJST1JfQ09ERV9ERVNUSU5BVElPTl9TV0FQX0RFUE9TSVRfQUREUkVTUxAzEikKJUVSUk9SX0NPREVfU1BPVF9UUkFESU5HX05PVF9QRVJNSVRURUQQNRIsCihFUlJPUl9DT0RFX0FVVE9fV0lUSERSQVdfUlVMRV9JRF9JTlZBTElEEDYSKwonRVJST1JfQ09ERV9BVVRPX1dJVEhEUkFXX1JVTEVfTk9UX0ZPVU5EEDcSKQolRVJST1JfQ09ERV9BVVRPX1dJVEhEUkFXX1JVTEVfREVMRVRFRBA4Ei8KK0VSUk9SX0NPREVfQVVUT19XSVRIRFJBV19SVUxFX0xJTUlUX1JFQUNIRUQQORIuCipFUlJPUl9DT0RFX0FVVE9fV0lUSERSQVdfUlVMRV9OQU1FX0lOVkFMSUQQOhIqCiZFUlJPUl9DT0RFX0RVUExJQ0FURV9ERVNUSU5BVElPTl9BU1NFVBA7EiMKH0VSUk9SX0NPREVfUEFZT1VUX01PREVfUkVRVUlSRUQQPBIiCh5FUlJPUl9DT0RFX1NXRUVQX01BWF9CRUxPV19NSU4QPRIqCiZFUlJPUl9DT0RFX0NPTlZFUlNJT05fU09VUkNFU19SRVFVSVJFRBA+EigKJEVSUk9SX0NPREVfQ09OVkVSU0lPTl9TT1VSQ0VfSU5WQUxJRBA/EikKJUVSUk9SX0NPREVfVU5TVVBQT1JURURfT1VUQ09NRV9GSUxURVIQQBInCiNFUlJPUl9DT0RFX0RVUExJQ0FURV9PVVRDT01FX0ZJTFRFUhBBEiIKHkVSUk9SX0NPREVfSU5WQUxJRF9USU1FX0ZPUk1BVBBCEiIKHkVSUk9SX0NPREVfSU5WQUxJRF9USU1FX1dJTkRPVxBDEhwKGEVSUk9SX0NPREVfTElNSVRfSU5WQUxJRBBEEiEKHUVSUk9SX0NPREVfTElNSVRfT1VUX09GX1JBTkdFEEUSIQodRVJST1JfQ09ERV9QQUdFX1RPS0VOX0lOVkFMSUQQRhIiCh5FUlJPUl9DT0RFX1BBR0VfVE9LRU5fTUlTTUFUQ0gQRxIqCiZFUlJPUl9DT0RFX0FVVE9fV0lUSERSQVdfUlVOX05PVF9GT1VORBBIEiEKHUVSUk9SX0NPREVfTUlYRURfUEFZT1VUX01PREVTEEkSKgomRVJST1JfQ09ERV9GSVhFRF9BTU9VTlRfTk9UX1dIT0xFX1VOSVQQShIpCiVFUlJPUl9DT0RFX0ZJWEVEX0FNT1VOVF9CRUxPV19NSU5JTVVNEEsSLgoqRVJST1JfQ09ERV9GSVhFRF9QQVlPVVRfSU5fQ09OVkVSU0lPTl9SVUxFEEwSKwonRVJST1JfQ09ERV9DT05WRVJTSU9OX1JPVVRFX1VOU1VQUE9SVEVEEE0SLworRVJST1JfQ09ERV9DT05WRVJTSU9OX1BBWU9VVF9BU1NFVF9NSVNNQVRDSBBOEicKI0VSUk9SX0NPREVfRklYRURfQU1PVU5UX0VYQ0VFRFNfTUFYEE8SJAogRVJST1JfQ09ERV9TV0VFUF9NQVhfQkVMT1dfRkxPT1IQUBIfChtFUlJPUl9DT0RFX0VOQUJMRURfUkVRVUlSRUQQURIvCitFUlJPUl9DT0RFX0NPTlZFUlNJT05fVFdBUF9EVVJBVElPTl9JTlZBTElEEFISJwojRVJST1JfQ09ERV9FWFBFQ1RFRF9WRVJTSU9OX0lOVkFMSUQQUxIgChxFUlJPUl9DT0RFX09VVFBVVF9PTkxZX0ZJRUxEEFQSMQotRVJST1JfQ09ERV9DT05WRVJTSU9OX1NPVVJDRV9BTU9VTlRfUFJFQ0lTSU9OEFUSJwojRVJST1JfQ09ERV9ERVNUSU5BVElPTl9NRU1PX0lOVkFMSUQQVhIoCiRFUlJPUl9DT0RFX0RFU1RJTkFUSU9OX0NPVU5UX0lOVkFMSUQQVxIqCiZFUlJPUl9DT0RFX0FVVE9fV0lUSERSQVdfRklFTERfSU5WQUxJRBBYEiIKHkVSUk9SX0NPREVfQUNDT1VOVF9MSVFVSURBVElORxBZKlYKFVRyYWRpbmdXaXRoZHJhd0FjdGlvbhIWChJBQ1RJT05fVU5TUEVDSUZJRUQQABIOCgpUT19GVU5ESU5HEAESFQoRVE9fRVhURVJOQUxfQ0hBSU4QAirVAQohV2l0aGRyYXdEZXN0aW5hdGlvblZhbGlkYXRpb25Db2RlEhYKElJFU1VMVF9VTlNQRUNJRklFRBAAEgkKBVZBTElEEAESEwoPSU5WQUxJRF9BRERSRVNTEAISFQoRVU5TVVBQT1JURURfQ0hBSU4QAxIbChdQT0xZRVNURVJfU01BUlRfQUNDT1VOVBAEEhIKDlRPS0VOX0NPTlRSQUNUEAUSFgoSREVOWUxJU1RFRF9BRERSRVNTEAYSGAoUU1dBUF9ERVBPU0lUX0FERFJFU1MQBypyChxXYWxsZXRBc3NldFVuYXZhaWxhYmxlUmVhc29uEhsKF1VOQVZBSUxBQkxFX1VOU1BFQ0lGSUVEEAASDwoLTk9fQ09OVFJBQ1QQARIPCgtSRUFEX0ZBSUxFRBACEhMKD0lOVkFMSURfQkFMQU5DRRADMsgFCg9XaXRoZHJhd1NlcnZpY2UScAoRR2V0V2FsbGV0QmFsYW5jZXMSKy5jaGFpbi53aXRoZHJhdy52MS5HZXRXYWxsZXRCYWxhbmNlc1JlcXVlc3QaLC5jaGFpbi53aXRoZHJhdy52MS5HZXRXYWxsZXRCYWxhbmNlc1Jlc3BvbnNlIgASjgEKG1ZhbGlkYXRlV2l0aGRyYXdEZXN0aW5hdGlvbhI1LmNoYWluLndpdGhkcmF3LnYxLlZhbGlkYXRlV2l0aGRyYXdEZXN0aW5hdGlvblJlcXVlc3QaNi5jaGFpbi53aXRoZHJhdy52MS5WYWxpZGF0ZVdpdGhkcmF3RGVzdGluYXRpb25SZXNwb25zZSIAEnwKFUNyZWF0ZVRyYWRpbmdXaXRoZHJhdxIvLmNoYWluLndpdGhkcmF3LnYxLkNyZWF0ZVRyYWRpbmdXaXRoZHJhd1JlcXVlc3QaMC5jaGFpbi53aXRoZHJhdy52MS5DcmVhdGVUcmFkaW5nV2l0aGRyYXdSZXNwb25zZSIAEo4BChtDcmVhdGVXYWxsZXRUcmFkaW5nV2l0aGRyYXcSNS5jaGFpbi53aXRoZHJhdy52MS5DcmVhdGVXYWxsZXRUcmFkaW5nV2l0aGRyYXdSZXF1ZXN0GjYuY2hhaW4ud2l0aGRyYXcudjEuQ3JlYXRlV2FsbGV0VHJhZGluZ1dpdGhkcmF3UmVzcG9uc2UiABKgAQohQ3JlYXRlV2FsbGV0VHJhZGluZ1RvRnVuZGluZ0JhdGNoEjsuY2hhaW4ud2l0aGRyYXcudjEuQ3JlYXRlV2FsbGV0VHJhZGluZ1RvRnVuZGluZ0JhdGNoUmVxdWVzdBo8LmNoYWluLndpdGhkcmF3LnYxLkNyZWF0ZVdhbGxldFRyYWRpbmdUb0Z1bmRpbmdCYXRjaFJlc3BvbnNlIgAaAEJPWk1naXRodWIuY29tL0ZhYnJpYy1MYWJzL3BvbHllc3Rlci1zZGstZ28vZ2VuL2NoYWluL3dpdGhkcmF3L3YxO2NoYWlud2l0aGRyYXd2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_polyester_api_options, file_polyester_type_v1_u128]);
+  fileDesc("CiBjaGFpbi93aXRoZHJhdy92MS93aXRoZHJhdy5wcm90bxIRY2hhaW4ud2l0aGRyYXcudjEiMgodQ3JlYXRlVHJhZGluZ1dpdGhkcmF3UmVzcG9uc2USEQoJaW50ZW50X2lkGAEgASgJIjgKI0NyZWF0ZVdhbGxldFRyYWRpbmdXaXRoZHJhd1Jlc3BvbnNlEhEKCWludGVudF9pZBgBIAEoCSKAAgoLRXJyb3JEZXRhaWwSKgoEY29kZRgBIAEoDjIcLmNoYWluLndpdGhkcmF3LnYxLkVycm9yQ29kZRISCgpmaWVsZF9wYXRoGAIgASgJEi4KDW1pbl9mbG9vcl9lMTgYAyABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjAKDHBheWFibGVfZnJvbRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJbWF4X3J1bGVzGAUgASgNEhEKCW1heF9saW1pdBgGIAEoDRIpCgh1bml0X2UxOBgHIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgiuAIKHFRyYWRpbmdXaXRoZHJhd0ludGVudFBheWxvYWQSOgoGYWN0aW9uGAEgASgOMiguY2hhaW4ud2l0aGRyYXcudjEuVHJhZGluZ1dpdGhkcmF3QWN0aW9uQgASEgoIYXNzZXRfaWQYAiABKA1CABIcChRkZXN0aW5hdGlvbl9jaGFpbl9pZBgDIAEoBBItCgphbW91bnRfZTE4GAQgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOEIAEhkKD2RlYWRsaW5lX3RzX3NlYxgFIAEoBEIAEigKBW5vbmNlGAYgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOEIAEhsKE2Rlc3RpbmF0aW9uX2FkZHJlc3MYByABKAkSGQoPaWRlbXBvdGVuY3lfa2V5GAggASgJQgAifwocQ3JlYXRlVHJhZGluZ1dpdGhkcmF3UmVxdWVzdBJCCgdwYXlsb2FkGAEgASgLMi8uY2hhaW4ud2l0aGRyYXcudjEuVHJhZGluZ1dpdGhkcmF3SW50ZW50UGF5bG9hZEIAEhsKEXBheWxvYWRfc2lnbmF0dXJlGAIgASgMQgAitwEKIkNyZWF0ZVdhbGxldFRyYWRpbmdXaXRoZHJhd1JlcXVlc3QSQgoHcGF5bG9hZBgBIAEoCzIvLmNoYWluLndpdGhkcmF3LnYxLlRyYWRpbmdXaXRoZHJhd0ludGVudFBheWxvYWRCABIXCg1zdWJhY2NvdW50X2lkGAIgASgEQgASFwoNc2lnbmVyX3dhbGxldBgDIAEoCUIAEhsKEXBheWxvYWRfc2lnbmF0dXJlGAQgASgMQgAifAoYVHJhZGluZ1RvRnVuZGluZ0JhdGNoTGVnEhIKCGFzc2V0X2lkGAEgASgNQgASLQoKYW1vdW50X2UxOBgCIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjhCABIdChNkZXN0aW5hdGlvbl9hZGRyZXNzGAMgASgJQgAilgIKKENyZWF0ZVdhbGxldFRyYWRpbmdUb0Z1bmRpbmdCYXRjaFJlcXVlc3QSOwoEbGVncxgBIAMoCzIrLmNoYWluLndpdGhkcmF3LnYxLlRyYWRpbmdUb0Z1bmRpbmdCYXRjaExlZ0IAEhcKDXN1YmFjY291bnRfaWQYAiABKARCABIZCg9kZWFkbGluZV90c19zZWMYAyABKARCABIoCgVub25jZRgEIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjhCABIZCg9pZGVtcG90ZW5jeV9rZXkYBSABKAlCABIXCg1zaWduZXJfd2FsbGV0GAYgASgJQgASGwoRcGF5bG9hZF9zaWduYXR1cmUYByABKAxCACKiAQoeVHJhZGluZ1RvRnVuZGluZ0JhdGNoTGVnUmVzdWx0EhEKCWxlZ19pbmRleBgBIAEoDRIRCglpbnRlbnRfaWQYAiABKAkSEAoIYXNzZXRfaWQYAyABKA0SKwoKYW1vdW50X2UxOBgEIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSGwoTZGVzdGluYXRpb25fYWRkcmVzcxgFIAEoCSKAAQopQ3JlYXRlV2FsbGV0VHJhZGluZ1RvRnVuZGluZ0JhdGNoUmVzcG9uc2USEgoIYmF0Y2hfaWQYASABKAlCABI/CgRsZWdzGAIgAygLMjEuY2hhaW4ud2l0aGRyYXcudjEuVHJhZGluZ1RvRnVuZGluZ0JhdGNoTGVnUmVzdWx0ImMKIlZhbGlkYXRlV2l0aGRyYXdEZXN0aW5hdGlvblJlcXVlc3QSHgoUZGVzdGluYXRpb25fY2hhaW5faWQYASABKARCABIdChNkZXN0aW5hdGlvbl9hZGRyZXNzGAIgASgJQgAisAEKI1ZhbGlkYXRlV2l0aGRyYXdEZXN0aW5hdGlvblJlc3BvbnNlEg0KBXZhbGlkGAEgASgIEkIKBGNvZGUYAiABKA4yNC5jaGFpbi53aXRoZHJhdy52MS5XaXRoZHJhd0Rlc3RpbmF0aW9uVmFsaWRhdGlvbkNvZGUSDwoHbWVzc2FnZRgDIAEoCRIlCh1jYW5vbmljYWxfZGVzdGluYXRpb25fYWRkcmVzcxgEIAEoCSIzChhHZXRXYWxsZXRCYWxhbmNlc1JlcXVlc3QSFwoNc3ViYWNjb3VudF9pZBgBIAEoBkIAIpkBCg1XYWxsZXRCYWxhbmNlEhcKD3ppcHBlZF9hc3NldF9pZBgBIAEoDRIYChB1bmlmaWVkX2Fzc2V0X2lkGAIgASgNEhAKCGNoYWluX2lkGAMgASgNEhYKDnp0b2tlbl9hZGRyZXNzGAQgASgJEisKCmFtb3VudF9lMTgYBSABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4IrUBChlHZXRXYWxsZXRCYWxhbmNlc1Jlc3BvbnNlEh0KFXNtYXJ0X2FjY291bnRfYWRkcmVzcxgBIAEoCRIyCghiYWxhbmNlcxgCIAMoCzIgLmNoYWluLndpdGhkcmF3LnYxLldhbGxldEJhbGFuY2USRQoSdW5hdmFpbGFibGVfYXNzZXRzGAMgAygLMikuY2hhaW4ud2l0aGRyYXcudjEuVW5hdmFpbGFibGVXYWxsZXRBc3NldCK2AQoWVW5hdmFpbGFibGVXYWxsZXRBc3NldBIXCg96aXBwZWRfYXNzZXRfaWQYASABKA0SGAoQdW5pZmllZF9hc3NldF9pZBgCIAEoDRIQCghjaGFpbl9pZBgDIAEoDRIWCg56dG9rZW5fYWRkcmVzcxgEIAEoCRI/CgZyZWFzb24YBSABKA4yLy5jaGFpbi53aXRoZHJhdy52MS5XYWxsZXRBc3NldFVuYXZhaWxhYmxlUmVhc29uKocbCglFcnJvckNvZGUSGgoWRVJST1JfQ09ERV9VTlNQRUNJRklFRBAAEiEKHUVSUk9SX0NPREVfSU5TVUZGSUNJRU5UX0ZVTkRTEAESHgoaRVJST1JfQ09ERV9JTlZBTElEX1JFUVVFU1QQAhIeChpFUlJPUl9DT0RFX1VOQVVUSEVOVElDQVRFRBADEiAKHEVSUk9SX0NPREVfUEVSTUlTU0lPTl9ERU5JRUQQBBIiCh5FUlJPUl9DT0RFX1JBVEVfTElNSVRfRVhDRUVERUQQBRIiCh5FUlJPUl9DT0RFX1NFUlZJQ0VfVU5BVkFJTEFCTEUQBhIdChlFUlJPUl9DT0RFX0lOVEVSTkFMX0VSUk9SEAcSJAogRVJST1JfQ09ERV9JTlZBTElEX1NVQkFDQ09VTlRfSUQQCBIjCh9FUlJPUl9DT0RFX1NVQkFDQ09VTlRfTk9UX0ZPVU5EEAkSIQodRVJST1JfQ09ERV9VTlNVUFBPUlRFRF9MRURHRVIQCxIgChxFUlJPUl9DT0RFX1VOU1VQUE9SVEVEX0FTU0VUEAwSHQoZRVJST1JfQ09ERV9JTlZBTElEX0FNT1VOVBANEigKJEVSUk9SX0NPREVfSU5WQUxJRF9ERVNUSU5BVElPTl9DSEFJThAOEioKJkVSUk9SX0NPREVfSU5WQUxJRF9ERVNUSU5BVElPTl9BRERSRVNTEA8SMwovRVJST1JfQ09ERV9FWFRFUk5BTF9ERVNUSU5BVElPTl9OT1RfV0hJVEVMSVNURUQQEBIxCi1FUlJPUl9DT0RFX0lOVEVSTkFMX1JFQ0lQSUVOVF9OT1RfV0hJVEVMSVNURUQQERIjCh9FUlJPUl9DT0RFX0FNT1VOVF9CRUxPV19NSU5JTVVNEBISJAogRVJST1JfQ09ERV9BTU9VTlRfRVhDRUVEU19TVVBQTFkQExIvCitFUlJPUl9DT0RFX1NPVVJDRV9TTUFSVF9BQ0NPVU5UX1VOQVZBSUxBQkxFEBQSJQohRVJST1JfQ09ERV9XQUxMRVRfQklORElOR19JTlZBTElEEBgSLAooRVJST1JfQ09ERV9XQUxMRVRfQklORElOR19TQ09QRV9NSVNNQVRDSBAZEi0KKUVSUk9SX0NPREVfV0FMTEVUX0JJTkRJTkdfU0lHTkVSX01JU01BVENIEBoSIAocRVJST1JfQ09ERV9BUElfS0VZX05PVF9GT1VORBAbEiYKIkVSUk9SX0NPREVfQVBJX0tFWV9CSU5ESU5HX0lOVkFMSUQQHBItCilFUlJPUl9DT0RFX0FQSV9LRVlfQklORElOR19TQ09QRV9NSVNNQVRDSBAdEjIKLkVSUk9SX0NPREVfQVBJX0tFWV9CSU5ESU5HX1BVQkxJQ19LRVlfTUlTTUFUQ0gQHhIjCh9FUlJPUl9DT0RFX0lERU1QT1RFTkNZX0NPTkZMSUNUEB8SIgoeRVJST1JfQ09ERV9GVU5EU19MT0NLX0NPTkZMSUNUECASJwojRVJST1JfQ09ERV9DQVBJVEFMX1ZJRVdfVU5BVkFJTEFCTEUQIRIeChpFUlJPUl9DT0RFX0ZFRV9VTkFWQUlMQUJMRRAjEiEKHUVSUk9SX0NPREVfU1VQUExZX1VOQVZBSUxBQkxFECQSIgoeRVJST1JfQ09ERV9TVEVQX1VQX1VOQVZBSUxBQkxFECUSMQotRVJST1JfQ09ERV9ERVNUSU5BVElPTl9WQUxJREFUSU9OX1VOQVZBSUxBQkxFECYSKAokRVJST1JfQ09ERV9BQ0NPVU5UX1NIQVJEX1VOQVZBSUxBQkxFECcSFwoTRVJST1JfQ09ERV9DT05GTElDVBAqEi0KKUVSUk9SX0NPREVfSU5WQUxJRF9BVVRPX1dJVEhEUkFXX1NDSEVEVUxFECsSLQopRVJST1JfQ09ERV9BTU9VTlRfRVhDRUVEU19ST1VURV9QUkVDSVNJT04QLBIiCh5FUlJPUl9DT0RFX0RFU1RJTkFUSU9OX0lOVkFMSUQQLRIlCiFFUlJPUl9DT0RFX01JTl9BTU9VTlRfQkVMT1dfRkxPT1IQLhIgChxFUlJPUl9DT0RFX1JPVVRFX1VOU1VQUE9SVEVEEC8SHwobRVJST1JfQ09ERV9WRVJTSU9OX0NPTkZMSUNUEDASMAosRVJST1JfQ09ERV9FWFRFUk5BTF9ERVNUSU5BVElPTl9DT09MSU5HX0RPV04QMRIeChpFUlJPUl9DT0RFX1JPVVRFX1NVU1BFTkRFRBAyEi8KK0VSUk9SX0NPREVfREVTVElOQVRJT05fU1dBUF9ERVBPU0lUX0FERFJFU1MQMxIpCiVFUlJPUl9DT0RFX1NQT1RfVFJBRElOR19OT1RfUEVSTUlUVEVEEDUSLAooRVJST1JfQ09ERV9BVVRPX1dJVEhEUkFXX1JVTEVfSURfSU5WQUxJRBA2EisKJ0VSUk9SX0NPREVfQVVUT19XSVRIRFJBV19SVUxFX05PVF9GT1VORBA3EikKJUVSUk9SX0NPREVfQVVUT19XSVRIRFJBV19SVUxFX0RFTEVURUQQOBIvCitFUlJPUl9DT0RFX0FVVE9fV0lUSERSQVdfUlVMRV9MSU1JVF9SRUFDSEVEEDkSLgoqRVJST1JfQ09ERV9BVVRPX1dJVEhEUkFXX1JVTEVfTkFNRV9JTlZBTElEEDoSKgomRVJST1JfQ09ERV9EVVBMSUNBVEVfREVTVElOQVRJT05fQVNTRVQQOxIjCh9FUlJPUl9DT0RFX1BBWU9VVF9NT0RFX1JFUVVJUkVEEDwSIgoeRVJST1JfQ09ERV9TV0VFUF9NQVhfQkVMT1dfTUlOED0SKgomRVJST1JfQ09ERV9DT05WRVJTSU9OX1NPVVJDRVNfUkVRVUlSRUQQPhIoCiRFUlJPUl9DT0RFX0NPTlZFUlNJT05fU09VUkNFX0lOVkFMSUQQPxIpCiVFUlJPUl9DT0RFX1VOU1VQUE9SVEVEX09VVENPTUVfRklMVEVSEEASJwojRVJST1JfQ09ERV9EVVBMSUNBVEVfT1VUQ09NRV9GSUxURVIQQRIiCh5FUlJPUl9DT0RFX0lOVkFMSURfVElNRV9GT1JNQVQQQhIiCh5FUlJPUl9DT0RFX0lOVkFMSURfVElNRV9XSU5ET1cQQxIcChhFUlJPUl9DT0RFX0xJTUlUX0lOVkFMSUQQRBIhCh1FUlJPUl9DT0RFX0xJTUlUX09VVF9PRl9SQU5HRRBFEiEKHUVSUk9SX0NPREVfUEFHRV9UT0tFTl9JTlZBTElEEEYSIgoeRVJST1JfQ09ERV9QQUdFX1RPS0VOX01JU01BVENIEEcSKgomRVJST1JfQ09ERV9BVVRPX1dJVEhEUkFXX1JVTl9OT1RfRk9VTkQQSBIhCh1FUlJPUl9DT0RFX01JWEVEX1BBWU9VVF9NT0RFUxBJEioKJkVSUk9SX0NPREVfRklYRURfQU1PVU5UX05PVF9XSE9MRV9VTklUEEoSKQolRVJST1JfQ09ERV9GSVhFRF9BTU9VTlRfQkVMT1dfTUlOSU1VTRBLEi4KKkVSUk9SX0NPREVfRklYRURfUEFZT1VUX0lOX0NPTlZFUlNJT05fUlVMRRBMEisKJ0VSUk9SX0NPREVfQ09OVkVSU0lPTl9ST1VURV9VTlNVUFBPUlRFRBBNEi8KK0VSUk9SX0NPREVfQ09OVkVSU0lPTl9QQVlPVVRfQVNTRVRfTUlTTUFUQ0gQThInCiNFUlJPUl9DT0RFX0ZJWEVEX0FNT1VOVF9FWENFRURTX01BWBBPEiQKIEVSUk9SX0NPREVfU1dFRVBfTUFYX0JFTE9XX0ZMT09SEFASHwobRVJST1JfQ09ERV9FTkFCTEVEX1JFUVVJUkVEEFESLworRVJST1JfQ09ERV9DT05WRVJTSU9OX1RXQVBfRFVSQVRJT05fSU5WQUxJRBBSEicKI0VSUk9SX0NPREVfRVhQRUNURURfVkVSU0lPTl9JTlZBTElEEFMSIAocRVJST1JfQ09ERV9PVVRQVVRfT05MWV9GSUVMRBBUEjEKLUVSUk9SX0NPREVfQ09OVkVSU0lPTl9TT1VSQ0VfQU1PVU5UX1BSRUNJU0lPThBVEicKI0VSUk9SX0NPREVfREVTVElOQVRJT05fTUVNT19JTlZBTElEEFYSKAokRVJST1JfQ09ERV9ERVNUSU5BVElPTl9DT1VOVF9JTlZBTElEEFcSKgomRVJST1JfQ09ERV9BVVRPX1dJVEhEUkFXX0ZJRUxEX0lOVkFMSUQQWBIiCh5FUlJPUl9DT0RFX0FDQ09VTlRfTElRVUlEQVRJTkcQWRIoCiRFUlJPUl9DT0RFX1JFUVVFU1RfREVBRExJTkVfRVhDRUVERUQQWhImCiJFUlJPUl9DT0RFX1dJVEhEUkFXQUxfTk9UX0FDQ0VQVEVEEFsSJAogRVJST1JfQ09ERV9XSVRIRFJBV0FMX1VOUkVTT0xWRUQQXBIrCidFUlJPUl9DT0RFX1dJVEhEUkFXQUxfQ0FQQUNJVFlfRVhDRUVERUQQXSpWChVUcmFkaW5nV2l0aGRyYXdBY3Rpb24SFgoSQUNUSU9OX1VOU1BFQ0lGSUVEEAASDgoKVE9fRlVORElORxABEhUKEVRPX0VYVEVSTkFMX0NIQUlOEAIq1QEKIVdpdGhkcmF3RGVzdGluYXRpb25WYWxpZGF0aW9uQ29kZRIWChJSRVNVTFRfVU5TUEVDSUZJRUQQABIJCgVWQUxJRBABEhMKD0lOVkFMSURfQUREUkVTUxACEhUKEVVOU1VQUE9SVEVEX0NIQUlOEAMSGwoXUE9MWUVTVEVSX1NNQVJUX0FDQ09VTlQQBBISCg5UT0tFTl9DT05UUkFDVBAFEhYKEkRFTllMSVNURURfQUREUkVTUxAGEhgKFFNXQVBfREVQT1NJVF9BRERSRVNTEAcqcgocV2FsbGV0QXNzZXRVbmF2YWlsYWJsZVJlYXNvbhIbChdVTkFWQUlMQUJMRV9VTlNQRUNJRklFRBAAEg8KC05PX0NPTlRSQUNUEAESDwoLUkVBRF9GQUlMRUQQAhITCg9JTlZBTElEX0JBTEFOQ0UQAzLIBQoPV2l0aGRyYXdTZXJ2aWNlEnAKEUdldFdhbGxldEJhbGFuY2VzEisuY2hhaW4ud2l0aGRyYXcudjEuR2V0V2FsbGV0QmFsYW5jZXNSZXF1ZXN0GiwuY2hhaW4ud2l0aGRyYXcudjEuR2V0V2FsbGV0QmFsYW5jZXNSZXNwb25zZSIAEo4BChtWYWxpZGF0ZVdpdGhkcmF3RGVzdGluYXRpb24SNS5jaGFpbi53aXRoZHJhdy52MS5WYWxpZGF0ZVdpdGhkcmF3RGVzdGluYXRpb25SZXF1ZXN0GjYuY2hhaW4ud2l0aGRyYXcudjEuVmFsaWRhdGVXaXRoZHJhd0Rlc3RpbmF0aW9uUmVzcG9uc2UiABJ8ChVDcmVhdGVUcmFkaW5nV2l0aGRyYXcSLy5jaGFpbi53aXRoZHJhdy52MS5DcmVhdGVUcmFkaW5nV2l0aGRyYXdSZXF1ZXN0GjAuY2hhaW4ud2l0aGRyYXcudjEuQ3JlYXRlVHJhZGluZ1dpdGhkcmF3UmVzcG9uc2UiABKOAQobQ3JlYXRlV2FsbGV0VHJhZGluZ1dpdGhkcmF3EjUuY2hhaW4ud2l0aGRyYXcudjEuQ3JlYXRlV2FsbGV0VHJhZGluZ1dpdGhkcmF3UmVxdWVzdBo2LmNoYWluLndpdGhkcmF3LnYxLkNyZWF0ZVdhbGxldFRyYWRpbmdXaXRoZHJhd1Jlc3BvbnNlIgASoAEKIUNyZWF0ZVdhbGxldFRyYWRpbmdUb0Z1bmRpbmdCYXRjaBI7LmNoYWluLndpdGhkcmF3LnYxLkNyZWF0ZVdhbGxldFRyYWRpbmdUb0Z1bmRpbmdCYXRjaFJlcXVlc3QaPC5jaGFpbi53aXRoZHJhdy52MS5DcmVhdGVXYWxsZXRUcmFkaW5nVG9GdW5kaW5nQmF0Y2hSZXNwb25zZSIAGgBCT1pNZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9jaGFpbi93aXRoZHJhdy92MTtjaGFpbndpdGhkcmF3djFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_polyester_api_options, file_polyester_type_v1_u128]);
 
 /**
  * CreateTradingWithdrawResponse returns the accepted durable intent identifier
@@ -27,6 +27,8 @@ export type CreateTradingWithdrawResponse = Message<"chain.withdraw.v1.CreateTra
   /**
    * Stable server-owned intent identifier for the accepted withdraw lifecycle.
    * Clients use this id to follow later progress for the same withdraw flow.
+   * It means that the withdraw was accepted, not that it succeeded: read its
+   * outcome from its lifecycle flow.
    *
    * @generated from field: string intent_id = 1;
    */
@@ -50,6 +52,8 @@ export type CreateWalletTradingWithdrawResponse = Message<"chain.withdraw.v1.Cre
   /**
    * Stable server-owned intent identifier for the accepted withdraw lifecycle.
    * Clients use this id to follow later progress for the same withdraw flow.
+   * It means that the withdraw was accepted, not that it succeeded: read its
+   * outcome from its lifecycle flow.
    *
    * @generated from field: string intent_id = 1;
    */
@@ -182,9 +186,13 @@ export type TradingWithdrawIntentPayload = Message<"chain.withdraw.v1.TradingWit
   amountE18?: U128 | undefined;
 
   /**
-   * Unix timestamp in seconds after which this signed user authorization is no
-   * longer accepted by the API. This is separate from the server-owned
-   * execution deadline used later for on-chain submission.
+   * Unix timestamp in seconds after which this signed user authorization no
+   * longer starts a withdraw. Sent again after it, with the same
+   * idempotency_key, the same signed payload still returns the withdraw it
+   * started. Within a minute after it, a payload that started none answers
+   * ERROR_CODE_SERVICE_UNAVAILABLE, since an earlier attempt may still be
+   * starting one: send the same request again. This is separate from the
+   * server-owned execution deadline used later for on-chain submission.
    *
    * @generated from field: uint64 deadline_ts_sec = 5;
    */
@@ -211,7 +219,8 @@ export type TradingWithdrawIntentPayload = Message<"chain.withdraw.v1.TradingWit
 
   /**
    * Client-chosen idempotency key. Reusing the same key with the same payload
-   * returns the existing withdraw; reusing it with different payload fails.
+   * returns the existing withdraw; reusing it with different payload fails. A
+   * new deadline_ts_sec makes a different payload.
    *
    * @generated from field: string idempotency_key = 8;
    */
@@ -809,28 +818,33 @@ export enum ErrorCode {
   UNAUTHENTICATED = 3,
 
   /**
-   * Caller is not permitted to perform the withdraw operation.
+   * Caller is not permitted to perform the operation.
    *
    * @generated from enum value: ERROR_CODE_PERMISSION_DENIED = 4;
    */
   PERMISSION_DENIED = 4,
 
   /**
-   * Request exceeded the applicable admission rate limit.
+   * Too many requests. Wait, then send the same request again with the same
+   * idempotency key, never with a new one.
    *
    * @generated from enum value: ERROR_CODE_RATE_LIMIT_EXCEEDED = 5;
    */
   RATE_LIMIT_EXCEEDED = 5,
 
   /**
-   * A required dependency is temporarily unavailable.
+   * The request cannot be served right now, or the outcome of a withdrawal or
+   * batch is not known yet. Send the same request again with the same
+   * idempotency key, never with a new one.
    *
    * @generated from enum value: ERROR_CODE_SERVICE_UNAVAILABLE = 6;
    */
   SERVICE_UNAVAILABLE = 6,
 
   /**
-   * The request failed because of an unexpected server error.
+   * The request failed because of an unexpected server error. The outcome of a
+   * withdrawal or batch is not known: send the same request again with the same
+   * idempotency key, never with a new one.
    *
    * @generated from enum value: ERROR_CODE_INTERNAL_ERROR = 7;
    */
@@ -851,13 +865,6 @@ export enum ErrorCode {
   SUBACCOUNT_NOT_FOUND = 9,
 
   /**
-   * The requested withdraw action is invalid for this endpoint.
-   *
-   * @generated from enum value: ERROR_CODE_INVALID_ACTION = 10;
-   */
-  INVALID_ACTION = 10,
-
-  /**
    * asset_id does not identify a known asset.
    *
    * @generated from enum value: ERROR_CODE_UNSUPPORTED_LEDGER = 11;
@@ -872,7 +879,8 @@ export enum ErrorCode {
   UNSUPPORTED_ASSET = 12,
 
   /**
-   * The withdraw amount is invalid.
+   * An amount in the request is invalid. It may be missing, zero, malformed
+   * or too large.
    *
    * @generated from enum value: ERROR_CODE_INVALID_AMOUNT = 13;
    */
@@ -921,35 +929,15 @@ export enum ErrorCode {
   AMOUNT_EXCEEDS_SUPPLY = 19,
 
   /**
-   * The source smart-account address is unavailable.
+   * The account's smart account address is unavailable.
    *
    * @generated from enum value: ERROR_CODE_SOURCE_SMART_ACCOUNT_UNAVAILABLE = 20;
    */
   SOURCE_SMART_ACCOUNT_UNAVAILABLE = 20,
 
   /**
-   * The required payload signature is missing.
-   *
-   * @generated from enum value: ERROR_CODE_SIGNATURE_REQUIRED = 21;
-   */
-  SIGNATURE_REQUIRED = 21,
-
-  /**
-   * The requested signature scheme is unsupported.
-   *
-   * @generated from enum value: ERROR_CODE_SIGNATURE_SCHEME_UNSUPPORTED = 22;
-   */
-  SIGNATURE_SCHEME_UNSUPPORTED = 22,
-
-  /**
-   * The wallet supplied as signer is invalid.
-   *
-   * @generated from enum value: ERROR_CODE_SIGNER_WALLET_INVALID = 23;
-   */
-  SIGNER_WALLET_INVALID = 23,
-
-  /**
-   * Wallet authorization binding verification failed.
+   * The wallet's signature or its authorization binding could not be
+   * verified.
    *
    * @generated from enum value: ERROR_CODE_WALLET_BINDING_INVALID = 24;
    */
@@ -977,7 +965,8 @@ export enum ErrorCode {
   API_KEY_NOT_FOUND = 27,
 
   /**
-   * API-key authorization binding verification failed.
+   * The API key's payload signature or its authorization binding could not be
+   * verified.
    *
    * @generated from enum value: ERROR_CODE_API_KEY_BINDING_INVALID = 28;
    */
@@ -1005,29 +994,25 @@ export enum ErrorCode {
   IDEMPOTENCY_CONFLICT = 31,
 
   /**
-   * The funds lock conflicts with an existing or finalized reservation.
+   * The funds lock conflicts with an existing or finalized reservation. Send
+   * the same request again with the same idempotency key, never with a new one.
    *
    * @generated from enum value: ERROR_CODE_FUNDS_LOCK_CONFLICT = 32;
    */
   FUNDS_LOCK_CONFLICT = 32,
 
   /**
-   * The account's available balance cannot be confirmed right now. Retry
-   * later.
+   * The account's available balance cannot be confirmed right now. Send the
+   * same request again later with the same idempotency key, never with a new
+   * one.
    *
    * @generated from enum value: ERROR_CODE_CAPITAL_VIEW_UNAVAILABLE = 33;
    */
   CAPITAL_VIEW_UNAVAILABLE = 33,
 
   /**
-   * Required chain or contract metadata is unavailable.
-   *
-   * @generated from enum value: ERROR_CODE_CHAIN_METADATA_UNAVAILABLE = 34;
-   */
-  CHAIN_METADATA_UNAVAILABLE = 34,
-
-  /**
-   * Required network fee data is unavailable.
+   * Required network fee data is unavailable. Send the same request again
+   * later with the same idempotency key, never with a new one.
    *
    * @generated from enum value: ERROR_CODE_FEE_UNAVAILABLE = 35;
    */
@@ -1035,50 +1020,43 @@ export enum ErrorCode {
 
   /**
    * The zToken supply of the destination route is not known, or not
-   * current: AssetChainVariant.supply_status is MISSING or STALE. Nothing was
-   * reserved; retry once the status is AVAILABLE again.
+   * current: AssetChainVariant.supply_status is MISSING or STALE. This attempt
+   * reserved nothing. An earlier one with the same idempotency key may have, so
+   * its outcome is not known: once the status is AVAILABLE again, send the same
+   * request with the same idempotency key, never with a new one.
    *
    * @generated from enum value: ERROR_CODE_SUPPLY_UNAVAILABLE = 36;
    */
   SUPPLY_UNAVAILABLE = 36,
 
   /**
-   * Fresh step-up verification is temporarily unavailable.
+   * Fresh step-up verification is temporarily unavailable. Send the same
+   * request again later with the same idempotency key, never with a new one.
    *
    * @generated from enum value: ERROR_CODE_STEP_UP_UNAVAILABLE = 37;
    */
   STEP_UP_UNAVAILABLE = 37,
 
   /**
-   * Destination validation is temporarily unavailable.
+   * Destination validation is temporarily unavailable. Send the same request
+   * again later with the same idempotency key, never with a new one.
    *
    * @generated from enum value: ERROR_CODE_DESTINATION_VALIDATION_UNAVAILABLE = 38;
    */
   DESTINATION_VALIDATION_UNAVAILABLE = 38,
 
   /**
-   * Funds movement for this account is temporarily unavailable. Retry later.
+   * Funds movement for this account is temporarily unavailable. Send the same
+   * request again later with the same idempotency key, never with a new one.
    *
    * @generated from enum value: ERROR_CODE_ACCOUNT_SHARD_UNAVAILABLE = 39;
    */
   ACCOUNT_SHARD_UNAVAILABLE = 39,
 
   /**
-   * A required precondition was not satisfied.
-   *
-   * @generated from enum value: ERROR_CODE_FAILED_PRECONDITION = 40;
-   */
-  FAILED_PRECONDITION = 40,
-
-  /**
-   * The requested resource was not found.
-   *
-   * @generated from enum value: ERROR_CODE_NOT_FOUND = 41;
-   */
-  NOT_FOUND = 41,
-
-  /**
-   * The request conflicts with existing state.
+   * The withdrawal or batch under this idempotency key is still being
+   * processed, and its outcome is not known yet. Send the same request again
+   * with the same idempotency key, never with a new one.
    *
    * @generated from enum value: ERROR_CODE_CONFLICT = 42;
    */
@@ -1129,7 +1107,8 @@ export enum ErrorCode {
 
   /**
    * expected_version is not the auto-withdraw rule's latest version: another
-   * change landed first. Read the rule again before retrying.
+   * change landed first. Read the rule again before retrying. Also when a
+   * request that creates a rule sets it.
    *
    * @generated from enum value: ERROR_CODE_VERSION_CONFLICT = 48;
    */
@@ -1195,8 +1174,8 @@ export enum ErrorCode {
   AUTO_WITHDRAW_RULE_NOT_FOUND = 55,
 
   /**
-   * The auto-withdraw rule was deleted: it can no longer be changed, paused
-   * or resumed. Its ID still names its runs and its account activity.
+   * The auto-withdraw rule was deleted: it can no longer be read, changed,
+   * paused or resumed. Its ID still names its runs and its account activity.
    *
    * @generated from enum value: ERROR_CODE_AUTO_WITHDRAW_RULE_DELETED = 56;
    */
@@ -1244,16 +1223,15 @@ export enum ErrorCode {
   SWEEP_MAX_BELOW_MIN = 61,
 
   /**
-   * The auto-withdraw rule's conversion lists no source asset. A rule set
-   * before source assets were listed must be set again with them before it
-   * resumes.
+   * The auto-withdraw rule's conversion lists no source asset.
    *
    * @generated from enum value: ERROR_CODE_CONVERSION_SOURCES_REQUIRED = 62;
    */
   CONVERSION_SOURCES_REQUIRED = 62,
 
   /**
-   * A conversion source asset is listed twice, or is the payout asset.
+   * A conversion source asset is missing, unknown, listed twice or the payout
+   * asset, or the conversion lists more than 32 source assets.
    *
    * @generated from enum value: ERROR_CODE_CONVERSION_SOURCE_INVALID = 63;
    */
@@ -1414,7 +1392,7 @@ export enum ErrorCode {
   CONVERSION_SOURCE_AMOUNT_PRECISION = 85,
 
   /**
-   * The destination memo or tag is invalid on its network.
+   * The destination memo or tag is missing or invalid on its network.
    *
    * @generated from enum value: ERROR_CODE_DESTINATION_MEMO_INVALID = 86;
    */
@@ -1436,12 +1414,52 @@ export enum ErrorCode {
 
   /**
    * The account is being liquidated, so no collateral can leave it. Nothing
-   * moved. Retrying does not help while the liquidation runs: send the
-   * request again once it has ended.
+   * moved. Once the liquidation has ended, send a new request with a new
+   * idempotency key.
    *
    * @generated from enum value: ERROR_CODE_ACCOUNT_LIQUIDATING = 89;
    */
   ACCOUNT_LIQUIDATING = 89,
+
+  /**
+   * The request's time limit passed before the request was committed. The
+   * limit is X-API-TIMESTAMP plus X-API-RECV-WINDOW (5000 ms by default) plus
+   * 1 ms when you send a timestamp, or your own timeout, with or without one.
+   * This attempt moved no funds. An earlier attempt of a withdrawal with the
+   * same idempotency_key may have: send the same request again with the same
+   * idempotency_key, and a fresh timestamp if you sent one. Never use a new
+   * key. If you were setting or resuming an auto-withdraw rule, nothing
+   * changed: send the request again.
+   *
+   * @generated from enum value: ERROR_CODE_REQUEST_DEADLINE_EXCEEDED = 90;
+   */
+  REQUEST_DEADLINE_EXCEEDED = 90,
+
+  /**
+   * The withdrawal or batch was not accepted and will not be paid. Funds
+   * reserved for it are given back. Send a new request with a new idempotency
+   * key. If it is refused again, contact support.
+   *
+   * @generated from enum value: ERROR_CODE_WITHDRAWAL_NOT_ACCEPTED = 91;
+   */
+  WITHDRAWAL_NOT_ACCEPTED = 91,
+
+  /**
+   * The withdrawal under this idempotency key exists and its funds may have
+   * moved. Keep the idempotency key and send no other withdrawal for it.
+   * Polyester resolves it.
+   *
+   * @generated from enum value: ERROR_CODE_WITHDRAWAL_UNRESOLVED = 92;
+   */
+  WITHDRAWAL_UNRESOLVED = 92,
+
+  /**
+   * Polyester cannot pay this amount right now. Nothing was taken. Send a new
+   * request later, or withdraw a smaller amount, with a new idempotency key.
+   *
+   * @generated from enum value: ERROR_CODE_WITHDRAWAL_CAPACITY_EXCEEDED = 93;
+   */
+  WITHDRAWAL_CAPACITY_EXCEEDED = 93,
 }
 
 /**
@@ -1605,6 +1623,7 @@ export const WithdrawService: GenService<{
    * Chain, such as a rejected withdrawal's refund, which stays there until
    * the account moves it. Balances are read live from the chain. An API key
    * needs READ_BALANCES within its scope.
+   * REST answers a malformed subaccountId with INVALID_ARGUMENT.
    *
    * @generated from rpc chain.withdraw.v1.WithdrawService.GetWalletBalances
    */
@@ -1627,6 +1646,11 @@ export const WithdrawService: GenService<{
   },
   /**
    * Create or return one durable withdraw from Trading.
+   * SERVICE_UNAVAILABLE and INTERNAL_ERROR do not say whether the withdrawal
+   * was accepted. Send the same request again with the same idempotency key.
+   * After WITHDRAWAL_CAPACITY_EXCEEDED the same key is never paid. It answers
+   * SERVICE_UNAVAILABLE until the refused withdrawal is released, then
+   * WITHDRAWAL_NOT_ACCEPTED. A new withdrawal needs a new key.
    *
    * @generated from rpc chain.withdraw.v1.WithdrawService.CreateTradingWithdraw
    */
@@ -1641,9 +1665,16 @@ export const WithdrawService: GenService<{
    * whitelisted external destinations accept an MFA-elevated session, one
    * that completed an MFA challenge in the last 30 minutes (otherwise
    * AUTH_MFA_ELEVATION_REQUIRED). Other external,
-   * cross-owner, and delegated movements require a fresh single-use step-up.
+   * cross-owner, and delegated movements require a fresh single-use step-up
+   * (otherwise AUTH_STEP_UP_REQUIRED).
    * A proof already used for another request returns AUTH_STEP_UP_PROOF_CONSUMED.
    * A proof already claimed by another request returns AUTH_STEP_UP_ALREADY_CLAIMED.
+   * SERVICE_UNAVAILABLE and INTERNAL_ERROR do not say whether the withdrawal
+   * was accepted. Send the same request again with the same idempotency key.
+   * After WITHDRAWAL_CAPACITY_EXCEEDED the same key is never paid. It answers
+   * SERVICE_UNAVAILABLE until the refused withdrawal is released, then
+   * WITHDRAWAL_NOT_ACCEPTED. A new withdrawal needs a new key.
+   * REST answers a malformed subaccountId with INVALID_ARGUMENT.
    *
    * @generated from rpc chain.withdraw.v1.WithdrawService.CreateWalletTradingWithdraw
    */
@@ -1664,6 +1695,13 @@ export const WithdrawService: GenService<{
    * with AUTH_STEP_UP_REQUIRED. A proof already used for another request
    * returns AUTH_STEP_UP_PROOF_CONSUMED. A proof already claimed by another
    * request returns AUTH_STEP_UP_ALREADY_CLAIMED.
+   * SERVICE_UNAVAILABLE and INTERNAL_ERROR do not say whether the batch was
+   * accepted. Send the same request again with the same idempotency key. A
+   * refused batch answers every retry with the same code. That code says why
+   * the batch was refused, such as INSUFFICIENT_FUNDS or ACCOUNT_LIQUIDATING,
+   * or is WITHDRAWAL_NOT_ACCEPTED for a cause without a code of its own. Send a
+   * new batch with a new idempotency key.
+   * REST answers a malformed subaccountId with INVALID_ARGUMENT.
    *
    * @generated from rpc chain.withdraw.v1.WithdrawService.CreateWalletTradingToFundingBatch
    */

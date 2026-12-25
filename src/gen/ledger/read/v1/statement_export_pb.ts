@@ -44,7 +44,9 @@ export const file_ledger_read_v1_statement_export: GenFile = /*@__PURE__*/
  * generation, status, side, type, time_in_force, price, quantity,
  * filled_quantity, average_price, fee, fee_asset, fee_is_rebate,
  * fee_covered_quantity. Each row is a terminal order as in GetOrderHistory,
- * selected by terminal_time. Filled quantity, average price and net fee
+ * selected by terminal_time. An order with a filled_quantity of zero is
+ * available for at least 90 days after its terminal_time; an export created
+ * later can still include it, or leave it out. Filled quantity, average price and net fee
  * include earlier generations through this order. The fee covers the
  * indicated quantity. A missing limit or average price is empty.
  *
@@ -1044,8 +1046,9 @@ export const StatementExportService: GenService<{
    * idempotency key.
    *
    * Errors:
-   * - INVALID_ARGUMENT: the period, asset, type, format or idempotency key
-   *   is invalid, or PDF is asked for another type than ACCOUNT_STATEMENT.
+   * - INVALID_ARGUMENT (BAD_REQUEST): the period, asset, type, format or
+   *   idempotency key is invalid, or PDF is asked for another type than
+   *   ACCOUNT_STATEMENT.
    * - FAILED_PRECONDITION (IDEMPOTENCY_KEY_REUSED): the key was used for a
    *   request with other fields.
    * - FAILED_PRECONDITION (STATEMENT_HISTORY_UNAVAILABLE): a BALANCES or
@@ -1069,8 +1072,10 @@ export const StatementExportService: GenService<{
    * Get one statement export.
    *
    * Errors:
-   * - NOT_FOUND: no such export for the authenticated account.
-   * - PERMISSION_DENIED: the export's account cannot be read.
+   * - NOT_FOUND: no such export for the authenticated account, or the caller
+   *   cannot read the export's account.
+   * - PERMISSION_DENIED: the caller may not read statements.
+   * - UNAVAILABLE: retry the same request.
    *
    * @generated from rpc ledger.read.v1.StatementExportService.GetStatementExport
    */
@@ -1128,10 +1133,14 @@ export const StatementExportService: GenService<{
    * List one account's statement exports, newest first.
    *
    * Errors:
-   * - INVALID_ARGUMENT: the limit is invalid, or PAGE_TOKEN_INVALID: the page
-   *   token cannot continue this request; request the first page again
-   *   without it.
-   * - PERMISSION_DENIED, NOT_FOUND: the account cannot be read.
+   * - INVALID_ARGUMENT (BAD_REQUEST over REST): the limit is invalid.
+   * - INVALID_ARGUMENT (PAGE_TOKEN_INVALID): the page token cannot continue
+   *   this request; request the first page again without it.
+   * - INVALID_ARGUMENT (INVALID_SUBACCOUNT_ID): REST only, the subaccountId
+   *   parameter is not a subaccount's ID.
+   * - PERMISSION_DENIED: the caller may not read statements.
+   * - NOT_FOUND: the caller cannot read the named subaccount.
+   * - UNAVAILABLE: retry the same request.
    *
    * @generated from rpc ledger.read.v1.StatementExportService.ListStatementExports
    */

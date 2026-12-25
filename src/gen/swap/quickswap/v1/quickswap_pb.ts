@@ -677,14 +677,15 @@ export type DepositInstructions = Message<"swap.quickswap.v1.DepositInstructions
   fundingExpiresAt?: Timestamp | undefined;
 
   /**
-   * After this time the deposit address is retired, and a deposit sent to
-   * it later never executes. One that Polyester records on this QuickSwap
-   * is listed in deposits as RETURN_ONLY (DEPOSIT_ADDRESS_RETIRED): it is
-   * returned to return_address when it can be, and its direct_return
-   * reports whether it was. One the network refuses before Polyester
-   * records it is not listed in deposits, and nothing on any QuickSwap
-   * reports it or its return; report its transaction to Polyester broker
-   * support with the swap_id. For an unfunded address it equals
+   * Scheduled cutoff for retiring the deposit address. This time can pass
+   * before the address retires. Check address_state for RETIRED to confirm
+   * retirement. A deposit sent after retirement never executes. If Polyester
+   * records it on this QuickSwap, it appears in deposits as RETURN_ONLY
+   * with reason DEPOSIT_ADDRESS_RETIRED. It is returned to return_address
+   * when possible. See direct_return for its status. If the network refuses
+   * a deposit before Polyester records it, no QuickSwap shows the deposit
+   * or its return. Report the transaction to Polyester broker support with
+   * the swap_id. For an unfunded address, address_retires_at equals
    * funding_expires_at. If a reset retires the address early,
    * this field keeps its scheduled time and address_state is RETIRED.
    * Resets apply to Devnet only. Mainnet is never reset.
@@ -1040,10 +1041,10 @@ export type ExecutionProgress = Message<"swap.quickswap.v1.ExecutionProgress"> &
   executedInput?: TokenAmount | undefined;
 
   /**
-   * Destination amount acquired so far after service, broker and affiliate
-   * fees and before withdrawal network fees, in destination token units.
-   * The broker fee includes any referral commission (REFERRAL). Zero for
-   * a bridge, whose destination withdrawal pays the credit less its fees.
+   * Destination amount acquired so far, in destination token units, after
+   * service and broker fees and any affiliate fees or referral commission,
+   * before withdrawal network fees. Zero for a bridge, whose destination
+   * withdrawal pays the credit less its fees.
    *
    * @generated from field: swap.quickswap.v1.TokenAmount output_amount = 3;
    */
@@ -1683,9 +1684,10 @@ export type QuickSwap = Message<"swap.quickswap.v1.QuickSwap"> & {
    * status change is EXPIRED to HELD if a dropped or replaced deposit
    * confirms after all. Then is_terminal becomes false.
    *
-   * If the QuickSwap has a deposit address, keep reading it until
-   * address_retires_at has passed. Compare version and updated_at to detect
-   * the following changes.
+   * If the QuickSwap has a deposit address, keep reading the QuickSwap until
+   * address_state is RETIRED, even when is_terminal is true. Read it again
+   * whenever the end user reports another deposit, even after retirement.
+   * Compare version and updated_at to detect the following changes.
    * - address_retires_at can move later.
    * - address_state can change to RETIRED.
    * - Withdrawal tx_hash, amount and network_fee can be corrected for 24
@@ -1925,8 +1927,8 @@ export type QuickSwap = Message<"swap.quickswap.v1.QuickSwap"> & {
 
   /**
    * USD value of the destination payout before its withdrawal network fee,
-   * after service, broker and affiliate fees. The broker fee includes any
-   * referral commission (REFERRAL). The amount valued is the payout amount
+   * after service and broker fees and any affiliate fees or referral
+   * commission. The amount valued is the payout amount
    * when the value was recorded, usually the DESTINATION withdrawal's
    * Withdrawal.amount plus its Withdrawal.network_fee, up to rounding to the
    * token's smallest unit. A payout that did not pay and was sent again for
@@ -1960,8 +1962,8 @@ export const QuickSwapSchema: GenMessage<QuickSwap> = /*@__PURE__*/
  */
 export type RequestedFees = Message<"swap.quickswap.v1.RequestedFees"> & {
   /**
-   * Broker fee in basis points of what each leg receives, credited to the
-   * broker's default vault.
+   * Requested broker fee in basis points of what each leg receives,
+   * before any referral discount and commission.
    *
    * @generated from field: uint32 broker_bps = 1;
    */
@@ -2055,9 +2057,9 @@ export type QuoteQuickSwapRequest = Message<"swap.quickswap.v1.QuoteQuickSwapReq
   terms?: QuickSwapTerms | undefined;
 
   /**
-   * Broker fee in basis points of what each leg receives, charged on top of
-   * the service fee and credited to the broker's default vault; 0 for none,
-   * at most 300. broker_bps and the affiliates' bps total at most 300.
+   * Requested broker fee in basis points of what each leg receives, on top
+   * of the service fee, before any referral discount and commission. Zero
+   * for none. broker_bps and the affiliates' bps total at most 300.
    *
    * @generated from field: uint32 broker_bps = 2;
    */
@@ -2292,9 +2294,9 @@ export type CreateQuickSwapRequest = Message<"swap.quickswap.v1.CreateQuickSwapR
   affiliates: AffiliateShare[];
 
   /**
-   * Broker fee in basis points of what each leg receives, charged on top of
-   * the service fee and credited to the broker's default vault; 0 for none,
-   * at most 300. broker_bps and the affiliates' bps total at most 300.
+   * Requested broker fee in basis points of what each leg receives, on top
+   * of the service fee, before any referral discount and commission. Zero
+   * for none. broker_bps and the affiliates' bps total at most 300.
    *
    * @generated from field: uint32 broker_bps = 12;
    */
@@ -2579,9 +2581,10 @@ export enum FeeKind {
   SERVICE = 1,
 
   /**
-   * Broker fee of one trading leg, the request's broker_bps of what the leg
-   * receives, credited to the broker's default vault. A two-leg route has one
-   * per leg; a bridge has one, on the credited amount, charged at payout.
+   * Fee credited to the broker's default vault. The rate is the requested
+   * broker_bps less any referral discount and commission. It applies to
+   * what each trading leg receives or, on a bridge, to the credited
+   * deposit at payout.
    *
    * @generated from enum value: BROKER = 2;
    */
@@ -2616,10 +2619,9 @@ export enum FeeKind {
   /**
    * Referral commission of one trading leg: the referral partner's
    * commission_bps (ReferralPricing) of what the leg receives, credited to
-   * the partner. It comes out of the broker fee and adds nothing to what the
-   * end user pays. Only a request with a referral_code has one; it never
-   * appears with AFFILIATE fees. On a bridge one, on the credited amount,
-   * charged at payout.
+   * the partner. It comes out of the requested broker fee at no extra cost
+   * to the end user. It applies only with a referral_code and never appears
+   * with AFFILIATE fees. A bridge charges it on the credited amount at payout.
    *
    * @generated from enum value: REFERRAL = 6;
    */
@@ -2674,9 +2676,12 @@ export enum DepositAddressState {
   ACTIVE = 1,
 
   /**
-   * Entered on the first confirmed deposit. Any further deposit is returned
-   * or held and never executes. Ends at address_retires_at. An address that
-   * expires unfunded goes from ACTIVE straight to RETIRED.
+   * A funded address stays in REFUND_MODE from the first confirmed deposit
+   * until it retires, usually after the QuickSwap becomes terminal. Its
+   * state then changes to RETIRED, which can be at or after address_retires_at.
+   * Further deposits recorded in REFUND_MODE are RETURN_ONLY and never
+   * execute. They are returned or held. See direct_return for their status.
+   * An address that expires unfunded goes from ACTIVE straight to RETIRED.
    *
    * @generated from enum value: REFUND_MODE = 2;
    */
@@ -3014,8 +3019,8 @@ export enum QuickSwapReason {
   DESTINATION_BELOW_MINIMUM = 31,
 
   /**
-   * Devnet only. Mainnet is never reset.
-   * A scheduled reset ended the QuickSwap before settlement.
+   * A scheduled environment reset ended the QuickSwap before settlement. A
+   * reset can happen on any network, and it is announced in advance.
    * For an uncredited deposit marked RETURN_ONLY, only RETURN_COMPLETED
    * in direct_return confirms a return to return_address. Polyester holds
    * funds already credited. To recover them, contact Polyester broker
@@ -3444,9 +3449,11 @@ export enum ErrorCode {
    * network, or names a QuickSwap deposit address, which never receives a
    * payout. Known non-wallet targets are refused. A Polyester account's own
    * deposit address can receive the payout. For a Polyester XRP deposit
-   * account, destination_memo must contain the destination tag. A Bitcoin
-   * Cash address must use the legacy form: a Bitcoin Cash CashAddr address,
-   * starting with q or p in either case, is refused.
+   * account, destination_memo must be the tag of an active user deposit
+   * wallet. Missing, unassigned and retired user tags are refused with
+   * field_path set to destination_memo. A Bitcoin Cash address must use
+   * the legacy form: a Bitcoin Cash CashAddr address, starting with q or p
+   * in either case, is refused.
    *
    * @generated from enum value: DESTINATION_ADDRESS_INVALID = 4;
    */
@@ -3455,9 +3462,10 @@ export enum ErrorCode {
   /**
    * return_address or return_memo is not valid on the source network, or
    * names a deposit address on Polyester (a QuickSwap deposit address or an
-   * account's own deposit address), which never receives a return. A known
-   * non-wallet target or a Polyester XRP deposit account without a tag in
-   * return_memo is also refused. A Bitcoin Cash address must use the legacy
+   * account's own deposit address), which never receives a return. Polyester
+   * XRP deposit accounts are refused with any tag or no tag. The field_path
+   * is return_address for these accounts. Known non-wallet targets are
+   * also refused. A Bitcoin Cash address must use the legacy
    * form: a Bitcoin Cash CashAddr address, starting with q or p in either
    * case, is refused.
    *
@@ -3477,9 +3485,10 @@ export enum ErrorCode {
    * with an intermediate asset, not a route of that asset. Or refund_address
    * or refund_memo is not valid on its network, or names a
    * deposit address on Polyester (a QuickSwap deposit address or an
-   * account's own deposit address), which never receives a refund. A known
-   * non-wallet target or a Polyester XRP deposit account without a tag in
-   * refund_memo is also refused. A Bitcoin Cash address must use the legacy
+   * account's own deposit address), which never receives a refund. Polyester
+   * XRP deposit accounts are refused with any tag or no tag. The field_path
+   * is refund_address for these accounts. Known non-wallet targets are
+   * also refused. A Bitcoin Cash address must use the legacy
    * form: a Bitcoin Cash CashAddr address, starting with q or p in either
    * case, is refused.
    *
@@ -4022,10 +4031,12 @@ export const ErrorCodeSchema: GenEnum<ErrorCode> = /*@__PURE__*/
  * itself.
  *
  * Poll GetQuickSwap at most once every 5 seconds per non-terminal QuickSwap.
- * If the QuickSwap has a deposit address, keep reading until address_retires_at
- * has passed, even when is_terminal is true. Compare version and updated_at to
- * detect changes. EXPIRED can become HELD if a dropped or replaced deposit
- * confirms after all. See QuickSwap.is_terminal for other possible changes.
+ * If the QuickSwap has a deposit address, keep reading until address_state
+ * is RETIRED, even when is_terminal is true. Read it again whenever the end
+ * user reports another deposit, even after retirement. Compare version and
+ * updated_at to detect changes. EXPIRED can become HELD if a dropped or
+ * replaced deposit confirms after all. See QuickSwap.is_terminal for other
+ * possible changes.
  *
  * REST errors are application/problem+json (see ErrorDetail) with these HTTP
  * statuses: 400 for INVALID_ARGUMENT and FAILED_PRECONDITION, 401 for

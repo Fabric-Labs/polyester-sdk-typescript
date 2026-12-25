@@ -68,7 +68,7 @@ export type GetOrderbookHeatmapRequest = Message<"marketdata.v1.GetOrderbookHeat
 
   /**
    * Top-N levels per side that the returned chain replays. Every tier except
-   * DEPTH_5000, which is refused with INVALID_ARGUMENT.
+   * DEPTH_5000, which is refused with INVALID_DEPTH.
    *
    * @generated from field: polyester.type.v1.DepthTier depth = 3;
    */
@@ -92,7 +92,8 @@ export type GetOrderbookHeatmapRequest = Message<"marketdata.v1.GetOrderbookHeat
   pageToken: string;
 
   /**
-   * Maximum number of delta buckets returned (min 1, max 20000).
+   * Maximum number of delta buckets returned: at least 1, and at most 5000 at
+   * INTERVAL_1S or 20000 at the other intervals. A higher limit is refused.
    * This limit counts only `chain.deltas`; `chain.base_keyframe` is not counted.
    *
    * @generated from field: uint32 limit = 6;
