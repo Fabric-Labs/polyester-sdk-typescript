@@ -144,7 +144,24 @@ export const LendingHealthStatusCodec = {
     } satisfies ProtoToOutput<LendingReadProto.HealthStatus, LendingHealthStatus>,
 } as const;
 
-export const LENDING_COMMAND_VALUES = ["supply", "withdraw"] as const;
+export const LIQUIDATION_STATUS_VALUES = [
+    "liquidating",
+    "not_liquidating",
+    "liquidation_unavailable",
+] as const;
+export type LiquidationStatus = (typeof LIQUIDATION_STATUS_VALUES)[number];
+export type LiquidationStatusOutput = DecodedEnum<LiquidationStatus>;
+
+export const LiquidationStatusCodec = {
+    protoToOutput: {
+        [LendingReadProto.LiquidationStatus.LIQUIDATION_STATUS_UNSPECIFIED]: "unspecified",
+        [LendingReadProto.LiquidationStatus.LIQUIDATING]: "liquidating",
+        [LendingReadProto.LiquidationStatus.NOT_LIQUIDATING]: "not_liquidating",
+        [LendingReadProto.LiquidationStatus.LIQUIDATION_UNAVAILABLE]: "liquidation_unavailable",
+    } satisfies ProtoToOutput<LendingReadProto.LiquidationStatus, LiquidationStatus>,
+} as const;
+
+export const LENDING_COMMAND_VALUES = ["supply", "withdraw", "repay_debt"] as const;
 export type LendingCommand = (typeof LENDING_COMMAND_VALUES)[number];
 export type LendingCommandOutput = DecodedEnum<LendingCommand>;
 
@@ -152,11 +169,13 @@ export const LendingCommandCodec = {
     inputToProto: {
         supply: LendingReadProto.LendingCommand.SUPPLY,
         withdraw: LendingReadProto.LendingCommand.WITHDRAW,
+        repay_debt: LendingReadProto.LendingCommand.REPAY_DEBT,
     } satisfies InputToProto<LendingCommand, LendingReadProto.LendingCommand>,
     protoToOutput: {
         [LendingReadProto.LendingCommand.COMMAND_UNSPECIFIED]: "unspecified",
         [LendingReadProto.LendingCommand.SUPPLY]: "supply",
         [LendingReadProto.LendingCommand.WITHDRAW]: "withdraw",
+        [LendingReadProto.LendingCommand.REPAY_DEBT]: "repay_debt",
     } satisfies ProtoToOutput<LendingReadProto.LendingCommand, LendingCommand>,
 } as const;
 
@@ -232,6 +251,8 @@ export const POOL_REFUSAL_VALUES = [
     "not_processed",
     "pool_queue_full",
     "withdrawal_resupplied",
+    "nothing_owed",
+    "repay_all_not_covered",
 ] as const;
 export type PoolRefusal = (typeof POOL_REFUSAL_VALUES)[number];
 export type PoolRefusalOutput = DecodedEnum<PoolRefusal>;
@@ -255,5 +276,7 @@ export const PoolRefusalCodec = {
         [LendingReadProto.PoolRefusal.NOT_PROCESSED]: "not_processed",
         [LendingReadProto.PoolRefusal.POOL_QUEUE_FULL]: "pool_queue_full",
         [LendingReadProto.PoolRefusal.WITHDRAWAL_RESUPPLIED]: "withdrawal_resupplied",
+        [LendingReadProto.PoolRefusal.NOTHING_OWED]: "nothing_owed",
+        [LendingReadProto.PoolRefusal.REPAY_ALL_NOT_COVERED]: "repay_all_not_covered",
     } satisfies ProtoToOutput<LendingReadProto.PoolRefusal, PoolRefusal>,
 } as const;

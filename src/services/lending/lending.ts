@@ -1,4 +1,5 @@
 import { createClient, type Client } from "@connectrpc/connect";
+import * as v from "valibot";
 import * as LendingReadProto from "../../gen/lending/v1/lending_read_pb.js";
 import * as LendingSettingsProto from "../../gen/lending/v1/lending_settings_pb.js";
 import * as LendingExplorerProto from "../../gen/lending/v1/lending_explorer_pb.js";
@@ -188,11 +189,13 @@ export class LendingService {
     }
 
     /**
-     * Streams changes to the account's lending requests and withdrawal queue entries from
-     * `private:lending:account:{accountId}` (`acc_`-prefixed root account or subaccount ID; needs
-     * lending read access). Each update names a request: read it with `getRequest` (same account)
-     * for its current result and queue position. Read `listRequests` on each `onOpen`, since
-     * updates sent while disconnected are not replayed.
+     * Streams changes to the account's lending requests, withdrawal queue entries and
+     * liquidations from `private:lending:account:{accountId}` (`acc_`-prefixed root account or
+     * subaccount ID; needs lending read access). A `request` or `withdrawal_queue` update names a
+     * request: read it with `getRequest` (same account) for its current result and queue position.
+     * On a `liquidation` update, read `getAccount` again. Read `listRequests` and `getAccount` on
+     * each `onOpen`, since updates sent while disconnected are not replayed. Updates of a kind
+     * this SDK does not know are ignored.
      */
     subscribeRequests(
         input: BaseSubscribeInput<LendingRequestUpdate> & { accountId: string },
@@ -200,8 +203,14 @@ export class LendingService {
         const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");
         return connectJsonChannel(this.#realtime, {
             channel: `private:lending:account:${accountId}`,
-            parse: (data) => parse(LendingRequestUpdateSchema, data),
-            onPublication: input.onEvent,
+            parse: (data) => {
+                const { kind } = parse(v.object({ kind: v.string() }), data);
+                const known = LendingRequestUpdateSchema.options.some(
+                    (option) => option.entries.kind.literal === kind,
+                );
+                return known ? parse(LendingRequestUpdateSchema, data) : undefined;
+            },
+            onPublication: (update) => update && input.onEvent(update),
             onConnected: input.onOpen,
             onDisconnected: input.onClose,
             onError: input.onError,
@@ -251,7 +260,10 @@ export class LendingService {
      * margin `health` of an account that owes, as of its `valuedAt`. Requests in progress are not
      * netted out. Just after a supply or withdrawal the figures can take a second to settle;
      * meanwhile it throws a retryable `ServiceUnavailableError` (`ACCOUNT_STATE_UNAVAILABLE`).
-     * Health without a figure never fails the read: see `healthStatus`.
+     * Health without a figure never fails the read: see `healthStatus`. `liquidationStatus` says
+     * whether the account is being liquidated. While it is, it takes no new order, trigger or
+     * supply and moves no funds out of Trading; the owner can still repay, add funds and withdraw
+     * what it supplied.
      */
     async getAccount(
         input: GetLendingAccountInput = {},
@@ -274,7 +286,9 @@ export class LendingService {
      * `OUTCOME_UNKNOWN` and a timeout throw `OutcomeUnknownError`: resend the identical input or
      * read the request. An ended session throws `AuthenticationError` (`AUTH_SESSION_ENDED`): sign
      * in again. A retryable `ServiceUnavailableError` (`AUTH_TEMPORARILY_UNAVAILABLE`) means this
-     * attempt did nothing: resend the identical input.
+     * attempt did nothing: resend the identical input. `POOL_UNAVAILABLE` is a retryable
+     * `ServiceUnavailableError` too, but wait before resending: lending may be paused.
+     * `INSUFFICIENT_MARGIN` (`PreconditionFailedError`) had no effect: supply less, or repay first.
      */
     async supply(
         input: SupplyLendingInput,
@@ -302,7 +316,8 @@ export class LendingService {
 
     /**
      * Repays `amount`, or the whole debt (`all: true`), that the account owes one pool, from its
-     * free balance. Another repay still open on the pool throws a retryable
+     * free balance. Read its outcome with `getRequest`, and what the account still owes with
+     * `getAccount`. Another repay still open on the pool throws a retryable
      * `ServiceUnavailableError` (`REPAY_ALREADY_OPEN`): resend the identical input once it ends,
      * before `notAfter`. Retry rules as for `supply`.
      */

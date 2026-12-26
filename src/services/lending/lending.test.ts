@@ -484,6 +484,7 @@ describe("LendingService", () => {
                 ],
                 nextPageToken: "YWJjZA",
                 version: "q0l1hF0y5mV3x2cXJ8mM2g",
+                liquidationStatus: LendingReadProto.LiquidationStatus.NOT_LIQUIDATING,
                 healthStatus: LendingReadProto.HealthStatus.VALUED,
                 health: create(LendingReadProto.LendingAccountHealthSchema, {
                     healthFactor: "1.7",
@@ -601,6 +602,57 @@ describe("LendingService", () => {
             ],
             healthStatus: "valued",
             health: { healthFactor: "1.7", valuedAt: 1_700_000_100_000 },
+            liquidationStatus: "not_liquidating",
+            liquidation: null,
+            lastLiquidation: null,
+        });
+    });
+
+    it("reads an account's open and last liquidation", async () => {
+        const { LiquidationStatus } = LendingReadProto;
+        const { service } = createService({
+            authResponse: create(LendingReadProto.GetLendingAccountResponseSchema, {
+                liquidationStatus: LiquidationStatus.LIQUIDATING,
+                // Its receipt is not recorded yet.
+                liquidation: { startedAt: ts(1_700_000_200) },
+                lastLiquidation: {
+                    receiptId: 5n,
+                    startedAt: ts(1_700_000_000),
+                    endedAt: ts(1_700_000_100),
+                    endReason: LendingExplorerProto.LiquidationEndReason.RESTORED_BY_USER,
+                },
+            }),
+        });
+        await expect(service.getAccount()).resolves.toMatchObject({
+            liquidationStatus: "liquidating",
+            liquidation: {
+                receiptId: null,
+                startedAt: 1_700_000_200_000,
+                endedAt: null,
+                endReason: "unspecified",
+            },
+            lastLiquidation: {
+                receiptId: formatPublicId("liquidationReceipt", 5n),
+                startedAt: 1_700_000_000_000,
+                endedAt: 1_700_000_100_000,
+                endReason: "restored_by_user",
+            },
+        });
+    });
+
+    it.each([
+        [LendingReadProto.LiquidationStatus.NOT_LIQUIDATING, "not_liquidating"],
+        [LendingReadProto.LiquidationStatus.LIQUIDATION_UNAVAILABLE, "liquidation_unavailable"],
+        [999 as LendingReadProto.LiquidationStatus, "unspecified"],
+    ])("reads liquidation status %s as %s", async (liquidationStatus, label) => {
+        const { service } = createService({
+            authResponse: create(LendingReadProto.GetLendingAccountResponseSchema, {
+                liquidationStatus,
+            }),
+        });
+        await expect(service.getAccount()).resolves.toMatchObject({
+            liquidationStatus: label,
+            liquidation: null,
         });
     });
 
@@ -926,8 +978,9 @@ describe("LendingService streams", () => {
         const { realtime, service } = createService();
         const onEvent = vi.fn();
         const onClose = vi.fn();
+        const onError = vi.fn();
         const accountId = formatPublicId("account", 42n);
-        service.subscribeRequests({ accountId, onEvent, onClose });
+        service.subscribeRequests({ accountId, onEvent, onClose, onError });
         const sub = realtime.subscribeParams!;
         expect(sub.channel).toBe(`private:lending:account:${accountId}`);
 
@@ -942,6 +995,12 @@ describe("LendingService streams", () => {
         sub.handlers.onPublication(
             json({ assetId: 7, kind: "request", lendingRequestId: "lrq_1", poolKind: "REGULAR" }),
         );
+        sub.handlers.onPublication(json({ kind: "liquidation", liquidationReceiptId: "liq_1" }));
+        // A later server may add a kind; it is skipped, not reported.
+        sub.handlers.onPublication(json({ kind: "somethingNew", assetId: 7 }));
+        expect(onError).not.toHaveBeenCalled();
+        sub.handlers.onPublication(json({ kind: "request" }));
+        expect(onError).toHaveBeenCalledTimes(1);
         sub.handlers.onUnsubscribed?.();
 
         expect(onEvent.mock.calls.map(([u]) => u)).toEqual([
@@ -952,6 +1011,7 @@ describe("LendingService streams", () => {
                 poolKind: "regular",
             },
             { kind: "request", lendingRequestId: "lrq_1", assetId: 7, poolKind: "regular" },
+            { kind: "liquidation", liquidationReceiptId: "liq_1" },
         ]);
         expect(onClose).toHaveBeenCalledTimes(1);
         expect(() => service.subscribeRequests({ accountId: "42", onEvent })).toThrow(

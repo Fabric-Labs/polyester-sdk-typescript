@@ -8,7 +8,7 @@ import {
     U128Schema,
 } from "../../shared/schemas.js";
 import { enumLabel, enumLabelSchema } from "../../shared/proto-enum-codec.js";
-import { scaledToDecimalOutput, type SdkScales } from "../../shared/decimal-surface.js";
+import { E18_SCALE, scaledToDecimalOutput, type SdkScales } from "../../shared/decimal-surface.js";
 import { tsNsToMs, tsObjToMs, tsObjToNsString } from "../../utils/time.js";
 import { formatOptionalPublicId, formatPublicIdOrEmpty } from "../../utils/public-id.js";
 import { fromU128 } from "../../utils/u128.js";
@@ -724,6 +724,8 @@ export function createTriggerSchema(scales: SdkScales) {
             terminalReason: TerminalReasonRawSchema,
             runtimeDetails: TriggerDetailsRawSchema,
             version: v.pipe(v.number(), v.integer(), v.minValue(0)),
+            hold: v.optional(v.object({ assetId: v.number(), amount: v.optional(U128Schema) })),
+            fireRefusalReason: v.optional(v.number()),
         }),
         v.transform((t) => ({
             triggerId: formatPublicIdOrEmpty("trigger", t.triggerId),
@@ -759,6 +761,26 @@ export function createTriggerSchema(scales: SdkScales) {
             ...transformTerminalReason(t.terminalReason),
             runtimeDetails: transformTriggerDetails(t.runtimeDetails, scales, t.symbolId),
             version: t.version,
+            /**
+             * What a live trigger holds of the trading balance, as a decimal `amount` of `assetId`,
+             * without what its placed orders hold. Undefined in realtime updates and once the
+             * trigger ended, which means not reported, not zero. It can change without a new
+             * `version`, so keep the one from your latest read. The triggers of an OCO
+             * (`orderListId`), or those attached to one order (`parentOrderId`), share one hold and
+             * each show the whole amount: count it once.
+             */
+            hold: t.hold && {
+                assetId: t.hold.assetId,
+                amount: scaledToDecimalOutput(fromU128(t.hold.amount), E18_SCALE),
+            },
+            /**
+             * Why the latest fire was refused while the trigger stays live. Cleared by the next
+             * accepted fire, or when the trigger ends.
+             */
+            fireRefusalReason:
+                t.fireRefusalReason === undefined
+                    ? undefined
+                    : enumLabel(TriggerFailureReasonCodec.protoToOutput, t.fireRefusalReason),
         })),
     );
 }

@@ -11,6 +11,7 @@ function vipTier(overrides: Partial<Record<string, unknown>> = {}) {
         aopThresholdUsd: "25000",
         makerFeeRatePercent: "0.02",
         takerFeeRatePercent: "0.05",
+        subaccountLimit: 10,
         ...overrides,
     };
 }
@@ -40,6 +41,7 @@ describe("VipService", () => {
                     volumeThresholdUsd: "100000",
                     makerFeeRatePercent: "0.02",
                     takerFeeRatePercent: "0.05",
+                    subaccountLimit: 10,
                 },
                 {
                     tier: 1,
@@ -47,6 +49,7 @@ describe("VipService", () => {
                     aopThresholdUsd: "25000",
                     makerFeeRatePercent: "0.02",
                     takerFeeRatePercent: "0.05",
+                    subaccountLimit: 10,
                 },
             ],
         });

@@ -1,4 +1,11 @@
-import { ConfigurationError, ValidationError } from "../../shared/errors.js";
+import * as v from "valibot";
+import {
+    ConfigurationError,
+    OutcomeUnknownError,
+    RequestError,
+    ValidationError,
+    WithdrawDeadlineExpiredError,
+} from "../../shared/errors.js";
 import { create, toBinary } from "@bufbuild/protobuf";
 import { createClient, type Client } from "@connectrpc/connect";
 import type { Address, Hex } from "viem";
@@ -86,9 +93,11 @@ export type CreateTradingToFundingBatchServiceInput = CreateTradingToFundingBatc
 
 /**
  * A signed batch. `submit` always sends the same signed request, so it can be repeated after
- * an MFA step-up, or after an `aborted` or `unavailable` answer: the server then answers the
- * first outcome for the key. It never signs again; a refused batch is final for its key, so
- * moving the funds needs a new batch with a new `idempotencyKey`.
+ * an MFA step-up, or, also past the `deadline`, whenever the outcome is not known: a timeout,
+ * a `ServiceUnavailableError`, `RequestDeadlineExceededError`, `RateLimitError`,
+ * `InternalServerError` or `OutcomeUnknownError`. The server then answers the first outcome
+ * for the key. It never signs again; a refused batch is final for its key, so moving the funds
+ * needs a new batch with a new `idempotencyKey`.
  */
 export type PreparedTradingToFundingBatch = Readonly<{
     /** When the backend stops accepting a new submission of this batch. */
@@ -100,15 +109,21 @@ export type PreparedTradingWithdraw = Readonly<{
     /** When the backend stops accepting the currently signed request. */
     deadline: Date;
     /**
-     * True once the deadline is less than a minute away. The withdraw signs again on
-     * `submit` from then on, so callers can keep resubmitting the same prepared withdraw,
-     * e.g. after a slow MFA step-up.
+     * True once the deadline is less than a minute away. From then on `submit` signs again,
+     * e.g. after a slow MFA step-up, unless an earlier submission may have been accepted.
      */
     isExpired: () => boolean;
     /**
-     * Submits the payload and signature produced during preparation. Repeated calls only
-     * change transport options such as the step-up token, unless the deadline is near: the
-     * withdraw then signs a fresh deadline and nonce with the same idempotency key.
+     * Submits the payload and signature produced during preparation. Whenever the outcome is not
+     * known (a timeout, a `ServiceUnavailableError`, `RequestDeadlineExceededError`,
+     * `RateLimitError`, `InternalServerError`, or an `OutcomeUnknownError` other than
+     * `WITHDRAWAL_UNRESOLVED`), call it again until it answers, also past the deadline: it sends
+     * the identical request, which returns the withdrawal it started and never starts a second.
+     * Never retry with a new idempotency key instead.
+     *
+     * When every earlier submission was refused, such as for a missing step-up, and the deadline
+     * is near, it signs a fresh deadline and nonce with the same idempotency key. A
+     * `WithdrawDeadlineExpiredError` means the key holds no withdrawal: the next call signs again.
      */
     submit: (options?: PolyesterMutationOptions) => Promise<CreateTradingWithdrawResult>;
 }>;
@@ -125,11 +140,23 @@ function deadlineMs(payload: TradingWithdrawIntentPayloadRequest): number {
     return Number(payload.deadlineTsSec) * 1000;
 }
 
+/** True when the server refused the submission; a response it cannot read is not a refusal. */
+function isRefusal(error: unknown): boolean {
+    return (
+        error instanceof RequestError &&
+        !(error instanceof OutcomeUnknownError) &&
+        !v.isValiError(error.cause)
+    );
+}
+
 function preparedWithdraw(
     signed: SignedTradingWithdraw,
     resign: (payload: TradingWithdrawIntentPayloadRequest) => Promise<SignedTradingWithdraw>,
 ): PreparedTradingWithdraw {
     let current = signed;
+    // Submissions that may have started the withdraw. A new deadline under the same key is a
+    // different request, refused with IDEMPOTENCY_CONFLICT even though the withdraw was accepted.
+    const undecided = new Set<object>();
     const isExpired = () =>
         Date.now() >= deadlineMs(current.payload) - PREPARED_WITHDRAW_EXPIRY_MARGIN_MS;
     return {
@@ -138,10 +165,18 @@ function preparedWithdraw(
         },
         isExpired,
         submit: async (options) => {
-            if (isExpired()) {
+            if (undecided.size === 0 && isExpired()) {
                 current = await resign(renewTradingWithdrawPayload(current.payload));
             }
-            return current.send(options);
+            const submission = {};
+            undecided.add(submission);
+            try {
+                return await current.send(options);
+            } catch (error) {
+                if (error instanceof WithdrawDeadlineExpiredError) undecided.clear();
+                else if (isRefusal(error)) undecided.delete(submission);
+                throw error;
+            }
         },
     };
 }
@@ -286,6 +321,13 @@ export class TradingWithdrawsService {
 
     /**
      * Builds a Trading-to-Funding withdraw intent payload with asset id, decimal amount, destination address, five-minute deadline, nonce, and idempotency key. If a wallet signer is provided, it signs the canonical EIP-191 message and calls the wallet endpoint; otherwise the client's API key signs the payload for the API-key endpoint.
+     *
+     * The returned `intentId` means the withdrawal was accepted, not that it succeeded. When the
+     * outcome is not known (see `PreparedTradingWithdraw.submit`), call it again with the same
+     * `idempotencyKey`, never with a new one: `AlreadyExistsError` (`IDEMPOTENCY_CONFLICT`) then
+     * means an earlier call may have been accepted. Use `prepareToFunding` to resend the identical
+     * request and get its `intentId`. Only `WITHDRAWAL_NOT_ACCEPTED` and
+     * `WITHDRAWAL_CAPACITY_EXCEEDED` ask for a new key.
      */
     async createToFunding(
         input: CreateTradingWithdrawToFundingServiceInput,
@@ -322,7 +364,7 @@ export class TradingWithdrawsService {
     }
 
     /**
-     * Builds a Trading-to-external-chain withdraw intent payload with asset id, decimal gross amount, destination network, destination address, five-minute deadline, nonce, and idempotency key. If a wallet signer is provided, it signs the canonical EIP-191 message and calls the wallet endpoint; otherwise the client's API key signs the payload for the API-key endpoint.
+     * Builds a Trading-to-external-chain withdraw intent payload with asset id, decimal gross amount, destination network, destination address, five-minute deadline, nonce, and idempotency key. If a wallet signer is provided, it signs the canonical EIP-191 message and calls the wallet endpoint; otherwise the client's API key signs the payload for the API-key endpoint. The result and retry rules are those of `createToFunding`; `prepareToExternalChain` can resend the identical request.
      */
     async createToExternalChain(
         input: CreateTradingWithdrawToExternalChainServiceInput,
@@ -363,7 +405,7 @@ export class TradingWithdrawsService {
      * signature and one MFA check. All legs are accepted or none, and an accepted batch is paid
      * as one or refunded in full. When every leg goes to the caller's own accounts, an
      * MFA-elevated session is enough; any other leg needs a fresh `stepUpToken`. Wallet signers
-     * only.
+     * only. Use `prepareToFundingBatch` to resend the identical batch when its outcome is not known.
      */
     async createToFundingBatch(
         input: CreateTradingToFundingBatchServiceInput,

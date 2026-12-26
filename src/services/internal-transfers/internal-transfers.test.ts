@@ -50,8 +50,8 @@ const acceptedTransfer = {
     uAssetId: "u-usdc",
     amountE18: { hi: 0n, lo: 1_500_000_000_000_000_000n },
     destination: {
-        rootAccountPublicId: formatPublicId("account", 10n),
-        subaccountPublicId: "",
+        rootAccountId: 10n,
+        accountId: 10n,
         smartAccountAddress: "0xabc123",
     },
     status: InternalTransferStatus.ACCEPTED,
@@ -288,7 +288,14 @@ describe("InternalTransfersService", () => {
         const transport = unaryTransport({
             requestId: "batch-1",
             status: InternalTransferBatchStatus.BATCH_ACCEPTED,
-            legs: [creditedLeg],
+            legs: [
+                creditedLeg,
+                {
+                    ...creditedLeg,
+                    legIndex: 1,
+                    destination: { ...creditedLeg.destination, accountId: 33n },
+                },
+            ],
         });
         const service = new InternalTransfersService(
             { authApi: transport.transport },
@@ -362,6 +369,14 @@ describe("InternalTransfersService", () => {
                     errorCode: undefined,
                     errorMessage: undefined,
                 },
+                expect.objectContaining({
+                    legIndex: 1,
+                    destination: {
+                        rootAccountId: formatPublicId("account", 10n),
+                        subaccountId: formatPublicId("account", 33n),
+                        smartAccountAddress: "0xabc123",
+                    },
+                }),
             ],
         });
     });

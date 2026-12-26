@@ -69,6 +69,7 @@ export const ORDER_CANCEL_REASON_VALUES = [
     "cancel_on_disconnect",
     "liquidation",
     "borrow_paused",
+    "margin_guard",
     "system",
 ] as const;
 export type OrderCancelReasonValue = (typeof ORDER_CANCEL_REASON_VALUES)[number];
@@ -98,6 +99,7 @@ export const OrderCancelReasonCodec = {
         [ProtoRead.CancelReason.CANCEL_ON_DISCONNECT]: "cancel_on_disconnect",
         [ProtoRead.CancelReason.LIQUIDATION]: "liquidation",
         [ProtoRead.CancelReason.BORROW_PAUSED]: "borrow_paused",
+        [ProtoRead.CancelReason.MARGIN_GUARD]: "margin_guard",
         [ProtoRead.CancelReason.SYSTEM]: "system",
     } satisfies ProtoToOutput<ProtoRead.CancelReason, OrderCancelReasonValue>,
 } as const;
@@ -410,6 +412,7 @@ export const DRY_RUN_TRIGGER_EFFECT_VALUES = [
     "paused",
     "resumed",
     "installed",
+    "ends_below_minimum",
 ] as const;
 export type DryRunTriggerEffectValue = (typeof DRY_RUN_TRIGGER_EFFECT_VALUES)[number];
 
@@ -424,6 +427,7 @@ export const DryRunTriggerEffectCodec = {
         [ProtoWrite.DryRunTriggerEffect_Effect.PAUSED]: "paused",
         [ProtoWrite.DryRunTriggerEffect_Effect.RESUMED]: "resumed",
         [ProtoWrite.DryRunTriggerEffect_Effect.INSTALLED]: "installed",
+        [ProtoWrite.DryRunTriggerEffect_Effect.ENDS_BELOW_MINIMUM]: "ends_below_minimum",
     } satisfies ProtoToOutput<ProtoWrite.DryRunTriggerEffect_Effect, DryRunTriggerEffectValue>,
 } as const;
 

@@ -182,6 +182,7 @@ import {
     lendingSettingsPb,
     ordersPb,
     ordersReadPb,
+    partnerPb,
     quickswapBrokerPb,
     quickswapPb,
     resolvePb,
@@ -204,6 +205,7 @@ import { lendingService } from "@polyester/sdk/services/lending";
 import { notificationsService } from "@polyester/sdk/services/notifications";
 import { swapService } from "@polyester/sdk/services/swap";
 import { ordersService } from "@polyester/sdk/services/orders";
+import { partnersService } from "@polyester/sdk/services/partners";
 import { priceAlertsService } from "@polyester/sdk/services/price-alerts";
 import { profitAndLossService } from "@polyester/sdk/services/profit-and-loss";
 import { tradingRateLimitsService } from "@polyester/sdk/services/rate-limits";
@@ -975,6 +977,28 @@ async function verifyServiceInference(): Promise<void> {
         await client.integrators.listFeeApprovals({ accountId: formatPublicId("account", 2n) }),
     );
     expectNotAny(integratorsPb.IntegratorRegistrationService, true);
+    expectType<void>(
+        await client.partners.submitBrokerApplication({
+            fullName: "Jane Doe",
+            email: "jane@example.com",
+            telegram: "@jane_handle",
+            companyOrProject: "Example Wallet",
+            about: "A digital wallet.",
+            quickswapIntegration: "Offer swaps in the wallet.",
+        } satisfies import("@polyester/sdk").SubmitBrokerApplicationInput),
+    );
+    expectType<void>(
+        await client.partners.submitAmbassadorApplication({
+            name: "Jane Doe",
+            email: "jane@example.com",
+            telegram: "@jane_handle",
+            audienceChannels: ["youtube"] satisfies import("@polyester/sdk").AudienceChannel[],
+            audienceSize: "from_1k_to_10k" satisfies import("@polyester/sdk").AudienceSize,
+            pitch: "I teach new users how swaps work.",
+            links: ["https://example.com"],
+        } satisfies import("@polyester/sdk").SubmitAmbassadorApplicationInput),
+    );
+    expectNotAny(partnerPb.PartnerService, true);
     const lendingPools = await client.lending.listPools({ poolKind: "regular" });
     expectType<import("@polyester/sdk").LendingPool[]>(lendingPools);
     expectNotAny(lendingPools[0], true);
@@ -1040,6 +1064,17 @@ async function verifyServiceInference(): Promise<void> {
     expectType<import("@polyester/sdk").LendingAccountHealth | null>(lendingAccount.health);
     expectType<string | undefined>(lendingAccount.health?.healthFactor);
     expectType<number | undefined>(lendingAccount.health?.valuedAt);
+    expectType<import("@polyester/sdk").LiquidationStatusOutput>(lendingAccount.liquidationStatus);
+    expectType<import("@polyester/sdk").LendingAccountLiquidation | null>(
+        lendingAccount.liquidation,
+    );
+    expectType<import("@polyester/sdk").LendingAccountLiquidation | null>(
+        lendingAccount.lastLiquidation,
+    );
+    expectType<string>(
+        ({} as Extract<import("@polyester/sdk").LendingRequestUpdate, { kind: "liquidation" }>)
+            .liquidationReceiptId,
+    );
     expectType<"lrq">(publicIdPrefixes.lendingRequest);
     expectNotAny(lendingPb.PoolKind, true);
     expectNotAny(lendingReadPb.LendingReadService, true);
@@ -1066,6 +1101,17 @@ async function verifyServiceInference(): Promise<void> {
         minSliceAmount: "10",
         routeMinimumAmountOut: "9.5",
     };
+    const marketDataDetail: Extract<PolyesterErrorDetail, { service: "market_data" }> = {
+        service: "market_data",
+        code: "PRICE_BAND_STALE",
+        reason: "",
+    };
+    const orderbookDetail: Extract<PolyesterErrorDetail, { service: "orderbook" }> = {
+        service: "orderbook",
+        code: "UNKNOWN_SYMBOL",
+    };
+    expectType<PolyesterErrorDetail>(marketDataDetail);
+    expectType<PolyesterErrorDetail>(orderbookDetail);
     expectType<PolyesterErrorDetail>(lifecycleDetail);
     expectType<PolyesterErrorDetail>(integratorsDetail);
     expectType<PolyesterErrorDetail>(lendingDetail);
@@ -1409,6 +1455,10 @@ async function verifyServiceInference(): Promise<void> {
         triggerEvents.events[0]?.fireRefusalReason,
     );
     const trailingTrigger = await client.triggers.get({ triggerId: "T" });
+    expectType<string | undefined>(trailingTrigger?.hold?.amount);
+    expectType<import("@polyester/sdk").TriggerEvent["failureReason"]>(
+        trailingTrigger?.fireRefusalReason,
+    );
     if (trailingTrigger?.runtimeDetails.case === "trailing") {
         expectType<string | undefined>(trailingTrigger.runtimeDetails.triggerPrice);
     }
@@ -1481,6 +1531,7 @@ async function verifyCoreServiceAccessors(): Promise<void> {
     await ordersService(serverCore).cancelAll({ symbolIds: [1] });
     expectType<typeof client.tradingRateLimits>(tradingRateLimitsService(client));
     expectType<typeof client.autoWithdraw>(autoWithdrawService(browserCore));
+    expectType<typeof client.partners>(partnersService(browserCore));
     expectType<typeof client.priceAlerts>(priceAlertsService(browserCore));
     expectType<typeof client.profitAndLoss>(profitAndLossService(browserCore));
     expectType<typeof client.connectedApps>(connectedAppsService(browserCore));

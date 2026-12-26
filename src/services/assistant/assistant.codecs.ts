@@ -34,6 +34,9 @@ export type AssistantMemoryKind = (typeof ASSISTANT_MEMORY_KIND_VALUES)[number];
 export const ASSISTANT_KEY_STATE_VALUES = ["active", "disabled"] as const;
 export type AssistantKeyState = (typeof ASSISTANT_KEY_STATE_VALUES)[number];
 
+export const ASSISTANT_BALANCE_SIDE_VALUES = ["funding", "trading"] as const;
+export type AssistantBalanceSide = (typeof ASSISTANT_BALANCE_SIDE_VALUES)[number];
+
 /**
  * Display preferences a client lets the assistant change: `appearance` (`light`, `dark`,
  * `system`), `language` (`en`, `fr`, `zh-CN`), `currency` (a fiat code such as `EUR`),
@@ -202,6 +205,14 @@ export const SubagentFundingCodec = {
         [Proto.FundingMode.OWN_KEY]: "own_key",
         [Proto.FundingMode.SPONSORED]: "sponsored",
     } satisfies ProtoToOutput<Proto.FundingMode, AssistantFundingMode>,
+} as const;
+
+export const BalanceSideCodec = {
+    protoToOutput: {
+        [Proto.BalanceSide.SIDE_UNSPECIFIED]: "unspecified",
+        [Proto.BalanceSide.FUNDING]: "funding",
+        [Proto.BalanceSide.TRADING]: "trading",
+    } satisfies ProtoToOutput<Proto.BalanceSide, AssistantBalanceSide>,
 } as const;
 
 export const ApprovalDecisionCodec = {

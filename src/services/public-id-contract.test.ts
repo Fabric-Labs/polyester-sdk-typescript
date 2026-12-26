@@ -490,8 +490,8 @@ describe("kind-prefixed public ID contracts across services", () => {
         expect(zeroTransfer.transferId).toBe("");
 
         const zeroDestination = parse(ResolvedInternalTransferDestinationSchema, {
-            rootAccountPublicId: "acc_1",
-            subaccountPublicId: "ord_2",
+            rootAccountId: 0n,
+            accountId: 0n,
             smartAccountAddress: "0x0000000000000000000000000000000000000001",
         });
         expect(zeroDestination.rootAccountId).toBeUndefined();

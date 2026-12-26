@@ -194,6 +194,8 @@ export const TRIGGER_FAILURE_REASON_LABEL_VALUES = [
     "lending_pool_unavailable",
     "account_liquidating",
     "capital_view_unavailable",
+    "exit_price_out_of_bounds",
+    "exit_margin_insufficient",
 ] as const;
 export type TriggerFailureReasonLabelValue = (typeof TRIGGER_FAILURE_REASON_LABEL_VALUES)[number];
 
@@ -422,6 +424,8 @@ export const TriggerFailureReasonCodec = {
         [Proto.TriggerFailureReason.LENDING_POOL_UNAVAILABLE]: "lending_pool_unavailable",
         [Proto.TriggerFailureReason.ACCOUNT_LIQUIDATING]: "account_liquidating",
         [Proto.TriggerFailureReason.CAPITAL_VIEW_UNAVAILABLE]: "capital_view_unavailable",
+        [Proto.TriggerFailureReason.EXIT_PRICE_OUT_OF_BOUNDS]: "exit_price_out_of_bounds",
+        [Proto.TriggerFailureReason.EXIT_MARGIN_INSUFFICIENT]: "exit_margin_insufficient",
     } satisfies ProtoToOutput<Proto.TriggerFailureReason, TriggerFailureReasonLabelValue>,
 } as const;
 

@@ -66,6 +66,8 @@ export const LoginWithWalletInputSchema = v.strictObject({
      * install's sessions as one device that `endSessions({ scope: "device" })` can end.
      */
     installationId: v.optional(v.string(), ""),
+    /** Single-use code for creating an account when signup requires an invitation. */
+    invitationCode: v.optional(v.string(), ""),
 });
 
 export type LoginWithWalletInput = v.InferInput<typeof LoginWithWalletInputSchema>;

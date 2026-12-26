@@ -107,8 +107,8 @@ export class DustConversionService {
      * `PreconditionFailedError` with `ACCOUNT_LIQUIDATING` (quote again then); retry shortly on
      * `RateLimitError` with `DUST_BUSY`. A key or quote
      * already used for another conversion throws
-     * `AlreadyExistsError` (`IDEMPOTENCY_CONFLICT`); on `ServiceUnavailableError` retry the
-     * same request. Codes are on the error's `detail` (service `internal_transfer`).
+     * `AlreadyExistsError` (`IDEMPOTENCY_CONFLICT`); on `ServiceUnavailableError` or
+     * `RequestDeadlineExceededError` retry the same request with the same key. Codes are on the error's `detail` (service `internal_transfer`).
      */
     async create(
         input: CreateDustConversionInput,

@@ -346,7 +346,7 @@ export class TriggersService {
     }
 
     /**
-     * Resumes a paused trigger. An optional symbol ID must name the trigger's own market. An API key limited to specific markets gets `API_KEY_MARKET_DENY` when the trigger's market is outside them.
+     * Resumes a paused trigger. A stop-loss or take-profit whose trigger price the market has already passed places its order at once. On a market that would refuse creating the trigger now (halted, cancel-only) the resume is refused with that code and the trigger stays paused. After a lost answer, read the trigger before you repeat the resume: `TRIGGER_STATUS_INVALID` can mean it has already placed its order. An optional symbol ID must name the trigger's own market. An API key limited to specific markets gets `API_KEY_MARKET_DENY` when the trigger's market is outside them.
      */
     async resume(
         input: ResumeTriggerInput,
@@ -397,6 +397,8 @@ export class TriggersService {
      * Subscribes to private trigger state updates on `private:spot:triggers:{accountId}:proto` (`acc_`-prefixed `accountId`) and emits parsed trigger records.
      * Keep the copy of each trigger with the highest `version`, across list reads and updates, and ignore any copy whose
      * version is not higher than the one you hold: a reconnect can repeat an earlier state, and list results can lag.
+     * Updates carry no `hold`: keep the one from your latest read until the trigger ends, and read the trigger again when
+     * it, an order it placed, or the account's reserved balance changes.
      */
     subscribe(input: SubscribeTriggersInput): () => void {
         const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");

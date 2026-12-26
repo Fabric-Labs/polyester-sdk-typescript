@@ -32,7 +32,14 @@ import {
     ErrorCode as MarketOverviewErrorCode,
     ErrorDetailSchema as MarketOverviewErrorDetailSchema,
 } from "../gen/marketoverview/v1/marketoverview_pb.js";
-import { ErrorDetailSchema as MarketDataErrorDetailSchema } from "../gen/marketdata/v1/marketdata_pb.js";
+import {
+    ErrorCode as MarketDataErrorCode,
+    ErrorDetailSchema as MarketDataErrorDetailSchema,
+} from "../gen/marketdata/v1/marketdata_pb.js";
+import {
+    ErrorCode as OrderbookErrorCode,
+    ErrorDetailSchema as OrderbookErrorDetailSchema,
+} from "../gen/orderbook/v1/orderbook_pb.js";
 import {
     ErrorCode as OrderErrorCode,
     ErrorDetailSchema as OrderErrorDetailSchema,
@@ -372,6 +379,7 @@ describe("parseConnectErrorDetail", () => {
                 LendingErrorDetailSchema,
                 MarketOverviewErrorDetailSchema,
                 MarketDataErrorDetailSchema,
+                OrderbookErrorDetailSchema,
                 ClaimsErrorDetailSchema,
                 PriceAlertErrorDetailSchema,
                 AssistantErrorDetailSchema,
@@ -440,20 +448,38 @@ describe("parseConnectErrorDetail", () => {
         });
     });
 
-    it("reads the market data code from the error message and the reason from the detail", () => {
-        const marketData = (message: string) =>
-            new ConnectError(message, Code.InvalidArgument, undefined, [
-                {
-                    desc: MarketDataErrorDetailSchema,
-                    value: create(MarketDataErrorDetailSchema, { reason: "bad page_token" }),
-                },
-            ]);
-        expect(parseConnectErrorDetail(marketData("PAGE_TOKEN_INVALID"))).toEqual({
+    it("reads market data and order book codes from a detail behind the validation violations", () => {
+        // Sent first, with no decoder of its own.
+        const violations = { type: "buf.validate.Violations", value: new Uint8Array() };
+        const marketData = (code: MarketDataErrorCode) =>
+            parseConnectErrorDetail(
+                error([
+                    violations,
+                    {
+                        desc: MarketDataErrorDetailSchema,
+                        value: create(MarketDataErrorDetailSchema, { code, reason: "bad" }),
+                    },
+                ]),
+            );
+        expect(marketData(MarketDataErrorCode.PAGE_TOKEN_INVALID)).toEqual({
             service: "market_data",
             code: "PAGE_TOKEN_INVALID",
-            reason: "bad page_token",
+            reason: "bad",
         });
-        expect(parseConnectErrorDetail(marketData("SOMETHING_NEW"))).toBeUndefined();
+        expect(marketData(999 as MarketDataErrorCode)).toBeUndefined();
+        expect(
+            parseConnectErrorDetail(
+                error([
+                    violations,
+                    {
+                        desc: OrderbookErrorDetailSchema,
+                        value: create(OrderbookErrorDetailSchema, {
+                            code: OrderbookErrorCode.INVALID_DEPTH,
+                        }),
+                    },
+                ]),
+            ),
+        ).toEqual({ service: "orderbook", code: "INVALID_DEPTH" });
     });
 
     it("preserves detail order and ignores unknown enum values", () => {

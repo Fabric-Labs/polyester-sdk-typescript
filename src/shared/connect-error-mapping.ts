@@ -68,7 +68,6 @@ function hasTransientServiceError(detail: PolyesterErrorDetail | undefined): boo
             "SERVICE_UNAVAILABLE",
             "SOURCE_SMART_ACCOUNT_UNAVAILABLE",
             "CAPITAL_VIEW_UNAVAILABLE",
-            "CHAIN_METADATA_UNAVAILABLE",
             "FEE_UNAVAILABLE",
             "SUPPLY_UNAVAILABLE",
             "STEP_UP_UNAVAILABLE",
@@ -239,7 +238,7 @@ const TIMEOUT_ABORT_MESSAGE_RE = /timed out|due to timeout/iu;
  */
 export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
     const detail = parseConnectErrorDetail(ce);
-    // Market data sends its error code as the message and the readable text as the reason.
+    // Market data sends its error code as the message; the reason, when set, is the readable text.
     const message =
         detail?.service === "market_data" && detail.reason
             ? detail.reason
@@ -363,7 +362,7 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
     if (detail?.service === "internal_transfer" && detail.code === "IDEMPOTENCY_KEY_ABANDONED") {
         return new PreconditionFailedError(
             withFallback(
-                "Idempotency key was abandoned. Nothing moved under this key; submit the batch under a new idempotency key.",
+                "Nothing moved under this idempotency key, and nothing will. Send the transfer or batch again under a new idempotency key.",
             ),
             options,
         );
@@ -467,7 +466,7 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
     if (detail?.service === "withdraw" && detail.code === "ACCOUNT_LIQUIDATING") {
         return new PreconditionFailedError(
             withFallback(
-                "The account is being liquidated, so no collateral can leave it. Retry once the liquidation has ended.",
+                "The account is being liquidated, so no collateral can leave it. Once the liquidation has ended, send a new request with a new idempotency key.",
             ),
             options,
         );
@@ -524,6 +523,14 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
             options,
         );
     }
+    // Arrives as ResourceExhausted, which would otherwise map to a retryable RateLimitError;
+    // Polyester cannot take another account right now, so an immediate retry does not help.
+    if (detail?.service === "auth" && detail.code === "AUTH_ACCOUNT_CAPACITY_REACHED") {
+        return new PreconditionFailedError(
+            withFallback("Polyester cannot take another account right now. Nothing was created."),
+            options,
+        );
+    }
     if (detail?.service === "auth" && detail.code === "AUTH_POLICY_IN_USE") {
         return new PolicyInUseError(withFallback("Policy is still in use."), options);
     }
@@ -572,6 +579,31 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
         );
     }
 
+    // The withdrawal exists and its funds may have moved; no request the caller sends settles it.
+    if (detail?.service === "withdraw" && detail.code === "WITHDRAWAL_UNRESOLVED") {
+        return new OutcomeUnknownError(
+            withFallback(
+                "The withdrawal under this idempotency key exists and its funds may have moved. Keep the key and send no other withdrawal for it; Polyester resolves it.",
+            ),
+            options,
+        );
+    }
+
+    // Arrive as Aborted or FailedPrecondition, which would otherwise read as a definite refusal:
+    // an attempt under this key may have moved funds, so a new key could move them twice.
+    if (
+        (detail?.service === "withdraw" &&
+            (detail.code === "CONFLICT" || detail.code === "FUNDS_LOCK_CONFLICT")) ||
+        (detail?.service === "internal_transfer" && detail.code === "FUNDS_LOCK_CONFLICT")
+    ) {
+        return new OutcomeUnknownError(
+            withFallback(
+                "Outcome unknown. Send the identical request again with the same idempotency key, never with a new one.",
+            ),
+            options,
+        );
+    }
+
     // Arrives as Unavailable, which would otherwise read as retryable: only the identical request
     // (same requestId, terms and notAfter) or a read of it is safe.
     if (detail?.service === "lending" && detail.code === "OUTCOME_UNKNOWN") {
@@ -594,6 +626,22 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
     if (detail?.service === "orders" && detail.code === "REQUEST_DEADLINE_EXCEEDED") {
         return new RequestDeadlineExceededError(
             withFallback("Request receive window ended before admission; nothing changed."),
+            options,
+        );
+    }
+
+    // Arrives as DeadlineExceeded. This attempt did nothing, but an earlier one under the same
+    // idempotency key may have, so unlike for an order the message must not say nothing changed.
+    if (
+        (detail?.service === "withdraw" ||
+            detail?.service === "internal_transfer" ||
+            detail?.service === "swap") &&
+        detail.code === "REQUEST_DEADLINE_EXCEEDED"
+    ) {
+        return new RequestDeadlineExceededError(
+            withFallback(
+                "Request time limit passed before this attempt was committed; it moved no funds, but an earlier attempt with the same idempotency key may have. Send the same request again, with the same idempotency key if it has one.",
+            ),
             options,
         );
     }

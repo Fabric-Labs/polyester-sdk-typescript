@@ -61,7 +61,9 @@ export class TransfersService {
     /**
      * Subscribes to private ledger transfer updates on `private:ledger:transfers:{accountId}:proto` (`acc_`-prefixed `accountId`) and emits parsed transfer rows.
      * Each publication batches transfer legs, emitted one at a time; `(transferId, accountCode,
-     * isDebit)` identifies a leg, and a repeated identity replaces the earlier copy.
+     * isDebit)` identifies a leg, and a repeated identity replaces the earlier copy: do not drop it
+     * as a duplicate. The first copy of a deposit or withdrawal leg can lack its flow, chain, or
+     * external address; the transfer is settled all the same.
      */
     subscribe(input: SubscribeTransfersInput): () => void {
         const { id: accountId } = requireCanonicalPublicId("account", input.accountId, "accountId");

@@ -1966,6 +1966,7 @@ describe("OrderSchema", () => {
             [ProtoRead.CancelReason.CANCEL_ON_DISCONNECT, "cancel_on_disconnect"],
             [ProtoRead.CancelReason.LIQUIDATION, "liquidation"],
             [ProtoRead.CancelReason.BORROW_PAUSED, "borrow_paused"],
+            [ProtoRead.CancelReason.MARGIN_GUARD, "margin_guard"],
         ] as const) {
             expect(
                 v.parse(schema, rawOrder({ status: ProtoRead.OrderStatus.CANCELED, cancelReason })),

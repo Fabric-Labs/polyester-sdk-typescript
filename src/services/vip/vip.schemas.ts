@@ -18,6 +18,11 @@ const VipTierRates = {
     volumeThresholdUsd: DecimalStringSchema,
     makerFeeRatePercent: DecimalStringSchema,
     takerFeeRatePercent: DecimalStringSchema,
+    /**
+     * Sub-accounts a main account at this tier may create. An individual account's own limit can
+     * differ: `subaccounts.list` returns the caller's.
+     */
+    subaccountLimit: v.number(),
 };
 
 export const VipTierSchema = v.union([

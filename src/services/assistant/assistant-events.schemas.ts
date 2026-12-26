@@ -28,6 +28,7 @@ import { TriggerStatusCodec, TriggerTypeCodec } from "../triggers/triggers.codec
 import { createTriggerSchema } from "../triggers/triggers-output.schemas.js";
 import {
     ApprovalStatusCodec,
+    BalanceSideCodec,
     DisplaySettingCodec,
     FailureCategoryCodec,
     MemoryKindCodec,
@@ -462,6 +463,13 @@ function formatViewKind(k: Proto.View["kind"], scales: SdkScales) {
                 type: "balances_table" as const,
                 balances: k.value.balances.map(formatLedgerBalance),
                 accountId: formatPublicIdOrEmpty("account", k.value.accountId),
+                /**
+                 * The balance shown; `"unspecified"` means both. With one side, the rows' amounts
+                 * of the other read `"0"` but are not shown, not zero: do not draw them.
+                 */
+                side: enumLabel(BalanceSideCodec.protoToOutput, k.value.side),
+                /** What `side` is worth in USDT, to show as given; undefined when it could not be valued. */
+                totalValue: k.value.totalValue,
             };
         case "priceChart": {
             const schema = createCandleRowSchema(scales);

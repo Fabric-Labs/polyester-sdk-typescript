@@ -471,6 +471,7 @@ describe("CandlesService", () => {
                             {
                                 desc: Proto.ErrorDetailSchema,
                                 value: create(Proto.ErrorDetailSchema, {
+                                    code: Proto.ErrorCode.PAGE_TOKEN_INVALID,
                                     reason: "bad page_token",
                                 }),
                             },

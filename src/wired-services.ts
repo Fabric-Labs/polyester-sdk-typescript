@@ -45,6 +45,7 @@ import { NotificationService } from "./gen/notifications/v1/notifications_pb.js"
 import { OrderbookService } from "./gen/orderbook/v1/orderbook_pb.js";
 import { OrdersService } from "./gen/orders/v1/orders_pb.js";
 import { OrdersReadService } from "./gen/orders/v1/orders_read_pb.js";
+import { PartnerService } from "./gen/partner/v1/partner_pb.js";
 import { ProfitAndLossService } from "./gen/pnl/v1/pnl_pb.js";
 import { RateLimitService } from "./gen/ratelimit/v1/ratelimit_pb.js";
 import { RewardCampaignService } from "./gen/rewards/v1/rewards_pb.js";
@@ -97,6 +98,7 @@ export const WIRED_SERVICE_DESCRIPTORS: readonly DescService[] = [
     OrderbookService,
     OrdersReadService,
     OrdersService,
+    PartnerService,
     PolicyService,
     PriceAlertService,
     ProfileService,

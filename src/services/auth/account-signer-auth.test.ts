@@ -274,6 +274,7 @@ describe("AccountSignerAuthService", () => {
             uri: "https://app.example",
             provider: "phantom",
             installationId: "install-1",
+            invitationCode: "invite-1",
         });
         await auth.refreshSession();
 
@@ -298,6 +299,12 @@ describe("AccountSignerAuthService", () => {
                 });
             }
         }
+        // Single-use, so only the login it was given to sends it.
+        expect(
+            publicApi.calls
+                .filter((call) => call.method.localName === "loginWithWallet")
+                .map((call) => (call.message as { invitationCode: string }).invitationCode),
+        ).toEqual(["invite-1", ""]);
         expect(polyesterSession.get()).toMatchObject({
             environmentFingerprint: POLYESTER_DEVNET_ENVIRONMENT.fingerprint,
             provider: "phantom",

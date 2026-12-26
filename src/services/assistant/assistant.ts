@@ -295,9 +295,11 @@ export class AssistantService {
 
     /**
      * Saves the caller's own OpenAI API key, replacing any earlier one, once OpenAI accepts it
-     * (else `MODEL_KEY_REJECTED`, `MODEL_KEY_NO_QUOTA` or `MODEL_KEY_MODEL_UNAVAILABLE`, and
-     * nothing is saved). Messages sent after it use the key instead of credits; a run whose key
-     * OpenAI refuses fails with `model_key_refused`. Only a signed-in session sets it.
+     * (else `MODEL_KEY_REJECTED`, `MODEL_KEY_NO_QUOTA`, `MODEL_KEY_MODEL_UNAVAILABLE` or
+     * `MODEL_KEY_CHECK_REFUSED`, and nothing is saved). Retry `MODEL_KEY_RATE_LIMITED` after a
+     * minute; after `MODEL_KEY_SAVE_UNCONFIRMED` the key may be saved, so resend the same key.
+     * Messages sent after it use the key instead of credits; a run whose key OpenAI refuses fails
+     * with `model_key_refused`. Only a signed-in session sets it.
      */
     async setModelKey(
         input: SetAssistantModelKeyInput,

@@ -41,6 +41,8 @@ import {
     LendingRequestResultCodec,
     LendingUnresolvedReasonCodec,
     LIQUIDATION_END_REASON_VALUES,
+    LiquidationEndReasonCodec,
+    LiquidationStatusCodec,
     LossBearerCodec,
     LossStatusCodec,
     OPEN_ORDER_PRIORITY_VALUES,
@@ -409,15 +411,29 @@ export const LendingPoolUpdateSchema = v.pipe(
 
 export type LendingPoolUpdate = v.InferOutput<typeof LendingPoolUpdateSchema>;
 
-/** One change from `lending.subscribeRequests`: refresh the named request with `getRequest`. */
-export const LendingRequestUpdateSchema = v.object({
-    /** `request`: the request changed. `withdrawal_queue`: its queue entry changed, or left the queue. */
-    kind: jsonEnumLabelSchema(["request", "withdrawal_queue"] as const),
+const LendingRequestUpdateEntries = {
     /** Public ID (`lrq_…`) of the request, for `getRequest`. */
     lendingRequestId: v.string(),
     assetId: v.number(),
     poolKind: jsonEnumLabelSchema(POOL_KIND_VALUES),
-});
+};
+
+/** One change from `lending.subscribeRequests`; `kind` says what to read again. */
+export const LendingRequestUpdateSchema = v.variant("kind", [
+    /** The request changed: read it with `getRequest`. */
+    v.object({ kind: v.literal("request"), ...LendingRequestUpdateEntries }),
+    /** The request's queue entry changed, or left the queue: read it with `getRequest`. */
+    v.pipe(
+        v.object({ kind: v.literal("withdrawalQueue"), ...LendingRequestUpdateEntries }),
+        v.transform((update) => ({ ...update, kind: "withdrawal_queue" as const })),
+    ),
+    /** A liquidation of the account opened, took a step or ended: read `getAccount`. */
+    v.object({
+        kind: v.literal("liquidation"),
+        /** Public ID (`liq_…`) of the liquidation's receipt, the one `getAccount` names. */
+        liquidationReceiptId: v.string(),
+    }),
+]);
 
 export type LendingRequestUpdate = v.InferOutput<typeof LendingRequestUpdateSchema>;
 
@@ -517,7 +533,7 @@ export const UpdateLendingSettingsInputSchema = v.pipe(
         expectedRevision: LendingExpectedRevisionInputSchema,
         /** Whether the account may borrow to fund orders that allow it. Enabling needs a session login and fresh `stepUpToken`. */
         marginEnabled: v.optional(v.boolean()),
-        /** Default max borrow APR in percent (`"0"` to `"9999.9999999"`, up to 7 decimal places). */
+        /** Highest estimated borrow APR, in percent, at which an order may be placed (`"0"` to `"9999.9999999"`, up to 7 decimal places). It does not cap what an open order or a debt pays later. */
         maxBorrowAprPercent: v.optional(MaxBorrowAprPercentInputSchema),
         /** What a liquidation does first with the account's open orders. */
         openOrderPriority: v.optional(OpenOrderPriorityInputSchema),
@@ -898,9 +914,9 @@ export const LendingRequestTermsInputSchema = v.pipe(
         poolKind: PoolKindInputSchema,
         /** The command the request carried. */
         command: LendingCommandInputSchema,
-        /** Amount as sent, a decimal string in units of the asset; omit for a withdrawal of everything. */
+        /** Amount as sent, a decimal string in units of the asset; omit when `all` was sent. */
         amount: v.optional(LendingAmountInputSchema),
-        /** `true` for a withdrawal of everything the position held free. */
+        /** `true` for a withdrawal of everything the position held free, or a repay of the whole debt. */
         all: v.optional(v.literal(true)),
         /** The request's `notAfter` as sent, epoch ms. */
         notAfter: LendingTimestampMsInputSchema,
@@ -1021,7 +1037,7 @@ export const LendingRequestTermsSchema = v.pipe(
         assetId: t.assetId,
         poolKind: t.poolKind,
         command: t.command,
-        /** Amount as sent, a decimal string; null for a withdrawal of everything. */
+        /** Amount as sent, a decimal string; null for a withdrawal or a repay of everything. */
         amount: t.amountE18 ?? null,
         all: t.all,
         notAfter: t.notAfter ?? null,
@@ -1053,7 +1069,10 @@ export const LendingRequestSchema = v.pipe(
          * intent may be sent again under a new `requestId`.
          */
         result: r.result,
-        /** What the request has booked (supply) or paid (withdrawal) so far, as a decimal; null when none. */
+        /**
+         * What the request has booked (supply), paid (withdrawal) or taken (repay) so far, as a
+         * decimal; null when none. What the account still owes after a repay is in `getAccount`.
+         */
         settled: r.settledE18 ?? null,
         /**
          * Why the pool refused, with `result: "pool_refused"`; null otherwise. `"unspecified"` is a
@@ -1130,7 +1149,7 @@ export const LendingPositionSchema = v.pipe(
         borrowed: p.borrowedE18,
         /** The part of `borrowed` that fills have drawn and the pool has not booked yet. */
         borrowedUnbooked: p.borrowedUnbookedE18,
-        /** The pool's `version` this row was valued on; compare for equality only. */
+        /** The pool's `version` this row was valued on; compare for equality only. Differs from the pool's own while the pool is `disabled`. */
         poolVersion: p.poolVersion,
     })),
 );
@@ -1149,12 +1168,39 @@ export const LendingAccountHealthSchema = v.object({
 
 export type LendingAccountHealth = v.InferOutput<typeof LendingAccountHealthSchema>;
 
+export const LendingAccountLiquidationSchema = v.pipe(
+    v.object({
+        receiptId: optionalPublicIdSchema("liquidationReceipt"),
+        startedAt: OptionalTimestampMsSchema,
+        endedAt: OptionalTimestampMsSchema,
+        endReason: enumLabelSchema(LiquidationEndReasonCodec.protoToOutput),
+    }),
+    v.transform((l) => ({
+        /**
+         * Public ID (`liq_…`) of the liquidation's receipt; null in an open liquidation's first
+         * moments, until its receipt is recorded, and while receipts cannot be read.
+         */
+        receiptId: l.receiptId ?? null,
+        /** When it started, epoch ms. */
+        startedAt: l.startedAt ?? null,
+        /** When it ended, epoch ms; null means it is still open, whatever `endReason` says. */
+        endedAt: l.endedAt ?? null,
+        /** Why it ended; `unspecified` while it is open, and for a reason the API does not name. */
+        endReason: l.endReason,
+    })),
+);
+
+export type LendingAccountLiquidation = v.InferOutput<typeof LendingAccountLiquidationSchema>;
+
 export const LendingAccountSchema = v.pipe(
     v.object({
         version: v.string(),
         positions: v.optional(v.array(LendingPositionSchema), []),
         healthStatus: enumLabelSchema(LendingHealthStatusCodec.protoToOutput),
         health: v.optional(LendingAccountHealthSchema),
+        liquidationStatus: enumLabelSchema(LiquidationStatusCodec.protoToOutput),
+        liquidation: v.optional(LendingAccountLiquidationSchema),
+        lastLiquidation: v.optional(LendingAccountLiquidationSchema),
     }),
     v.transform((account) => ({
         /**
@@ -1172,6 +1218,19 @@ export const LendingAccountSchema = v.pipe(
         healthStatus: account.healthStatus,
         /** The account's margin health with `healthStatus: "valued"`; null otherwise. */
         health: account.health ?? null,
+        /**
+         * Whether a liquidation of the account is open. Only `not_liquidating` says that none is:
+         * `liquidation_unavailable` and `unspecified` mean it is not known, so read again after a
+         * second.
+         */
+        liquidationStatus: account.liquidationStatus,
+        /** The open liquidation, with `liquidationStatus: "liquidating"`; null otherwise. */
+        liquidation: account.liquidation ?? null,
+        /**
+         * The account's last liquidation that has ended; null when none has, and while receipts
+         * cannot be read, whatever `liquidationStatus` says.
+         */
+        lastLiquidation: account.lastLiquidation ?? null,
     })),
 );
 

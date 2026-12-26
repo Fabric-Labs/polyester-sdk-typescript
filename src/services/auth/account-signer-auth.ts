@@ -55,6 +55,12 @@ export interface LoginOptions {
      * session on its own.
      */
     installationId?: string;
+    /**
+     * Single-use code for creating an account when signup requires an invitation; signing in to
+     * an existing account ignores it. A missing or refused code throws a `PermissionError` with
+     * code `AUTH_INVITATION_CODE_REQUIRED` and creates nothing: log in again with a valid one.
+     */
+    invitationCode?: string;
 }
 
 export interface CreateSubaccountParams {
@@ -236,6 +242,7 @@ export class AccountSignerAuthService extends AuthService {
             signature,
             walletProvider: provider,
             installationId,
+            invitationCode: options.invitationCode,
         });
 
         if (!this.#isCurrentAuthOperation(generation, startingToken)) {

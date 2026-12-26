@@ -223,7 +223,7 @@ export class OrderbookService {
 
         async function inputServiceFetch(): Promise<Proto.GetOrderBookResponse> {
             await scales.ready();
-            // NOT_FOUND means the symbol does not exist; it reaches onError as a non-retryable error.
+            // UNKNOWN_SYMBOL means the symbol does not exist; it reaches onError as a non-retryable error.
             const res = await client.getOrderBook({
                 symbolId,
                 depth: DepthTierCodec.inputToProto[channelDepth],

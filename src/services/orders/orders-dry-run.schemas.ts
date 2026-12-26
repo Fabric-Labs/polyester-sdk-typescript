@@ -16,6 +16,7 @@ import {
     MarketCheckKindCodec,
     MarketCheckResultCodec,
     ModifyActionCodec,
+    SelfTradePreventionModeCodec,
 } from "./orders.codecs.js";
 
 const DryRunLegSchema = enumLabelSchema(DryRunLegCodec.protoToOutput);
@@ -47,24 +48,45 @@ export const DryRunResultSchema = v.object({
         }),
     ),
     triggers: v.array(
-        v.object({
-            /** Absent for an `installed` leg, whose ID is assigned at submit. */
-            triggerId: optionalPublicIdSchema("trigger"),
-            effect: enumLabelSchema(DryRunTriggerEffectCodec.protoToOutput),
-            /** The attached leg's kind; absent for a standalone trigger. */
-            leg: v.pipe(
-                v.number(),
-                v.transform((leg) =>
-                    leg ? enumLabel(DryRunLegCodec.protoToOutput, leg) : undefined,
+        v.pipe(
+            v.object({
+                /** Absent for an `installed` leg, whose ID is assigned at submit. */
+                triggerId: optionalPublicIdSchema("trigger"),
+                /**
+                 * `ends_below_minimum`: what was filled is too small for this exit, which ends
+                 * failed once the fill has settled and leaves it unprotected. `unspecified` means
+                 * the effect cannot be previewed, not that there is none.
+                 */
+                effect: enumLabelSchema(DryRunTriggerEffectCodec.protoToOutput),
+                /** The attached leg's kind; absent for a standalone trigger. */
+                leg: v.pipe(
+                    v.number(),
+                    v.transform((leg) =>
+                        leg ? enumLabel(DryRunLegCodec.protoToOutput, leg) : undefined,
+                    ),
                 ),
-            ),
-            /** The effect happens only if the order is still unfilled when the submit applies. */
-            ifUnfilled: v.boolean(),
-            /** The leg keeps its pause state; false for `replaced`, whose new leg is never paused. */
-            pauseKept: v.boolean(),
-            /** For an `installed` leg, the leg it replaces. */
-            replacesTriggerId: optionalPublicIdSchema("trigger"),
-        }),
+                /** The effect happens only if the order is still unfilled when the submit applies. */
+                ifUnfilled: v.boolean(),
+                /** The leg keeps its pause state; false for `replaced`, whose new leg is never paused. */
+                pauseKept: v.boolean(),
+                /** For an `installed` leg, the leg it replaces. */
+                replacesTriggerId: optionalPublicIdSchema("trigger"),
+                triggerPriceTicks: v.optional(v.bigint()),
+                selfTradePreventionMode: v.number(),
+            }),
+            v.transform(({ triggerPriceTicks, selfTradePreventionMode, ...trigger }) => ({
+                ...trigger,
+                /** The decimal price a `resumed` stop-loss or take-profit resumes with; absent otherwise. */
+                triggerPrice:
+                    triggerPriceTicks === undefined
+                        ? undefined
+                        : scaledToDecimalOutput(triggerPriceTicks, PRICE_SCALE),
+                /** The mode of the order a `resumed` trigger places; absent for any other effect. */
+                selfTradePreventionMode: selfTradePreventionMode
+                    ? enumLabel(SelfTradePreventionModeCodec.protoToOutput, selfTradePreventionMode)
+                    : undefined,
+            })),
+        ),
     ),
     endedOrderListIds: v.array(publicIdSchema("orderList")),
     /** Attached legs the request declares that a submit would never place, with the code it would refuse them with. */
