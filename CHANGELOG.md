@@ -1,5 +1,89 @@
 # @polyester/sdk
 
+## 0.39.0
+
+Targets Polyester backend 0.94.16
+
+### Minor Changes
+
+- Breaking: error detail codes the server no longer names are gone from the types. In `withdraw`, `FAILED_PRECONDITION` is now `WITHDRAWAL_NOT_ACCEPTED`, `WITHDRAWAL_UNRESOLVED` or `WITHDRAWAL_CAPACITY_EXCEEDED`, `NOT_FOUND` is now the code of the missing resource, and `INVALID_ACTION`, `SIGNATURE_REQUIRED`, `SIGNATURE_SCHEME_UNSUPPORTED`, `SIGNER_WALLET_INVALID` and `CHAIN_METADATA_UNAVAILABLE` are removed. Also removed: `NOT_FOUND` in `market_data`, `CONFLICT` in `internal_transfer`, and the account and wallet codes in `ledger`. ([#365](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/365))
+
+- Breaking: market trades replace `matchId`, `isBuy` and `sideLabel` with `firstTradeId` and `lastTradeId`, the trade IDs the print covers, `aggressorSide` (`buy`, `sell`, or `none` for an auction print) and `tradeType` (`continuous` or `auction`). Dedupe `marketData.subscribeTrades` and walk `marketData.listTrades` by `lastTradeId`. ([#348](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/348))
+
+- Breaking: `OrderErrorCode` renames `BORROW_NOT_AVAILABLE` to `ASSET_NOT_BORROWABLE` and adds `BORROW_CAPACITY_UNAVAILABLE`, `ACCOUNT_MARGIN_NOT_ENABLED`, `ACCOUNT_DEBT_LIMIT_REACHED`, `BORROW_APR_ABOVE_LIMIT`, `INSUFFICIENT_MARGIN`, `INDEX_PRICE_STALE`, `INDEX_PRICE_UNAVAILABLE`, `LENDING_POOL_UNAVAILABLE`, `ACCOUNT_LIQUIDATING`, `CAPITAL_VIEW_UNAVAILABLE`, `CANCEL_ALL_AFTER_KEY_LIMIT_REACHED`, `API_KEY_CANCEL_ON_DISCONNECT_DENY` and `TRIGGER_STOPPING`. ([#348](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/348))
+
+- Breaking: trigger `failureReason` and `fireRefusalReason` labels follow the order error codes they now share. Renamed: `tick_size` to `price_tick_size`, `step_size` to `qty_step_size`, `min_quantity` to `min_qty`, `max_quantity` to `max_qty`, `invalid_sizing` to `bad_qty`, `limit_price_invalid` to `bad_price`, `qty_invalid` to `trigger_qty_invalid`, `duplicate_client_id` to `conflict_duplicate_client_order_id`, `engine_busy` to `unavailable`, `rate_limited` to `rate_limit_exceeded`, `mode_not_supported` to `trigger_type_not_supported` and `triggers_exhausted` to `trigger_capacity_reached`. Removed `missing_reason_code` and `fee_ceiling_exceeded`. Added `insufficient_margin`, `index_price_stale`, `lending_pool_unavailable`, `account_liquidating` and `capital_view_unavailable`. ([#348](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/348))
+
+### Patch Changes
+
+- Adds `apiKeys.policies.subscribePolicies`, which streams the root account's API key policy updates from `private:auth:api-policies:{accountId}:proto`, or with `delegated: true` the policies of keys on subaccounts it administers, as `get` returns them. ([#351](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/351))
+
+- The assistant's `balances_table` view adds `side`, which balance it shows (`funding`, `trading`, or both when `unspecified`), and `totalValue`, its worth in USDT. ([#365](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/365))
+
+- `AUTH_ACCOUNT_CAPACITY_REACHED`, from a wallet login or `subaccounts.create` that would create an account, throws a non-retryable `PreconditionFailedError` instead of a retryable `RateLimitError`. ([#365](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/365))
+
+- Wallet login takes an optional `invitationCode`, for creating an account while signup requires an invitation. ([#365](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/365))
+
+- `expandColumnarTimestampsSec` and `columnarTimestampSecAt` take the response's `bucket`: point i is at `startTsSec + i * bucket` and the last at `endTsSec`, which can follow the point before it by less than a bucket. Pass the whole balance or equity history response to get each point's time. ([#348](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/348))
+
+- `lending.getAccount` returns the account's margin `health` (`healthFactor` and `valuedAt`), and `healthStatus`, which says why when there is no figure. ([#363](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/363))
+
+- `lending.getAccount` returns `liquidationStatus`, the open `liquidation` and the `lastLiquidation` that ended. Only `not_liquidating` means no liquidation is open; `liquidation_unavailable` and `unspecified` mean it is not known. ([#365](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/365))
+
+- `LendingPool` and `LendingPoolUpdate` add `minSupply`, the least amount one supply may carry, and `amountDecimals`, the most decimal places an amount of the asset may have. ([#363](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/363))
+
+- `lending.repay` reports a timeout, dropped connection or bare 502/504 as a non-retryable `OutcomeUnknownError`, as `lending.supply` and `lending.withdraw` do, since the repay may already have been taken. Resend the identical input with the same `requestId` and `notAfter`. ([#364](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/364))
+
+- Adds `lending.repay`, which repays a borrow with a decimal `amount` or `all: true`. Its request reads back with the command `repay_debt`, and `poolRefusal` adds `nothing_owed` and `repay_all_not_covered`. `REPAY_ALREADY_OPEN` throws a retryable `ServiceUnavailableError`. ([#348](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/348))
+
+- Adds `lending.subscribePools`, which streams `public:lending:pools` as `LendingPoolUpdate`s: the figures `listPools` returns, `version` included. It emits every update in the order it arrives; `version` compares for equality only. Adds `lending.subscribeRequests`, which streams `private:lending:account:{accountId}` as `LendingRequestUpdate`s: `request` and `withdrawal_queue` name a lending request to read again with `getRequest`, and `liquidation` says to read `getAccount` again. ([#351](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/351))
+
+- Market data, heatmap and order book errors carry the server's own error `code`: the `market_data` detail adds codes such as `UNAVAILABLE`, `PRICE_BAND_STALE` and `AUCTION_UNKNOWN`, and order book errors get a new `orderbook` detail. ([#365](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/365))
+
+- Adds `marketData.getAuction`, a market's live call auction: its `phase`, `closeAtMs`, `indicativePrice`, `executableQty`, and `imbalanceQty` with `imbalanceSide`. ([#348](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/348))
+
+- Adds `marketData.subscribeAuction`, which streams a pair's live call auction from `public:spot:market:auction:{symbolId}:proto` as the `LiveAuction` that `getAuction` returns. It seeds each connection with `getAuction`, emits only newer states by `epoch`, `updateId` and `asOfTsNs` (a state with both at 0 is a reset), and emits phase `unknown`, never `closed`, when the state lapses past `validUntilMs` or `getAuction` refuses it. ([#350](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/350))
+
+- `marketData.listTrades` takes `throughTradeId` to return trades up to and including that trade ID. ([#348](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/348))
+
+- Telegram approval `notSentReason` adds `trigger_changed_before_send`, for an approved trigger that changed before the action was sent, so nothing was sent. ([#352](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/352))
+
+- Order `cancelReason` adds `liquidation` and `borrow_paused`, and trigger `cancelReason` adds `liquidation`. ([#363](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/363))
+
+- `CANCEL_ALL_AFTER_KEY_LIMIT_REACHED` throws a non-retryable `PreconditionFailedError` instead of a retryable `RateLimitError`: it clears only when another API key disarms its cancel-all-after timer. ([#348](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/348))
+
+- `OrderErrorCode` adds `CREDIT_ORDER_NOT_MODIFIABLE`: `orders.modify` and `orders.batchReplace` refuse an order funded by borrowing. Cancel it and place another. ([#363](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/363))
+
+- `orders.modify`, `orders.cancel` and `orders.cancelOrderList` take `dryRun` to check the request as a submit would now and change nothing. The result carries `dryRunResult`: whether a submit is `admissible` or its `rejection`, balance holds, the orders, triggers and order lists it would affect, legs it would not place, and market checks. Dry runs count against the read budget. ([#348](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/348))
+
+- Order `cancelReason` adds `margin_guard`, for an open order canceled because the account's margin may not cover it. ([#365](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/365))
+
+- Adds `orders.subscribeOrderLists`, which streams an account's order list revisions from `private:spot:order-lists:{accountId}:proto` as the `OrderList` that `getOrderList` returns. Keep the highest `revision` per `orderListId`, and read lists again with `getOrderList` after a gap or a reconnect. ([#351](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/351))
+
+- `client.partners` submits applications for the Quick Swap partner (broker) and ambassador programs, without sign-in. ([#365](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/365))
+
+- `PolicyAction` adds `lending-repay` and `SubaccountPermission` adds `lending_repay`, for `lending.repay`. ([#348](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/348))
+
+- Rate limit classes add `partner_application`. ([#365](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/365))
+
+- Bot `pauseReason` adds `market_closed`, and bot refusal codes add `dry_run_unavailable`. ([#348](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/348))
+
+- `subaccounts.list` returns `subaccountLimit`, the most sub-accounts the main account may create and how many are `used`. `AUTH_SUBACCOUNT_LIMIT_REACHED` throws a non-retryable `PreconditionFailedError` instead of a retryable `RateLimitError`. ([#363](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/363))
+
+- User trade `liquidityLabel` adds `auction`, for a fill in a call auction's uncrossing. ([#348](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/348))
+
+- A prepared Trading withdraw resends the identical request, also past its deadline, once an earlier `submit` may have been accepted. Before, it signed a new request under the same key, which the server refused with `IDEMPOTENCY_CONFLICT`. ([#365](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/365))
+
+- `triggers.modify`, `triggers.cancel`, `triggers.cancelOco`, `triggers.pause` and `triggers.resume` take `dryRun` and return `dryRunResult`, as the order calls do. ([#348](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/348))
+
+- `Trigger` adds `hold`, the trading balance a live trigger holds, and `fireRefusalReason`, why its latest fire was refused while it stays live. Trigger failure reasons add `exit_price_out_of_bounds` and `exit_margin_insufficient`, which are temporary: the trigger tries again. ([#365](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/365))
+
+- VIP tiers from `vip.listTiers` add `subaccountLimit`, how many sub-accounts a main account at that tier may create. ([#365](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/365))
+
+- Trading withdraws refused with `CONFLICT`, `FUNDS_LOCK_CONFLICT` or `WITHDRAWAL_UNRESOLVED`, and internal transfers refused with `FUNDS_LOCK_CONFLICT`, throw a non-retryable `OutcomeUnknownError`, since funds may already have moved. Keep the same idempotency key; never retry with a new one. ([#365](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/365))
+
+- Withdraws, internal transfers, swaps and dust conversions throw a retryable `RequestDeadlineExceededError` on `REQUEST_DEADLINE_EXCEEDED`. Send the same request again, with the same idempotency key if it has one. ([#365](https://github.com/Fabric-Labs/polyester-sdk-typescript/pull/365))
+
 ## 0.38.3
 
 Targets Polyester backend 0.94.12
