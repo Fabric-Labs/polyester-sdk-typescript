@@ -81,7 +81,6 @@ describe("ZipperService", () => {
                             chainId: 8453,
                             isNativeAsset: false,
                             networkFee: "0.25",
-                            networkFeeTsSec: 10n,
                             sourceAddress: "0x1111111111111111111111111111111111111111",
                             sourceDecimals: 6,
                             ztokenAddress: "0x2222222222222222222222222222222222222222",
@@ -109,7 +108,6 @@ describe("ZipperService", () => {
                     variants: [
                         {
                             zippedAssetId: 100,
-                            networkFeeTsSec: 10,
                             supply: "12.345678",
                             sourceToken: {
                                 address: "0x1111111111111111111111111111111111111111",

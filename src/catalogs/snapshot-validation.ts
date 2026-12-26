@@ -89,7 +89,6 @@ const ZipperEnrichedAssetChainSchema = v.object({
     zippedAssetId: IntegerSchema,
     isNativeAsset: v.boolean(),
     networkFee: v.optional(v.string()),
-    networkFeeTsSec: v.optional(FiniteNumberSchema),
     depositMinAmount: v.optional(v.string()),
     withdrawMinAmount: v.optional(v.string()),
     supply: v.optional(v.string()),

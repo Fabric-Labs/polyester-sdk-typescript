@@ -85,7 +85,6 @@ const ZIPPER_SEED = {
                     chainId: 60,
                     isNativeAsset: false,
                     networkFee: "0.0001",
-                    networkFeeTsSec: 0,
                     depositMinAmount: "0.001",
                     withdrawMinAmount: "0.002",
                     supply: "1.23",
