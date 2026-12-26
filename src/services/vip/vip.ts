@@ -26,7 +26,7 @@ export class VipService {
     }
 
     /**
-     * Returns the complete active VIP0+ tier catalog, including policy version, effective time, retention threshold, and per-tier volume/AOP thresholds and fee rates.
+     * Returns the complete active VIP0+ tier catalog, including policy version, effective time, retention threshold, and per-tier volume/AOP thresholds, fee rates, and sub-account limit. The caller's own limit can differ: read it from `subaccounts.list`.
      */
     async listTiers(options?: PolyesterRequestOptions): Promise<VipTierCatalog> {
         const res = await this.#publicClient.listVIPTiers({}, toConnectCallOptions(options));

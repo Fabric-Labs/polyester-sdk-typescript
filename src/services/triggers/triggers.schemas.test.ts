@@ -1590,6 +1590,41 @@ describe("Trigger result and output schemas", () => {
         expect(refused()).toMatchObject({ fireRefusalReason: undefined });
     });
 
+    it("maps a trigger's hold and latest fire refusal, absent when not reported", () => {
+        const schema = createTriggerSchema(testScales());
+        expect(
+            v.parse(
+                schema,
+                baseWireTrigger({
+                    hold: create(Proto.TriggerHoldSchema, {
+                        assetId: 5,
+                        amount: toU128(1_784_673n * 10n ** 14n),
+                    }),
+                    fireRefusalReason: Proto.TriggerFailureReason.EXIT_MARGIN_INSUFFICIENT,
+                }),
+            ),
+        ).toMatchObject({
+            hold: { assetId: 5, amount: "178.4673" },
+            fireRefusalReason: "exit_margin_insufficient",
+        });
+        expect(
+            v.parse(
+                schema,
+                baseWireTrigger({
+                    hold: create(Proto.TriggerHoldSchema, { assetId: 5 }),
+                    fireRefusalReason: Proto.TriggerFailureReason.EXIT_PRICE_OUT_OF_BOUNDS,
+                }),
+            ),
+        ).toMatchObject({
+            hold: { assetId: 5, amount: "0" },
+            fireRefusalReason: "exit_price_out_of_bounds",
+        });
+        expect(v.parse(schema, baseWireTrigger())).toMatchObject({
+            hold: undefined,
+            fireRefusalReason: undefined,
+        });
+    });
+
     it("maps attached leg armed events", () => {
         expect(
             v.parse(createTriggerEventSchema(testScales()), {

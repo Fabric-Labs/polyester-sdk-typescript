@@ -848,6 +848,9 @@ export const DustConversionService: GenService<{
    * Errors:
    * - INVALID_ARGUMENT: INVALID_REQUEST (target_asset_id is not a target) or
    *   INVALID_SUBACCOUNT_ID.
+   * - FAILED_PRECONDITION: SOURCE_ACCOUNT_INACTIVE, DUST_TARGET_UNAVAILABLE (the
+   *   target has no current price) or FAILED_PRECONDITION (the account cannot
+   *   convert dust, or its owner cannot be determined).
    * - NOT_FOUND: SUBACCOUNT_NOT_FOUND.
    * - PERMISSION_DENIED: PERMISSION_DENIED or POLICY_DENIED.
    * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry later.
@@ -870,7 +873,8 @@ export const DustConversionService: GenService<{
    *   INVALID_SUBACCOUNT_ID.
    * - FAILED_PRECONDITION: DUST_NOT_ELIGIBLE (a selected balance is not
    *   eligible), DUST_TARGET_UNAVAILABLE (the target cannot be paid now or has
-   *   no current price) or SOURCE_ACCOUNT_INACTIVE.
+   *   no current price), SOURCE_ACCOUNT_INACTIVE or FAILED_PRECONDITION (the
+   *   account cannot convert dust, or its owner cannot be determined).
    * - NOT_FOUND: SUBACCOUNT_NOT_FOUND.
    * - PERMISSION_DENIED: PERMISSION_DENIED or POLICY_DENIED.
    * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry later.
@@ -888,13 +892,17 @@ export const DustConversionService: GenService<{
    * available balance the quote showed. A refused conversion moves nothing.
    *
    * Errors:
+   * - INVALID_ARGUMENT: INVALID_REQUEST or INVALID_SUBACCOUNT_ID.
+   * - NOT_FOUND: SUBACCOUNT_NOT_FOUND.
    * - FAILED_PRECONDITION: DUST_QUOTE_EXPIRED, DUST_PRICE_MOVED (the payout fell
    *   more than 1% below the quote), DUST_NOT_ELIGIBLE (a quoted balance is no
    *   longer dust, or the payout rounds to zero; over ConnectRPC a
-   *   DustNotEligibleDetail says which balances and why), DUST_TARGET_UNAVAILABLE, DUST_BALANCE_CHANGED (a source
-   *   balance moved since the quote), ACCOUNT_LIQUIDATING (the account is
-   *   being liquidated; quote again once the liquidation has ended) or
-   *   DUST_CONVERSION_FAILED.
+   *   DustNotEligibleDetail says which balances and why),
+   *   DUST_TARGET_UNAVAILABLE, DUST_BALANCE_CHANGED (a source balance moved
+   *   since the quote), ACCOUNT_LIQUIDATING (the account is being liquidated;
+   *   quote again once the liquidation has ended), DUST_CONVERSION_FAILED,
+   *   SOURCE_ACCOUNT_INACTIVE or FAILED_PRECONDITION (the account cannot
+   *   convert dust, or its owner cannot be determined).
    * - RESOURCE_EXHAUSTED: DUST_WINDOW_ACTIVE (the account converted within the
    *   last 6 hours or a conversion is still processing), DUST_DAILY_LIMIT or
    *   DUST_BUSY (retry shortly).
@@ -903,6 +911,9 @@ export const DustConversionService: GenService<{
    * - PERMISSION_DENIED: PERMISSION_DENIED or POLICY_DENIED.
    * - UNAVAILABLE: SERVICE_UNAVAILABLE or ACCOUNT_SHARD_UNAVAILABLE; retry the
    *   same request.
+   * - DEADLINE_EXCEEDED: REQUEST_DEADLINE_EXCEEDED; this attempt converted
+   *   nothing. Retry with the same idempotency_key, and a fresh timestamp if
+   *   you sent one.
    *
    * @generated from rpc transfer.v1.DustConversionService.CreateDustConversion
    */
@@ -915,7 +926,11 @@ export const DustConversionService: GenService<{
    * Read one of the account's conversions.
    *
    * Errors:
-   * - NOT_FOUND: NOT_FOUND.
+   * - INVALID_ARGUMENT: INVALID_REQUEST or INVALID_SUBACCOUNT_ID.
+   * - FAILED_PRECONDITION: SOURCE_ACCOUNT_INACTIVE or FAILED_PRECONDITION (the
+   *   account's owner cannot be determined).
+   * - NOT_FOUND: NOT_FOUND (no such conversion of the account) or
+   *   SUBACCOUNT_NOT_FOUND.
    * - PERMISSION_DENIED: PERMISSION_DENIED or POLICY_DENIED.
    * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry later.
    *
@@ -930,8 +945,12 @@ export const DustConversionService: GenService<{
    * List the account's conversions, newest first.
    *
    * Errors:
-   * - INVALID_ARGUMENT: PAGE_TOKEN_INVALID (the page_token cannot continue
-   *   this request; request the first page again without it).
+   * - INVALID_ARGUMENT: INVALID_REQUEST, INVALID_SUBACCOUNT_ID or
+   *   PAGE_TOKEN_INVALID (the page_token cannot continue this request; request
+   *   the first page again without it).
+   * - FAILED_PRECONDITION: SOURCE_ACCOUNT_INACTIVE or FAILED_PRECONDITION (the
+   *   account's owner cannot be determined).
+   * - NOT_FOUND: SUBACCOUNT_NOT_FOUND.
    * - PERMISSION_DENIED: PERMISSION_DENIED or POLICY_DENIED.
    * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry later.
    *

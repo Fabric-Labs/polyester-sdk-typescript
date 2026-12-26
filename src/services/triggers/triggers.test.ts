@@ -771,6 +771,16 @@ describe("TriggersService", () => {
                     effect: ProtoOrders.DryRunTriggerEffect_Effect.PAUSED,
                     pauseKept: true,
                 },
+                {
+                    triggerId: 23n,
+                    effect: ProtoOrders.DryRunTriggerEffect_Effect.RESUMED,
+                    triggerPriceTicks: 67_000_500_000_000n,
+                    selfTradePreventionMode: ProtoOrders.SelfTradePreventionMode.EXPIRE_MAKER,
+                },
+                {
+                    triggerId: 24n,
+                    effect: ProtoOrders.DryRunTriggerEffect_Effect.ENDS_BELOW_MINIMUM,
+                },
             ],
         });
         const transport = unaryTransportByMethod({
@@ -806,7 +816,15 @@ describe("TriggersService", () => {
                 ifUnfilled: false,
                 pauseKept: true,
                 replacesTriggerId: undefined,
+                triggerPrice: undefined,
+                selfTradePreventionMode: undefined,
             },
+            expect.objectContaining({
+                effect: "resumed",
+                triggerPrice: "67000.5",
+                selfTradePreventionMode: "expire_maker",
+            }),
+            expect.objectContaining({ effect: "ends_below_minimum" }),
         ]);
         await expect(
             service.cancelOco({ orderListId: formatPublicId("orderList", 7n), dryRun: true }),

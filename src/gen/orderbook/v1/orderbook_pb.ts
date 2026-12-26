@@ -2,8 +2,8 @@
 // @generated from file orderbook/v1/orderbook.proto (package orderbook.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import { file_polyester_api_options } from "../../polyester/api/options_pb.js";
@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file orderbook/v1/orderbook.proto.
  */
 export const file_orderbook_v1_orderbook: GenFile = /*@__PURE__*/
-  fileDesc("ChxvcmRlcmJvb2svdjEvb3JkZXJib29rLnByb3RvEgxvcmRlcmJvb2sudjEiWQoTR2V0T3JkZXJCb29rUmVxdWVzdBITCglzeW1ib2xfaWQYASABKA1CABItCgVkZXB0aBgCIAEoDjIcLnBvbHllc3Rlci50eXBlLnYxLkRlcHRoVGllckIAIjUKClByaWNlTGV2ZWwSEwoLcHJpY2VfdGlja3MYASABKAMSEgoKcXR5X3NjYWxlZBgCIAEoAyKHAgoUR2V0T3JkZXJCb29rUmVzcG9uc2USEQoJc3ltYm9sX2lkGAEgASgNEhAKCGJvb2tfc2VxGAIgASgEEiYKBGJpZHMYAyADKAsyGC5vcmRlcmJvb2sudjEuUHJpY2VMZXZlbBImCgRhc2tzGAQgAygLMhgub3JkZXJib29rLnYxLlByaWNlTGV2ZWwSJgoCdHMYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWF2YWlsYWJsZRgGIAEoCBISCgpib29rX2Vwb2NoGAcgASgEEisKBWRlcHRoGAkgASgOMhwucG9seWVzdGVyLnR5cGUudjEuRGVwdGhUaWVyItgBCg5PcmRlckJvb2tEZWx0YRIRCglzeW1ib2xfaWQYASABKA0SFgoOYm9va19zZXFfc3RhcnQYAiABKAQSFAoMYm9va19zZXFfZW5kGAMgASgEEiYKBGJpZHMYBCADKAsyGC5vcmRlcmJvb2sudjEuUHJpY2VMZXZlbBImCgRhc2tzGAUgAygLMhgub3JkZXJib29rLnYxLlByaWNlTGV2ZWwSDQoFcmVzZXQYBiABKAgSJgoCdHMYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wMm0KEE9yZGVyYm9va1NlcnZpY2USVwoMR2V0T3JkZXJCb29rEiEub3JkZXJib29rLnYxLkdldE9yZGVyQm9va1JlcXVlc3QaIi5vcmRlcmJvb2sudjEuR2V0T3JkZXJCb29rUmVzcG9uc2UiABoAQkZaRGdpdGh1Yi5jb20vRmFicmljLUxhYnMvcG9seWVzdGVyLXNkay1nby9nZW4vb3JkZXJib29rL3YxO29yZGVyYm9va3YxYgZwcm90bzM=", [file_google_protobuf_timestamp, file_polyester_api_options, file_polyester_type_v1_depth_tier]);
+  fileDesc("ChxvcmRlcmJvb2svdjEvb3JkZXJib29rLnByb3RvEgxvcmRlcmJvb2sudjEiWQoTR2V0T3JkZXJCb29rUmVxdWVzdBITCglzeW1ib2xfaWQYASABKA1CABItCgVkZXB0aBgCIAEoDjIcLnBvbHllc3Rlci50eXBlLnYxLkRlcHRoVGllckIAIjUKClByaWNlTGV2ZWwSEwoLcHJpY2VfdGlja3MYASABKAMSEgoKcXR5X3NjYWxlZBgCIAEoAyKHAgoUR2V0T3JkZXJCb29rUmVzcG9uc2USEQoJc3ltYm9sX2lkGAEgASgNEhAKCGJvb2tfc2VxGAIgASgEEiYKBGJpZHMYAyADKAsyGC5vcmRlcmJvb2sudjEuUHJpY2VMZXZlbBImCgRhc2tzGAQgAygLMhgub3JkZXJib29rLnYxLlByaWNlTGV2ZWwSJgoCdHMYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWF2YWlsYWJsZRgGIAEoCBISCgpib29rX2Vwb2NoGAcgASgEEisKBWRlcHRoGAkgASgOMhwucG9seWVzdGVyLnR5cGUudjEuRGVwdGhUaWVyItgBCg5PcmRlckJvb2tEZWx0YRIRCglzeW1ib2xfaWQYASABKA0SFgoOYm9va19zZXFfc3RhcnQYAiABKAQSFAoMYm9va19zZXFfZW5kGAMgASgEEiYKBGJpZHMYBCADKAsyGC5vcmRlcmJvb2sudjEuUHJpY2VMZXZlbBImCgRhc2tzGAUgAygLMhgub3JkZXJib29rLnYxLlByaWNlTGV2ZWwSDQoFcmVzZXQYBiABKAgSJgoCdHMYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIjQKC0Vycm9yRGV0YWlsEiUKBGNvZGUYASABKA4yFy5vcmRlcmJvb2sudjEuRXJyb3JDb2RlKpUBCglFcnJvckNvZGUSFQoRRVJST1JfVU5TUEVDSUZJRUQQABIPCgtCQURfUkVRVUVTVBABEhQKEElOVkFMSURfQVJHVU1FTlQQAhIRCg1JTlZBTElEX0RFUFRIEAMSEgoOVU5LTk9XTl9TWU1CT0wQBBIPCgtVTkFWQUlMQUJMRRAFEhIKDklOVEVSTkFMX0VSUk9SEAYybQoQT3JkZXJib29rU2VydmljZRJXCgxHZXRPcmRlckJvb2sSIS5vcmRlcmJvb2sudjEuR2V0T3JkZXJCb29rUmVxdWVzdBoiLm9yZGVyYm9vay52MS5HZXRPcmRlckJvb2tSZXNwb25zZSIAGgBCRlpEZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi9vcmRlcmJvb2svdjE7b3JkZXJib29rdjFiBnByb3RvMw==", [file_google_protobuf_timestamp, file_polyester_api_options, file_polyester_type_v1_depth_tier]);
 
 /**
  * GetOrderBookRequest describes a ConnectRPC snapshot request.
@@ -245,6 +245,99 @@ export type OrderBookDelta = Message<"orderbook.v1.OrderBookDelta"> & {
  */
 export const OrderBookDeltaSchema: GenMessage<OrderBookDelta> = /*@__PURE__*/
   messageDesc(file_orderbook_v1_orderbook, 3);
+
+/**
+ * ErrorDetail carries the code of a GetOrderBook error over ConnectRPC. Branch
+ * on the code: the error message is text for people and can change. An error
+ * that carries none was refused before the request was read, such as a body
+ * that cannot be decoded.
+ *
+ * @generated from message orderbook.v1.ErrorDetail
+ */
+export type ErrorDetail = Message<"orderbook.v1.ErrorDetail"> & {
+  /**
+   * Stable error code for programmatic matching.
+   *
+   * @generated from field: orderbook.v1.ErrorCode code = 1;
+   */
+  code: ErrorCode;
+};
+
+/**
+ * Describes the message orderbook.v1.ErrorDetail.
+ * Use `create(ErrorDetailSchema)` to create a new message.
+ */
+export const ErrorDetailSchema: GenMessage<ErrorDetail> = /*@__PURE__*/
+  messageDesc(file_orderbook_v1_orderbook, 4);
+
+/**
+ * ErrorCode identifies the stable, machine-readable errors of the order book
+ * snapshot. REST answers the value name as the problem code; a ConnectRPC
+ * error carries it in ErrorDetail. Each value says whether a retry can help.
+ *
+ * @generated from enum orderbook.v1.ErrorCode
+ */
+export enum ErrorCode {
+  /**
+   * No error code was provided.
+   *
+   * @generated from enum value: ERROR_UNSPECIFIED = 0;
+   */
+  ERROR_UNSPECIFIED = 0,
+
+  /**
+   * REST only: a value cannot be read, or the request names a query parameter
+   * the route does not take. Do not retry unchanged; correct the request.
+   *
+   * @generated from enum value: BAD_REQUEST = 1;
+   */
+  BAD_REQUEST = 1,
+
+  /**
+   * A value is missing or empty, or it can be read but is not allowed. Do not
+   * retry unchanged; correct the request.
+   *
+   * @generated from enum value: INVALID_ARGUMENT = 2;
+   */
+  INVALID_ARGUMENT = 2,
+
+  /**
+   * The depth is not one of the depth tiers the snapshot serves. Do not retry
+   * unchanged; send a tier of DepthTier, on REST its number of levels.
+   *
+   * @generated from enum value: INVALID_DEPTH = 3;
+   */
+  INVALID_DEPTH = 3,
+
+  /**
+   * No trading pair has the symbol or pair ID named. Do not retry unchanged;
+   * take the pair from GetSpotConfig.
+   *
+   * @generated from enum value: UNKNOWN_SYMBOL = 4;
+   */
+  UNKNOWN_SYMBOL = 4,
+
+  /**
+   * The order book cannot be read right now. Retry with a growing delay.
+   *
+   * @generated from enum value: UNAVAILABLE = 5;
+   */
+  UNAVAILABLE = 5,
+
+  /**
+   * The request failed because of an unexpected server error. It is not an
+   * outage that retrying resolves.
+   *
+   * @generated from enum value: INTERNAL_ERROR = 6;
+   */
+  INTERNAL_ERROR = 6,
+}
+
+/**
+ * Describes the enum orderbook.v1.ErrorCode.
+ */
+export const ErrorCodeSchema: GenEnum<ErrorCode> = /*@__PURE__*/
+  enumDesc(file_orderbook_v1_orderbook, 0);
 
 /**
  * @generated from service orderbook.v1.OrderbookService

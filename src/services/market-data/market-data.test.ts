@@ -51,6 +51,14 @@ function testScales() {
     return createCatalogSdkScales(() => catalog);
 }
 
+/** The refusal of a state not confirmed current, as the transport maps it. */
+const unconfirmed = (
+    code: "PRICE_BAND_STALE" | "PRICE_BAND_UNKNOWN" | "AUCTION_STALE" | "AUCTION_UNKNOWN",
+) =>
+    new ServiceUnavailableError("refused", {
+        detail: { service: "market_data", code, reason: "" },
+    });
+
 const flushAsync = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 const marketTrade = {
@@ -986,11 +994,11 @@ describe("MarketDataService.subscribePriceBand", () => {
         });
     });
 
-    it.each(["PRICE_BAND_STALE", "PRICE_BAND_UNKNOWN"])(
+    it.each(["PRICE_BAND_STALE", "PRICE_BAND_UNKNOWN"] as const)(
         "emits an unknown band, not an error, when the seed is refused %s",
         async (code) => {
             const { realtime, publish, emitted, onError } = setup(() => {
-                throw new ServiceUnavailableError(code);
+                throw unconfirmed(code);
             });
             realtime.params?.onConnected?.();
             await settle();
@@ -1003,12 +1011,12 @@ describe("MarketDataService.subscribePriceBand", () => {
         },
     );
 
-    it.each(["PRICE_BAND_STALE", "PRICE_BAND_UNKNOWN"])(
+    it.each(["PRICE_BAND_STALE", "PRICE_BAND_UNKNOWN"] as const)(
         "emits unknown at once when the reconnect seed is refused %s, unless a newer band arrived",
         async (code) => {
             let refuse = false;
             const { realtime, publish, emitted } = setup(() => {
-                if (refuse) throw new ServiceUnavailableError(code);
+                if (refuse) throw unconfirmed(code);
                 return response(band(3n, 41n));
             });
             realtime.params?.onConnected?.();
@@ -1316,11 +1324,11 @@ describe("MarketDataService.subscribeAuction", () => {
         });
     });
 
-    it.each(["AUCTION_STALE", "AUCTION_UNKNOWN"])(
+    it.each(["AUCTION_STALE", "AUCTION_UNKNOWN"] as const)(
         "emits an unknown state, not an error, when the seed is refused %s",
         async (code) => {
             const { realtime, publish, emitted, onError } = setup(() => {
-                throw new ServiceUnavailableError(code);
+                throw unconfirmed(code);
             });
             realtime.params?.onConnected?.();
             await settle();
@@ -1333,10 +1341,25 @@ describe("MarketDataService.subscribeAuction", () => {
         },
     );
 
+    it("reports an unavailable seed as an error and never as closed", async () => {
+        const { realtime, emitted, onError } = setup(() => {
+            throw new ServiceUnavailableError("UNAVAILABLE", {
+                detail: { service: "market_data", code: "UNAVAILABLE", reason: "" },
+            });
+        });
+        realtime.params?.onConnected?.();
+        await settle();
+
+        expect(emitted()).toEqual([]);
+        expect(onError).toHaveBeenCalledWith(
+            expect.objectContaining({ channel, type: "snapshot" }),
+        );
+    });
+
     it("emits unknown at once when the reconnect seed is refused", async () => {
         let refuse = false;
         const { realtime, emitted } = setup(() => {
-            if (refuse) throw new ServiceUnavailableError("AUCTION_STALE");
+            if (refuse) throw unconfirmed("AUCTION_STALE");
             return response(auction(CLOSED, 0n, 0n));
         });
         realtime.params?.onConnected?.();

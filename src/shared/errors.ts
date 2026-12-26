@@ -235,10 +235,14 @@ export class TimestampSkewError extends TransientError {
 }
 
 /**
- * A signed order or trigger write passed authentication, but its receive window
- * (`X-API-TIMESTAMP` plus `recvWindow`) ended before it was sent on for admission.
- * Nothing changed and it is never an unknown outcome, so retrying the call, which
- * signs it again with a fresh timestamp, is safe.
+ * A write passed authentication, but its time limit (`X-API-TIMESTAMP` plus
+ * `recvWindow`, or its own timeout) ended before it was committed. This attempt
+ * changed nothing, and retrying the call signs it again with a fresh timestamp.
+ *
+ * For an order or trigger write (`detail.service` is `orders`) nothing changed, so
+ * a retry is safe. For a withdrawal, internal transfer, dust conversion or swap, an
+ * earlier attempt with the same `idempotencyKey` may have moved funds: retry the
+ * identical request with that key, never with a new one.
  */
 export class RequestDeadlineExceededError extends TimestampSkewError {
     override readonly code: string = "REQUEST_DEADLINE_EXCEEDED";
@@ -320,12 +324,10 @@ export class StaleQuoteError extends ValidationError {
 }
 
 /**
- * The prepared withdraw's signed deadline has passed, so the backend would
- * reject it. Prepare (and sign) the withdraw again.
- *
- * Thrown by `submit` before sending once the deadline has passed, and when the
- * backend rejects the deadline as expired: one that lapsed in flight, or one
- * signed from a device clock running behind the server's.
+ * The withdraw's signed deadline passed at least a minute ago by the server's
+ * clock and its idempotency key holds no withdrawal, so nothing moved. Prepare
+ * (and sign) the withdraw again; a prepared withdraw signs again on its next
+ * `submit`. When it recurs, the device clock runs behind the server's.
  */
 export class WithdrawDeadlineExpiredError extends ValidationError {
     override readonly code: string = "WITHDRAW_DEADLINE_EXPIRED";
@@ -424,6 +426,11 @@ export class UserOperationAlreadyKnownError extends AlreadyExistsError {
  * retryable: read the current state or wait on the operation hash before sending
  * it again. `detail.code` names the operation when provided by the server, e.g.
  * `ORDER_CREATE_OUTCOME_UNKNOWN`.
+ *
+ * A withdrawal or internal transfer throws it when its funds may have moved. After
+ * `CONFLICT` or `FUNDS_LOCK_CONFLICT`, send the identical request again later with the
+ * same `idempotencyKey`, never with a new one. After `WITHDRAWAL_UNRESOLVED`, keep the
+ * key and send no other withdrawal for it: Polyester resolves it.
  */
 export class OutcomeUnknownError extends RequestError {
     override readonly code: string = "OUTCOME_UNKNOWN";

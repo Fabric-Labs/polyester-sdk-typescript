@@ -1399,8 +1399,8 @@ export type QuickSwapSummary = Message<"swap.quickswap.v1.QuickSwapSummary"> & {
 
   /**
    * USD value of the destination payout before its withdrawal network fee,
-   * after service, broker and affiliate fees. The broker fee includes any
-   * referral commission (REFERRAL). The amount valued is the payout amount
+   * after service and broker fees and any affiliate fees or referral
+   * commission. The amount valued is the payout amount
    * when the value was recorded, usually the DESTINATION withdrawal's
    * amount plus its network fee. A payout sent again for another amount
    * after valuation keeps the value of the earlier amount. At the
@@ -2092,11 +2092,11 @@ export const FeeSplitSchema: GenMessage<FeeSplit> = /*@__PURE__*/
  * excluding a deposit held for review before credit, each valued in USD
  * when it was taken in, as QuickSwap.deposited_value_usd. Delivered counts
  * what was paid to the destination of the QuickSwaps whose DESTINATION
- * withdrawal is FINALIZED: after service, broker and affiliate fees, before
- * the destination network fee, each valued in USD when it was requested, as
- * QuickSwap.delivered_value_usd. The broker fee includes any referral
- * commission (REFERRAL). A fee is valued in USD when the charge is
- * recorded. Each value is fixed once, within minutes, and never repriced.
+ * withdrawal is FINALIZED, after service and broker fees and any affiliate
+ * fees or referral commission, before the destination network fee. Each
+ * payout is valued in USD when requested, as in QuickSwap.delivered_value_usd.
+ * A fee is valued in USD when the charge is recorded. Each value is fixed
+ * once, within minutes, and never repriced.
  *
  * Amounts are exact, in base units of 18 decimals, each list parallel to
  * GetBrokerStatsResponse.asset_ids. USD values are scaled by 1e4 (4
@@ -2369,9 +2369,9 @@ export type BrokerStatsSeries = Message<"swap.quickswap.v1.BrokerStatsSeries"> &
   cellReferralFee: U128[];
 
   /**
-   * QuickSwaps created in the window whose credited deposit was taken into
-   * execution. Deposits detected, held or returned before execution do not
-   * count.
+   * QuickSwaps created in the window whose credited deposit was taken in
+   * for execution. This includes a deposit later found ineligible and returned
+   * without a trade. A deposit held for review before credit does not count.
    *
    * @generated from field: uint32 funded_count = 34;
    */

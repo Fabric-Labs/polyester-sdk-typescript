@@ -440,9 +440,9 @@ export const ListSubaccountsRequestSchema: GenMessage<ListSubaccountsRequest> = 
 export type SubaccountLimit = Message<"auth.v1.SubaccountLimit"> & {
   /**
    * Most sub-accounts the main account may have. It grows with its VIP level,
-   * from 3 at VIP 0 to 1,000 at VIP 10, and can be higher or lower for some
+   * as ListVIPTiers returns for each level, and can be higher or lower for some
    * main accounts. At or below used, creating another one fails with
-   * AUTH_SUBACCOUNT_LIMIT_REACHED; existing sub-accounts are never affected,
+   * AUTH_SUBACCOUNT_LIMIT_REACHED. Existing sub-accounts are never affected,
    * even when the limit falls below used.
    *
    * @generated from field: uint32 limit = 1;
@@ -4664,7 +4664,10 @@ export const SubaccountService: GenService<{
    * used); past it, ResourceExhausted with AUTH_SUBACCOUNT_LIMIT_REACHED is
    * returned and nothing is created. Repeating a request that created a
    * sub-account, under its idempotency_key, returns that sub-account at the
-   * limit too. Unavailable means the limit could not be checked: retry.
+   * limit too. ResourceExhausted with AUTH_ACCOUNT_CAPACITY_REACHED is not the
+   * main account's limit: no new account can be created right now. Unavailable
+   * means the request could not be completed now, for example because the limit
+   * could not be checked: retry.
    *
    * @generated from rpc auth.v1.SubaccountService.CreateSubaccount
    */

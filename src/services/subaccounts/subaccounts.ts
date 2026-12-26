@@ -197,7 +197,9 @@ export class SubaccountsService {
      * `ResourceNotFoundError` means the sub-account this key created was deleted; do not retry it.
      *
      * At the main account's `subaccountLimit` (see `list`) it throws a non-retryable
-     * `PreconditionFailedError` (`AUTH_SUBACCOUNT_LIMIT_REACHED`) and creates nothing.
+     * `PreconditionFailedError` (`AUTH_SUBACCOUNT_LIMIT_REACHED`) and creates nothing. The same
+     * error with `AUTH_ACCOUNT_CAPACITY_REACHED` is not the caller's own limit: Polyester cannot
+     * take another account right now.
      */
     async create(
         input: v.InferInput<typeof CreateSubaccountInputSchema>,

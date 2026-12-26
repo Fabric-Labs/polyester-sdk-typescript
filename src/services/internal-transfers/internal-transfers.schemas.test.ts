@@ -140,8 +140,8 @@ describe("CreateInternalTransferResultSchema", () => {
             uAssetId: "u-usdc",
             amountE18: { hi: 0n, lo: 1_000_000_000_000_000_000n },
             destination: {
-                rootAccountPublicId: formatPublicId("account", 10n),
-                subaccountPublicId: formatPublicId("account", 20n),
+                rootAccountId: 10n,
+                accountId: 20n,
                 smartAccountAddress: "0xabc123",
             },
             status: InternalTransferStatus.ACCEPTED,

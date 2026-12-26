@@ -1162,6 +1162,51 @@ describe("AssistantService.watchRun", () => {
         });
     });
 
+    it("reads a balances table's side and total value", async () => {
+        const table = (seq: bigint, value: { side?: Proto.BalanceSide; totalValue?: string }) => ({
+            seq,
+            event: {
+                case: "view" as const,
+                value: {
+                    kind: { case: "balancesTable" as const, value: { accountId: 42n, ...value } },
+                },
+            },
+        });
+        const { service } = streamingService([
+            table(1n, { side: Proto.BalanceSide.FUNDING, totalValue: "5" }),
+            table(2n, { side: Proto.BalanceSide.TRADING, totalValue: "0.0042" }),
+            table(3n, {}),
+        ]);
+
+        const events = await collect(
+            service.watchRun({ runId: formatPublicId("assistantRun", 1n) }),
+        );
+        const accountId = formatPublicId("account", 42n);
+        expect(events.map((event) => (event.type === "view" ? event.view : event))).toEqual([
+            {
+                type: "balances_table",
+                balances: [],
+                accountId,
+                side: "funding",
+                totalValue: "5",
+            },
+            {
+                type: "balances_table",
+                balances: [],
+                accountId,
+                side: "trading",
+                totalValue: "0.0042",
+            },
+            {
+                type: "balances_table",
+                balances: [],
+                accountId,
+                side: "unspecified",
+                totalValue: undefined,
+            },
+        ]);
+    });
+
     it("reads POV, iceberg, market slippage, attached exits, cancel-orders triggers, order-change attached, swap TWAP, UI tool events, and choices_offered", async () => {
         const approval = (
             seq: bigint,

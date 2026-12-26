@@ -11,7 +11,7 @@ import { positiveDecimalPublicIdInputSchema, U128Schema } from "../../shared/sch
 import {
     formatDecimalPublicIdOrEmpty,
     formatOptionalDecimalPublicId,
-    parseRoutePublicId,
+    formatOptionalPublicId,
 } from "../../utils/public-id.js";
 import { tsNsToMs } from "../../utils/time.js";
 import {
@@ -87,13 +87,16 @@ const OptionalResponseStringSchema = v.pipe(
 
 export const ResolvedInternalTransferDestinationSchema = v.pipe(
     v.object({
-        rootAccountPublicId: OptionalResponseStringSchema,
-        subaccountPublicId: OptionalResponseStringSchema,
+        rootAccountId: v.bigint(),
+        accountId: v.bigint(),
         smartAccountAddress: OptionalResponseStringSchema,
     }),
-    v.transform(({ rootAccountPublicId, subaccountPublicId, smartAccountAddress }) => ({
-        rootAccountId: parseRoutePublicId("account", rootAccountPublicId, { allowBare: true })?.id,
-        subaccountId: parseRoutePublicId("account", subaccountPublicId, { allowBare: true })?.id,
+    v.transform(({ rootAccountId, accountId, smartAccountAddress }) => ({
+        /** Main account that owns the receiving account. */
+        rootAccountId: formatOptionalPublicId("account", rootAccountId),
+        /** Receiving subaccount; undefined when the main account itself receives the transfer. */
+        subaccountId:
+            accountId === rootAccountId ? undefined : formatOptionalPublicId("account", accountId),
         smartAccountAddress,
     })),
 );

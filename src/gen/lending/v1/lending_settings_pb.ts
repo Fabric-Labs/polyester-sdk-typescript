@@ -44,9 +44,15 @@ export type LendingSettings = Message<"lending.v1.LendingSettings"> & {
   marginEnabled: boolean;
 
   /**
-   * Highest borrow APR the account's orders accept by default, in percent,
+   * Highest borrow APR the account accepts when it places an order, in percent,
    * as a decimal string from 0 to 9999.9999999 inclusive with at most 7
-   * decimal places, no sign and no exponent, for example "12.5". An order's own limit overrides it.
+   * decimal places, no sign and no exponent, for example "12.5".
+   * The limit is compared with the pool's estimated APR when an order that
+   * would borrow is placed, and only then: an order above it is refused with
+   * orders.v1 ERROR_CODE_BORROW_APR_ABOVE_LIMIT. Until a fresh pool APR
+   * arrives, the estimate can be above the actual APR.
+   * The limit is not a cap on what an open order or a debt pays later: each
+   * pays the pool's current APR, also when that has risen above the limit.
    * Whatever the mask names, at most 12 characters, the longest valid value.
    *
    * @generated from field: string max_borrow_apr_percent = 2;

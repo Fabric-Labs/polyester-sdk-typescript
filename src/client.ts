@@ -28,6 +28,7 @@ import { notificationsService } from "./services/notifications/service.js";
 import { orderbookService } from "./services/orderbook/service.js";
 import { ordersService } from "./services/orders/service.js";
 import { tradingRateLimitsService } from "./services/rate-limits/service.js";
+import { partnersService } from "./services/partners/service.js";
 import { priceAlertsService } from "./services/price-alerts/service.js";
 import { profitAndLossService } from "./services/profit-and-loss/service.js";
 import { strategiesService } from "./services/strategies/service.js";
@@ -89,6 +90,7 @@ export const POLYESTER_SERVICES = {
     fees: feesService,
     tradingRateLimits: tradingRateLimitsService,
     integrators: integratorsService,
+    partners: partnersService,
     lending: lendingService,
 };
 

@@ -61,6 +61,13 @@ export class InternalTransfersService {
 
     /**
      * Creates or returns an idempotent internal transfer from the resolved source account to a destination root account, subaccount, or smart-account address. The request carries asset id, a decimal quantity, and a stable idempotency key; the response includes request/transfer ids, the lifecycle `flowId`, resolved destination, and status. Rejections and failures, such as insufficient funds or a missing step-up, raise errors instead of returning a result.
+     *
+     * After an error that leaves the outcome open (a timeout, `ServiceUnavailableError`,
+     * `RequestDeadlineExceededError`, `RateLimitError`, `InternalServerError`, or
+     * `OutcomeUnknownError` with `FUNDS_LOCK_CONFLICT`), an attempt may have moved the funds: send
+     * the identical input again with the same `idempotencyKey`, never with a new one. Only
+     * `IDEMPOTENCY_KEY_ABANDONED` (`PreconditionFailedError`) asks for a new key: nothing moved
+     * under the old one, and nothing will.
      */
     async create(
         input: CreateInternalTransferInput,
@@ -76,21 +83,6 @@ export class InternalTransfersService {
         return parse(this.#resultSchema, res);
     }
 
-    /**
-     * Moves up to 500 transfers together under one idempotency key and one MFA check: every leg
-     * is credited, or nothing moves. Every leg passes the same checks as `create` first; if one
-     * fails, or a source cannot cover its legs, the batch is `"refused"`: nothing moves, no
-     * step-up is used, the legs that caused it carry their `errorCode` and the rest are
-     * `"not_moved"`. `"accepted"` means every leg is credited. A batch whose outcome is not known
-     * within the request is `"processing"` and completes on its own: read it with `getBatch` by
-     * its `requestId`, or retry with the same key and legs. An MFA-elevated session (an MFA
-     * challenge completed in the last 30 minutes) covers the root owner moving funds between its
-     * own accounts or to allowlisted destinations; any other leg needs one fresh step-up for the
-     * whole batch.
-     *
-     * Pass explicit `account` fields on every leg when hashing and submitting across async
-     * boundaries or retrying, so an active-subaccount switch cannot change which account is debited.
-     */
     #resolveLegs(legs: BatchCreateInternalTransfersInput["legs"]) {
         return Array.isArray(legs)
             ? legs.map((leg) => ({
@@ -100,6 +92,24 @@ export class InternalTransfersService {
             : legs;
     }
 
+    /**
+     * Moves up to 500 transfers together under one idempotency key and one MFA check: every leg
+     * is credited, or nothing moves. Every leg passes the same checks as `create` first; if one
+     * fails, or a source cannot cover its legs, the batch is `"refused"`: nothing moves, no
+     * step-up is used, the legs that caused it carry their `errorCode` and the rest are
+     * `"not_moved"`. `"accepted"` means every leg is credited. A batch whose outcome is not known
+     * within the request is `"processing"` and completes on its own: read it with `getBatch` by
+     * its `requestId`, or retry with the same key and legs. An error that leaves the outcome open
+     * (a timeout, `ServiceUnavailableError`, `RequestDeadlineExceededError`, `RateLimitError`,
+     * `InternalServerError`) needs that same retry, never a new key. `"refused"` is final for its
+     * key: send a corrected batch, or one after a liquidation has ended, with a new one. An MFA-elevated session (an MFA
+     * challenge completed in the last 30 minutes) covers the root owner moving funds between its
+     * own accounts or to allowlisted destinations; any other leg needs one fresh step-up for the
+     * whole batch.
+     *
+     * Pass explicit `account` fields on every leg when hashing and submitting across async
+     * boundaries or retrying, so an active-subaccount switch cannot change which account is debited.
+     */
     async batchCreate(
         input: BatchCreateInternalTransfersInput,
         options?: PolyesterMutationOptions,
@@ -156,11 +166,12 @@ export class InternalTransfersService {
      * Makes the absence of a batch under `idempotencyKey` final. If a batch was already submitted
      * under the key, returns its outcome just like `getBatch({ idempotencyKey })` and changes
      * nothing (or throws `PreconditionFailedError` with `BATCH_REQUEST_HASH_MISMATCH` if
-     * `expectedRequestHash` does not match the stored batch). Otherwise records the key as
-     * abandoned and returns `{ status: "abandoned", requestId: undefined, legs: [] }`: no funds
-     * moved under the key and none ever will. Every later `batchCreate` under that key throws
-     * `PreconditionFailedError` (`IDEMPOTENCY_KEY_ABANDONED`), and every later `getBatch` or
-     * `abandonBatch` returns `"abandoned"`. Requires no step-up.
+     * `expectedRequestHash` does not match the stored batch). Otherwise, also when the batch still
+     * waits for the MFA step-up it needs, records the key as abandoned and returns
+     * `{ status: "abandoned", requestId: undefined, legs: [] }`: no funds moved under the key and
+     * none ever will. Every later `batchCreate` under that key throws `PreconditionFailedError`
+     * (`IDEMPOTENCY_KEY_ABANDONED`), and every later `getBatch` or `abandonBatch` returns
+     * `"abandoned"`. Requires no step-up.
      */
     async abandonBatch(
         input: AbandonInternalTransferBatchInput,

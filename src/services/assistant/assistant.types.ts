@@ -42,6 +42,7 @@ export type {
     AssistantAccountSelection,
     AssistantApprovalDecision,
     AssistantApprovalStatus,
+    AssistantBalanceSide,
     AssistantDisplaySetting,
     AssistantFailureCategory,
     AssistantFundingMode,

@@ -20,8 +20,10 @@ import type { ErrorCode as WithdrawErrorCode } from "../gen/chain/withdraw/v1/wi
 import type { IntegratorErrorCode } from "../gen/integrators/v1/integrators_pb.js";
 import type { ErrorCode as LedgerErrorCode } from "../gen/ledger/read/v1/ledger_read_pb.js";
 import type { ErrorCode as LendingErrorCode } from "../gen/lending/v1/lending_pb.js";
+import type { ErrorCode as MarketDataErrorCode } from "../gen/marketdata/v1/marketdata_pb.js";
 import type { ErrorCode as MarketOverviewErrorCode } from "../gen/marketoverview/v1/marketoverview_pb.js";
 import type { ErrorCode as NotificationErrorCode } from "../gen/notifications/v1/notifications_pb.js";
+import type { ErrorCode as OrderbookErrorCode } from "../gen/orderbook/v1/orderbook_pb.js";
 import type { ErrorCode as SwapErrorCode } from "../gen/swap/v1/swap_pb.js";
 import type { ErrorCode as StrategiesErrorCode } from "../gen/strategies/v1/strategies_pb.js";
 import type { StrategyNotBacktestableReason } from "../services/strategies/strategies.codecs.js";
@@ -104,18 +106,17 @@ export type PolyesterErrorDetail =
     | {
           service: "market_data";
           /**
-           * The market data error code, which the error message carries. With
-           * `PAGE_TOKEN_INVALID`, drop the stored page token and request the first page again.
+           * Code of a market data or heatmap error. With `PAGE_TOKEN_INVALID`, drop the stored
+           * page token and request the first page again.
            */
-          code:
-              | "BAD_REQUEST"
-              | "INVALID_ARGUMENT"
-              | "UNKNOWN_SYMBOL"
-              | "NOT_FOUND"
-              | "PAGE_TOKEN_INVALID";
-          /** What to correct, for display (also the error's message); never branch on it. */
+          code: NamedCode<typeof MarketDataErrorCode>;
+          /**
+           * What to correct, for display (then also the error's message); never branch on it.
+           * Empty for a heatmap error and for one the caller cannot correct.
+           */
           reason: string;
       }
+    | { service: "orderbook"; code: NamedCode<typeof OrderbookErrorCode> }
     | {
           service: "claims";
           code: NamedCode<typeof ClaimsErrorCode>;
@@ -268,6 +269,7 @@ const DECODER_LOADERS: Record<string, () => Promise<{ decode: ErrorDetailDecoder
     "lending.v1.ErrorDetail": () => import("./error-details/lending.js"),
     "marketoverview.v1.ErrorDetail": () => import("./error-details/market-overview.js"),
     "marketdata.v1.ErrorDetail": () => import("./error-details/market-data.js"),
+    "orderbook.v1.ErrorDetail": () => import("./error-details/orderbook.js"),
     "claims.v1.ErrorDetail": () => import("./error-details/claims.js"),
     "swap.v1.ErrorDetail": () => import("./error-details/swap.js"),
     "alerts.v1.ErrorDetail": () => import("./error-details/alerts.js"),

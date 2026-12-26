@@ -62,9 +62,10 @@ interface SubscribeAuctionInput extends BaseSubscribeInput<LiveAuction> {
 
 /** True for `getPriceBand`'s or `getAuction`'s refusal of a state not confirmed in the last 5 seconds. */
 function isUnconfirmedError(error: unknown): boolean {
+    const detail = error instanceof ServiceUnavailableError ? error.detail : undefined;
     return (
-        error instanceof ServiceUnavailableError &&
-        /^(PRICE_BAND|AUCTION)_(STALE|UNKNOWN)$/.test(error.message)
+        detail?.service === "market_data" &&
+        /^(PRICE_BAND|AUCTION)_(STALE|UNKNOWN)$/.test(detail.code)
     );
 }
 

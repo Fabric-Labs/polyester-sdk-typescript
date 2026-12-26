@@ -21,6 +21,7 @@ describe("VipTierCatalogSchema", () => {
                         volumeThresholdUsd: "0",
                         makerFeeRatePercent: "-0.01",
                         takerFeeRatePercent: "0.10",
+                        subaccountLimit: 10,
                     },
                 ],
             }),
@@ -34,6 +35,7 @@ describe("VipTierCatalogSchema", () => {
                     volumeThresholdUsd: "0",
                     makerFeeRatePercent: "-0.01",
                     takerFeeRatePercent: "0.10",
+                    subaccountLimit: 10,
                 },
             ],
         });
@@ -52,6 +54,7 @@ describe("VipTierCatalogSchema", () => {
                         aopThresholdUsd: "1000",
                         makerFeeRatePercent: "0",
                         takerFeeRatePercent: "0",
+                        subaccountLimit: 10,
                     },
                 ],
             }).tiers[0]?.tier,
@@ -70,6 +73,7 @@ describe("VipTierCatalogSchema", () => {
                         volumeThresholdUsd: "0",
                         makerFeeRatePercent: "0",
                         takerFeeRatePercent: "0",
+                        subaccountLimit: 10,
                     },
                 ],
             }),
@@ -85,6 +89,7 @@ describe("VipTierCatalogSchema", () => {
                         volumeThresholdUsd: "0",
                         makerFeeRatePercent: "0",
                         takerFeeRatePercent: "0",
+                        subaccountLimit: 10,
                     },
                 ],
             }).tiers[0],
@@ -93,6 +98,7 @@ describe("VipTierCatalogSchema", () => {
             volumeThresholdUsd: "0",
             makerFeeRatePercent: "0",
             takerFeeRatePercent: "0",
+            subaccountLimit: 10,
         });
     });
 
@@ -108,6 +114,7 @@ describe("VipTierCatalogSchema", () => {
                         volumeThresholdUsd: "0",
                         makerFeeRatePercent: "0",
                         takerFeeRatePercent: "0",
+                        subaccountLimit: 10,
                     },
                 ],
             }),
@@ -126,6 +133,7 @@ describe("VipTierCatalogSchema", () => {
                         volumeThresholdUsd: "0",
                         makerFeeRatePercent: "0",
                         takerFeeRatePercent: "0",
+                        subaccountLimit: 10,
                     },
                 ],
             }),

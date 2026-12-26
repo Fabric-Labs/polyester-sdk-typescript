@@ -18,7 +18,18 @@ import {
     ErrorCode as WithdrawErrorCode,
     ErrorDetailSchema as WithdrawErrorDetailSchema,
 } from "../gen/chain/withdraw/v1/withdraw_pb.js";
-import { ErrorDetailSchema as MarketDataErrorDetailSchema } from "../gen/marketdata/v1/marketdata_pb.js";
+import {
+    ErrorCode as MarketDataErrorCode,
+    ErrorDetailSchema as MarketDataErrorDetailSchema,
+} from "../gen/marketdata/v1/marketdata_pb.js";
+import {
+    ErrorCode as OrderbookErrorCode,
+    ErrorDetailSchema as OrderbookErrorDetailSchema,
+} from "../gen/orderbook/v1/orderbook_pb.js";
+import {
+    ErrorCode as SwapErrorCode,
+    ErrorDetailSchema as SwapErrorDetailSchema,
+} from "../gen/swap/v1/swap_pb.js";
 import {
     ErrorCode as ClaimsErrorCode,
     ErrorDetailSchema as ClaimsErrorDetailSchema,
@@ -1129,19 +1140,118 @@ describe("connectErrorToPolyesterError", () => {
         });
     });
 
-    it("maps market data errors with the reason as the message and the code in the detail", () => {
-        const marketData = (code: Code, message: string, reason: string) =>
+    const withdrawFailure = (wireCode: Code, code: WithdrawErrorCode, message = "") =>
+        connectErrorToPolyesterError(
+            new ConnectError(message, wireCode, undefined, [
+                {
+                    desc: WithdrawErrorDetailSchema,
+                    value: create(WithdrawErrorDetailSchema, { code }),
+                },
+            ]),
+        );
+    const transferFailure = (wireCode: Code, code: InternalTransferErrorCode, message = "") =>
+        connectErrorToPolyesterError(
+            new ConnectError(message, wireCode, undefined, [
+                {
+                    desc: InternalTransferErrorDetailSchema,
+                    value: create(InternalTransferErrorDetailSchema, { code }),
+                },
+            ]),
+        );
+    const swapFailure = (wireCode: Code, code: SwapErrorCode) =>
+        connectErrorToPolyesterError(
+            new ConnectError("", wireCode, undefined, [
+                { desc: SwapErrorDetailSchema, value: create(SwapErrorDetailSchema, { code }) },
+            ]),
+        );
+
+    it("maps withdrawals and transfers whose funds may have moved to OutcomeUnknownError", () => {
+        for (const mapped of [
+            withdrawFailure(Code.Aborted, WithdrawErrorCode.CONFLICT),
+            withdrawFailure(Code.Aborted, WithdrawErrorCode.FUNDS_LOCK_CONFLICT),
+            transferFailure(Code.Aborted, InternalTransferErrorCode.FUNDS_LOCK_CONFLICT),
+        ]) {
+            expect(mapped).toBeInstanceOf(OutcomeUnknownError);
+            expect(mapped.retryable).toBe(false);
+            expect(mapped.message).toMatch(/identical request.*same idempotency key/);
+        }
+
+        const unresolved = withdrawFailure(
+            Code.FailedPrecondition,
+            WithdrawErrorCode.WITHDRAWAL_UNRESOLVED,
+        );
+        expect(unresolved).toBeInstanceOf(OutcomeUnknownError);
+        expect(unresolved.retryable).toBe(false);
+        expect(unresolved.message).toMatch(/send no other withdrawal/);
+        expect(unresolved.detail).toEqual({ service: "withdraw", code: "WITHDRAWAL_UNRESOLVED" });
+    });
+
+    it.each([
+        WithdrawErrorCode.WITHDRAWAL_NOT_ACCEPTED,
+        WithdrawErrorCode.WITHDRAWAL_CAPACITY_EXCEEDED,
+    ])("maps withdraw code %s to a non-retryable PreconditionFailedError", (code) => {
+        const mapped = withdrawFailure(Code.FailedPrecondition, code);
+        expect(mapped).toBeInstanceOf(PreconditionFailedError);
+        expect(mapped).not.toBeInstanceOf(OutcomeUnknownError);
+        expect(mapped.retryable).toBe(false);
+    });
+
+    it("maps a passed time limit on a withdrawal, transfer or swap to a same-key retry", () => {
+        for (const mapped of [
+            withdrawFailure(Code.DeadlineExceeded, WithdrawErrorCode.REQUEST_DEADLINE_EXCEEDED),
+            transferFailure(
+                Code.DeadlineExceeded,
+                InternalTransferErrorCode.REQUEST_DEADLINE_EXCEEDED,
+            ),
+            swapFailure(Code.DeadlineExceeded, SwapErrorCode.REQUEST_DEADLINE_EXCEEDED),
+        ]) {
+            expect(mapped).toBeInstanceOf(RequestDeadlineExceededError);
+            expect(mapped).not.toBeInstanceOf(TimeoutError);
+            expect(mapped.retryable).toBe(true);
+            // Only an order's deadline proves that nothing changed.
+            expect(mapped.message).not.toMatch(/nothing (changed|moved)/i);
+            expect(mapped.message).toMatch(/same idempotency key/);
+        }
+    });
+
+    it("keeps unavailable transfers retryable without claiming that nothing moved", () => {
+        for (const mapped of [
+            withdrawFailure(Code.Unavailable, WithdrawErrorCode.SERVICE_UNAVAILABLE),
+            withdrawFailure(Code.Unavailable, WithdrawErrorCode.SUPPLY_UNAVAILABLE),
+            transferFailure(Code.Unavailable, InternalTransferErrorCode.SERVICE_UNAVAILABLE),
+        ]) {
+            expect(mapped).toBeInstanceOf(ServiceUnavailableError);
+            expect(mapped.retryable).toBe(true);
+            expect(mapped.message).not.toMatch(/nothing/i);
+        }
+        for (const mapped of [
+            withdrawFailure(Code.Internal, WithdrawErrorCode.INTERNAL_ERROR),
+            transferFailure(Code.Internal, InternalTransferErrorCode.INTERNAL_ERROR),
+        ]) {
+            expect(mapped).toBeInstanceOf(InternalServerError);
+            expect(mapped.retryable).toBe(false);
+        }
+    });
+
+    it("maps market data errors by the detail's code, with a reason as the message", () => {
+        const marketData = (
+            wireCode: Code,
+            code: MarketDataErrorCode,
+            message: string,
+            reason?: string,
+        ) =>
             connectErrorToPolyesterError(
-                new ConnectError(message, code, undefined, [
+                new ConnectError(message, wireCode, undefined, [
                     {
                         desc: MarketDataErrorDetailSchema,
-                        value: create(MarketDataErrorDetailSchema, { reason }),
+                        value: create(MarketDataErrorDetailSchema, { code, reason }),
                     },
                 ]),
             );
 
         const pageToken = marketData(
             Code.InvalidArgument,
+            MarketDataErrorCode.PAGE_TOKEN_INVALID,
             "PAGE_TOKEN_INVALID",
             "page_token does not match request",
         );
@@ -1153,16 +1263,63 @@ describe("connectErrorToPolyesterError", () => {
             reason: "page_token does not match request",
         });
 
-        const unknownSymbol = marketData(Code.NotFound, "UNKNOWN_SYMBOL", "unknown symbol_id 9");
+        const unknownSymbol = marketData(
+            Code.NotFound,
+            MarketDataErrorCode.UNKNOWN_SYMBOL,
+            "UNKNOWN_SYMBOL",
+            "unknown symbol_id 9",
+        );
         expect(unknownSymbol).toBeInstanceOf(ResourceNotFoundError);
         expect(unknownSymbol.detail).toMatchObject({ code: "UNKNOWN_SYMBOL" });
 
-        // Service-side failures carry the code and no detail, and stay retryable.
-        const upstream = connectErrorToPolyesterError(
-            new ConnectError("UPSTREAM_ERROR", Code.Unavailable),
+        // A heatmap error's message is text, so the code comes from the detail alone.
+        const depth = marketData(
+            Code.InvalidArgument,
+            MarketDataErrorCode.INVALID_DEPTH,
+            "validation error: depth",
         );
-        expect(upstream).toBeInstanceOf(ServiceUnavailableError);
-        expect(upstream.retryable).toBe(true);
+        expect(depth).toBeInstanceOf(ValidationError);
+        expect(depth.message).toBe("validation error: depth");
+        expect(depth.detail).toEqual({ service: "market_data", code: "INVALID_DEPTH", reason: "" });
+
+        for (const code of [
+            MarketDataErrorCode.UNAVAILABLE,
+            MarketDataErrorCode.PRICE_BAND_STALE,
+            MarketDataErrorCode.PRICE_BAND_UNKNOWN,
+            MarketDataErrorCode.AUCTION_STALE,
+            MarketDataErrorCode.AUCTION_UNKNOWN,
+        ]) {
+            const refused = marketData(Code.Unavailable, code, MarketDataErrorCode[code]);
+            expect(refused).toBeInstanceOf(ServiceUnavailableError);
+            expect(refused.retryable).toBe(true);
+            expect(refused.detail).toMatchObject({ code: MarketDataErrorCode[code] });
+        }
+        const internal = marketData(
+            Code.Internal,
+            MarketDataErrorCode.INTERNAL_ERROR,
+            "internal error",
+        );
+        expect(internal).toBeInstanceOf(InternalServerError);
+        expect(internal.retryable).toBe(false);
+    });
+
+    it.each([
+        [Code.Unavailable, OrderbookErrorCode.UNAVAILABLE, ServiceUnavailableError, true],
+        [Code.Internal, OrderbookErrorCode.INTERNAL_ERROR, InternalServerError, false],
+        [Code.NotFound, OrderbookErrorCode.UNKNOWN_SYMBOL, ResourceNotFoundError, false],
+        [Code.InvalidArgument, OrderbookErrorCode.INVALID_DEPTH, ValidationError, false],
+    ] as const)("maps order book %s/%s", (wireCode, code, expected, retryable) => {
+        const mapped = connectErrorToPolyesterError(
+            new ConnectError("", wireCode, undefined, [
+                {
+                    desc: OrderbookErrorDetailSchema,
+                    value: create(OrderbookErrorDetailSchema, { code }),
+                },
+            ]),
+        );
+        expect(mapped).toBeInstanceOf(expected);
+        expect(mapped.retryable).toBe(retryable);
+        expect(mapped.detail).toEqual({ service: "orderbook", code: OrderbookErrorCode[code] });
     });
 
     it("maps internal transfer error details before generic gRPC handling", () => {
@@ -1613,6 +1770,48 @@ describe("error mapping through transports", () => {
         });
     });
 
+    it("maps a settled bot decision lookup and an auth refusal of a strategies call", async () => {
+        const { ErrorCode: StrategiesErrorCode, ErrorDetailSchema: StrategiesErrorDetailSchema } =
+            await import("../gen/strategies/v1/strategies_pb.js");
+
+        const notFound = connectErrorToPolyesterError(
+            new ConnectError("no decision", Code.NotFound, undefined, [
+                {
+                    desc: StrategiesErrorDetailSchema,
+                    value: create(StrategiesErrorDetailSchema, {
+                        code: StrategiesErrorCode.DECISION_NOT_FOUND,
+                        fieldPath: "client_order_id",
+                    }),
+                },
+            ]),
+        );
+        expect(notFound).toBeInstanceOf(ResourceNotFoundError);
+        expect(notFound).toMatchObject({
+            retryable: false,
+            detail: {
+                service: "strategies",
+                code: "DECISION_NOT_FOUND",
+                fieldPath: "client_order_id",
+            },
+        });
+
+        const refused = connectErrorToPolyesterError(
+            new ConnectError("policy", Code.PermissionDenied, undefined, [
+                {
+                    desc: AuthErrorDetailSchema,
+                    value: create(AuthErrorDetailSchema, {
+                        code: AuthErrorCode.AUTH_API_KEY_ACCESS_DENIED,
+                    }),
+                },
+            ]),
+        );
+        expect(refused).toBeInstanceOf(PermissionError);
+        expect(refused.detail).toMatchObject({
+            service: "auth",
+            code: "AUTH_API_KEY_ACCESS_DENIED",
+        });
+    });
+
     it("maps new step-up, revision-conflict, maintenance-pause, and transient batch codes accurately", async () => {
         const { ErrorCode: LendingErrorCode, ErrorDetailSchema: LendingErrorDetailSchema } =
             await import("../gen/lending/v1/lending_pb.js");
@@ -1686,15 +1885,21 @@ describe("error mapping through transports", () => {
         );
         expect(keyLimit).toBeInstanceOf(PreconditionFailedError);
         expect(keyLimit.retryable).toBe(false);
-        const subaccountLimit = connectErrorToPolyesterError(
-            authDetailError(
-                "",
-                Code.ResourceExhausted,
-                AuthErrorCode.AUTH_SUBACCOUNT_LIMIT_REACHED,
-            ),
+        for (const code of [
+            AuthErrorCode.AUTH_SUBACCOUNT_LIMIT_REACHED,
+            AuthErrorCode.AUTH_ACCOUNT_CAPACITY_REACHED,
+        ]) {
+            const limit = connectErrorToPolyesterError(
+                authDetailError("", Code.ResourceExhausted, code),
+            );
+            expect(limit).toBeInstanceOf(PreconditionFailedError);
+            expect(limit.retryable).toBe(false);
+        }
+        const invitation = connectErrorToPolyesterError(
+            authDetailError("", Code.PermissionDenied, AuthErrorCode.AUTH_INVITATION_CODE_REQUIRED),
         );
-        expect(subaccountLimit).toBeInstanceOf(PreconditionFailedError);
-        expect(subaccountLimit.retryable).toBe(false);
+        expect(invitation).toBeInstanceOf(PermissionError);
+        expect(invitation.detail).toMatchObject({ code: "AUTH_INVITATION_CODE_REQUIRED" });
         const creditOrder = orderError(
             Code.FailedPrecondition,
             OrderErrorCode.CREDIT_ORDER_NOT_MODIFIABLE,

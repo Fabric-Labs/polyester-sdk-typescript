@@ -62,6 +62,8 @@ export class HeatmapService implements OrderbookHeatmapProvider {
     /**
      * Fetches order book heatmap data for a symbol, interval, depth, and quantity mode using either an absolute time range or cursor pagination. The response includes a keyframe anchor, delta buckets, pagination metadata, and live-anchor fields when available.
      *
+     * `limit` is at most 5000 at the one-second interval and 20000 at the others.
+     *
      * Page until `nextPageToken` is empty: a page can be shorter than `limit`. Then, only when
      * `hasLiveAnchor` is true, apply live buckets with `bookSeqEnd` greater than
      * `liveFromBookSeqEnd`; the anchor can be `"0"`, and every live update then applies. It is the

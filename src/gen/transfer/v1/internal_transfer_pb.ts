@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file transfer/v1/internal_transfer.proto.
  */
 export const file_transfer_v1_internal_transfer: GenFile = /*@__PURE__*/
-  fileDesc("CiN0cmFuc2Zlci92MS9pbnRlcm5hbF90cmFuc2Zlci5wcm90bxILdHJhbnNmZXIudjEioQIKHUNyZWF0ZUludGVybmFsVHJhbnNmZXJSZXF1ZXN0EhcKDXN1YmFjY291bnRfaWQYASABKAZCABIiChZkZXN0aW5hdGlvbl9hY2NvdW50X2lkGAIgASgGQgBIABIlChlkZXN0aW5hdGlvbl9zdWJhY2NvdW50X2lkGAMgASgGQgBIABItCiFkZXN0aW5hdGlvbl9zbWFydF9hY2NvdW50X2FkZHJlc3MYBCABKAlCAEgAEhIKCGFzc2V0X2lkGAUgASgNQgASLQoKYW1vdW50X2UxOBgGIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjhCABIZCg9pZGVtcG90ZW5jeV9rZXkYByABKAlCAEIPCgtkZXN0aW5hdGlvbhIAInYKE1Jlc29sdmVkRGVzdGluYXRpb24SIAoWcm9vdF9hY2NvdW50X3B1YmxpY19pZBgBIAEoCUIAEh4KFHN1YmFjY291bnRfcHVibGljX2lkGAIgASgJQgASHQoVc21hcnRfYWNjb3VudF9hZGRyZXNzGAMgASgJIjMKC0Vycm9yRGV0YWlsEiQKBGNvZGUYASABKA4yFi50cmFuc2Zlci52MS5FcnJvckNvZGUizAIKHkNyZWF0ZUludGVybmFsVHJhbnNmZXJSZXNwb25zZRISCgpyZXF1ZXN0X2lkGAEgASgJEhUKC3RyYW5zZmVyX2lkGAIgASgJQgASGQoRYWNjZXB0ZWRfYXRfdHNfbnMYAyABKAQSEAoIYXNzZXRfaWQYBCABKA0SEgoKYXNzZXRfY29kZRgFIAEoCRISCgp1X2Fzc2V0X2lkGAYgASgJEisKCmFtb3VudF9lMTgYByABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4EjUKC2Rlc3RpbmF0aW9uGAggASgLMiAudHJhbnNmZXIudjEuUmVzb2x2ZWREZXN0aW5hdGlvbhIzCgZzdGF0dXMYCSABKA4yIy50cmFuc2Zlci52MS5JbnRlcm5hbFRyYW5zZmVyU3RhdHVzEhEKB2Zsb3dfaWQYCiABKAlCACKBAgoYSW50ZXJuYWxUcmFuc2ZlckJhdGNoTGVnEhcKDXN1YmFjY291bnRfaWQYASABKAZCABIiChZkZXN0aW5hdGlvbl9hY2NvdW50X2lkGAIgASgGQgBIABIlChlkZXN0aW5hdGlvbl9zdWJhY2NvdW50X2lkGAMgASgGQgBIABItCiFkZXN0aW5hdGlvbl9zbWFydF9hY2NvdW50X2FkZHJlc3MYBCABKAlCAEgAEhIKCGFzc2V0X2lkGAUgASgNQgASLQoKYW1vdW50X2UxOBgGIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjhCAEIPCgtkZXN0aW5hdGlvbhIAIncKI0JhdGNoQ3JlYXRlSW50ZXJuYWxUcmFuc2ZlcnNSZXF1ZXN0EjUKBGxlZ3MYASADKAsyJS50cmFuc2Zlci52MS5JbnRlcm5hbFRyYW5zZmVyQmF0Y2hMZWdCABIZCg9pZGVtcG90ZW5jeV9rZXkYAiABKAlCACKCAwoeSW50ZXJuYWxUcmFuc2ZlckJhdGNoTGVnUmVzdWx0EhEKCWxlZ19pbmRleBgBIAEoDRI7CgZzdGF0dXMYAiABKA4yKy50cmFuc2Zlci52MS5JbnRlcm5hbFRyYW5zZmVyQmF0Y2hMZWdTdGF0dXMSFQoLdHJhbnNmZXJfaWQYBCABKAlCABIRCgdmbG93X2lkGAUgASgJQgASGQoRY3JlZGl0ZWRfYXRfdHNfbnMYBiABKAQSEAoIYXNzZXRfaWQYByABKA0SEgoKYXNzZXRfY29kZRgIIAEoCRIrCgphbW91bnRfZTE4GAkgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI1CgtkZXN0aW5hdGlvbhgKIAEoCzIgLnRyYW5zZmVyLnYxLlJlc29sdmVkRGVzdGluYXRpb24SKgoKZXJyb3JfY29kZRgLIAEoDjIWLnRyYW5zZmVyLnYxLkVycm9yQ29kZRIVCg1lcnJvcl9tZXNzYWdlGAwgASgJIq8BCiRCYXRjaENyZWF0ZUludGVybmFsVHJhbnNmZXJzUmVzcG9uc2USEgoKcmVxdWVzdF9pZBgBIAEoCRI4CgZzdGF0dXMYAiABKA4yKC50cmFuc2Zlci52MS5JbnRlcm5hbFRyYW5zZmVyQmF0Y2hTdGF0dXMSOQoEbGVncxgDIAMoCzIrLnRyYW5zZmVyLnYxLkludGVybmFsVHJhbnNmZXJCYXRjaExlZ1Jlc3VsdCKUAQofR2V0SW50ZXJuYWxUcmFuc2ZlckJhdGNoUmVxdWVzdBIUCgpyZXF1ZXN0X2lkGAEgASgJQgASGQoPaWRlbXBvdGVuY3lfa2V5GAIgASgJQgASJAoVZXhwZWN0ZWRfcmVxdWVzdF9oYXNoGAMgASgMQgBIAIgBAToAQhgKFl9leHBlY3RlZF9yZXF1ZXN0X2hhc2giwQEKIEdldEludGVybmFsVHJhbnNmZXJCYXRjaFJlc3BvbnNlEhIKCnJlcXVlc3RfaWQYASABKAkSOAoGc3RhdHVzGAIgASgOMigudHJhbnNmZXIudjEuSW50ZXJuYWxUcmFuc2ZlckJhdGNoU3RhdHVzEjkKBGxlZ3MYAyADKAsyKy50cmFuc2Zlci52MS5JbnRlcm5hbFRyYW5zZmVyQmF0Y2hMZWdSZXN1bHQSFAoMcmVxdWVzdF9oYXNoGAQgASgMIoABCiNBYmFuZG9uSW50ZXJuYWxUcmFuc2ZlckJhdGNoUmVxdWVzdBIZCg9pZGVtcG90ZW5jeV9rZXkYASABKAlCABIkChVleHBlY3RlZF9yZXF1ZXN0X2hhc2gYAiABKAxCAEgAiAEBQhgKFl9leHBlY3RlZF9yZXF1ZXN0X2hhc2girwEKJEFiYW5kb25JbnRlcm5hbFRyYW5zZmVyQmF0Y2hSZXNwb25zZRISCgpyZXF1ZXN0X2lkGAEgASgJEjgKBnN0YXR1cxgCIAEoDjIoLnRyYW5zZmVyLnYxLkludGVybmFsVHJhbnNmZXJCYXRjaFN0YXR1cxI5CgRsZWdzGAMgAygLMisudHJhbnNmZXIudjEuSW50ZXJuYWxUcmFuc2ZlckJhdGNoTGVnUmVzdWx0InYKGkdldEludGVybmFsVHJhbnNmZXJSZXF1ZXN0EhcKDXN1YmFjY291bnRfaWQYASABKAZCABIWCgpyZXF1ZXN0X2lkGAIgASgJQgBIABIXCgt0cmFuc2Zlcl9pZBgDIAEoCUIASABCDgoKaWRlbnRpZmllchIAInYKG0dldEludGVybmFsVHJhbnNmZXJSZXNwb25zZRISCgpyZXF1ZXN0X2lkGAEgASgJEhUKC3RyYW5zZmVyX2lkGAIgASgJQgASEQoHZmxvd19pZBgDIAEoCUIAEhkKEWFjY2VwdGVkX2F0X3RzX25zGAQgASgEKo8MCglFcnJvckNvZGUSGgoWRVJST1JfQ09ERV9VTlNQRUNJRklFRBAAEiEKHUVSUk9SX0NPREVfSU5TVUZGSUNJRU5UX0ZVTkRTEAESHgoaRVJST1JfQ09ERV9JTlZBTElEX1JFUVVFU1QQAhIeChpFUlJPUl9DT0RFX1VOQVVUSEVOVElDQVRFRBADEiAKHEVSUk9SX0NPREVfUEVSTUlTU0lPTl9ERU5JRUQQBBIiCh5FUlJPUl9DT0RFX1JBVEVfTElNSVRfRVhDRUVERUQQBRIiCh5FUlJPUl9DT0RFX1NFUlZJQ0VfVU5BVkFJTEFCTEUQBhIdChlFUlJPUl9DT0RFX0lOVEVSTkFMX0VSUk9SEAcSJAogRVJST1JfQ09ERV9JTlZBTElEX1NVQkFDQ09VTlRfSUQQCBIjCh9FUlJPUl9DT0RFX1NVQkFDQ09VTlRfTk9UX0ZPVU5EEAkSJgoiRVJST1JfQ09ERV9TT1VSQ0VfQUNDT1VOVF9JTkFDVElWRRAKEiAKHEVSUk9SX0NPREVfVU5TVVBQT1JURURfQVNTRVQQCxIdChlFUlJPUl9DT0RFX0lOVkFMSURfQU1PVU5UEAwSIgoeRVJST1JfQ09ERV9JTlZBTElEX0RFU1RJTkFUSU9OEA0SJAogRVJST1JfQ09ERV9ERVNUSU5BVElPTl9OT1RfRk9VTkQQDhIjCh9FUlJPUl9DT0RFX0RFU1RJTkFUSU9OX0lOQUNUSVZFEA8SJgoiRVJST1JfQ09ERV9TQU1FX1NPVVJDRV9ERVNUSU5BVElPThAQEioKJkVSUk9SX0NPREVfREVTVElOQVRJT05fTk9UX1dISVRFTElTVEVEEBESKAokRVJST1JfQ09ERV9TTUFSVF9BQ0NPVU5UX1VOQVZBSUxBQkxFEBISIgoeRVJST1JfQ09ERV9TVEVQX1VQX1VOQVZBSUxBQkxFEBMSIwofRVJST1JfQ09ERV9JREVNUE9URU5DWV9DT05GTElDVBAUEiIKHkVSUk9SX0NPREVfRlVORFNfTE9DS19DT05GTElDVBAVEicKI0VSUk9SX0NPREVfQ0FQSVRBTF9WSUVXX1VOQVZBSUxBQkxFEBYSKAokRVJST1JfQ09ERV9BQ0NPVU5UX1NIQVJEX1VOQVZBSUxBQkxFEBcSHAoYRVJST1JfQ09ERV9QT0xJQ1lfREVOSUVEEBgSIgoeRVJST1JfQ09ERV9GQUlMRURfUFJFQ09ORElUSU9OEBkSGAoURVJST1JfQ09ERV9OT1RfRk9VTkQQGhIXChNFUlJPUl9DT0RFX0NPTkZMSUNUEBsSIQodRVJST1JfQ09ERV9EVVNUX1FVT1RFX0VYUElSRUQQHBIfChtFUlJPUl9DT0RFX0RVU1RfUFJJQ0VfTU9WRUQQHRIgChxFUlJPUl9DT0RFX0RVU1RfTk9UX0VMSUdJQkxFEB4SIQodRVJST1JfQ09ERV9EVVNUX1dJTkRPV19BQ1RJVkUQHxIfChtFUlJPUl9DT0RFX0RVU1RfREFJTFlfTElNSVQQIBIYChRFUlJPUl9DT0RFX0RVU1RfQlVTWRAhEiYKIkVSUk9SX0NPREVfRFVTVF9UQVJHRVRfVU5BVkFJTEFCTEUQIhIjCh9FUlJPUl9DT0RFX0RVU1RfQkFMQU5DRV9DSEFOR0VEECMSJQohRVJST1JfQ09ERV9EVVNUX0NPTlZFUlNJT05fRkFJTEVEECQSJQohRVJST1JfQ09ERV9CQVRDSF9UT09fTUFOWV9TT1VSQ0VTECUSKAokRVJST1JfQ09ERV9JREVNUE9URU5DWV9LRVlfQUJBTkRPTkVEECYSKgomRVJST1JfQ09ERV9CQVRDSF9SRVFVRVNUX0hBU0hfTUlTTUFUQ0gQJxIoCiRFUlJPUl9DT0RFX0JBVENIX09VVENPTUVfVU5BVkFJTEFCTEUQKBIhCh1FUlJPUl9DT0RFX1BBR0VfVE9LRU5fSU5WQUxJRBApEiIKHkVSUk9SX0NPREVfQUNDT1VOVF9MSVFVSURBVElORxAqKrUBChZJbnRlcm5hbFRyYW5zZmVyU3RhdHVzEigKJElOVEVSTkFMX1RSQU5TRkVSX1NUQVRVU19VTlNQRUNJRklFRBAAEiUKIUlOVEVSTkFMX1RSQU5TRkVSX1NUQVRVU19BQ0NFUFRFRBABEiUKIUlOVEVSTkFMX1RSQU5TRkVSX1NUQVRVU19SRUpFQ1RFRBACEiMKH0lOVEVSTkFMX1RSQU5TRkVSX1NUQVRVU19GQUlMRUQQAyqNAQobSW50ZXJuYWxUcmFuc2ZlckJhdGNoU3RhdHVzEhwKGEJBVENIX1NUQVRVU19VTlNQRUNJRklFRBAAEhEKDUJBVENIX1JFRlVTRUQQAhIUChBCQVRDSF9QUk9DRVNTSU5HEAMSEgoOQkFUQ0hfQUNDRVBURUQQBBITCg9CQVRDSF9BQkFORE9ORUQQCCp1Ch5JbnRlcm5hbFRyYW5zZmVyQmF0Y2hMZWdTdGF0dXMSGgoWTEVHX1NUQVRVU19VTlNQRUNJRklFRBAAEhIKDkxFR19QUk9DRVNTSU5HEAUSEAoMTEVHX0NSRURJVEVEEAYSEQoNTEVHX05PVF9NT1ZFRBAHMocFChdJbnRlcm5hbFRyYW5zZmVyU2VydmljZRJqChNHZXRJbnRlcm5hbFRyYW5zZmVyEicudHJhbnNmZXIudjEuR2V0SW50ZXJuYWxUcmFuc2ZlclJlcXVlc3QaKC50cmFuc2Zlci52MS5HZXRJbnRlcm5hbFRyYW5zZmVyUmVzcG9uc2UiABJzChZDcmVhdGVJbnRlcm5hbFRyYW5zZmVyEioudHJhbnNmZXIudjEuQ3JlYXRlSW50ZXJuYWxUcmFuc2ZlclJlcXVlc3QaKy50cmFuc2Zlci52MS5DcmVhdGVJbnRlcm5hbFRyYW5zZmVyUmVzcG9uc2UiABKFAQocQmF0Y2hDcmVhdGVJbnRlcm5hbFRyYW5zZmVycxIwLnRyYW5zZmVyLnYxLkJhdGNoQ3JlYXRlSW50ZXJuYWxUcmFuc2ZlcnNSZXF1ZXN0GjEudHJhbnNmZXIudjEuQmF0Y2hDcmVhdGVJbnRlcm5hbFRyYW5zZmVyc1Jlc3BvbnNlIgASeQoYR2V0SW50ZXJuYWxUcmFuc2ZlckJhdGNoEiwudHJhbnNmZXIudjEuR2V0SW50ZXJuYWxUcmFuc2ZlckJhdGNoUmVxdWVzdBotLnRyYW5zZmVyLnYxLkdldEludGVybmFsVHJhbnNmZXJCYXRjaFJlc3BvbnNlIgAShQEKHEFiYW5kb25JbnRlcm5hbFRyYW5zZmVyQmF0Y2gSMC50cmFuc2Zlci52MS5BYmFuZG9uSW50ZXJuYWxUcmFuc2ZlckJhdGNoUmVxdWVzdBoxLnRyYW5zZmVyLnYxLkFiYW5kb25JbnRlcm5hbFRyYW5zZmVyQmF0Y2hSZXNwb25zZSIAGgBCRFpCZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi90cmFuc2Zlci92MTt0cmFuc2ZlcnYxYgZwcm90bzM=", [file_polyester_api_options, file_polyester_type_v1_u128]);
+  fileDesc("CiN0cmFuc2Zlci92MS9pbnRlcm5hbF90cmFuc2Zlci5wcm90bxILdHJhbnNmZXIudjEioQIKHUNyZWF0ZUludGVybmFsVHJhbnNmZXJSZXF1ZXN0EhcKDXN1YmFjY291bnRfaWQYASABKAZCABIiChZkZXN0aW5hdGlvbl9hY2NvdW50X2lkGAIgASgGQgBIABIlChlkZXN0aW5hdGlvbl9zdWJhY2NvdW50X2lkGAMgASgGQgBIABItCiFkZXN0aW5hdGlvbl9zbWFydF9hY2NvdW50X2FkZHJlc3MYBCABKAlCAEgAEhIKCGFzc2V0X2lkGAUgASgNQgASLQoKYW1vdW50X2UxOBgGIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjhCABIZCg9pZGVtcG90ZW5jeV9rZXkYByABKAlCAEIPCgtkZXN0aW5hdGlvbhIAImUKE1Jlc29sdmVkRGVzdGluYXRpb24SGQoPcm9vdF9hY2NvdW50X2lkGAEgASgGQgASFAoKYWNjb3VudF9pZBgCIAEoBkIAEh0KFXNtYXJ0X2FjY291bnRfYWRkcmVzcxgDIAEoCSIzCgtFcnJvckRldGFpbBIkCgRjb2RlGAEgASgOMhYudHJhbnNmZXIudjEuRXJyb3JDb2RlIswCCh5DcmVhdGVJbnRlcm5hbFRyYW5zZmVyUmVzcG9uc2USEgoKcmVxdWVzdF9pZBgBIAEoCRIVCgt0cmFuc2Zlcl9pZBgCIAEoCUIAEhkKEWFjY2VwdGVkX2F0X3RzX25zGAMgASgEEhAKCGFzc2V0X2lkGAQgASgNEhIKCmFzc2V0X2NvZGUYBSABKAkSEgoKdV9hc3NldF9pZBgGIAEoCRIrCgphbW91bnRfZTE4GAcgASgLMhcucG9seWVzdGVyLnR5cGUudjEuVTEyOBI1CgtkZXN0aW5hdGlvbhgIIAEoCzIgLnRyYW5zZmVyLnYxLlJlc29sdmVkRGVzdGluYXRpb24SMwoGc3RhdHVzGAkgASgOMiMudHJhbnNmZXIudjEuSW50ZXJuYWxUcmFuc2ZlclN0YXR1cxIRCgdmbG93X2lkGAogASgJQgAigQIKGEludGVybmFsVHJhbnNmZXJCYXRjaExlZxIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASIgoWZGVzdGluYXRpb25fYWNjb3VudF9pZBgCIAEoBkIASAASJQoZZGVzdGluYXRpb25fc3ViYWNjb3VudF9pZBgDIAEoBkIASAASLQohZGVzdGluYXRpb25fc21hcnRfYWNjb3VudF9hZGRyZXNzGAQgASgJQgBIABISCghhc3NldF9pZBgFIAEoDUIAEi0KCmFtb3VudF9lMTgYBiABKAsyFy5wb2x5ZXN0ZXIudHlwZS52MS5VMTI4QgBCDwoLZGVzdGluYXRpb24SACJ3CiNCYXRjaENyZWF0ZUludGVybmFsVHJhbnNmZXJzUmVxdWVzdBI1CgRsZWdzGAEgAygLMiUudHJhbnNmZXIudjEuSW50ZXJuYWxUcmFuc2ZlckJhdGNoTGVnQgASGQoPaWRlbXBvdGVuY3lfa2V5GAIgASgJQgAiggMKHkludGVybmFsVHJhbnNmZXJCYXRjaExlZ1Jlc3VsdBIRCglsZWdfaW5kZXgYASABKA0SOwoGc3RhdHVzGAIgASgOMisudHJhbnNmZXIudjEuSW50ZXJuYWxUcmFuc2ZlckJhdGNoTGVnU3RhdHVzEhUKC3RyYW5zZmVyX2lkGAQgASgJQgASEQoHZmxvd19pZBgFIAEoCUIAEhkKEWNyZWRpdGVkX2F0X3RzX25zGAYgASgEEhAKCGFzc2V0X2lkGAcgASgNEhIKCmFzc2V0X2NvZGUYCCABKAkSKwoKYW1vdW50X2UxOBgJIAEoCzIXLnBvbHllc3Rlci50eXBlLnYxLlUxMjgSNQoLZGVzdGluYXRpb24YCiABKAsyIC50cmFuc2Zlci52MS5SZXNvbHZlZERlc3RpbmF0aW9uEioKCmVycm9yX2NvZGUYCyABKA4yFi50cmFuc2Zlci52MS5FcnJvckNvZGUSFQoNZXJyb3JfbWVzc2FnZRgMIAEoCSKvAQokQmF0Y2hDcmVhdGVJbnRlcm5hbFRyYW5zZmVyc1Jlc3BvbnNlEhIKCnJlcXVlc3RfaWQYASABKAkSOAoGc3RhdHVzGAIgASgOMigudHJhbnNmZXIudjEuSW50ZXJuYWxUcmFuc2ZlckJhdGNoU3RhdHVzEjkKBGxlZ3MYAyADKAsyKy50cmFuc2Zlci52MS5JbnRlcm5hbFRyYW5zZmVyQmF0Y2hMZWdSZXN1bHQilAEKH0dldEludGVybmFsVHJhbnNmZXJCYXRjaFJlcXVlc3QSFAoKcmVxdWVzdF9pZBgBIAEoCUIAEhkKD2lkZW1wb3RlbmN5X2tleRgCIAEoCUIAEiQKFWV4cGVjdGVkX3JlcXVlc3RfaGFzaBgDIAEoDEIASACIAQE6AEIYChZfZXhwZWN0ZWRfcmVxdWVzdF9oYXNoIsEBCiBHZXRJbnRlcm5hbFRyYW5zZmVyQmF0Y2hSZXNwb25zZRISCgpyZXF1ZXN0X2lkGAEgASgJEjgKBnN0YXR1cxgCIAEoDjIoLnRyYW5zZmVyLnYxLkludGVybmFsVHJhbnNmZXJCYXRjaFN0YXR1cxI5CgRsZWdzGAMgAygLMisudHJhbnNmZXIudjEuSW50ZXJuYWxUcmFuc2ZlckJhdGNoTGVnUmVzdWx0EhQKDHJlcXVlc3RfaGFzaBgEIAEoDCKAAQojQWJhbmRvbkludGVybmFsVHJhbnNmZXJCYXRjaFJlcXVlc3QSGQoPaWRlbXBvdGVuY3lfa2V5GAEgASgJQgASJAoVZXhwZWN0ZWRfcmVxdWVzdF9oYXNoGAIgASgMQgBIAIgBAUIYChZfZXhwZWN0ZWRfcmVxdWVzdF9oYXNoIq8BCiRBYmFuZG9uSW50ZXJuYWxUcmFuc2ZlckJhdGNoUmVzcG9uc2USEgoKcmVxdWVzdF9pZBgBIAEoCRI4CgZzdGF0dXMYAiABKA4yKC50cmFuc2Zlci52MS5JbnRlcm5hbFRyYW5zZmVyQmF0Y2hTdGF0dXMSOQoEbGVncxgDIAMoCzIrLnRyYW5zZmVyLnYxLkludGVybmFsVHJhbnNmZXJCYXRjaExlZ1Jlc3VsdCJ2ChpHZXRJbnRlcm5hbFRyYW5zZmVyUmVxdWVzdBIXCg1zdWJhY2NvdW50X2lkGAEgASgGQgASFgoKcmVxdWVzdF9pZBgCIAEoCUIASAASFwoLdHJhbnNmZXJfaWQYAyABKAlCAEgAQg4KCmlkZW50aWZpZXISACJ2ChtHZXRJbnRlcm5hbFRyYW5zZmVyUmVzcG9uc2USEgoKcmVxdWVzdF9pZBgBIAEoCRIVCgt0cmFuc2Zlcl9pZBgCIAEoCUIAEhEKB2Zsb3dfaWQYAyABKAlCABIZChFhY2NlcHRlZF9hdF90c19ucxgEIAEoBCqgDAoJRXJyb3JDb2RlEhoKFkVSUk9SX0NPREVfVU5TUEVDSUZJRUQQABIhCh1FUlJPUl9DT0RFX0lOU1VGRklDSUVOVF9GVU5EUxABEh4KGkVSUk9SX0NPREVfSU5WQUxJRF9SRVFVRVNUEAISHgoaRVJST1JfQ09ERV9VTkFVVEhFTlRJQ0FURUQQAxIgChxFUlJPUl9DT0RFX1BFUk1JU1NJT05fREVOSUVEEAQSIgoeRVJST1JfQ09ERV9SQVRFX0xJTUlUX0VYQ0VFREVEEAUSIgoeRVJST1JfQ09ERV9TRVJWSUNFX1VOQVZBSUxBQkxFEAYSHQoZRVJST1JfQ09ERV9JTlRFUk5BTF9FUlJPUhAHEiQKIEVSUk9SX0NPREVfSU5WQUxJRF9TVUJBQ0NPVU5UX0lEEAgSIwofRVJST1JfQ09ERV9TVUJBQ0NPVU5UX05PVF9GT1VORBAJEiYKIkVSUk9SX0NPREVfU09VUkNFX0FDQ09VTlRfSU5BQ1RJVkUQChIgChxFUlJPUl9DT0RFX1VOU1VQUE9SVEVEX0FTU0VUEAsSHQoZRVJST1JfQ09ERV9JTlZBTElEX0FNT1VOVBAMEiIKHkVSUk9SX0NPREVfSU5WQUxJRF9ERVNUSU5BVElPThANEiQKIEVSUk9SX0NPREVfREVTVElOQVRJT05fTk9UX0ZPVU5EEA4SIwofRVJST1JfQ09ERV9ERVNUSU5BVElPTl9JTkFDVElWRRAPEiYKIkVSUk9SX0NPREVfU0FNRV9TT1VSQ0VfREVTVElOQVRJT04QEBIqCiZFUlJPUl9DT0RFX0RFU1RJTkFUSU9OX05PVF9XSElURUxJU1RFRBAREigKJEVSUk9SX0NPREVfU01BUlRfQUNDT1VOVF9VTkFWQUlMQUJMRRASEiIKHkVSUk9SX0NPREVfU1RFUF9VUF9VTkFWQUlMQUJMRRATEiMKH0VSUk9SX0NPREVfSURFTVBPVEVOQ1lfQ09ORkxJQ1QQFBIiCh5FUlJPUl9DT0RFX0ZVTkRTX0xPQ0tfQ09ORkxJQ1QQFRInCiNFUlJPUl9DT0RFX0NBUElUQUxfVklFV19VTkFWQUlMQUJMRRAWEigKJEVSUk9SX0NPREVfQUNDT1VOVF9TSEFSRF9VTkFWQUlMQUJMRRAXEhwKGEVSUk9SX0NPREVfUE9MSUNZX0RFTklFRBAYEiIKHkVSUk9SX0NPREVfRkFJTEVEX1BSRUNPTkRJVElPThAZEhgKFEVSUk9SX0NPREVfTk9UX0ZPVU5EEBoSIQodRVJST1JfQ09ERV9EVVNUX1FVT1RFX0VYUElSRUQQHBIfChtFUlJPUl9DT0RFX0RVU1RfUFJJQ0VfTU9WRUQQHRIgChxFUlJPUl9DT0RFX0RVU1RfTk9UX0VMSUdJQkxFEB4SIQodRVJST1JfQ09ERV9EVVNUX1dJTkRPV19BQ1RJVkUQHxIfChtFUlJPUl9DT0RFX0RVU1RfREFJTFlfTElNSVQQIBIYChRFUlJPUl9DT0RFX0RVU1RfQlVTWRAhEiYKIkVSUk9SX0NPREVfRFVTVF9UQVJHRVRfVU5BVkFJTEFCTEUQIhIjCh9FUlJPUl9DT0RFX0RVU1RfQkFMQU5DRV9DSEFOR0VEECMSJQohRVJST1JfQ09ERV9EVVNUX0NPTlZFUlNJT05fRkFJTEVEECQSJQohRVJST1JfQ09ERV9CQVRDSF9UT09fTUFOWV9TT1VSQ0VTECUSKAokRVJST1JfQ09ERV9JREVNUE9URU5DWV9LRVlfQUJBTkRPTkVEECYSKgomRVJST1JfQ09ERV9CQVRDSF9SRVFVRVNUX0hBU0hfTUlTTUFUQ0gQJxIoCiRFUlJPUl9DT0RFX0JBVENIX09VVENPTUVfVU5BVkFJTEFCTEUQKBIhCh1FUlJPUl9DT0RFX1BBR0VfVE9LRU5fSU5WQUxJRBApEiIKHkVSUk9SX0NPREVfQUNDT1VOVF9MSVFVSURBVElORxAqEigKJEVSUk9SX0NPREVfUkVRVUVTVF9ERUFETElORV9FWENFRURFRBArKrUBChZJbnRlcm5hbFRyYW5zZmVyU3RhdHVzEigKJElOVEVSTkFMX1RSQU5TRkVSX1NUQVRVU19VTlNQRUNJRklFRBAAEiUKIUlOVEVSTkFMX1RSQU5TRkVSX1NUQVRVU19BQ0NFUFRFRBABEiUKIUlOVEVSTkFMX1RSQU5TRkVSX1NUQVRVU19SRUpFQ1RFRBACEiMKH0lOVEVSTkFMX1RSQU5TRkVSX1NUQVRVU19GQUlMRUQQAyqNAQobSW50ZXJuYWxUcmFuc2ZlckJhdGNoU3RhdHVzEhwKGEJBVENIX1NUQVRVU19VTlNQRUNJRklFRBAAEhEKDUJBVENIX1JFRlVTRUQQAhIUChBCQVRDSF9QUk9DRVNTSU5HEAMSEgoOQkFUQ0hfQUNDRVBURUQQBBITCg9CQVRDSF9BQkFORE9ORUQQCCp1Ch5JbnRlcm5hbFRyYW5zZmVyQmF0Y2hMZWdTdGF0dXMSGgoWTEVHX1NUQVRVU19VTlNQRUNJRklFRBAAEhIKDkxFR19QUk9DRVNTSU5HEAUSEAoMTEVHX0NSRURJVEVEEAYSEQoNTEVHX05PVF9NT1ZFRBAHMocFChdJbnRlcm5hbFRyYW5zZmVyU2VydmljZRJqChNHZXRJbnRlcm5hbFRyYW5zZmVyEicudHJhbnNmZXIudjEuR2V0SW50ZXJuYWxUcmFuc2ZlclJlcXVlc3QaKC50cmFuc2Zlci52MS5HZXRJbnRlcm5hbFRyYW5zZmVyUmVzcG9uc2UiABJzChZDcmVhdGVJbnRlcm5hbFRyYW5zZmVyEioudHJhbnNmZXIudjEuQ3JlYXRlSW50ZXJuYWxUcmFuc2ZlclJlcXVlc3QaKy50cmFuc2Zlci52MS5DcmVhdGVJbnRlcm5hbFRyYW5zZmVyUmVzcG9uc2UiABKFAQocQmF0Y2hDcmVhdGVJbnRlcm5hbFRyYW5zZmVycxIwLnRyYW5zZmVyLnYxLkJhdGNoQ3JlYXRlSW50ZXJuYWxUcmFuc2ZlcnNSZXF1ZXN0GjEudHJhbnNmZXIudjEuQmF0Y2hDcmVhdGVJbnRlcm5hbFRyYW5zZmVyc1Jlc3BvbnNlIgASeQoYR2V0SW50ZXJuYWxUcmFuc2ZlckJhdGNoEiwudHJhbnNmZXIudjEuR2V0SW50ZXJuYWxUcmFuc2ZlckJhdGNoUmVxdWVzdBotLnRyYW5zZmVyLnYxLkdldEludGVybmFsVHJhbnNmZXJCYXRjaFJlc3BvbnNlIgAShQEKHEFiYW5kb25JbnRlcm5hbFRyYW5zZmVyQmF0Y2gSMC50cmFuc2Zlci52MS5BYmFuZG9uSW50ZXJuYWxUcmFuc2ZlckJhdGNoUmVxdWVzdBoxLnRyYW5zZmVyLnYxLkFiYW5kb25JbnRlcm5hbFRyYW5zZmVyQmF0Y2hSZXNwb25zZSIAGgBCRFpCZ2l0aHViLmNvbS9GYWJyaWMtTGFicy9wb2x5ZXN0ZXItc2RrLWdvL2dlbi90cmFuc2Zlci92MTt0cmFuc2ZlcnYxYgZwcm90bzM=", [file_polyester_api_options, file_polyester_type_v1_u128]);
 
 /**
  * CreateInternalTransferRequest creates or returns one accepted Trading
@@ -104,18 +104,19 @@ export const CreateInternalTransferRequestSchema: GenMessage<CreateInternalTrans
  */
 export type ResolvedDestination = Message<"transfer.v1.ResolvedDestination"> & {
   /**
-   * Destination root account public id.
+   * Public ID of the main account that owns the receiving account.
    *
-   * @generated from field: string root_account_public_id = 1;
+   * @generated from field: fixed64 root_account_id = 1;
    */
-  rootAccountPublicId: string;
+  rootAccountId: bigint;
 
   /**
-   * Destination subaccount public id when the destination targets a subaccount.
+   * Public ID of the account that receives the transfer: a subaccount, or the
+   * main account itself. Always set.
    *
-   * @generated from field: string subaccount_public_id = 2;
+   * @generated from field: fixed64 account_id = 2;
    */
-  subaccountPublicId: string;
+  accountId: bigint;
 
   /**
    * Destination smart-account address resolved by the server.
@@ -425,7 +426,9 @@ export type InternalTransferBatchLegResult = Message<"transfer.v1.InternalTransf
   destination?: ResolvedDestination | undefined;
 
   /**
-   * Why the leg caused its batch's refusal. Unset for every other leg.
+   * Why the leg caused its batch's refusal: a code CreateInternalTransfer
+   * refuses the same transfer with, such as INSUFFICIENT_FUNDS. The batch call
+   * itself succeeds. Unset for every other leg.
    *
    * @generated from field: transfer.v1.ErrorCode error_code = 11;
    */
@@ -608,7 +611,8 @@ export type AbandonInternalTransferBatchRequest = Message<"transfer.v1.AbandonIn
    * Optional 32-byte create fingerprint, computed as documented for
    * GetInternalTransferBatchRequest.expected_request_hash. A different
    * existing batch is refused with BATCH_REQUEST_HASH_MISMATCH and stays
-   * unchanged. An unused or already abandoned key answers BATCH_ABANDONED.
+   * unchanged. An unused or already abandoned key answers BATCH_ABANDONED, and so
+   * does the key of a matching batch that still waits for its MFA proof.
    *
    * @generated from field: optional bytes expected_request_hash = 2;
    */
@@ -792,21 +796,26 @@ export enum ErrorCode {
   PERMISSION_DENIED = 4,
 
   /**
-   * Request exceeded the applicable admission rate limit.
+   * Too many requests. Wait, then send the same request again with the same
+   * idempotency key, never with a new one.
    *
    * @generated from enum value: ERROR_CODE_RATE_LIMIT_EXCEEDED = 5;
    */
   RATE_LIMIT_EXCEEDED = 5,
 
   /**
-   * A required dependency is temporarily unavailable.
+   * A required service is temporarily unavailable, or the outcome of a transfer
+   * is not known yet. Send a transfer again with the same idempotency key, never
+   * with a new one.
    *
    * @generated from enum value: ERROR_CODE_SERVICE_UNAVAILABLE = 6;
    */
   SERVICE_UNAVAILABLE = 6,
 
   /**
-   * The request failed because of an unexpected server error.
+   * The request failed because of an unexpected server error. The outcome of a
+   * transfer is not known: send it again with the same idempotency key, never
+   * with a new one.
    *
    * @generated from enum value: ERROR_CODE_INTERNAL_ERROR = 7;
    */
@@ -890,7 +899,8 @@ export enum ErrorCode {
   SMART_ACCOUNT_UNAVAILABLE = 18,
 
   /**
-   * Fresh step-up verification is temporarily unavailable.
+   * Fresh step-up verification is temporarily unavailable. Send the same
+   * request again with the same idempotency key, never with a new one.
    *
    * @generated from enum value: ERROR_CODE_STEP_UP_UNAVAILABLE = 19;
    */
@@ -904,22 +914,28 @@ export enum ErrorCode {
   IDEMPOTENCY_CONFLICT = 20,
 
   /**
-   * The funds lock conflicts with an existing or finalized reservation.
+   * The funds could not be locked because of another transfer, withdrawal or
+   * attempt. A single transfer may have gone through: send the same request again
+   * with the same idempotency key, never with a new one, and contact support if
+   * the answer does not change. A refused batch moved nothing: send it again with
+   * a new idempotency key.
    *
    * @generated from enum value: ERROR_CODE_FUNDS_LOCK_CONFLICT = 21;
    */
   FUNDS_LOCK_CONFLICT = 21,
 
   /**
-   * The account's available balance cannot be confirmed right now. Retry
-   * later.
+   * The account's available balance cannot be confirmed right now. Send the
+   * same request again later with the same idempotency key, never with a new
+   * one.
    *
    * @generated from enum value: ERROR_CODE_CAPITAL_VIEW_UNAVAILABLE = 22;
    */
   CAPITAL_VIEW_UNAVAILABLE = 22,
 
   /**
-   * Funds movement for this account is temporarily unavailable. Retry later.
+   * Funds movement for this account is temporarily unavailable. Send the same
+   * request again later with the same idempotency key, never with a new one.
    *
    * @generated from enum value: ERROR_CODE_ACCOUNT_SHARD_UNAVAILABLE = 23;
    */
@@ -945,13 +961,6 @@ export enum ErrorCode {
    * @generated from enum value: ERROR_CODE_NOT_FOUND = 26;
    */
   NOT_FOUND = 26,
-
-  /**
-   * The request conflicts with existing state.
-   *
-   * @generated from enum value: ERROR_CODE_CONFLICT = 27;
-   */
-  CONFLICT = 27,
 
   /**
    * The dust quote is older than 30 seconds, unknown, or another account's.
@@ -1025,9 +1034,10 @@ export enum ErrorCode {
   BATCH_TOO_MANY_SOURCES = 37,
 
   /**
-   * The idempotency key was abandoned with AbandonInternalTransferBatch
-   * before any batch was submitted under it. Nothing moved under the key,
-   * and nothing ever will: submit the batch under a new idempotency key.
+   * Nothing moved under this idempotency key, and nothing ever will. Send the
+   * transfer or batch again with a new idempotency key. The key was abandoned
+   * with AbandonInternalTransferBatch, or a transfer was refused because its
+   * funds could not be reserved, and a check then refused the retry.
    *
    * @generated from enum value: ERROR_CODE_IDEMPOTENCY_KEY_ABANDONED = 38;
    */
@@ -1059,12 +1069,26 @@ export enum ErrorCode {
 
   /**
    * The source account is being liquidated, so no collateral can leave it.
-   * Nothing moved. Retrying does not help while the liquidation runs: send
-   * the request again once it has ended.
+   * Nothing moved. Retrying does not help while the liquidation runs. Once it
+   * has ended, send a transfer again with the same idempotency key, or a batch
+   * with a new one.
    *
    * @generated from enum value: ERROR_CODE_ACCOUNT_LIQUIDATING = 42;
    */
   ACCOUNT_LIQUIDATING = 42,
+
+  /**
+   * The request's time limit passed before the request was committed. The
+   * limit is X-API-TIMESTAMP plus X-API-RECV-WINDOW (5000 ms by default) plus
+   * 1 ms when you send a timestamp, or your own timeout, with or without one.
+   * This attempt moved no funds. An earlier attempt with the same
+   * idempotency_key may have: send the same request again with the same
+   * idempotency_key, and a fresh timestamp if you sent one. Never use a new
+   * key.
+   *
+   * @generated from enum value: ERROR_CODE_REQUEST_DEADLINE_EXCEEDED = 43;
+   */
+  REQUEST_DEADLINE_EXCEEDED = 43,
 }
 
 /**
@@ -1157,10 +1181,11 @@ export enum InternalTransferBatchStatus {
   BATCH_ACCEPTED = 4,
 
   /**
-   * The idempotency key was abandoned before any batch was submitted under
-   * it (AbandonInternalTransferBatch). This is final: no funds moved under
-   * the key, and none ever will; a later batch under it is refused. The
-   * answer carries no request ID and no legs.
+   * The idempotency key was abandoned (AbandonInternalTransferBatch) before any
+   * batch was submitted under it, or while its batch still waited for the MFA
+   * proof it needs. This is final: no funds moved under the key, and none ever
+   * will. A later batch under it is refused. The answer carries no request ID
+   * and no legs.
    *
    * @generated from enum value: BATCH_ABANDONED = 8;
    */
@@ -1245,6 +1270,12 @@ export const InternalTransferService: GenService<{
    * AUTH_STEP_UP_REQUIRED; REST answers HTTP 403 with that auth code.
    * A used proof returns AUTH_STEP_UP_PROOF_CONSUMED. A proof already
    * claimed by another request returns AUTH_STEP_UP_ALREADY_CLAIMED.
+   * A retry with the same idempotency key and the same values returns the
+   * transfer it saved once that is credited, whatever would refuse a new one.
+   * While the outcome is not known, the first request and every retry answer
+   * SERVICE_UNAVAILABLE: send the same request again. IDEMPOTENCY_KEY_ABANDONED
+   * says that nothing moved and nothing will under the key: send the transfer
+   * again with a new one.
    *
    * @generated from rpc transfer.v1.InternalTransferService.CreateInternalTransfer
    */
@@ -1271,6 +1302,10 @@ export const InternalTransferService: GenService<{
    * its current state. If that key already holds a batch whose outcome cannot
    * be returned, the retry returns BATCH_OUTCOME_UNAVAILABLE. Retry the same
    * request later or read the batch with GetInternalTransferBatch using that key.
+   * A retry is answered by the batch its key holds, whatever would refuse a new
+   * one. While the batch waits for its MFA proof, a retry that a check or a
+   * limit refuses answers SERVICE_UNAVAILABLE: send the same request again. A
+   * batch that gets no proof within 30 seconds is refused.
    *
    * @generated from rpc transfer.v1.InternalTransferService.BatchCreateInternalTransfers
    */
@@ -1310,9 +1345,11 @@ export const InternalTransferService: GenService<{
   /**
    * Make the absence of a batch under an idempotency key final. If a batch
    * was submitted under the key, this answers its outcome exactly as
-   * GetInternalTransferBatch reads it by key, and changes nothing. Otherwise
-   * it records the key as abandoned and answers BATCH_ABANDONED: no funds
-   * moved under the key and none ever will. Every later
+   * GetInternalTransferBatch reads it by key, and changes nothing. If the key
+   * is unused, or its batch still waits for the MFA proof it needs, it records
+   * the key as abandoned and answers BATCH_ABANDONED: no funds moved under the
+   * key and none ever will. The request ID of such a batch then answers
+   * NOT_FOUND. Every later
    * BatchCreateInternalTransfers under it, a retry included, is refused
    * FAILED_PRECONDITION with ERROR_CODE_IDEMPOTENCY_KEY_ABANDONED, and every
    * later read or abandon under it answers BATCH_ABANDONED. A create and an

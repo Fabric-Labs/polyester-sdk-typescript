@@ -111,7 +111,8 @@ export type EmergencyFund = Message<"lending.v1.EmergencyFund"> & {
   /**
    * Version of the pool's figures the fund's figures are reconciled up to,
    * as Pool.version: equal to it when both were read from the same state of
-   * the pool. Compare for equality only.
+   * the pool. While the pool is stopped, Pool.version is the stop's and
+   * differs from it. Compare for equality only.
    *
    * @generated from field: string pool_version = 12;
    */
@@ -2248,10 +2249,11 @@ export enum LiquidationEndReason {
   TARGET_MET = 1,
 
   /**
-   * The account's owner added collateral, repaid or reduced risk enough to
-   * bring its health back to 1 at prices no better than when the
-   * liquidation started, so the liquidation stopped. A price recovery alone
-   * does not end a liquidation.
+   * If debt remains, the owner's deposit or repayment must raise health
+   * from below 1 to at least 1 at prices no better than when liquidation
+   * started. Health must still be at least 1 at close. A price recovery or
+   * the return of lent assets alone does not qualify. If no debt remains,
+   * the liquidation closes immediately.
    *
    * @generated from enum value: RESTORED_BY_USER = 2;
    */

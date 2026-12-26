@@ -1181,7 +1181,7 @@ function metrics(m: Proto.BacktestMetrics | undefined) {
          * fewer than two daily returns, or when they never vary.
          */
         sharpeRatio: m.sharpeRatio ?? null,
-        /** Profit and loss the period's sells realized after their fees, in the quote asset. */
+        /** Profit and loss the period's sells realized after their fees, at average cost, in the quote asset. Leaves out what the bot still holds. */
         realizedPnl: m.realizedPnl,
         /** When the largest fall started (its peak) and ended (its trough). */
         maxDrawdownStart: ms(m.maxDrawdownStart),
@@ -1241,7 +1241,7 @@ export const formatBacktestTrade = (t: Proto.BacktestTrade) => ({
     quantity: t.quantity,
     fee: money(t.fee),
     reason: t.reason,
-    /** Profit and loss it realized after its fee, in the quote asset; empty on a buy. */
+    /** Profit and loss it realized after its fee, against the average cost of the bot's holding rather than any one buy, in the quote asset; empty on a buy. */
     realizedPnl: t.realizedPnl,
     /** True when its market data was missing, so it filled at the first price after the gap. */
     afterGap: t.afterGap,

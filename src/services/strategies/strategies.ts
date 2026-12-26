@@ -939,7 +939,10 @@ export class StrategiesService {
      * Finds the decision behind one of a bot's orders by its client order ID: the call that placed
      * it and the bot's own calls that cancelled it. Read the order itself from `orders` by the
      * same client order ID. A client order ID the bot's code didn't place throws
-     * `ValidationError`. On `pending`, retry shortly. Needs `read-strategies`.
+     * `ValidationError`. An order the bot's own limits refused is found too, and `createdBy` says
+     * why. Retry only on `pending`: once the bot has stopped, an ID none of its decisions names
+     * throws `ResourceNotFoundError` with `detail.code` `DECISION_NOT_FOUND`, which is final.
+     * Needs `read-strategies`.
      */
     async getBotOrderDecision(
         input: GetBotOrderDecisionInput,

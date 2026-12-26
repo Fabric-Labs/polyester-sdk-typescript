@@ -10,6 +10,7 @@ import { createErrorMappingTransport } from "../../shared/connect-error-mapping.
 import {
     PreconditionFailedError,
     RateLimitError,
+    RequestDeadlineExceededError,
     RevisionConflictError,
     ServiceUnavailableError,
     SessionElevationRequiredError,
@@ -996,10 +997,10 @@ describe("AutoWithdrawService version conflicts and rule limits", () => {
                 (err) => expect.soft(err).toBeInstanceOf(RateLimitError),
             ],
             [
-                withdrawError(Code.Aborted, ErrorCode.FUNDS_LOCK_CONFLICT),
+                withdrawError(Code.DeadlineExceeded, ErrorCode.REQUEST_DEADLINE_EXCEEDED),
                 (err) => {
-                    expect.soft(err).toBeInstanceOf(PreconditionFailedError);
-                    expect.soft((err as PreconditionFailedError).retryable).toBe(false);
+                    expect.soft(err).toBeInstanceOf(RequestDeadlineExceededError);
+                    expect.soft((err as RequestDeadlineExceededError).retryable).toBe(true);
                 },
             ],
             [

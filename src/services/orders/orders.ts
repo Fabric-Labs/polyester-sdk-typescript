@@ -239,7 +239,8 @@ export class OrdersService {
     }
 
     /**
-     * Returns historical orders for the resolved account scope, ordered newest creation time first, supporting symbol IDs, trigger ID, lineage ID, side, status, terminal-time range (`startTsNs`/`endTsNs` filter `terminalTsNs`), pagination, and attached-risk filters. A page may hold fewer orders than requested, or none: keep calling with the returned nextPageToken until it is empty. While the current state of an order on the page is briefly unavailable, it throws ServiceUnavailableError (a retryable TransientError) rather than return a stale state: retry the same request.
+     * Returns historical orders for the resolved account scope, the order that ended last first (`terminalTsNs`), supporting symbol IDs, trigger ID, lineage ID, side, status, terminal-time range (`startTsNs`/`endTsNs` filter `terminalTsNs`), pagination, and attached-risk filters. A page may hold fewer orders than requested, or none: keep calling with the returned nextPageToken until it is empty. While the current state of an order on the page is briefly unavailable, it throws ServiceUnavailableError (a retryable TransientError) rather than return a stale state: retry the same request.
+     * An order that ended without a fill is kept for at least 90 days and can be gone after that. An order that ends while you page appears only when the first page is read again.
      */
     async listHistory(
         input: v.InferInput<typeof OrderHistoryInputSchema> = {},
@@ -265,6 +266,7 @@ export class OrdersService {
     /**
      * Evaluates one complete order intent against current market, policy, risk, and balance state without creating an order, reserving funds, or claiming its client order ID.
      * A post-only limit is checked against a recent best opposite price, at a pegged order's set price rather than its cap; the check is skipped without a recent price, so `create()` may still reject with `POST_ONLY_CROSS`.
+     * `rejection` carries the reasons of the account and the market. A malformed order, for example on an unknown pair, throws as it does in `create()`.
      */
     async preview(
         input: NewOrderInput,
@@ -288,7 +290,9 @@ export class OrdersService {
     }
 
     /**
-     * Places a spot order with an explicit market-IOC, limit-GTC, limit-GTD, limit-IOC, or limit-FOK execution policy and optional attached risk controls. Size it by `qty`, a BUY IOC by `maxQuoteDebit`, or a SELL IOC by `quoteProceeds`, the quote it stops at before fees. A GTC or GTD limit can show only `execution.displayQty` at a time (iceberg), and `peg` takes a limit price from the best bid or ask at entry, capped or floored by `execution.price`. clientOrderId is an account-scoped correlation, lookup, and cancellation identifier. An order reserves its clientOrderId while open and for at least 90 seconds after it ends. Reuse while reserved returns CONFLICT_DUPLICATE_CLIENT_ORDER_ID, including after rejection or completion; it does not replay the earlier result. After an ambiguous timeout, call `getDetails({ clientOrderId })`. An immediate lookup miss does not prove admission failed. Without clientOrderId, the outcome may remain unknown.
+     * Places a spot order with an explicit market-IOC, limit-GTC, limit-GTD, limit-IOC, or limit-FOK execution policy and optional attached risk controls. Size it by `qty`, a BUY IOC by `maxQuoteDebit`, or a SELL IOC by `quoteProceeds`, the quote it stops at before fees. A GTC or GTD limit can show only `execution.displayQty` at a time (iceberg), and `peg` takes a limit price from the best bid or ask at entry, capped or floored by `execution.price`. clientOrderId is an account-scoped correlation, lookup, and cancellation identifier. An order reserves its clientOrderId while open and for 90 seconds after it ends. Reuse while reserved returns CONFLICT_DUPLICATE_CLIENT_ORDER_ID, including after completion; it does not replay the earlier result. After an ambiguous timeout, call `getDetails({ clientOrderId })`. An immediate lookup miss does not prove admission failed. Without clientOrderId, the outcome may remain unknown.
+     *
+     * A clientOrderId whose request made no order (a refused create, or a modify that ended the order at its filled quantity) is free once that request and every cancel sent by the ID have answered: a cancel still on its way can cancel the new order. If a cancel's answer never came, or was `ORDER_CANCEL_OUTCOME_UNKNOWN`, use another ID.
      */
     async create(
         input: NewOrderInput,
@@ -311,6 +315,8 @@ export class OrdersService {
 
     /**
      * Places 1–20 spot orders in one best-effort request. Results preserve item order and report admission as accepted or rejected; accepted orders still require lifecycle reconciliation. requestId is the idempotency boundary for the ordered batch and is generated when omitted; supply and reuse it when an ambiguous batch may be retried. Reusing the account-scoped requestId with the same payload within 90 seconds of the first attempt returns each decided item's original result and result time and retries items still unresolved, never admitting an item twice; a different payload during that window returns CONFLICT_IDEMPOTENCY_KEY_REUSE. A batch in which no item counted against the rate limit (every item was rate limited, or rejected before reaching admission) keeps no result, so a repeat of it is evaluated as a new request. After 90 seconds the ID is free and a repeat can place its orders again (except an item whose clientOrderId is still in use, refused with CONFLICT_DUPLICATE_CLIENT_ORDER_ID), so read the items back instead of repeating an older batch. Per-item clientOrderId values are optional correlation identifiers and must be unique when supplied.
+     *
+     * A batch refused as a whole, for example with `PAIR_BACKLOGGED`, may already have placed some of its orders. Within 90 seconds of the first attempt, resend the same items under the same requestId; after that, read the orders back first. A new requestId can place them twice.
      */
     async batchCreate(
         input: BatchCreateOrdersInput,
@@ -367,6 +373,8 @@ export class OrdersService {
 
     /**
      * Cancels 1–50 explicit orders in one best-effort request. Results preserve item order and acknowledge cancellation admission rather than final order state. Supply a stable requestId when an ambiguous batch may be retried. Retry with the same items and requestId within 90 seconds of the first attempt; after that the ID is free and a repeat is a new request, evaluated against the orders as they are then.
+     *
+     * A batch refused as a whole, for example with `PAIR_BACKLOGGED`, may already have canceled some of its orders: resend it the same way.
      */
     async batchCancel(
         input: BatchCancelOrdersInput,
@@ -455,6 +463,10 @@ export class OrdersService {
      * seconds from batch acceptance, `getDetails` of a refused replacement's `replacementOrderId`
      * (or its new `clientOrderId`, if one was named) reads `rejected` with `symbolId` 0 and
      * `"0"` placeholder terms. Take its terms from the batch sent.
+     *
+     * A fill can bring an admitted item's order to the new total quantity before the item applies.
+     * The order then ends `canceled` with `qty_at_or_below_filled` and no replacement, although a
+     * retry of the batch still answers `replaced`. `getBatchReplaceStatus` has the final outcome.
      */
     async batchReplace(
         input: BatchReplaceOrdersInput,
@@ -494,7 +506,8 @@ export class OrdersService {
      * item's `updatedTsNs` can be a later recovery time, so do not use it to identify a refusal.
      * For AMENDED items, the order is amended in place under oldOrderId (or ends at its filled
      * quantity when the new total quantity is at or below what has already filled); orderStatus
-     * describes oldOrderId and replacementOrderId is undefined.
+     * describes oldOrderId and replacementOrderId is undefined. An item admitted as REPLACED reads
+     * AMENDED when a fill brought its order to that total first: no replacement exists.
      */
     async getBatchReplaceStatus(
         input: GetBatchReplaceStatusInput,
@@ -536,7 +549,8 @@ export class OrdersService {
     }
 
     /**
-     * Arms, refreshes, or disables the account dead-man switch, optionally scoped by symbol ID and side. timeoutSec 0 disables it; 10–120 arms it. An armed switch returns its recorded `effectiveScope`. Generate a new requestId for each deliberate heartbeat, but reuse the same ID when retrying one ambiguous heartbeat.
+     * Arms, refreshes, or disables the caller's own dead-man switch on the account, optionally scoped by symbol ID and side. timeoutSec 0 disables it; 10–120 arms it. An armed switch returns its recorded `effectiveScope`. Generate a new requestId for each deliberate heartbeat, but reuse the same ID when retrying one ambiguous heartbeat.
+     * Each API key has its own switch, at most eight keys per account, and signed-in sessions share one: a call never changes or disables another key's switch. A switch that fires cancels the account's orders in its scope, whoever placed them.
      */
     async cancelAllAfter(
         input: CancelAllAfterInput,

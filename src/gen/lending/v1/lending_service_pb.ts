@@ -64,7 +64,10 @@ export type SupplyRequest = Message<"lending.v1.SupplyRequest"> & {
    * starting with "yr:", which is reserved. It names one request of the
    * account for ever, across every pool and every command: never use one
    * twice. Send a copy of a request under the same request_id and the same
-   * terms, not_after included: a copy never takes effect twice.
+   * terms, not_after included: a copy never takes effect twice. A supply
+   * refused INSUFFICIENT_MARGIN had no effect and leaves the request_id free
+   * to send again with the same terms until not_after, for example once the
+   * account has more margin.
    *
    * @generated from field: string request_id = 5;
    */
@@ -390,16 +393,16 @@ export const RepayRequestSchema: GenMessage<RepayRequest> = /*@__PURE__*/
 
 /**
  * RepayResponse says the repay was taken. What it sets aside leaves the
- * free balance at once; the pool's outcome follows. Read what the account
- * still owes with the lending account read.
+ * free balance at once; the pool's outcome follows, and the request lookup
+ * reads it. Read what the account still owes with the lending account read.
  *
  * @generated from message lending.v1.RepayResponse
  */
 export type RepayResponse = Message<"lending.v1.RepayResponse"> & {
   /**
    * Public ID of this request, one per request taken. Unique within the
-   * account only. Under another account, the caller's own included, it
-   * names no request.
+   * account only: read the request with it, naming the same account. Under
+   * another account, the caller's own included, it names no request.
    *
    * @generated from field: fixed64 lending_request_id = 1;
    */
@@ -424,9 +427,9 @@ export const RepayResponseSchema: GenMessage<RepayResponse> = /*@__PURE__*/
  * LendingService supplies to and withdraws from the lending pools with the
  * account's Trading balance, and repays what the account has borrowed from
  * them. Each command answers whether the request was taken, not its
- * outcome: the outcome of a supply, a withdrawal or a cancel is read with
- * the request lookup, and what a repay left owed with the lending account
- * read.
+ * outcome: the outcome of a supply, a withdrawal, a repay or a cancel is
+ * read with the request lookup, and what the account still owes after a
+ * repay with the lending account read.
  *
  * A request is taken at most once, and only at or before its not_after.
  * To retry an unanswered request, use the same request_id and terms.
@@ -475,7 +478,13 @@ export const LendingService: GenService<{
    * REQUEST_ID_CONFLICT when the request_id was taken for other terms;
    * REQUEST_ID_IN_USE when a queued withdrawal holds the request_id;
    * INSUFFICIENT_FUNDS when the free balance does not cover the amount;
+   * INSUFFICIENT_MARGIN when the account owes the asset and the supply would
+   * leave it below its initial margin;
    * REQUEST_IN_PROGRESS when an earlier copy is still being taken;
+   * POOL_NOT_FOUND when the asset has no lending pool: the request had no
+   * effect, and sending it again does not help while the asset has no
+   * pool. POOL_UNAVAILABLE does not say whether a pool exists: its answer
+   * may change, and it is the one to send again;
    * POOL_UNAVAILABLE, REQUEST_RECEIPTS_EXHAUSTED, POSITIONS_FULL,
    * OVERLOADED and UNAVAILABLE when the request cannot be taken now: send
    * the same request again. OUTCOME_UNKNOWN when no answer came in time:
@@ -553,9 +562,9 @@ export const LendingService: GenService<{
    * Repaying all, the whole debt is paid or the request is refused: no part
    * of the debt is left unpaid.
    *
-   * The answer says whether the request was taken. Read what the account
-   * still owes with the lending account read: the request lookup does not
-   * return a repay.
+   * The answer says whether the request was taken. Read its outcome with
+   * the request lookup: what the pool took, or why it refused the repay.
+   * Read what the account still owes with the lending account read.
    *
    * Needs the LENDING_REPAY action (owner, admin, treasury, leveraged
    * trader and trader roles), from a session or an API key.

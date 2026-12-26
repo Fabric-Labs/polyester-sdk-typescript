@@ -28,6 +28,7 @@ const RATE_LIMIT_POLICY_CLASS_VALUES = [
     "assistant_message",
     "assistant_control",
     "assistant_read",
+    "partner_application",
 ] as const;
 
 const RATE_LIMIT_SCOPE_VALUES = [
@@ -86,6 +87,7 @@ const RateLimitPolicyClassCodec = {
         [Proto.PolicyClass.ASSISTANT_MESSAGE]: "assistant_message",
         [Proto.PolicyClass.ASSISTANT_CONTROL]: "assistant_control",
         [Proto.PolicyClass.ASSISTANT_READ]: "assistant_read",
+        [Proto.PolicyClass.PARTNER_APPLICATION]: "partner_application",
     } satisfies ProtoToOutput<Proto.PolicyClass, RateLimitPolicyClass>,
 } as const;
 

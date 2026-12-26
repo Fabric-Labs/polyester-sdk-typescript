@@ -5,7 +5,14 @@ import { bytesToHex, recoverMessageAddress } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { POLYESTER_DEVNET_ENVIRONMENT } from "../../environment.js";
 import * as Proto from "../../gen/chain/withdraw/v1/withdraw_pb.js";
-import { StepUpRequiredError, TimeoutError, ValidationError } from "../../shared/errors.js";
+import {
+    OutcomeUnknownError,
+    ServiceUnavailableError,
+    StepUpRequiredError,
+    TimeoutError,
+    ValidationError,
+    WithdrawDeadlineExpiredError,
+} from "../../shared/errors.js";
 import { AUTH_STEP_UP_HEADER_NAME } from "../../shared/request-options.js";
 import { createCatalogSdkScales } from "../../shared/decimal-surface.js";
 import { createTestCatalog } from "../../testing/catalog.js";
@@ -729,7 +736,7 @@ describe("TradingWithdrawsService", () => {
             vi.useRealTimers();
         });
 
-        it("builds a five-minute deadline and signs again once it lapses", async () => {
+        it("builds a five-minute deadline and resends an accepted withdraw unchanged past it", async () => {
             vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-03T12:00:00Z") });
             const transport = unaryTransportByMethod({
                 createTradingWithdraw: { intentId: "intent-1" },
@@ -764,14 +771,59 @@ describe("TradingWithdrawsService", () => {
             await expect(prepared.submit({ stepUpToken: "late" })).resolves.toEqual({
                 intentId: "intent-1",
             });
-            const [first, retry] = transport.calls.map(
+            // A new deadline under the same key would be refused as another request.
+            expect(transport.calls[1]?.message).toEqual(transport.calls[0]?.message);
+        });
+
+        it.each([
+            ["a timeout", new TimeoutError("timed out")],
+            ["an unavailable service", new ServiceUnavailableError("unavailable")],
+            ["an unknown outcome", new OutcomeUnknownError("conflict")],
+        ])("resends the identical request past the deadline after %s", async (_case, failure) => {
+            vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-03T12:00:00Z") });
+            const answers = [
+                failure,
+                // Refuses this submission only: the first may still have been accepted.
+                new StepUpRequiredError("Fresh verification required."),
+                new WithdrawDeadlineExpiredError("expired"),
+            ];
+            const transport = unaryTransport((_call, index) => {
+                if (answers[index]) throw answers[index];
+                return { intentId: "intent-1" };
+            });
+            const service = new TradingWithdrawsService(
+                { authApi: transport.transport },
+                undefined,
+                signingConfig,
+                testScales(),
+                undefined,
+                apiKeyAuth,
+            );
+            const prepared = await service.prepareToFunding({
+                assetId: 1,
+                quantity: "10",
+                destinationAddress: "funding",
+                idempotencyKey: "withdraw-unknown",
+            });
+
+            await expect(prepared.submit()).rejects.toBe(failure);
+            vi.setSystemTime(new Date("2026-10-03T12:07:00Z"));
+            await expect(prepared.submit()).rejects.toBeInstanceOf(StepUpRequiredError);
+            await expect(prepared.submit()).rejects.toBeInstanceOf(WithdrawDeadlineExpiredError);
+            // Expired proves that the key holds no withdrawal, so it is signed again.
+            await expect(prepared.submit()).resolves.toEqual({ intentId: "intent-1" });
+
+            const requests = transport.calls.map(
                 (call) => call.message as Proto.CreateTradingWithdrawRequest,
             );
-            expect(retry?.payload?.deadlineTsSec).toBe(
-                BigInt(Date.parse("2026-10-03T12:10:00Z") / 1000),
+            expect(requests[1]).toEqual(requests[0]);
+            expect(requests[2]).toEqual(requests[0]);
+            expect(requests[3]?.payload?.idempotencyKey).toBe("withdraw-unknown");
+            expect(requests[3]?.payload?.deadlineTsSec).toBe(
+                BigInt(Date.parse("2026-10-03T12:12:00Z") / 1000),
             );
-            expect(retry?.payload?.nonce).not.toEqual(first?.payload?.nonce);
-            expect(retry?.payloadSignature).not.toEqual(first?.payloadSignature);
+            expect(requests[3]?.payload?.nonce).not.toEqual(requests[0]?.payload?.nonce);
+            expect(requests[3]?.payloadSignature).not.toEqual(requests[0]?.payloadSignature);
         });
 
         it("exposes the signed deadline so callers can re-prepare a stale withdraw", async () => {

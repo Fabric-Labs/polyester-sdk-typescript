@@ -2554,6 +2554,14 @@ export const NotificationService: GenService<{
   /**
    * ListNotifications lists the caller's notifications, newest first.
    *
+   * Errors:
+   * - INVALID_ARGUMENT: malformed request, a page_token that is not valid for
+   *   this request, or an end_time that is not after start_time.
+   * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry the same request.
+   * - PERMISSION_DENIED: AUTH_API_KEY_ACCESS_DENIED when the API key's policy
+   *   does not grant READ_NOTIFICATIONS, or the key is not scoped to the main
+   *   account.
+   *
    * @generated from rpc notifications.v1.NotificationService.ListNotifications
    */
   listNotifications: {
@@ -2563,6 +2571,13 @@ export const NotificationService: GenService<{
   },
   /**
    * GetNotification reads one notification of the caller.
+   *
+   * Errors:
+   * - NOT_FOUND: NOTIFICATION_NOT_FOUND.
+   * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry the same request.
+   * - PERMISSION_DENIED: AUTH_API_KEY_ACCESS_DENIED when the API key's policy
+   *   does not grant READ_NOTIFICATIONS, or the key is not scoped to the main
+   *   account.
    *
    * @generated from rpc notifications.v1.NotificationService.GetNotification
    */
@@ -2574,6 +2589,12 @@ export const NotificationService: GenService<{
   /**
    * GetNotificationCounts counts the caller's notifications and unread
    * notifications, by type.
+   *
+   * Errors:
+   * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry the same request.
+   * - PERMISSION_DENIED: AUTH_API_KEY_ACCESS_DENIED when the API key's policy
+   *   does not grant READ_NOTIFICATIONS, or the key is not scoped to the main
+   *   account.
    *
    * @generated from rpc notifications.v1.NotificationService.GetNotificationCounts
    */
@@ -2587,6 +2608,10 @@ export const NotificationService: GenService<{
    * every ID is the caller's and each is marked, or nothing changes and the
    * call fails with NOTIFICATION_NOT_FOUND.
    *
+   * Errors:
+   * - NOT_FOUND: NOTIFICATION_NOT_FOUND; nothing changed.
+   * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry the same request.
+   *
    * @generated from rpc notifications.v1.NotificationService.MarkNotificationsRead
    */
   markNotificationsRead: {
@@ -2599,6 +2624,10 @@ export const NotificationService: GenService<{
    * every ID is the caller's and each is marked, or nothing changes and the
    * call fails with NOTIFICATION_NOT_FOUND.
    *
+   * Errors:
+   * - NOT_FOUND: NOTIFICATION_NOT_FOUND; nothing changed.
+   * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry the same request.
+   *
    * @generated from rpc notifications.v1.NotificationService.MarkNotificationsUnread
    */
   markNotificationsUnread: {
@@ -2609,6 +2638,11 @@ export const NotificationService: GenService<{
   /**
    * MarkAllNotificationsRead marks every unread notification of the caller
    * read, within the given categories and up to the given notification.
+   *
+   * Errors:
+   * - NOT_FOUND: NOTIFICATION_NOT_FOUND when through_notification_id is not a
+   *   notification of the caller; nothing changed.
+   * - UNAVAILABLE: SERVICE_UNAVAILABLE; retry the same request.
    *
    * @generated from rpc notifications.v1.NotificationService.MarkAllNotificationsRead
    */

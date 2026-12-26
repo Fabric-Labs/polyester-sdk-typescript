@@ -297,6 +297,7 @@ export type * from "./services/mfa/mfa.types.js";
 export type * from "./services/notifications/notifications.types.js";
 export type * from "./services/orderbook/orderbook.types.js";
 export type * from "./services/orders/orders.types.js";
+export type * from "./services/partners/partners.types.js";
 export type * from "./services/policies/api-key-policies/api-key-policies.types.js";
 export type * from "./services/policies/policies.types.js";
 export type * from "./services/policies/subaccount-policies/subaccount-policies.types.js";
