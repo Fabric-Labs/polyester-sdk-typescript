@@ -24,7 +24,6 @@ export type ZipperEnrichedAssetChain = ZipperChainConfig & {
     zippedAssetId: ZipperAssetChainVariant["zippedAssetId"];
     isNativeAsset: ZipperAssetChainVariant["isNativeAsset"];
     networkFee?: ZipperAssetChainVariant["networkFee"];
-    networkFeeTsSec?: ZipperAssetChainVariant["networkFeeTsSec"];
     depositMinAmount?: ZipperAssetChainVariant["depositMinAmount"];
     withdrawMinAmount?: ZipperAssetChainVariant["withdrawMinAmount"];
     supply?: ZipperAssetChainVariant["supply"];

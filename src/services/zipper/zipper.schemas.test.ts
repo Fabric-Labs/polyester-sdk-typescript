@@ -76,7 +76,6 @@ describe("DepositWithdrawConfigSchema", () => {
                             chainId: 8453,
                             isNativeAsset: false,
                             networkFee: "0",
-                            networkFeeTsSec: 0,
                             depositMinAmount: "",
                             withdrawMinAmount: "",
                             depositStatus: "unspecified",

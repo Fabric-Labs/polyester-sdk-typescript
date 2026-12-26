@@ -143,7 +143,6 @@ export interface ZipperAssetChainVariant {
     chainId: number;
     isNativeAsset: boolean;
     networkFee: string;
-    networkFeeTsSec: number;
     depositMinAmount: string;
     withdrawMinAmount: string;
     /**
