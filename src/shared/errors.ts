@@ -253,7 +253,15 @@ export class RequestDeadlineExceededError extends TimestampSkewError {
     }
 }
 
-/** The backend is temporarily unavailable (e.g. overloaded or restarting). */
+/**
+ * The backend is temporarily unavailable (e.g. overloaded or restarting).
+ *
+ * An order or trigger write throws it only when nothing changed and a retry may pass;
+ * `detail.code` says what to wait for. With `ORDER_MODIFY_IN_PROGRESS` or
+ * `ORDER_PLACEMENT_PENDING`, wait 10 ms, double up to 1 s with up to 50 % random time on top, and
+ * stop after 8 attempts. With `ATTACHED_EXIT_WORKING` or `OCO_EXIT_WORKING`, retry once the exit
+ * order has ended.
+ */
 export class ServiceUnavailableError extends TransientError {
     override readonly code: string = "SERVICE_UNAVAILABLE";
     /** The server's `Retry-After`, in milliseconds, when it sent one. */
@@ -425,12 +433,13 @@ export class UserOperationAlreadyKnownError extends AlreadyExistsError {
  * (or the transport failed before a reply arrived), so it may still apply. Not
  * retryable: read the current state or wait on the operation hash before sending
  * it again. `detail.code` names the operation when provided by the server, e.g.
- * `ORDER_CREATE_OUTCOME_UNKNOWN`.
+ * `ORDER_CREATE_OUTCOME_UNKNOWN`. An order or trigger write also throws it for `UNAVAILABLE`,
+ * `UPSTREAM_ERROR`, and any other HTTP 503 whose code doesn't say that nothing changed.
  *
  * `orders.batchCreate` and `orders.batchCancel` also throw it when the exchange refuses the whole
- * batch because it is busy, e.g. `PAIR_BACKLOGGED`: some items may have been applied. Resend the
- * same items with the same `requestId` within 90 seconds of the first attempt; after that, read
- * the orders back first.
+ * batch with a code that can follow some of its items, e.g. `PAIR_BACKLOGGED`: some items may have
+ * been applied. Resend the same items with the same `requestId` within 90 seconds of the first
+ * attempt; after that, read the orders back first.
  *
  * A withdrawal or internal transfer throws it when its funds may have moved. After
  * `CONFLICT` or `FUNDS_LOCK_CONFLICT`, send the identical request again later with the

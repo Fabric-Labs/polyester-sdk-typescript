@@ -2,10 +2,12 @@ import { createConnectTransport } from "@connectrpc/connect-web";
 import type { Transport, Interceptor } from "@connectrpc/connect";
 import { toBinary, toJsonString } from "@bufbuild/protobuf";
 import {
+    connectErrorToPolyesterError,
     createErrorMappingTransport,
     HTTP_STATUS_HEADER,
     TIMESTAMP_SKEW_CODE,
 } from "./connect-error-mapping.js";
+import { loadErrorDetailDecoders } from "./error-detail.js";
 import {
     AuthenticationError,
     ConfigurationError,
@@ -178,6 +180,11 @@ export function makeFetch(
                     },
                 );
             }
+            // Mapped from its status alone, an order refusal can read as safe to retry when it isn't.
+            if (problem && ORDERS_RPC_URL_RE.test(String(input))) {
+                const refusal = await orderRefusal(problem, res);
+                if (refusal) throw refusal;
+            }
             return res;
         },
         fetch,
@@ -225,6 +232,24 @@ function isConnectResponse(res: Response): boolean {
     return (
         res.status === 200 && CONNECT_CONTENT_TYPE_RE.test(res.headers.get("content-type") ?? "")
     );
+}
+
+const ORDERS_RPC_URL_RE = /\/(?:orders|triggers)\.v1\.\w+\/\w+(?:$|\?)/u;
+
+async function orderRefusal(
+    problem: { code?: unknown; detail?: unknown },
+    res: Response,
+): Promise<PolyesterError | undefined> {
+    try {
+        // Loaded on demand: see `DECODER_LOADERS`.
+        const { connectErrorFromProblem } = await import("./error-details/orders.js");
+        const error = connectErrorFromProblem(problem, res);
+        await loadErrorDetailDecoders(error);
+        return error && connectErrorToPolyesterError(error);
+    } catch {
+        // A failed chunk load leaves the mapping by status.
+        return undefined;
+    }
 }
 
 async function readProblem(res: Response): Promise<{ code?: unknown; detail?: unknown } | null> {

@@ -403,6 +403,9 @@ export class OrdersService {
      * is generated when omitted; provide a stable value when retrying the same logical
      * modification. An order funded by borrowing is refused with `CREDIT_ORDER_NOT_MODIFIABLE`,
      * unchanged: cancel it and place another.
+     *
+     * A refusal with `ORDER_MODIFY_IN_PROGRESS` or `ORDER_PLACEMENT_PENDING` changed nothing and
+     * throws a retryable {@link ServiceUnavailableError}: retry shortly with the same requestId.
      */
     async modify(
         input: ModifyOrderInput,
