@@ -141,7 +141,8 @@ export const SendAssistantMessageInputSchema = v.pipe(
         /**
          * Trading account the run reads and acts on. Omit for the main account: the run then
          * reads it (balances, trading accounts, API keys, price alerts, fees and permissions)
-         * but places, changes and cancels nothing, and asks the user to pick a trading account.
+         * and can trade there. On either account every order, trigger or swap waits for the
+         * user's approval (`decideApproval`).
          */
         subaccountId: optionalSubaccountIdInputSchema(),
         /**

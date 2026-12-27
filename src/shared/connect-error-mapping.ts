@@ -665,6 +665,14 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
         detail?.service === "orders" || detail?.service === "rate_limit"
             ? detail.rateLimit
             : undefined;
+    // The rate limiter could not decide: an outage, not a refusal for quota. It is no proof that a
+    // write was refused, so `withUnknownWriteOutcome` turns it into an unknown outcome on those.
+    if (rateLimit?.reason === "authority_unavailable") {
+        return new ServiceUnavailableError(withFallback("Service unavailable."), {
+            ...options,
+            retryAfterMs: safeRetryAfterMs(rateLimit) ?? parseRetryAfterMs(ce),
+        });
+    }
     if (
         rateLimit ||
         ((detail?.service === "orders" ||
@@ -860,7 +868,7 @@ export function createErrorMappingInterceptor(): Interceptor {
     };
 }
 
-// non-idempotent writes whose outcome is unknown after a timeout or dropped transport connection; a retry could apply them twice.
+// non-idempotent writes whose outcome is unknown after a timeout, dropped transport connection or rate limiter outage; a retry could apply them twice.
 const UNKNOWN_OUTCOME_ON_TIMEOUT = new Set([
     "auth.v1.ApiKeyService.CreateApiKey",
     "auth.v1.PolicyService.CreateApiPolicy",
@@ -869,6 +877,8 @@ const UNKNOWN_OUTCOME_ON_TIMEOUT = new Set([
     // The `*_OUTCOME_UNKNOWN` detail tells these apart, but the public edge replaces a 502 or 504
     // body with its own page, so a bare 502 or 504 on these writes must read as unknown too.
     "orders.v1.OrdersService.CreateOrder",
+    // CancelOrderList is idempotent; a create resent without its own clientListId is a new list.
+    "orders.v1.OrdersService.CreateOrderList",
     "orders.v1.OrdersService.BatchCreateOrders",
     "orders.v1.OrdersService.ModifyOrder",
     "orders.v1.OrdersService.BatchReplaceOrders",
@@ -894,6 +904,19 @@ const UNKNOWN_OUTCOME_ON_TIMEOUT = new Set([
     "alerts.v1.PriceAlertService.UpdateAlert",
 ]);
 
+// Refused as a whole, these may have applied some items already.
+const BATCH_WRITES = new Set([
+    "orders.v1.OrdersService.BatchCreateOrders",
+    "orders.v1.OrdersService.BatchCancelOrders",
+]);
+
+/** A retryable refusal of a whole batch; an auth refusal comes before any item is read. */
+function isBatchRefusedMidway(err: unknown): err is PolyesterError {
+    if (!(err instanceof PolyesterError)) return false;
+    if (err.detail?.service === "orders" && err.detail.code.endsWith("_BACKLOGGED")) return true;
+    return err instanceof ServiceUnavailableError && err.detail?.service !== "auth";
+}
+
 function withUnknownWriteOutcome(
     method: { name: string; parent: { typeName: string } },
     err: unknown,
@@ -912,16 +935,27 @@ function withUnknownWriteOutcome(
             { cause: err, detail: err.detail, status: err.status },
         );
     }
+    const methodName = `${method.parent.typeName}.${method.name}`;
+    if (BATCH_WRITES.has(methodName) && isBatchRefusedMidway(err)) {
+        return new OutcomeUnknownError(
+            "Outcome unknown; some items of the batch may have been applied. Resend the same items with the same requestId within 90 seconds of the first attempt; after that, read the orders back first.",
+            { cause: err },
+        );
+    }
     const isTimeout = err instanceof TimeoutError;
     const isAmbiguousGatewayError =
         err instanceof ServiceUnavailableError &&
         !err.detail &&
         (err.status === 502 || err.status === 504);
     const isNetworkFailure = err instanceof NetworkError;
-    if (!isTimeout && !isAmbiguousGatewayError && !isNetworkFailure) return err;
-    if (!UNKNOWN_OUTCOME_ON_TIMEOUT.has(`${method.parent.typeName}.${method.name}`)) {
+    const isRateLimiterOutage =
+        err instanceof ServiceUnavailableError &&
+        (err.detail?.service === "orders" || err.detail?.service === "rate_limit") &&
+        err.detail.rateLimit?.reason === "authority_unavailable";
+    if (!isTimeout && !isAmbiguousGatewayError && !isNetworkFailure && !isRateLimiterOutage) {
         return err;
     }
+    if (!UNKNOWN_OUTCOME_ON_TIMEOUT.has(methodName)) return err;
     return new OutcomeUnknownError(
         "Outcome unknown; the write may have been applied. Read the current state before retrying.",
         { cause: err },

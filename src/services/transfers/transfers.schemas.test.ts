@@ -318,10 +318,38 @@ describe("ListTransfersInputSchema", () => {
             ledger: 0,
             reversed: false,
             tsMinUs: 1_700_000_000_123_000n,
-            tsMaxUs: 1_700_000_001_123_000n,
+            tsMaxUs: 1_700_000_001_123_999n,
             transferCode: 1030,
             pageToken: "cursor-1",
         });
+    });
+
+    it("includes the whole upper millisecond, within the server's 31-day range", () => {
+        const at = 1_798_027_998_204;
+        const bounds = (timestampMin: number, timestampMax: number) => {
+            const { tsMinUs, tsMaxUs } = v.parse(ListTransfersInputSchema, {
+                timestampMin,
+                timestampMax,
+            });
+            return { tsMinUs, tsMaxUs };
+        };
+
+        expect(bounds(at, at)).toEqual({
+            tsMinUs: 1_798_027_998_204_000n,
+            tsMaxUs: 1_798_027_998_204_999n,
+        });
+        // No lower bound, no range limit.
+        expect(bounds(0, at).tsMaxUs).toBe(1_798_027_998_204_999n);
+
+        const days31 = 31 * 86_400_000;
+        const range = (ms: number) => {
+            const { tsMinUs = 0n, tsMaxUs = 0n } = bounds(at - ms, at);
+            return tsMaxUs - tsMinUs;
+        };
+        expect(range(days31 - 1)).toBe(BigInt(days31) * 1_000n - 1n);
+        expect(range(days31)).toBe(BigInt(days31) * 1_000n);
+        // Too long either way: left for the server to refuse.
+        expect(range(days31 + 1)).toBe(BigInt(days31 + 1) * 1_000n + 999n);
     });
 
     it("passes microsecond bounds through unchanged and rejects mixing them with millisecond bounds", () => {

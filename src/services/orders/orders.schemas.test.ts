@@ -21,6 +21,7 @@ import {
     BatchCancelOrdersInputSchema,
     CancelAllOrdersInputSchema,
     CancelOrderInputSchema,
+    createBatchCreateOrdersInputSchema,
     createBatchReplaceOrdersInputSchema,
     createCreateOrderResultSchema,
     createModifyOrderInputSchema,
@@ -2809,6 +2810,43 @@ describe("OrderTransferSchema", () => {
                 },
             }),
         ).toThrow("integratorFee cannot be combined with attached risk");
+    });
+
+    // preview takes the same input schema as create.
+    it("sends allowBorrow on create and batch items only when set, and forbids combining with risk", () => {
+        const order = {
+            symbolId: 1,
+            side: "buy",
+            qty: "0.5",
+            execution: { type: "limit_gtc", price: "100" },
+        } as const;
+        const risk = { takeProfit: { triggerPrice: "120", execution: { type: "market_ioc" } } };
+        const newOrder = createNewOrderInputSchema(testScales());
+        // Through the wire type, so a dropped or misplaced field shows.
+        const sentOnCreate = (input: object) =>
+            create(
+                ProtoWrite.CreateOrderRequestSchema,
+                v.parse(newOrder, { ...order, ...input } as never),
+            ).order?.allowBorrow;
+
+        expect(sentOnCreate({ allowBorrow: true })).toBe(true);
+        expect(sentOnCreate({ allowBorrow: false })).toBe(false);
+        expect(sentOnCreate({})).toBe(false);
+
+        const batch = v.parse(createBatchCreateOrdersInputSchema(testScales()), {
+            requestId: "batch-1",
+            items: [{ ...order, allowBorrow: true }, order],
+        });
+        expect(
+            create(ProtoWrite.BatchCreateOrdersRequestSchema, batch).items.map(
+                (item) => item.allowBorrow,
+            ),
+        ).toEqual([true, false]);
+
+        expect(() => sentOnCreate({ allowBorrow: true, risk })).toThrow(
+            "allowBorrow cannot be combined with attached risk",
+        );
+        expect(sentOnCreate({ allowBorrow: false, risk })).toBe(false);
     });
 
     it("decodes stpReducedQty only when stpReducedQuantity is present on Order", () => {

@@ -1642,22 +1642,9 @@ describe("OrdersService", () => {
         ).resolves.toBeNull();
     });
 
-    it.each([
-        ["NotFound status", new ConnectError("missing", Code.NotFound)],
-        [
-            "structured order error",
-            new ConnectError("missing", Code.Unknown, undefined, [
-                {
-                    desc: ProtoWrite.ErrorDetailSchema,
-                    value: create(ProtoWrite.ErrorDetailSchema, {
-                        code: ProtoWrite.ErrorCode.NOT_FOUND,
-                    }),
-                },
-            ]),
-        ],
-    ])("returns null for a stable %s", async (_name, error) => {
+    it("returns null for a NotFound status without an error detail", async () => {
         const service = new OrdersService(
-            { authApi: rejectingUnaryTransport(error) },
+            { authApi: rejectingUnaryTransport(new ConnectError("missing", Code.NotFound)) },
             realtimeClientStub().realtime,
             undefined,
             testScales(),
@@ -1666,6 +1653,30 @@ describe("OrdersService", () => {
         await expect(
             service.getDetails({ orderId: formatPublicId("order", 11n) }),
         ).resolves.toBeNull();
+    });
+
+    it("throws a not-found with an error detail, which names the subaccount and not the order", async () => {
+        const refused = new ConnectError("subaccount not found", Code.NotFound, undefined, [
+            {
+                desc: ProtoWrite.ErrorDetailSchema,
+                value: create(ProtoWrite.ErrorDetailSchema, {
+                    code: ProtoWrite.ErrorCode.NOT_FOUND,
+                }),
+            },
+        ]);
+        const service = new OrdersService(
+            { authApi: createErrorMappingTransport(rejectingUnaryTransport(refused)) },
+            realtimeClientStub().realtime,
+            undefined,
+            testScales(),
+        );
+
+        await expect(
+            service.getDetails({ orderId: formatPublicId("order", 11n) }),
+        ).rejects.toMatchObject({
+            name: "ResourceNotFoundError",
+            detail: { service: "orders", code: "NOT_FOUND" },
+        });
     });
 
     it("preserves unrelated get order failures", async () => {

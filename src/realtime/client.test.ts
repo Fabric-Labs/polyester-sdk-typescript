@@ -134,11 +134,13 @@ import { OrderSchema } from "../gen/orders/v1/orders_read_pb.js";
 import { formatPublicId } from "../utils/public-id.js";
 import {
     AuthenticationError,
+    InternalServerError,
     NetworkError,
     PermissionError,
     RealtimeError,
     RequestError,
     ResourceNotFoundError,
+    TimeoutError,
 } from "../shared/errors.js";
 
 class JsonReplyWebSocket {
@@ -1145,7 +1147,9 @@ describe("RealtimeClient", () => {
     });
 
     it("skips channels that an earlier handler disconnected during the delivery", async () => {
-        vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 403 }));
+        vi.spyOn(globalThis, "fetch").mockImplementation(() =>
+            Promise.resolve(new Response("{}", { status: 403 })),
+        );
         const client = new RealtimeClient({
             wsUrl: "wss://stream.example.test",
             tokenEndpoint: "https://api.example.test/v1/rt/token",
@@ -1975,6 +1979,112 @@ describe("RealtimeClient", () => {
             error: expect.objectContaining({ realtimeCode: 5, retryable: true }),
         });
         expect(client.connection.public).toEqual({ state: "disconnected", error: null });
+    });
+
+    describe.each(["connection", "subscription"] as const)("%s token response", (kind) => {
+        /** Answers the `kind` token request with `respond`, and the other kind with a valid token. */
+        function subscribePrivate(respond: (init?: RequestInit) => Promise<Response>) {
+            const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+                String(input).includes("/subscribe") === (kind === "subscription")
+                    ? respond(init)
+                    : Promise.resolve(Response.json({ token: "rt-token" })),
+            );
+            const onError = vi.fn();
+            const client = new RealtimeClient({
+                wsUrl: "wss://stream.example.test",
+                tokenEndpoint: "https://api.example.test/v1/rt/token",
+                subscribeEndpoint: "https://api.example.test/v1/rt/subscribe",
+                privateWsUrl: "wss://api.example.test/v1/ws/private",
+                hasAuth: () => true,
+                fetch: fetchMock as unknown as typeof fetch,
+            });
+            client.subscribe("private:test", { onPublication: () => {}, onError });
+            const token =
+                kind === "connection"
+                    ? firstInstance().tokenPromise
+                    : firstSubscription().tokenPromise;
+            return { client, onError, token };
+        }
+
+        /** 1 KiB chunks, produced only as they are read. */
+        function jsonBody(chunks: number, headers?: HeadersInit, delayMs?: number) {
+            const stats = { chunks: 0, canceled: false };
+            const body = new ReadableStream<Uint8Array>(
+                {
+                    async pull(controller) {
+                        if (delayMs !== undefined) {
+                            await new Promise((resolve) => setTimeout(resolve, delayMs));
+                        }
+                        if (stats.canceled) return;
+                        if (stats.chunks === chunks) return controller.close();
+                        stats.chunks++;
+                        controller.enqueue(new Uint8Array(1024).fill(0x20));
+                    },
+                    cancel() {
+                        stats.canceled = true;
+                    },
+                },
+                { highWaterMark: 0 },
+            );
+            const res = new Response(body, {
+                headers: { "content-type": "application/json", ...headers },
+            });
+            return { res, stats };
+        }
+
+        it.each([
+            ["an oversized body", 1000, {}, undefined],
+            ["a body with a misleading Content-Length", 1000, { "content-length": "8" }, undefined],
+            ["a body that never ends", Infinity, {}, 0],
+        ])("stops reading %s", async (_, chunks, headers, delayMs) => {
+            const { res, stats } = jsonBody(chunks, headers, delayMs);
+            const { client, onError, token } = subscribePrivate(() => Promise.resolve(res));
+
+            await expect(token).rejects.toThrow(/exceeds 65536 bytes/u);
+            expect(stats).toEqual({ chunks: 65, canceled: true });
+            expect(onError.mock.calls[0]?.[0].error).toBeInstanceOf(InternalServerError);
+            client.disconnect();
+        });
+
+        it("times out a request that is never answered", async () => {
+            vi.useFakeTimers();
+            const { client, onError, token } = subscribePrivate(() => new Promise(() => {}));
+            const rejection = expect(token).rejects.toBeInstanceOf(TimeoutError);
+
+            await vi.advanceTimersByTimeAsync(15_000);
+            await rejection;
+            expect(onError.mock.calls[0]?.[0].error).toMatchObject({ retryable: true });
+            client.disconnect();
+        });
+
+        it("times out and cancels a body that stalls", async () => {
+            vi.useFakeTimers();
+            const { res, stats } = jsonBody(Infinity, {}, 1_000);
+            const { client, token } = subscribePrivate(() => Promise.resolve(res));
+            const rejection = expect(token).rejects.toBeInstanceOf(TimeoutError);
+
+            await vi.advanceTimersByTimeAsync(15_000);
+            await rejection;
+            expect(stats.canceled).toBe(true);
+            client.disconnect();
+        });
+
+        it("aborts the request and cancels its body on disconnect, without an error", async () => {
+            const { res, stats } = jsonBody(Infinity, {}, 5);
+            let signal: AbortSignal | null | undefined;
+            const { client, onError, token } = subscribePrivate((init) => {
+                signal = init?.signal;
+                return Promise.resolve(res);
+            });
+            await vi.waitFor(() => expect(stats.chunks).toBeGreaterThan(0));
+
+            client.disconnect();
+
+            expect(await token).toBeFalsy();
+            expect(signal?.aborted).toBe(true);
+            await vi.waitFor(() => expect(stats.canceled).toBe(true));
+            expect(onError).not.toHaveBeenCalled();
+        });
     });
 
     it("waits out Retry-After on a rate-limited token before requesting another", async () => {

@@ -1,10 +1,20 @@
-import type { Address, LocalAccount, PublicClient } from "viem";
+import type {
+    Address,
+    Hex,
+    HttpTransport,
+    HttpTransportConfig,
+    LocalAccount,
+    PublicClient,
+} from "viem";
 import {
     BaseError,
     createPublicClient,
+    hexToNumber,
     http,
     HttpRequestError,
     RpcRequestError,
+    size,
+    slice,
     TimeoutError,
     withTimeout,
 } from "viem";
@@ -53,6 +63,51 @@ const BUNDLER_REQUEST_TIMEOUT_MS = 30_000;
  * pending — so polling continues until the deadline.
  */
 const NOT_FOUND_RECEIPT_CHECK_EVERY = 4;
+
+/**
+ * viem's `http`, except that the errors it throws name `url` by its origin only: hosted RPC
+ * providers put their key in the path or query, and viem prints the whole URL in every error.
+ */
+function endpointTransport(url: string, config?: HttpTransportConfig): HttpTransport {
+    const transport = http(url, config);
+    return (parameters) => {
+        const instance = transport(parameters);
+        return {
+            ...instance,
+            request: (async (args, options) => {
+                try {
+                    return await instance.request(args, options);
+                } catch (error) {
+                    hideEndpointSecrets(error, url);
+                    throw error;
+                }
+            }) as typeof instance.request,
+        };
+    };
+}
+
+/** Rewrites every text of the error and its causes in place, so classes and `cause` stay intact. */
+function hideEndpointSecrets(error: unknown, url: string): void {
+    const { pathname, search } = new URL(url);
+    const userInfo = /^https?:\/\/([^/?#]*@)/u.exec(url)?.[1] ?? "";
+    // Not only within the URL: a gateway's own page can quote the path on its own.
+    const secrets = [userInfo, `${pathname}${search}`].filter((part) => part.length > 1);
+    const hide = (value: unknown): unknown => {
+        if (Array.isArray(value)) return value.map(hide);
+        if (typeof value !== "string") return value;
+        return secrets.reduce((text, secret) => text.replaceAll(secret, ""), value);
+    };
+    let current = error;
+    for (let depth = 0; depth < 10 && current instanceof Error; depth++) {
+        for (const key of new Set([...Object.getOwnPropertyNames(current), "stack"])) {
+            const value: unknown = Reflect.get(current, key);
+            if (typeof value === "string" || Array.isArray(value)) {
+                Reflect.set(current, key, hide(value));
+            }
+        }
+        current = current.cause;
+    }
+}
 
 export interface CreateSmartAccountParams {
     environment: PolyesterEnvironment;
@@ -104,7 +159,7 @@ export async function createPolyesterSmartAccount({
         publicClient ??
         createPublicClient({
             chain: environment.chain,
-            transport: http(environment.rpcUrl),
+            transport: endpointTransport(environment.rpcUrl),
         });
 
     if (client.chain?.id && client.chain.id !== environment.chain.id) {
@@ -176,7 +231,7 @@ function buildPolyesterSmartAccountClient(
 
     const paymaster = createPimlicoClient({
         chain: environment.chain,
-        transport: http(environment.accountAbstraction.paymasterUrl),
+        transport: endpointTransport(environment.accountAbstraction.paymasterUrl),
         entryPoint: environment.accountAbstraction.entryPoint,
     });
 
@@ -190,7 +245,7 @@ function buildPolyesterSmartAccountClient(
             getPaymasterStubData: (parameters) => paymaster.getPaymasterStubData(parameters),
             getPaymasterData: (parameters) => paymaster.getPaymasterData(parameters),
         },
-        bundlerTransport: http(environment.accountAbstraction.bundlerUrl, {
+        bundlerTransport: endpointTransport(environment.accountAbstraction.bundlerUrl, {
             timeout: BUNDLER_REQUEST_TIMEOUT_MS,
         }),
         pollingInterval: pollingIntervalMs,
@@ -312,12 +367,35 @@ export async function warmPolyesterSmartAccountClient(
 
 export type PolyesterUserOperationPhase = "prepare" | "sign" | "send" | "receipt";
 
+/** A signed UserOperation that has not been sent yet. */
+export interface SignedPolyesterUserOperation {
+    /** The hash the operation has once sent; wait on it to learn the result. */
+    userOpHash: Hex;
+    /**
+     * The operation's nonce. At most one operation with it ever executes, so sending again with
+     * the same `nonce` cannot pay twice.
+     */
+    nonce: bigint;
+    /**
+     * The last time the operation can execute, in Unix seconds and by the chain's block
+     * timestamps: the earlier of the account's limit and the paymaster's. Undefined when neither
+     * sets one, or when the paymaster is not Polyester's and its limit cannot be read.
+     */
+    validUntil: number | undefined;
+}
+
 export interface SendPolyesterUserOperationOptions {
     /**
      * Fires once per submission, immediately before the wallet is asked to
      * sign the fully prepared operation — the prepare→sign boundary.
      */
     onWalletSignatureRequested?: () => void;
+    /**
+     * Runs once the operation is signed and is awaited before it is sent, so an app can store it
+     * and still find out what happened if the tab closes during the send. If it throws, nothing is
+     * sent and its error reaches the caller. Not called when the wallet declines to sign.
+     */
+    onSigned?: (signed: SignedPolyesterUserOperation) => void | Promise<void>;
     /**
      * Reports how long each submission phase took. `prepare` covers nonce,
      * fees and sponsorship; `sign` the wallet signature; `send`
@@ -332,7 +410,7 @@ export async function sendPolyesterUserOperation(
     parameters: Parameters<PolyesterSmartAccountClient["sendUserOperation"]>[0],
     options: SendPolyesterUserOperationOptions = {},
 ): Promise<Awaited<ReturnType<PolyesterSmartAccountClient["sendUserOperation"]>>> {
-    const { onWalletSignatureRequested, onPhase } = options;
+    const { onWalletSignatureRequested, onSigned, onPhase } = options;
     const account =
         (parameters as { account?: SafeSmartAccountInstance }).account ?? client.account;
     let phaseStartedAt = Date.now();
@@ -341,6 +419,15 @@ export async function sendPolyesterUserOperation(
         reportPhase(onPhase, phase, now - phaseStartedAt);
         phaseStartedAt = now;
     };
+    // The hash is deterministic: known once signed, before the bundler has answered.
+    const hashOf = (userOperation: UserOperation) =>
+        getUserOperationHash({
+            chainId: client.chain.id,
+            entryPointAddress: account.entryPoint.address,
+            entryPointVersion: account.entryPoint.version,
+            userOperation,
+        });
+    // Set once the operation goes out: every failure before that is certain to have sent nothing.
     let signedUserOperation: UserOperation | undefined;
     try {
         const hash = await client.sendUserOperation({
@@ -353,8 +440,16 @@ export async function sendPolyesterUserOperation(
                     endPhase("prepare");
                     onWalletSignatureRequested?.();
                     const signature = await account.signUserOperation(userOperation);
-                    signedUserOperation = userOperation as UserOperation;
                     endPhase("sign");
+                    if (onSigned) {
+                        await onSigned({
+                            userOpHash: hashOf(userOperation as UserOperation),
+                            nonce: userOperation.nonce,
+                            validUntil: earliestValidUntil(signature, userOperation.paymasterData),
+                        });
+                        phaseStartedAt = Date.now();
+                    }
+                    signedUserOperation = userOperation as UserOperation;
                     return signature;
                 },
             },
@@ -364,15 +459,8 @@ export async function sendPolyesterUserOperation(
     } catch (error) {
         const userOperation = signedUserOperation;
         if (!userOperation) throw error;
-        // The operation's hash is deterministic, so in both cases below the
-        // caller can wait on it rather than sign a second operation.
-        const userOpHash = () =>
-            getUserOperationHash({
-                chainId: client.chain.id,
-                entryPointAddress: account.entryPoint.address,
-                entryPointVersion: account.entryPoint.version,
-                userOperation,
-            });
+        // In the cases below the caller can wait on the hash rather than sign a second operation.
+        const userOpHash = () => hashOf(userOperation);
         // "Already known": this exact operation is already in the bundler's
         // mempool (e.g. a replayed send).
         if (isAlreadyKnownError(error)) {
@@ -414,6 +502,27 @@ export async function sendPolyesterUserOperation(
         smartAccountClientCacheResets.get(client)?.();
         throw error;
     }
+}
+
+// Polyester's paymaster in sponsoring mode: mode (1 byte, its lowest bit a bundler flag),
+// validUntil (6), validAfter (6), signature (65).
+const SPONSOR_PAYMASTER_DATA_BYTES = 78;
+
+/**
+ * The earlier `validUntil` of the Safe signature (validAfter, then validUntil, 6 bytes each) and
+ * the paymaster data, in Unix seconds. ERC-4337 writes "no limit" as 0.
+ */
+function earliestValidUntil(signature: Hex, paymasterData: Hex | undefined): number | undefined {
+    const limits = [hexToNumber(slice(signature, 6, 12))];
+    if (
+        paymasterData &&
+        size(paymasterData) === SPONSOR_PAYMASTER_DATA_BYTES &&
+        hexToNumber(slice(paymasterData, 0, 1)) >> 1 === 0
+    ) {
+        limits.push(hexToNumber(slice(paymasterData, 1, 7)));
+    }
+    const set = limits.filter((limit) => limit > 0);
+    return set.length > 0 ? Math.min(...set) : undefined;
 }
 
 function isAlreadyKnownError(error: unknown): boolean {

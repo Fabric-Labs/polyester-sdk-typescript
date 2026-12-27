@@ -204,8 +204,9 @@ export function createMarketOverviewSchema(scales: SdkScales) {
                         : undefined,
                 /**
                  * The pair's live price band while one was confirmed in the last 5 seconds; absent
-                 * means no fresh band is known. Treat it as unknown once `validUntilMs` passes, and
-                 * check order prices with `marketData.getPriceBand` instead.
+                 * means no fresh band is known. Treat it as unknown once `validUntilMs` passes
+                 * (server time, which a device clock can run ahead of), and check order prices with
+                 * `marketData.subscribePriceBand` or `getPriceBand` instead.
                  */
                 priceBand: m.priceBand ? formatLivePriceBand(scales, m.priceBand) : undefined,
                 sparklines: (m.sparklines ?? []).map(

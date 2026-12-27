@@ -446,6 +446,199 @@ describe("LendingService", () => {
         );
     });
 
+    it("reads liquidation receipts over publicApi", async () => {
+        const receiptId = formatPublicId("liquidationReceipt", 63n);
+        const { StepKind, Outcome, Side } = {
+            StepKind: LendingExplorerProto.LiquidationStepKind,
+            Outcome: LendingExplorerProto.LiquidationStepOutcome,
+            Side: LendingExplorerProto.FillSide,
+        };
+        const raw = create(LendingExplorerProto.LiquidationReceiptSchema, {
+            receiptId: 63n,
+            startedAt: ts(1_700_000_000),
+            endedAt: ts(1_700_000_600),
+            endReason: LendingExplorerProto.LiquidationEndReason.BACKSTOP_TAKEOVER,
+            trigger: {
+                healthFactor: "0.98",
+                collateralValueUsdE18: e18(980n),
+                debtValueUsdE18: e18(900n),
+                prices: [
+                    { assetId: 1, indexPriceUsdE18: e18(50_000n), priceTime: ts(1_700_000_000) },
+                ],
+            },
+            steps: [
+                {
+                    stepNumber: 1,
+                    kind: StepKind.CANCEL_ORDERS,
+                    outcome: Outcome.COMPLETED,
+                    ordersCancelledCount: 3,
+                },
+                {
+                    stepNumber: 2,
+                    kind: StepKind.SALE,
+                    outcome: Outcome.INCOMPLETE,
+                    endedAt: ts(1_700_000_100),
+                    sale: {
+                        soldAssetId: 1,
+                        quantityE18: e18(3n),
+                        soldE18: e18(2n),
+                        debtAssetId: 2,
+                        proceedsFloorE18: e18(95n),
+                        proceedsE18: e18(0n),
+                        retainedAssetId: 7,
+                        retainedE18: e18(4n),
+                        legs: [
+                            {
+                                legNumber: 1,
+                                symbolId: 101,
+                                side: Side.SELL,
+                                outcome: Outcome.COMPLETED,
+                                fills: [
+                                    {
+                                        price: "49999.5",
+                                        quantityE18: e18(2n),
+                                        filledAt: ts(1_700_000_050),
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                },
+                {
+                    stepNumber: 3,
+                    kind: StepKind.TAKEOVER,
+                    outcome: Outcome.COMPLETED,
+                    takeover: {
+                        buyer: LendingExplorerProto.FundOwner.TREASURY,
+                        debtAssetId: 2,
+                        paidE18: e18(90n),
+                        items: [
+                            { content: { assetId: 1, amountE18: e18(1n) }, lotId: 5n },
+                            {
+                                content: {
+                                    assetId: 7,
+                                    claimPoolKind: LendingProto.PoolKind.REGULAR,
+                                    amountE18: e18(4n),
+                                },
+                                inKind: true,
+                            },
+                        ],
+                    },
+                },
+            ],
+            penalty: {
+                assetId: 2,
+                totalE18: e18(5n),
+                liquidatorPartE18: e18(3n),
+                fundPartE18: e18(2n),
+            },
+            healthFactorAfter: "0",
+            badDebt: [
+                {
+                    assetId: 2,
+                    amountE18: e18(10n),
+                    absorbed: [
+                        {
+                            bearer: LendingExplorerProto.LossBearer.EMERGENCY_FUND,
+                            amountE18: e18(8n),
+                        },
+                    ],
+                    lossId: 41n,
+                },
+            ],
+        });
+        const { publicApi, authApi, service } = createService({
+            publicResponse: { receipts: [raw], receipt: raw, nextPageToken: "YWJjZA" },
+        });
+
+        const page = await service.listLiquidationReceipts({
+            assetId: 2,
+            startTime: 1_700_000_000_000,
+            endTime: 1_700_000_600_001,
+            limit: 10,
+        });
+        expect(publicApi.lastCall()?.message).toMatchObject({
+            assetId: 2,
+            startTime: { seconds: 1_700_000_000n, nanos: 0 },
+            endTime: { seconds: 1_700_000_600n, nanos: 1_000_000 },
+            limit: 10,
+            pageToken: "",
+        });
+        expect(page.nextPageToken).toBe("YWJjZA");
+
+        const receipt = await service.getLiquidationReceipt({ receiptId });
+        expect(publicApi.lastCall()?.message).toEqual({ receiptId: 63n });
+        expect(authApi.calls).toHaveLength(0);
+        expect(page.receipts).toEqual([receipt]);
+        expect(receipt).toMatchObject({
+            receiptId,
+            startedAt: 1_700_000_000_000,
+            endedAt: 1_700_000_600_000,
+            endReason: "backstop_takeover",
+            trigger: {
+                healthFactor: "0.98",
+                collateralValueUsd: "980",
+                prices: [{ assetId: 1, indexPriceUsd: "50000", priceTime: 1_700_000_000_000 }],
+            },
+            penalty: { assetId: 2, total: "5", liquidatorPart: "3", fundPart: "2" },
+            remainingEquityUsd: "0",
+            badDebt: [
+                {
+                    assetId: 2,
+                    amount: "10",
+                    absorbed: [{ bearer: "emergency_fund", amount: "8" }],
+                    lossId: formatPublicId("lendingLoss", 41n),
+                },
+            ],
+        });
+        const [cancel, sale, takeover] = receipt.steps;
+        expect(cancel).toMatchObject({
+            kind: "cancel_orders",
+            outcome: "completed",
+            endedAt: null,
+            ordersCanceledCount: 3,
+            sale: null,
+            takeover: null,
+        });
+        expect(sale?.sale).toEqual({
+            soldAssetId: 1,
+            qty: "3",
+            soldQty: "2",
+            debtAssetId: 2,
+            proceedsFloor: "95",
+            proceeds: "0",
+            retained: { assetId: 7, amount: "4" },
+            legs: [
+                {
+                    legNumber: 1,
+                    symbolId: 101,
+                    side: "sell",
+                    outcome: "completed",
+                    fills: [{ price: "49999.5", qty: "2", filledAt: 1_700_000_050_000 }],
+                },
+            ],
+        });
+        expect(takeover?.takeover?.items).toEqual([
+            {
+                assetId: 1,
+                claimPoolKind: null,
+                amount: "1",
+                inKind: false,
+                lotId: formatPublicId("fundLot", 5n),
+            },
+            { assetId: 7, claimPoolKind: "regular", amount: "4", inKind: true, lotId: null },
+        ]);
+
+        await service.listLiquidationReceipts();
+        expect(publicApi.lastCall()?.message).toEqual({ limit: 0, pageToken: "" });
+        await expect(
+            service.listLiquidationReceipts({ startTime: 2_000, endTime: 2_000 }),
+        ).rejects.toBeInstanceOf(ValidationError);
+        await expect(
+            service.getLiquidationReceipt({ receiptId: formatPublicId("lendingLoss", 41n) }),
+        ).rejects.toBeInstanceOf(ValidationError);
+    });
+
     it("reads lending requests and the lending account over authApi", async () => {
         const rawRequest = create(LendingReadProto.LendingRequestSchema, {
             lendingRequestId: 7n,

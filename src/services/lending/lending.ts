@@ -25,6 +25,7 @@ import {
     GetLendingPoolInputSchema,
     GetLendingRequestInputSchema,
     GetLendingSettingsInputSchema,
+    GetLiquidationReceiptInputSchema,
     GetPoolLossInputSchema,
     GetPoolRateHistoryInputSchema,
     LendingAccountSchema,
@@ -35,9 +36,12 @@ import {
     LendingRequestLookupSchema,
     LendingRequestsPageSchema,
     LendingSettingsStateSchema,
+    LiquidationReceiptSchema,
+    LiquidationReceiptsPageSchema,
     ListLendingPoolsInputSchema,
     ListLendingPoolsResultSchema,
     ListLendingRequestsInputSchema,
+    ListLiquidationReceiptsInputSchema,
     ListPoolLossesInputSchema,
     PoolLossesPageSchema,
     PoolLossSchema,
@@ -56,6 +60,7 @@ import {
     type GetLendingPoolInput,
     type GetLendingRequestInput,
     type GetLendingSettingsInput,
+    type GetLiquidationReceiptInput,
     type GetPoolLossInput,
     type GetPoolRateHistoryInput,
     type LendingAccount,
@@ -68,6 +73,9 @@ import {
     type LendingSettingsState,
     type ListLendingPoolsInput,
     type ListLendingRequestsInput,
+    type LiquidationReceipt,
+    type LiquidationReceiptsPage,
+    type ListLiquidationReceiptsInput,
     type ListPoolLossesInput,
     type PoolLoss,
     type PoolLossesPage,
@@ -438,6 +446,38 @@ export class LendingService {
             toConnectCallOptions(options),
         );
         return parse(PoolLossSchema, response.loss);
+    }
+
+    /**
+     * Lists liquidation receipts, newest first: the steps taken, the penalty and any unpaid debt.
+     * Public: a receipt names no account and no order.
+     */
+    async listLiquidationReceipts(
+        input: ListLiquidationReceiptsInput = {},
+        options?: PolyesterRequestOptions,
+    ): Promise<LiquidationReceiptsPage> {
+        const request = parse(ListLiquidationReceiptsInputSchema, input);
+        const response = await this.#explorerClient.listLiquidationReceipts(
+            removeUndefined(request),
+            toConnectCallOptions(options),
+        );
+        return parse(LiquidationReceiptsPageSchema, response);
+    }
+
+    /**
+     * Reads one liquidation receipt by its public ID (`liq_…`), which the account's owner finds in
+     * `getAccount`. Throws ResourceNotFoundError when no liquidation has it.
+     */
+    async getLiquidationReceipt(
+        input: GetLiquidationReceiptInput,
+        options?: PolyesterRequestOptions,
+    ): Promise<LiquidationReceipt> {
+        const request = parse(GetLiquidationReceiptInputSchema, input);
+        const response = await this.#explorerClient.getLiquidationReceipt(
+            request,
+            toConnectCallOptions(options),
+        );
+        return parse(LiquidationReceiptSchema, response.receipt);
     }
 
     private resolveInput<TInput extends AccountScopedInput>(input: TInput): TInput {

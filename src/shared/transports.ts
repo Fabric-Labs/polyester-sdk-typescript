@@ -135,7 +135,7 @@ export function makeFetch(
                 // ConnectError, unhandled. Buffer those bodies, up to a limit, so
                 // the stream is complete before Connect aborts.
                 if (res?.body && !isConnectResponse(res)) {
-                    const body = await readAtMost(res.body, maxBodyBytes);
+                    const body = await readAtMost(res.body, maxBodyBytes, init?.signal);
                     if (body) {
                         res = new Response(body, res);
                         if (!res.ok) res.headers.set(HTTP_STATUS_HEADER, String(res.status));
@@ -186,23 +186,36 @@ export function makeFetch(
     return wrappedFetch;
 }
 
-/** Reads a body of at most `limit` bytes, whatever its Content-Length; cancels a longer one and returns null. */
-async function readAtMost(
+/**
+ * Reads a body of at most `limit` bytes, whatever its Content-Length; cancels a longer one and
+ * returns null. Aborting `signal` cancels the body and throws its reason, even when the fetch that
+ * made the body ignores the signal.
+ */
+export async function readAtMost(
     body: ReadableStream<Uint8Array<ArrayBuffer>>,
     limit: number,
+    signal?: AbortSignal | null,
 ): Promise<Blob | null> {
     const reader = body.getReader();
+    const cancel = () => void reader.cancel().catch(() => {});
+    if (signal?.aborted) cancel();
+    else signal?.addEventListener("abort", cancel, { once: true });
     const chunks: Uint8Array<ArrayBuffer>[] = [];
     let size = 0;
-    for (;;) {
-        const { done, value } = await reader.read();
-        if (done) return new Blob(chunks);
-        size += value.byteLength;
-        if (size > limit) {
-            reader.cancel().catch(() => {});
-            return null;
+    try {
+        for (;;) {
+            const { done, value } = await reader.read();
+            if (signal) throwIfAborted(signal);
+            if (done) return new Blob(chunks);
+            size += value.byteLength;
+            if (size > limit) {
+                cancel();
+                return null;
+            }
+            chunks.push(value);
         }
-        chunks.push(value);
+    } finally {
+        signal?.removeEventListener("abort", cancel);
     }
 }
 
@@ -298,7 +311,7 @@ function throwIfAborted(signal?: AbortSignal): void {
     if (signal?.aborted) throw abortReason(signal);
 }
 
-function awaitWithSignal<T>(promise: PromiseLike<T>, signal?: AbortSignal): Promise<T> {
+export function awaitWithSignal<T>(promise: PromiseLike<T>, signal?: AbortSignal): Promise<T> {
     if (!signal) return Promise.resolve(promise);
     if (signal.aborted) {
         // Swallow late rejections from an abandoned promise so they never surface as unhandled.

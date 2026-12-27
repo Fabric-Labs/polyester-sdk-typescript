@@ -286,7 +286,7 @@ function challengeService(response: Parameters<typeof unaryTransport>[0]) {
 
 describe("wallet challenges", () => {
     it("maps login challenges through the public transport and preserves exact message bytes", async () => {
-        const message = `${siweMessage({ statement: "Sign in ☃ " })}\n`;
+        const message = siweMessage({ statement: "Sign in ☃ " });
         const { service, publicApi, authApi } = challengeService({ message });
         const signal = new AbortController().signal;
         await expect(service.createWalletChallenge(challengeInput, { signal })).resolves.toEqual({
