@@ -595,7 +595,74 @@ describe("createBalanceSync", () => {
             // Two more snapshots answer funding revision 10.
             await vi.advanceTimersByTimeAsync(1_900);
             expect(events.filter((e) => e.kind === "snapshot")).toHaveLength(4);
-            expect(events.at(-1)).toMatchObject({ kind: "funding", balances: [{ funding: "6" }] });
+            expect(events.filter((e) => e.kind === "funding")).toHaveLength(1);
+            expect(events.at(-1)).toMatchObject({ kind: "snapshot", balances: [{ funding: "6" }] });
+            sync.dispose();
+        });
+
+        it.each([
+            ["a new epoch", trading("F", 1, "2"), snapshot("F", "1", "2")],
+            ["a sequence gap", trading("E", 3, "2"), snapshot("E", "3", "2")],
+        ])(
+            "never rolls Funding back or repeats it when it arrives while %s reloads",
+            async (_trigger, update, reloaded) => {
+                let resolveReload!: (snap: LedgerBalanceSnapshot) => void;
+                const events: LedgerBalancesEvent[] = [];
+                const sync = createBalanceSync({
+                    fetchSnapshot: vi
+                        .fn<() => Promise<LedgerBalanceSnapshot>>()
+                        .mockResolvedValueOnce(snapshot("E", "1"))
+                        .mockReturnValueOnce(new Promise((resolve) => (resolveReload = resolve))),
+                    emit: (event) => events.push(event),
+                    onSnapshotError: vi.fn(),
+                    isConnected: () => true,
+                });
+                sync.connected();
+                await vi.advanceTimersByTimeAsync(0);
+                sync.update(update);
+                sync.update(funding("11", "6"));
+                // Answered before the Funding update: its Trading is newer, its Funding older.
+                resolveReload(reloaded);
+                await vi.advanceTimersByTimeAsync(0);
+
+                expect(
+                    events.map(({ kind, balances: [b] }) => [
+                        kind,
+                        b?.trading,
+                        b?.funding,
+                        b?.fundingRevision,
+                    ]),
+                ).toEqual([
+                    ["snapshot", "1", "5", "10"],
+                    ["funding", "1", "6", "11"],
+                    ["snapshot", "2", "6", "11"],
+                ]);
+
+                // A newer Funding balance still follows, and only once.
+                sync.update(funding("12", "7"));
+                sync.update(funding("12", "7"));
+                expect(events).toHaveLength(4);
+                expect(events.at(-1)).toMatchObject({
+                    kind: "funding",
+                    balances: [{ funding: "7" }],
+                });
+                sync.dispose();
+            },
+        );
+
+        it("takes a snapshot's Funding when it is newer than the one shown", async () => {
+            const newer = snapshot("E", "3", "2");
+            Object.assign(newer.balances[0]!, { funding: "8", fundingRevision: "12" });
+            const { sync, events } = setup([snapshot("E", "1"), newer], lowJitter);
+            sync.connected();
+            await vi.advanceTimersByTimeAsync(0);
+            sync.update(funding("11", "6"));
+            sync.update(trading("E", 3, "2"));
+            await vi.advanceTimersByTimeAsync(0);
+            expect(events.at(-1)).toMatchObject({
+                kind: "snapshot",
+                balances: [{ funding: "8", fundingRevision: "12" }],
+            });
             sync.dispose();
         });
 

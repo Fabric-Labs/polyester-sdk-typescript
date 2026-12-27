@@ -65,6 +65,21 @@ const ZERO_BALANCE = {
 };
 
 /**
+ * `next` with the held Funding balance when that one is newer: a Funding update can arrive, and be
+ * shown, while a snapshot answered before it is in flight.
+ */
+function keepNewerFunding(
+    next: LedgerBalance,
+    held: ReadonlyMap<number, LedgerBalance>,
+): LedgerBalance {
+    const shown = held.get(next.assetId);
+    if (!shown || compareUnsignedIntegerStrings(shown.fundingRevision, next.fundingRevision) <= 0) {
+        return next;
+    }
+    return { ...next, funding: shown.funding, fundingRevision: shown.fundingRevision };
+}
+
+/**
  * Keeps an account's balances exact from the balance stream, as `ledger.read.v1.BalanceUpdate`
  * documents: buffer, seed with `GetBalances`, apply each epoch's Trading steps in sequence, drop
  * repeats and dropped epochs, and reload on a new epoch, a gap or a stalled incomplete step.
@@ -157,7 +172,10 @@ export function createBalanceSync(params: BalanceSyncParams) {
                 epoch = snapshot.tradingEpoch;
                 sequence = BigInt(snapshot.tradingSequence);
                 appliedThrough = snapshot.tradingAppliedThroughTsNs;
-                balances = new Map(snapshot.balances.map((b) => [b.assetId, b]));
+                const held = balances;
+                balances = new Map(
+                    snapshot.balances.map((b) => [b.assetId, keepNewerFunding(b, held)]),
+                );
                 shown = { sequence: snapshot.tradingSequence, appliedThrough };
                 state = "live";
                 emit("snapshot");

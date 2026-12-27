@@ -62,7 +62,43 @@ const WITHDRAW_DEADLINE_EXPIRED_MESSAGE = "deadline_ts_sec has expired";
 // A body over the API's size limit arrives as ResourceExhausted with no detail; match its message.
 const REQUEST_TOO_LARGE_MESSAGE = "request too large";
 
+/**
+ * Order and trigger refusals that changed nothing and may pass on a retry, with when to retry. The
+ * code decides: the server moves many of them from 503 to 400, 409 or 429.
+ */
+export const RETRYABLE_ORDER_CODES: ReadonlyMap<string, "shortly" | "later" | "exit-order-ended"> =
+    new Map([
+        ["ORDER_MODIFY_IN_PROGRESS", "shortly"],
+        ["ORDER_PLACEMENT_PENDING", "shortly"],
+        ["TRIGGER_CONTROL_IN_PROGRESS", "shortly"],
+        ["OVERLOADED", "shortly"],
+        ["SETTLEMENT_BACKLOGGED", "shortly"],
+        ["TRIGGER_CONTROLS_BUSY", "shortly"],
+        ["PAIR_BACKLOGGED", "shortly"],
+        ["CELL_BACKLOGGED", "shortly"],
+        ["SHARD_BACKLOGGED", "shortly"],
+        ["CAPITAL_VIEW_UNAVAILABLE", "shortly"],
+        ["INDEX_PRICE_STALE", "shortly"],
+        ["LENDING_POOL_UNAVAILABLE", "shortly"],
+        ["QUICKSWAP_BROKER_FEE_TERMS_UNAVAILABLE", "shortly"],
+        ["QUICKSWAP_BROKER_ACCOUNT_UNAVAILABLE", "shortly"],
+        ["QUICKSWAP_ACCOUNT_OWNER_UNKNOWN", "shortly"],
+        ["CELL_BOOK_FULL", "later"],
+        ["FEE_SCHEDULE_UNAVAILABLE", "later"],
+        ["POLICY_UNAVAILABLE", "later"],
+        ["RATE_LIMIT_POLICY_UNAVAILABLE", "later"],
+        ["ATTACHED_EXIT_WORKING", "exit-order-ended"],
+        ["OCO_EXIT_WORKING", "exit-order-ended"],
+    ]);
+
+/** Order and trigger refusals that no retry gets past, whatever their status. */
+const FINAL_ORDER_CODES: ReadonlySet<string> = new Set([
+    "ACCOUNT_ROUTING_INVALID",
+    "ORDER_REPAIRING",
+]);
+
 function hasTransientServiceError(detail: PolyesterErrorDetail | undefined): boolean {
+    if (detail?.service === "orders") return RETRYABLE_ORDER_CODES.has(detail.code);
     if (detail?.service === "withdraw") {
         return [
             "SERVICE_UNAVAILABLE",
@@ -444,6 +480,9 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
             options,
         );
     }
+    if (detail?.service === "orders" && FINAL_ORDER_CODES.has(detail.code)) {
+        return new PreconditionFailedError(withFallback("Precondition failed."), options);
+    }
     // Arrives as ResourceExhausted, which would otherwise map to a retryable RateLimitError;
     // it clears only when another API key disarms its cancel-all-after timer.
     if (detail?.service === "orders" && detail.code === "CANCEL_ALL_AFTER_KEY_LIMIT_REACHED") {
@@ -680,6 +719,7 @@ export function connectErrorToPolyesterError(ce: ConnectError): PolyesterError {
             detail?.service === "internal_transfer" ||
             detail?.service === "claims") &&
             detail.code === "RATE_LIMIT_EXCEEDED") ||
+        (detail?.service === "orders" && detail.code === "OVERLOADED") ||
         (detail?.service === "lending" &&
             (detail.code === "RATE_LIMIT_EXCEEDED" || detail.code === "SYSTEM_RATE_LIMITED"))
     ) {
@@ -868,7 +908,7 @@ export function createErrorMappingInterceptor(): Interceptor {
     };
 }
 
-// non-idempotent writes whose outcome is unknown after a timeout, dropped transport connection or rate limiter outage; a retry could apply them twice.
+// non-idempotent writes whose outcome is unknown after a timeout, dropped transport connection or rate limiter outage, and for order and trigger writes any unexplained 503; a retry could apply them twice.
 const UNKNOWN_OUTCOME_ON_TIMEOUT = new Set([
     "auth.v1.ApiKeyService.CreateApiKey",
     "auth.v1.PolicyService.CreateApiPolicy",
@@ -910,11 +950,38 @@ const BATCH_WRITES = new Set([
     "orders.v1.OrdersService.BatchCancelOrders",
 ]);
 
-/** A retryable refusal of a whole batch; an auth refusal comes before any item is read. */
-function isBatchRefusedMidway(err: unknown): err is PolyesterError {
-    if (!(err instanceof PolyesterError)) return false;
-    if (err.detail?.service === "orders" && err.detail.code.endsWith("_BACKLOGGED")) return true;
-    return err instanceof ServiceUnavailableError && err.detail?.service !== "auth";
+/** Codes that can refuse a whole batch after some of its items were taken, whatever their status. */
+const BATCH_REFUSED_MIDWAY_CODES: ReadonlySet<string> = new Set([
+    "PAIR_BACKLOGGED",
+    "CELL_BACKLOGGED",
+    "SHARD_BACKLOGGED",
+    "BORROW_CAPACITY_UNAVAILABLE",
+    "INDEX_PRICE_STALE",
+    "LENDING_POOL_UNAVAILABLE",
+    "QUICKSWAP_BROKER_FEE_TERMS_UNAVAILABLE",
+    "QUICKSWAP_BROKER_ACCOUNT_UNAVAILABLE",
+    "QUICKSWAP_ACCOUNT_OWNER_UNKNOWN",
+    // How a code newer than this build reads; it may be one of these.
+    "UNSPECIFIED",
+]);
+
+function isBatchRefusedMidway(err: PolyesterError): boolean {
+    return err.detail?.service === "orders" && BATCH_REFUSED_MIDWAY_CODES.has(err.detail.code);
+}
+
+/**
+ * Whether a refused order or trigger write may have been taken anyway: always with `UNAVAILABLE` and
+ * `UPSTREAM_ERROR`, and with any other 503 unless its code says that nothing changed.
+ */
+function mayHaveTakenOrderWrite(err: PolyesterError): boolean {
+    const { detail } = err;
+    // Refused before the request was read.
+    if (detail?.service === "auth") return false;
+    if (detail?.service === "orders" && detail.code !== "UNSPECIFIED") {
+        if (detail.code === "UNAVAILABLE" || detail.code === "UPSTREAM_ERROR") return true;
+        return err instanceof ServiceUnavailableError && !RETRYABLE_ORDER_CODES.has(detail.code);
+    }
+    return err instanceof ServiceUnavailableError || err.status === 503;
 }
 
 function withUnknownWriteOutcome(
@@ -936,9 +1003,20 @@ function withUnknownWriteOutcome(
         );
     }
     const methodName = `${method.parent.typeName}.${method.name}`;
-    if (BATCH_WRITES.has(methodName) && isBatchRefusedMidway(err)) {
+    if (!UNKNOWN_OUTCOME_ON_TIMEOUT.has(methodName)) return err;
+    if (!(err instanceof PolyesterError) || err instanceof OutcomeUnknownError) return err;
+    if (
+        BATCH_WRITES.has(methodName) &&
+        (isBatchRefusedMidway(err) || mayHaveTakenOrderWrite(err))
+    ) {
         return new OutcomeUnknownError(
             "Outcome unknown; some items of the batch may have been applied. Resend the same items with the same requestId within 90 seconds of the first attempt; after that, read the orders back first.",
+            { cause: err },
+        );
+    }
+    if (/^(?:orders|triggers)\./u.test(methodName) && mayHaveTakenOrderWrite(err)) {
+        return new OutcomeUnknownError(
+            "Outcome unknown; the order or trigger change may have been applied. Read it back before retrying.",
             { cause: err },
         );
     }
@@ -955,7 +1033,6 @@ function withUnknownWriteOutcome(
     if (!isTimeout && !isAmbiguousGatewayError && !isNetworkFailure && !isRateLimiterOutage) {
         return err;
     }
-    if (!UNKNOWN_OUTCOME_ON_TIMEOUT.has(methodName)) return err;
     return new OutcomeUnknownError(
         "Outcome unknown; the write may have been applied. Read the current state before retrying.",
         { cause: err },

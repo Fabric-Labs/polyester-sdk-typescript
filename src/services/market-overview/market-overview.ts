@@ -113,8 +113,8 @@ export class MarketOverviewService {
     }
 
     /**
-     * Decodes market rows, skipping any whose symbolId the catalog cannot resolve
-     * (unknown or disabled pairs the backend still reports). Other errors propagate.
+     * Decodes market rows, skipping any whose symbolId the catalog does not know. Disabled pairs
+     * are in the catalog, so their rows are kept. Other errors propagate.
      */
     #decodeMarkets(markets: readonly Proto.MarketOverview[]): MarketOverview[] {
         const decoded: MarketOverview[] = [];

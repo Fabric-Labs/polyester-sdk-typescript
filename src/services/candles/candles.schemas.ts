@@ -63,6 +63,10 @@ function toCandleRow(
         low: scaledToDecimalOutput(data.low, priceScale),
         close: scaledToDecimalOutput(data.close, priceScale),
         volume: scaledToDecimalOutput(data.volume, scales.marketDataVolume(data.symbolId)),
+        /**
+         * Exact quote-asset volume, as a decimal. Empty (`""`) for a reference candle, which has
+         * none: not the same as `"0"`, a candle without trades.
+         */
         quoteVolume: data.quoteVolume,
         isClosed: data.isClosed,
     };

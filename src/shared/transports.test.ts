@@ -32,6 +32,7 @@ import { toConnectCallOptions } from "./request-options.js";
 import * as Proto from "../gen/marketoverview/v1/marketoverview_pb.js";
 import { formatUserFacingError, isRetryableError } from "../utils/errors.js";
 import {
+    AlreadyExistsError,
     AuthenticationError,
     ConfigurationError,
     InternalServerError,
@@ -1238,6 +1239,264 @@ describe("Retry-After on 503", () => {
     });
 });
 
+describe("order and trigger refusals", () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    const HTTP_BY_CONNECT = {
+        unavailable: 503,
+        aborted: 409,
+        already_exists: 409,
+        resource_exhausted: 429,
+        failed_precondition: 400,
+    } as const;
+    type Answer = readonly [connect: keyof typeof HTTP_BY_CONNECT, http?: number];
+
+    const UNAVAILABLE: Answer = ["unavailable"];
+    const ABORTED: Answer = ["aborted"];
+    const EXHAUSTED: Answer = ["resource_exhausted"];
+    const PRECONDITION: Answer = ["failed_precondition"];
+
+    // Each code with the status the server sends today and the one it moves to.
+    const RETRYABLE: Record<string, readonly [today: Answer, next: Answer]> = {
+        ORDER_MODIFY_IN_PROGRESS: [UNAVAILABLE, ABORTED],
+        ORDER_PLACEMENT_PENDING: [UNAVAILABLE, ABORTED],
+        TRIGGER_CONTROL_IN_PROGRESS: [UNAVAILABLE, ABORTED],
+        ATTACHED_EXIT_WORKING: [PRECONDITION, ABORTED],
+        OCO_EXIT_WORKING: [PRECONDITION, ABORTED],
+        OVERLOADED: [["resource_exhausted", 503], EXHAUSTED],
+        SETTLEMENT_BACKLOGGED: [UNAVAILABLE, EXHAUSTED],
+        TRIGGER_CONTROLS_BUSY: [UNAVAILABLE, EXHAUSTED],
+        CELL_BOOK_FULL: [UNAVAILABLE, EXHAUSTED],
+        PAIR_BACKLOGGED: [UNAVAILABLE, EXHAUSTED],
+        CELL_BACKLOGGED: [UNAVAILABLE, EXHAUSTED],
+        SHARD_BACKLOGGED: [UNAVAILABLE, EXHAUSTED],
+        CAPITAL_VIEW_UNAVAILABLE: [UNAVAILABLE, PRECONDITION],
+        FEE_SCHEDULE_UNAVAILABLE: [UNAVAILABLE, PRECONDITION],
+        POLICY_UNAVAILABLE: [UNAVAILABLE, PRECONDITION],
+        RATE_LIMIT_POLICY_UNAVAILABLE: [UNAVAILABLE, PRECONDITION],
+        INDEX_PRICE_STALE: [UNAVAILABLE, PRECONDITION],
+        LENDING_POOL_UNAVAILABLE: [UNAVAILABLE, PRECONDITION],
+        QUICKSWAP_BROKER_FEE_TERMS_UNAVAILABLE: [UNAVAILABLE, PRECONDITION],
+        QUICKSWAP_BROKER_ACCOUNT_UNAVAILABLE: [UNAVAILABLE, PRECONDITION],
+        QUICKSWAP_ACCOUNT_OWNER_UNKNOWN: [UNAVAILABLE, PRECONDITION],
+    };
+    const UNKNOWN_CODE = "A_CODE_FROM_A_NEWER_SERVER";
+    const BATCH_UNKNOWN: Record<string, readonly [today: Answer, next: Answer]> = {
+        ...Object.fromEntries(
+            [
+                "PAIR_BACKLOGGED",
+                "CELL_BACKLOGGED",
+                "SHARD_BACKLOGGED",
+                "INDEX_PRICE_STALE",
+                "LENDING_POOL_UNAVAILABLE",
+                "QUICKSWAP_BROKER_FEE_TERMS_UNAVAILABLE",
+                "QUICKSWAP_BROKER_ACCOUNT_UNAVAILABLE",
+                "QUICKSWAP_ACCOUNT_OWNER_UNKNOWN",
+            ].map((code) => [code, RETRYABLE[code]!]),
+        ),
+        BORROW_CAPACITY_UNAVAILABLE: [PRECONDITION, PRECONDITION],
+        // It may be one of these.
+        [UNKNOWN_CODE]: [UNAVAILABLE, PRECONDITION],
+    };
+
+    /** Runs the calls against a server that refuses everything with `code`, in both wire forms. */
+    async function refusals(
+        code: string,
+        [connect, http = HTTP_BY_CONNECT[connect]]: Answer,
+        calls: (clients: {
+            orders: ReturnType<typeof createClient<typeof OrdersService>>;
+            triggers: ReturnType<typeof createClient<typeof TriggersService>>;
+        }) => Promise<unknown>[],
+    ): Promise<PolyesterError[]> {
+        const number = OrderErrorCode[code as keyof typeof OrderErrorCode] ?? 99_999;
+        const value = toBinary(
+            OrderErrorDetailSchema,
+            create(OrderErrorDetailSchema, { code: number }),
+        );
+        const bodies = [
+            {
+                contentType: "application/json",
+                body: {
+                    code: connect,
+                    message: "refused",
+                    details: [
+                        {
+                            type: OrderErrorDetailSchema.typeName,
+                            value: Buffer.from(value).toString("base64"),
+                        },
+                    ],
+                },
+            },
+            {
+                contentType: "application/problem+json",
+                body: { code, detail: "refused", status: http, title: "Refused" },
+            },
+        ];
+        const errors: PolyesterError[] = [];
+        for (const { contentType, body } of bodies) {
+            vi.spyOn(globalThis, "fetch").mockImplementation(
+                async () =>
+                    new Response(JSON.stringify(body), {
+                        status: http,
+                        headers: { "content-type": contentType, "retry-after": "3" },
+                    }),
+            );
+            const { authApi } = createTransports({ apiUrl: "https://api.test" });
+            const results = await Promise.allSettled(
+                calls({
+                    orders: createClient(OrdersService, authApi),
+                    triggers: createClient(TriggersService, authApi),
+                }),
+            );
+            for (const result of results) {
+                if (result.status === "fulfilled") throw new Error("expected a refusal");
+                expect(result.reason).toBeInstanceOf(PolyesterError);
+                expect(result.reason).toMatchObject({ status: http, message: expect.any(String) });
+                errors.push(result.reason as PolyesterError);
+            }
+        }
+        return errors;
+    }
+    type Calls = Parameters<typeof refusals>[2];
+    const singles: Calls = ({ orders, triggers }) => [
+        orders.createOrder({}),
+        orders.createOrderList({}),
+        orders.modifyOrder({}),
+        orders.cancelOrder({}),
+        orders.cancelAllOrders({}),
+        triggers.createTrigger({}),
+        triggers.createOco({}),
+        triggers.modifyTrigger({}),
+        triggers.cancelTrigger({}),
+        triggers.batchCancelTriggers({}),
+        triggers.cancelAllTriggers({}),
+        triggers.pauseTrigger({}),
+        triggers.resumeTrigger({}),
+    ];
+    const batches: Calls = ({ orders }) => [
+        orders.batchCreateOrders({}),
+        orders.batchCancelOrders({}),
+    ];
+
+    const eachStatus = (codes: Record<string, readonly [Answer, Answer]>) =>
+        Object.entries(codes).flatMap(([code, answers]) =>
+            answers.map((answer) => [code, answer] as const),
+        );
+
+    it.each(eachStatus(RETRYABLE))(
+        "%s sent as %s is retryable on a single write",
+        async (code, answer) => {
+            for (const error of await refusals(code, answer, singles)) {
+                expect(error).toBeInstanceOf(
+                    code === "OVERLOADED" ? RateLimitError : ServiceUnavailableError,
+                );
+                expect(isRetryableError(error)).toBe(true);
+                expect(error).toMatchObject({
+                    message: "refused",
+                    retryAfterMs: 3_000,
+                    detail: { service: "orders", code },
+                });
+            }
+        },
+    );
+
+    it.each(
+        ["ORDER_REPAIRING", "ACCOUNT_ROUTING_INVALID"].flatMap((code) => [
+            [code, PRECONDITION] as const,
+            [code, UNAVAILABLE] as const,
+        ]),
+    )("%s sent as %s is final", async (code, answer) => {
+        for (const calls of [singles, batches]) {
+            for (const error of await refusals(code, answer, calls)) {
+                expect(error).toBeInstanceOf(PreconditionFailedError);
+                expect(error.retryable).toBe(false);
+            }
+        }
+    });
+
+    it.each(["UNAVAILABLE", "UPSTREAM_ERROR"])(
+        "%s is an unknown outcome on a write, and retryable on a read",
+        async (code) => {
+            for (const calls of [singles, batches]) {
+                for (const error of await refusals(code, UNAVAILABLE, calls)) {
+                    expect(error).toBeInstanceOf(OutcomeUnknownError);
+                    expect(isRetryableError(error)).toBe(false);
+                    expect(error).toMatchObject({ detail: { service: "orders", code } });
+                }
+            }
+            const reads: Calls = ({ orders, triggers }) => [
+                orders.previewOrder({}),
+                triggers.getTrigger({}),
+            ];
+            for (const error of await refusals(code, UNAVAILABLE, reads)) {
+                expect(error).toBeInstanceOf(ServiceUnavailableError);
+            }
+        },
+    );
+
+    it("reads a code it doesn't know as an unknown outcome at 503, and as final at 400 and 409", async () => {
+        for (const error of await refusals(UNKNOWN_CODE, UNAVAILABLE, singles)) {
+            expect(error).toBeInstanceOf(OutcomeUnknownError);
+        }
+        for (const answer of [PRECONDITION, ABORTED]) {
+            for (const error of await refusals(UNKNOWN_CODE, answer, singles)) {
+                expect(error).not.toBeInstanceOf(OutcomeUnknownError);
+                expect(error).not.toBeInstanceOf(AlreadyExistsError);
+                expect(error.retryable).toBe(false);
+            }
+        }
+    });
+
+    it.each(eachStatus(BATCH_UNKNOWN))(
+        "%s sent as %s is an unknown outcome on a whole batch",
+        async (code, answer) => {
+            for (const error of await refusals(code, answer, batches)) {
+                expect(error).toBeInstanceOf(OutcomeUnknownError);
+                expect(isRetryableError(error)).toBe(false);
+            }
+        },
+    );
+
+    it.each(RETRYABLE.SETTLEMENT_BACKLOGGED!.map((answer) => [answer] as const))(
+        "SETTLEMENT_BACKLOGGED sent as %s is retryable on a whole batch",
+        async (answer) => {
+            for (const error of await refusals("SETTLEMENT_BACKLOGGED", answer, batches)) {
+                expect(error).toBeInstanceOf(ServiceUnavailableError);
+                expect(isRetryableError(error)).toBe(true);
+            }
+        },
+    );
+
+    it("uses AlreadyExistsError only for a duplicate", async () => {
+        const duplicate = "CONFLICT_DUPLICATE_CLIENT_ORDER_ID";
+        for (const error of await refusals(duplicate, ["already_exists"], singles)) {
+            expect(error).toBeInstanceOf(AlreadyExistsError);
+        }
+        for (const error of await refusals("TRIGGER_WRITE_VERSION_MISMATCH", ABORTED, singles)) {
+            expect(error).toBeInstanceOf(RevisionConflictError);
+        }
+    });
+
+    it("tells the user when to try again", async () => {
+        const copy = async (code: string) => {
+            const [error] = await refusals(code, ABORTED, singles);
+            return formatUserFacingError(error, "fallback");
+        };
+        expect(await copy("ORDER_MODIFY_IN_PROGRESS")).toBe(
+            "This can't go through right now. Try again in a moment.",
+        );
+        expect(await copy("OVERLOADED")).toBe(
+            "This can't go through right now. Try again in a moment.",
+        );
+        expect(await copy("OCO_EXIT_WORKING")).toBe(
+            "An exit order is still working. Try again once it ends.",
+        );
+        expect(await copy("CELL_BOOK_FULL")).toBe(
+            "This service is temporarily unavailable. Try again in a few minutes.",
+        );
+    });
+});
+
 describe("server timeouts on non-idempotent writes", () => {
     afterEach(() => vi.restoreAllMocks());
 
@@ -1359,7 +1618,7 @@ describe("server timeouts on non-idempotent writes", () => {
         },
     );
 
-    it("keeps a genuine Connect UNAVAILABLE 503 on CreateOrder retryable", async () => {
+    it("reports a 503 without an error code on CreateOrder as an unknown outcome", async () => {
         const transport = mockStatus(503, {
             body: JSON.stringify({
                 code: "unavailable",
@@ -1370,9 +1629,11 @@ describe("server timeouts on non-idempotent writes", () => {
         const orders = createClient(OrdersService, transport);
 
         const error = await orders.createOrder({}).catch((e: unknown) => e);
-        expect(error).toBeInstanceOf(ServiceUnavailableError);
-        expect((error as ServiceUnavailableError).retryable).toBe(true);
-        expect((error as ServiceUnavailableError).status).toBe(503);
+        expect(error).toBeInstanceOf(OutcomeUnknownError);
+        expect(error).toMatchObject({ retryable: false, status: 503 });
+        // Reading changes nothing.
+        const preview = await orders.previewOrder({}).catch((e: unknown) => e);
+        expect(preview).toBeInstanceOf(ServiceUnavailableError);
     });
 
     describe("a refused write that may have been applied", () => {
@@ -1410,11 +1671,6 @@ describe("server timeouts on non-idempotent writes", () => {
                     create(RateLimitDetailSchema, { reason: FailureReason.AUTHORITY_UNAVAILABLE }),
                 ),
             );
-        const mockOrderRefusal = (code: OrderErrorCode) =>
-            mockUnavailable(
-                OrderErrorDetailSchema.typeName,
-                toBinary(OrderErrorDetailSchema, create(OrderErrorDetailSchema, { code })),
-            );
         const caught = (call: Promise<unknown>) => call.catch((e: unknown) => e);
 
         it("reports a rate limiter outage on writes as an unknown outcome", async () => {
@@ -1449,36 +1705,6 @@ describe("server timeouts on non-idempotent writes", () => {
                 expect(error).toMatchObject({ retryable: true, retryAfterMs: 5_000 });
             }
         });
-
-        it.each([
-            OrderErrorCode.PAIR_BACKLOGGED,
-            OrderErrorCode.CELL_BACKLOGGED,
-            OrderErrorCode.SHARD_BACKLOGGED,
-            OrderErrorCode.UNAVAILABLE,
-        ])(
-            "reports order code %s as an unknown outcome on a whole batch only",
-            async (orderCode) => {
-                const { orders } = mockOrderRefusal(orderCode);
-
-                for (const call of [orders.batchCreateOrders({}), orders.batchCancelOrders({})]) {
-                    const error = await caught(call);
-                    expect(error).toBeInstanceOf(OutcomeUnknownError);
-                    expect(isRetryableError(error)).toBe(false);
-                    expect(error).toMatchObject({
-                        detail: { service: "orders", code: OrderErrorCode[orderCode] },
-                    });
-                }
-                for (const call of [
-                    orders.createOrder({}),
-                    orders.cancelOrder({}),
-                    orders.batchReplaceOrders({}),
-                ]) {
-                    const error = await caught(call);
-                    expect(error).toBeInstanceOf(ServiceUnavailableError);
-                    expect(isRetryableError(error)).toBe(true);
-                }
-            },
-        );
 
         it("keeps a batch refused before any item was read retryable", async () => {
             const { orders } = mockUnavailable(

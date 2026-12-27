@@ -1,5 +1,9 @@
 import { Code, ConnectError } from "@connectrpc/connect";
-import { getNormalizedConnectMessage, toPolyesterError } from "../shared/connect-error-mapping.js";
+import {
+    getNormalizedConnectMessage,
+    RETRYABLE_ORDER_CODES,
+    toPolyesterError,
+} from "../shared/connect-error-mapping.js";
 import {
     isAbortError,
     NetworkError,
@@ -122,6 +126,13 @@ function userFacingTransportMessage(error: unknown): string | undefined {
         return "We couldn't confirm whether this went through. Check its status before trying again.";
     }
     if (isAbortError(error)) return "Request canceled.";
+    if (error instanceof PolyesterError && error.detail?.service === "orders") {
+        const retry = RETRYABLE_ORDER_CODES.get(error.detail.code);
+        if (retry === "shortly") return "This can't go through right now. Try again in a moment.";
+        if (retry === "exit-order-ended") {
+            return "An exit order is still working. Try again once it ends.";
+        }
+    }
     if (error instanceof RateLimitError) {
         return "You've made too many requests. Wait a moment and try again.";
     }
