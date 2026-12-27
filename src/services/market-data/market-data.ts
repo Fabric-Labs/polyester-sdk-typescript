@@ -13,6 +13,7 @@ import type { BaseSubscribeInput } from "../../shared/types.js";
 import { connectReadyGatedProtoChannel } from "../../realtime/ready-gated-subscription.js";
 import { snapshotThenStream } from "../../realtime/snapshot-then-stream.js";
 import { ServiceUnavailableError } from "../../shared/errors.js";
+import { tsNsToMs } from "../../utils/time.js";
 import {
     readyCallOptions,
     toConnectCallOptions,
@@ -58,6 +59,14 @@ interface SubscribePriceBandInput extends BaseSubscribeInput<LivePriceBand> {
 
 interface SubscribeAuctionInput extends BaseSubscribeInput<LiveAuction> {
     symbolId: number;
+}
+
+/**
+ * How long a band or auction state stays current once it arrives: the server's `valid_until` less
+ * its `as_of`, so a wrong device clock does not change it. A fresh one arrives about every 2 s.
+ */
+function validForMs(update: LivePriceBand | LiveAuction): number {
+    return update.validUntilMs - tsNsToMs(BigInt(update.asOfTsNs));
 }
 
 /** True for `getPriceBand`'s or `getAuction`'s refusal of a state not confirmed in the last 5 seconds. */
@@ -188,9 +197,10 @@ export class MarketDataService {
      *
      * Unknown bands arrive as `state: "unknown"` with null prices, never as `onError`: when the
      * seed is refused `PRICE_BAND_STALE` / `PRICE_BAND_UNKNOWN`, when the stream says so, and
-     * when `validUntilMs` passes (by the local clock) with no newer message. An emitted band
-     * other than `unknown` is current until the next emission, so callers need no
-     * `validUntilMs` timer of their own. A seed that fails otherwise (network, unknown
+     * when no newer message arrives within the band's validity (`asOfTsNs` to `validUntilMs`,
+     * about 5 seconds), timed from its arrival so a wrong device clock does not matter. An
+     * emitted band other than `unknown` is current until the next emission: never check
+     * `validUntilMs` yourself. A seed that fails otherwise (network, unknown
      * `symbolId`) goes to `onError` as `type: "snapshot"`, and the stream still delivers.
      */
     subscribePriceBand(input: SubscribePriceBandInput): () => void {
@@ -222,8 +232,7 @@ export class MarketDataService {
             const band = bands.reduce((a, b) => (isNewerBand(b, a) ? b : a));
             if (current && !isNewerBand(band, current)) return;
             clearTimeout(lapseTimer);
-            const lapsed = band.state !== "unknown" && band.validUntilMs <= Date.now();
-            current = lapsed ? unknownBand(band) : band;
+            current = band;
             if (current.state !== "unknown") {
                 const live = current;
                 lapseTimer = setTimeout(() => {
@@ -234,7 +243,7 @@ export class MarketDataService {
                     } catch (error) {
                         input.onError?.(publicationHandlerErrorContext(channel, error));
                     }
-                }, live.validUntilMs - Date.now());
+                }, validForMs(live));
             }
             input.onEvent(current);
         };
@@ -282,9 +291,10 @@ export class MarketDataService {
      * `unknown` is its own phase: never read it as `closed`. It has no close time or price, zero
      * quantities, and the `epoch`, `updateId` and `asOfTsNs` of the state it replaces. It arrives
      * when the seed is refused `AUCTION_STALE` / `AUCTION_UNKNOWN`, when the stream says so, and
-     * when `validUntilMs` passes (by the local clock) with no newer message, never as `onError`.
-     * An emitted state other than `unknown` is current until the next emission, so callers need
-     * no `validUntilMs` timer of their own. A seed that fails otherwise (network, unknown
+     * when no newer message arrives within the state's validity (`asOfTsNs` to `validUntilMs`,
+     * about 5 seconds), timed from its arrival so a wrong device clock does not matter; never as
+     * `onError`. An emitted state other than `unknown` is current until the next emission: never
+     * check `validUntilMs` yourself. A seed that fails otherwise (network, unknown
      * `symbolId`) goes to `onError` as `type: "snapshot"`, and the stream still delivers.
      */
     subscribeAuction(input: SubscribeAuctionInput): () => void {
@@ -324,8 +334,7 @@ export class MarketDataService {
             }
             if (!next || next === current) return;
             clearTimeout(lapseTimer);
-            const lapsed = next.phase !== "unknown" && next.validUntilMs <= Date.now();
-            current = lapsed ? unknownAuction(next) : next;
+            current = next;
             if (current.phase !== "unknown") {
                 const live = current;
                 lapseTimer = setTimeout(() => {
@@ -336,7 +345,7 @@ export class MarketDataService {
                     } catch (error) {
                         input.onError?.(publicationHandlerErrorContext(channel, error));
                     }
-                }, live.validUntilMs - Date.now());
+                }, validForMs(live));
             }
             input.onEvent(current);
         };

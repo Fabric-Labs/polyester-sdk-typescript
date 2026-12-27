@@ -427,6 +427,11 @@ export class UserOperationAlreadyKnownError extends AlreadyExistsError {
  * it again. `detail.code` names the operation when provided by the server, e.g.
  * `ORDER_CREATE_OUTCOME_UNKNOWN`.
  *
+ * `orders.batchCreate` and `orders.batchCancel` also throw it when the exchange refuses the whole
+ * batch because it is busy, e.g. `PAIR_BACKLOGGED`: some items may have been applied. Resend the
+ * same items with the same `requestId` within 90 seconds of the first attempt; after that, read
+ * the orders back first.
+ *
  * A withdrawal or internal transfer throws it when its funds may have moved. After
  * `CONFLICT` or `FUNDS_LOCK_CONFLICT`, send the identical request again later with the
  * same `idempotencyKey`, never with a new one. After `WITHDRAWAL_UNRESOLVED`, keep the

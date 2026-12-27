@@ -1,5 +1,15 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { encodeAbiParameters, numberToHex, TimeoutError, toFunctionSelector } from "viem";
+/// <reference types="node" />
+import { inspect } from "node:util";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+    concat,
+    encodeAbiParameters,
+    encodePacked,
+    numberToHex,
+    slice,
+    TimeoutError,
+    toFunctionSelector,
+} from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { formatUserOperation, getUserOperationHash } from "viem/account-abstraction";
 import { createPolyesterEnvironment } from "../environment.js";
@@ -13,6 +23,7 @@ import {
     createPolyesterSmartAccount,
     createPolyesterSmartAccountClient,
     sendPolyesterUserOperation,
+    type SignedPolyesterUserOperation,
     waitForPolyesterUserOperationReceipt,
     warmPolyesterSmartAccountClient,
 } from "./smart-account.js";
@@ -29,7 +40,11 @@ const USER_OPERATION_HASH = `0x${"11".repeat(32)}` as const;
 const requests: { method: string; params: readonly Record<string, string>[] }[] = [];
 let failGasPrice = false;
 let failSend = false;
+/** Set to answer with Polyester's sponsoring paymaster data instead of a placeholder. */
+let sponsorValidUntil: number | undefined;
+let sponsorMode = 1;
 let sendAlreadyKnown = false;
+let rejectUrlsWith: ((requested: string) => Error | Response | undefined) | undefined;
 let sendTimesOut = false;
 let sendHttpFailure:
     | { kind: "status"; status: number; body?: string; contentType?: string }
@@ -101,7 +116,13 @@ function rpcResult(method: string, params: readonly Record<string, string>[]): u
                 verificationGasLimit: op.verificationGasLimit,
                 ...FINAL_PAYMASTER_GAS,
                 paymaster: PAYMASTER_ADDRESS,
-                paymasterData: `0xdata${(op.nonce ?? "0x0").slice(2)}${(op.callData ?? "0x").slice(2, 10)}`,
+                paymasterData:
+                    sponsorValidUntil !== undefined
+                        ? encodePacked(
+                              ["uint8", "uint48", "uint48", "bytes"],
+                              [sponsorMode, sponsorValidUntil, 0, `0x${"5c".repeat(65)}`],
+                          )
+                        : `0xdata${(op.nonce ?? "0x0").slice(2)}${(op.callData ?? "0x").slice(2, 10)}`,
             };
         }
         case "eth_sendUserOperation":
@@ -118,7 +139,10 @@ function rpcResult(method: string, params: readonly Record<string, string>[]): u
 
 beforeAll(() => {
     // Stub HTTP transport: answers every JSON-RPC POST viem/permissionless make.
-    vi.stubGlobal("fetch", async (_url: unknown, init?: { body?: string }) => {
+    vi.stubGlobal("fetch", async (requested: unknown, init?: { body?: string }) => {
+        const rejected = rejectUrlsWith?.(String(requested));
+        if (rejected instanceof Error) throw rejected;
+        if (rejected) return rejected;
         const {
             id,
             method,
@@ -530,6 +554,199 @@ describe("sendPolyesterUserOperation", () => {
         expect(phases.map(([phase]) => phase)).toEqual(["prepare", "sign", "send"]);
         for (const [, ms] of phases) expect(ms).toBeGreaterThanOrEqual(0);
         expect(phases[1]?.[1]).toBeGreaterThanOrEqual(15);
+    });
+});
+
+describe("sendPolyesterUserOperation onSigned", () => {
+    const VALID_UNTIL = 1_798_382_400;
+
+    beforeEach(() => {
+        sponsorValidUntil = VALID_UNTIL;
+        sponsorMode = 1;
+    });
+    afterEach(() => {
+        sponsorValidUntil = undefined;
+        sendHttpFailure = undefined;
+    });
+
+    it("is awaited with the hash, nonce and last valid time before the operation is sent", async () => {
+        const { client } = await setup();
+        const signed: SignedPolyesterUserOperation[] = [];
+        let sentWhileWaiting: number | undefined;
+
+        await sendPolyesterUserOperation(client, sendParameters, {
+            onSigned: async (operation) => {
+                await new Promise((resolve) => setTimeout(resolve, 5));
+                sentWhileWaiting = byMethod("eth_sendUserOperation").length;
+                signed.push(operation);
+            },
+        });
+
+        expect(sentWhileWaiting).toBe(0);
+        const sent = byMethod("eth_sendUserOperation");
+        expect(sent).toHaveLength(1);
+        expect(signed).toEqual([
+            {
+                userOpHash: getUserOperationHash({
+                    chainId: environment.chain.id,
+                    entryPointAddress: environment.accountAbstraction.entryPoint.address,
+                    entryPointVersion: "0.7",
+                    userOperation: formatUserOperation(sent[0]?.params[0] as never),
+                }),
+                nonce: 7n,
+                validUntil: VALID_UNTIL,
+            },
+        ]);
+    });
+
+    it.each([
+        ["the account's when it ends first", VALID_UNTIL - 60, 1, VALID_UNTIL - 60],
+        ["the paymaster's when it ends first", VALID_UNTIL + 60, 1, VALID_UNTIL],
+        [
+            "the account's when the paymaster's data has another format",
+            VALID_UNTIL + 60,
+            2,
+            VALID_UNTIL + 60,
+        ],
+        ["none when the account sets none and the paymaster's cannot be read", 0, 2, undefined],
+    ])("reports %s", async (_case, accountValidUntil, mode, expected) => {
+        const { account, client } = await setup();
+        sponsorMode = mode;
+        const sign = account.signUserOperation;
+        account.signUserOperation = async (parameters) => {
+            const signature = await sign(parameters);
+            return concat([
+                slice(signature, 0, 6),
+                numberToHex(accountValidUntil, { size: 6 }),
+                slice(signature, 12),
+            ]);
+        };
+        const onSigned = vi.fn();
+
+        await sendPolyesterUserOperation(client, sendParameters, { onSigned });
+
+        expect(onSigned.mock.calls[0]?.[0].validUntil).toBe(expected);
+    });
+
+    it.each([
+        ["an ordinary error", new Error("storage is full")],
+        [
+            "a request timeout of its own",
+            new TimeoutError({ body: {}, url: "https://storage.test" }),
+        ],
+    ])("sends nothing and rethrows when it throws %s", async (_case, failure) => {
+        const { client } = await setup();
+
+        await expect(
+            sendPolyesterUserOperation(client, sendParameters, {
+                onSigned: () => Promise.reject(failure),
+            }),
+        ).rejects.toBe(failure);
+
+        expect(byMethod("eth_sendUserOperation")).toHaveLength(0);
+    });
+
+    it("is not called when the wallet declines to sign", async () => {
+        const { account, client } = await setup();
+        account.signUserOperation = () => Promise.reject(new Error("user rejected"));
+        const onSigned = vi.fn();
+
+        await expect(
+            sendPolyesterUserOperation(client, sendParameters, { onSigned }),
+        ).rejects.toThrow(/user rejected/);
+
+        expect(onSigned).not.toHaveBeenCalled();
+        expect(byMethod("eth_sendUserOperation")).toHaveLength(0);
+    });
+
+    it("reports the hash that a lost answer carries too", async () => {
+        const { client } = await setup();
+        sendHttpFailure = { kind: "network" };
+        const onSigned = vi.fn();
+
+        const error = await sendPolyesterUserOperation(client, sendParameters, { onSigned }).catch(
+            (e: unknown) => e,
+        );
+
+        expect(error).toBeInstanceOf(UserOperationSendTimeoutError);
+        expect((error as UserOperationSendTimeoutError).userOpHash).toBe(
+            onSigned.mock.calls[0]?.[0].userOpHash,
+        );
+    });
+});
+
+describe("endpoint credentials in errors", () => {
+    const KEY = "SECRETKEY_abc123XYZ";
+    const owner = privateKeyToAccount(`0x${"00".repeat(31)}01`);
+
+    /** Everything a log or error reporter prints of an error: its texts, and those of its causes. */
+    function printed(error: unknown): string {
+        const parts: unknown[] = [];
+        for (let e = error; e instanceof Error; e = e.cause) {
+            parts.push(String(e), e.message, e.stack, inspect(e, { depth: 10 }), { ...e });
+        }
+        return parts.map((part) => (typeof part === "string" ? part : inspect(part))).join("\n");
+    }
+    const withUrls = (rpcUrl: string, bundlerUrl = rpcUrl, paymasterUrl = rpcUrl) =>
+        createPolyesterEnvironment({
+            ...environment,
+            rpcUrl,
+            accountAbstraction: { ...environment.accountAbstraction, bundlerUrl, paymasterUrl },
+        });
+
+    afterEach(() => {
+        rejectUrlsWith = undefined;
+        sendHttpFailure = undefined;
+    });
+
+    it.each([
+        ["path", `${url}/v2/${KEY}`],
+        ["query", `${url}/v2?apikey=${KEY}`],
+        ["query without a path", `${url}/?apikey=${KEY}`],
+        ["user info", `http://user:${KEY}@127.0.0.1:1/v2`],
+    ])(
+        "keeps a key in the rpcUrl's %s out of createPolyesterSmartAccount's error",
+        async (_where, rpcUrl) => {
+            for (const failure of [
+                (requested: string) => new TypeError(`Failed to fetch ${requested}`),
+                (requested: string) =>
+                    new Response(`Cannot POST ${requested.slice(url.length)}`, { status: 404 }),
+                () =>
+                    new Response(`{"error":{"code":-32000,"message":"refused"}}`, { status: 401 }),
+            ]) {
+                rejectUrlsWith = failure;
+                const error = await createPolyesterSmartAccount({
+                    environment: withUrls(rpcUrl),
+                    owner,
+                }).catch((e: unknown) => e);
+
+                expect(error).toBeInstanceOf(Error);
+                expect(printed(error)).not.toContain(KEY);
+                expect(printed(error)).toContain(url);
+            }
+        },
+    );
+
+    it("keeps the bundler's and paymaster's keys out of sendPolyesterUserOperation's errors", async () => {
+        const keyed = withUrls(`${url}/rpc`, `${url}/bundler/${KEY}`, `${url}/paymaster?k=${KEY}`);
+        const account = await createPolyesterSmartAccount({ environment: keyed, owner });
+        const client = createPolyesterSmartAccountClient(account, { environment: keyed });
+
+        sendHttpFailure = { kind: "status", status: 504 };
+        const sendError = await sendPolyesterUserOperation(client, sendParameters).catch(
+            (e: unknown) => e,
+        );
+        expect(sendError).toBeInstanceOf(UserOperationSendTimeoutError);
+        expect(printed(sendError)).not.toContain(KEY);
+
+        rejectUrlsWith = (requested) =>
+            requested.includes("/paymaster") ? new TypeError("Failed to fetch") : undefined;
+        const paymasterError = await sendPolyesterUserOperation(client, sendParameters).catch(
+            (e: unknown) => e,
+        );
+        expect(paymasterError).toBeInstanceOf(Error);
+        expect(printed(paymasterError)).not.toContain(KEY);
+        expect(printed(paymasterError)).toContain(url);
     });
 });
 

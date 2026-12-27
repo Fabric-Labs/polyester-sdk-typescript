@@ -112,7 +112,7 @@ describe("TransfersService", () => {
                 limit: 25,
                 reversed: true,
                 tsMinUs: 1_700_000_000_123_000n,
-                tsMaxUs: 1_700_000_001_123_000n,
+                tsMaxUs: 1_700_000_001_123_999n,
                 transferCode: 1030,
                 pageToken: "cursor-1",
             },
@@ -151,8 +151,8 @@ describe("TransfersService", () => {
             jsonHasKey: false,
         });
         await expect(sent({ timestampMax: 0 })).resolves.toEqual({
-            binary: 0n,
-            json: 0n,
+            binary: 999n,
+            json: 999n,
             jsonHasKey: true,
         });
         await expect(sent({ timestampMaxUs: 0n })).resolves.toEqual({

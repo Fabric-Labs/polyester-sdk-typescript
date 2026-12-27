@@ -307,9 +307,9 @@ function formatDetail(detail: Proto.Notification["detail"]) {
                 broker: notice.broker,
                 /** Public ID of the rule (`awrl_…`). */
                 ruleId: formatPublicIdOrEmpty("autoWithdrawRule", notice.ruleId),
-                /** Rule version the run executed, or the version that paused. */
+                /** Rule version that ran or paused; for a skip without a run, the version checked at the scheduled time. */
                 ruleVersion: notice.ruleVersion,
-                /** Public ID of the run (`awr_…`); null for a pause no payout caused. */
+                /** Public ID of the run (`awr_…`); null for a rule pause, or for a fixed payout skipped at its scheduled check before a run started. */
                 runId: formatNullablePublicId("autoWithdrawRun", notice.runId),
                 /** Ledger asset of the payout, or the asset whose payout paused the rule; 0 when no payout did. */
                 assetId: notice.assetId,

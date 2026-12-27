@@ -120,7 +120,8 @@ export class SubaccountsService {
      *
      * `includeBalances: true` also returns the sub-account's current `balances`, in the shape of
      * `balances.list`. It needs the READ_BALANCES action on the sub-account (its role, any attached
-     * policy and, for an API key, the key's policy), or the call fails with PermissionDenied. When
+     * policy and, for an API key, the key's policy), or the call fails with PermissionDenied. An API
+     * key must be bound to the sub-account: a main-account key cannot include its balances. When
      * balances cannot be read right now the call fails with the retryable
      * `AUTH_TEMPORARILY_UNAVAILABLE`; retry the same call.
      */

@@ -17,6 +17,7 @@ export type {
     PolyesterSmartAccountClient,
     PolyesterSmartAccountClientOptions,
     SafeSmartAccountInstance,
+    SignedPolyesterUserOperation,
     PolyesterUserOperationPhase,
     SendPolyesterUserOperationOptions,
     WaitForPolyesterUserOperationReceiptOptions,

@@ -125,6 +125,78 @@ export const LiquidationEndReasonCodec = {
     } satisfies ProtoToOutput<LendingExplorerProto.LiquidationEndReason, LiquidationEndReason>,
 } as const;
 
+export const LIQUIDATION_STEP_KIND_VALUES = [
+    "cancel_orders",
+    "sale",
+    "collateral_pull",
+    "withdrawal_cancel",
+    "claim_sale",
+    "takeover",
+    "repay",
+] as const;
+export type LiquidationStepKind = (typeof LIQUIDATION_STEP_KIND_VALUES)[number];
+export type LiquidationStepKindOutput = DecodedEnum<LiquidationStepKind>;
+
+export const LiquidationStepKindCodec = {
+    protoToOutput: {
+        [LendingExplorerProto.LiquidationStepKind.STEP_KIND_UNSPECIFIED]: "unspecified",
+        [LendingExplorerProto.LiquidationStepKind.CANCEL_ORDERS]: "cancel_orders",
+        [LendingExplorerProto.LiquidationStepKind.SALE]: "sale",
+        [LendingExplorerProto.LiquidationStepKind.COLLATERAL_PULL]: "collateral_pull",
+        [LendingExplorerProto.LiquidationStepKind.WITHDRAWAL_CANCEL]: "withdrawal_cancel",
+        [LendingExplorerProto.LiquidationStepKind.CLAIM_SALE]: "claim_sale",
+        [LendingExplorerProto.LiquidationStepKind.TAKEOVER]: "takeover",
+        [LendingExplorerProto.LiquidationStepKind.REPAY]: "repay",
+    } satisfies ProtoToOutput<LendingExplorerProto.LiquidationStepKind, LiquidationStepKind>,
+} as const;
+
+export const LIQUIDATION_STEP_OUTCOME_VALUES = [
+    "completed",
+    "partial",
+    "incomplete",
+    "unfilled",
+    "refused",
+    "already_served",
+] as const;
+export type LiquidationStepOutcome = (typeof LIQUIDATION_STEP_OUTCOME_VALUES)[number];
+export type LiquidationStepOutcomeOutput = DecodedEnum<LiquidationStepOutcome>;
+
+export const LiquidationStepOutcomeCodec = {
+    protoToOutput: {
+        [LendingExplorerProto.LiquidationStepOutcome.OUTCOME_UNSPECIFIED]: "unspecified",
+        [LendingExplorerProto.LiquidationStepOutcome.COMPLETED]: "completed",
+        [LendingExplorerProto.LiquidationStepOutcome.PARTIAL]: "partial",
+        [LendingExplorerProto.LiquidationStepOutcome.INCOMPLETE]: "incomplete",
+        [LendingExplorerProto.LiquidationStepOutcome.UNFILLED]: "unfilled",
+        [LendingExplorerProto.LiquidationStepOutcome.REFUSED]: "refused",
+        [LendingExplorerProto.LiquidationStepOutcome.ALREADY_SERVED]: "already_served",
+    } satisfies ProtoToOutput<LendingExplorerProto.LiquidationStepOutcome, LiquidationStepOutcome>,
+} as const;
+
+export const FUND_OWNER_VALUES = ["fund", "treasury"] as const;
+export type FundOwner = (typeof FUND_OWNER_VALUES)[number];
+export type FundOwnerOutput = DecodedEnum<FundOwner>;
+
+export const FundOwnerCodec = {
+    protoToOutput: {
+        [LendingExplorerProto.FundOwner.OWNER_UNSPECIFIED]: "unspecified",
+        [LendingExplorerProto.FundOwner.FUND]: "fund",
+        [LendingExplorerProto.FundOwner.TREASURY]: "treasury",
+    } satisfies ProtoToOutput<LendingExplorerProto.FundOwner, FundOwner>,
+} as const;
+
+export const LIQUIDATION_SIDE_VALUES = ["buy", "sell"] as const;
+export type LiquidationSide = (typeof LIQUIDATION_SIDE_VALUES)[number];
+export type LiquidationSideOutput = DecodedEnum<LiquidationSide>;
+
+export const LiquidationSideCodec = {
+    protoToOutput: {
+        [LendingExplorerProto.FillSide.FILL_SIDE_UNSPECIFIED]: "unspecified",
+        [LendingExplorerProto.FillSide.BUY]: "buy",
+        [LendingExplorerProto.FillSide.SELL]: "sell",
+    } satisfies ProtoToOutput<LendingExplorerProto.FillSide, LiquidationSide>,
+} as const;
+
 export const LENDING_HEALTH_STATUS_VALUES = [
     "valued",
     "no_debt",

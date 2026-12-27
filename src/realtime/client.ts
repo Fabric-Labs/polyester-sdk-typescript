@@ -19,9 +19,10 @@ import {
     PolyesterError,
     RealtimeError,
     ServiceUnavailableError,
+    TimeoutError,
 } from "../shared/errors.js";
 import { parseRetryAfterHeader } from "../shared/connect-error-mapping.js";
-import { makeFetch } from "../shared/transports.js";
+import { awaitWithSignal, makeFetch, readAtMost } from "../shared/transports.js";
 import { decodeProtoFrame } from "../utils/streams.js";
 import { requireCanonicalPublicId } from "../utils/public-id.js";
 import { TokenFetchCancelledError } from "./token-fetch-cancelled.js";
@@ -40,6 +41,11 @@ import type {
 
 // ponytail: caps a bogus or huge Retry-After; a longer server window just answers 429 again with a new hint.
 const MAX_RETRY_AFTER_MS = 60_000;
+
+/** Longest a token request may take, its body included, before it fails as a retryable `TimeoutError`. */
+const TOKEN_REQUEST_TIMEOUT_MS = 15_000;
+/** A token response is about 1 KB. */
+const MAX_TOKEN_RESPONSE_BYTES = 64 * 1024;
 
 type CentrifugeCtor = typeof CentrifugeModule.Centrifuge;
 type CentrifugeModuleLoader = () => Promise<typeof CentrifugeModule>;
@@ -174,7 +180,7 @@ export class RealtimeClient implements PolyesterRealtime {
     #privateTokenFailure: Error | null = null;
     /** Token requests wait until then after a 429 or 503 with `Retry-After`. */
     #tokenRetryAt = 0;
-    /** Active `Retry-After` sleep cancellers, woken on disconnect or subscription teardown. */
+    /** `Retry-After` sleeps and running token requests, woken on disconnect or subscription teardown. */
     readonly #retryWaiters = new Set<() => void>();
     readonly #config: ResolvedRealtimeConfig;
     readonly #fetch: typeof fetch;
@@ -249,7 +255,39 @@ export class RealtimeClient implements PolyesterRealtime {
             }
         } while (this.#tokenRetryAt > Date.now());
         if (isActive && !isActive()) throw new TokenFetchCancelledError();
-        const res = await this.#fetch(url, { headers });
+
+        const request = new AbortController();
+        const timer = setTimeout(
+            () => request.abort(new TimeoutError(`Fetching the ${kind} token timed out`)),
+            TOKEN_REQUEST_TIMEOUT_MS,
+        );
+        // Woken on every teardown, so stay registered and abort only when this request's own
+        // consumer is gone, after the same one-microtask grace as above.
+        const onTeardown = () => {
+            this.#retryWaiters.add(onTeardown);
+            queueMicrotask(() => {
+                if (isActive && !isActive()) request.abort(new TokenFetchCancelledError());
+            });
+        };
+        this.#retryWaiters.add(onTeardown);
+        try {
+            return await awaitWithSignal(
+                this.#requestToken(url, headers, kind, request.signal),
+                request.signal,
+            );
+        } finally {
+            clearTimeout(timer);
+            this.#retryWaiters.delete(onTeardown);
+        }
+    }
+
+    async #requestToken(
+        url: string | URL,
+        headers: HeadersInit,
+        kind: "connection" | "subscription",
+        signal: AbortSignal,
+    ): Promise<string> {
+        const res = await this.#fetch(url, { headers, signal });
         if (!res.ok) {
             const retryAfterMs = parseRetryAfterHeader(res.headers.get("retry-after"));
             if ((res.status === 429 || res.status === 503) && retryAfterMs !== undefined) {
@@ -270,7 +308,20 @@ export class RealtimeClient implements PolyesterRealtime {
                 retryAfterMs,
             });
         }
-        const json = (await res.json()) as { token?: string };
+        let json: { token?: string };
+        if (res.body) {
+            const body = await readAtMost(res.body, MAX_TOKEN_RESPONSE_BYTES, signal);
+            if (!body) {
+                throw new InternalServerError(
+                    `The ${kind} token response exceeds ${MAX_TOKEN_RESPONSE_BYTES} bytes`,
+                    { status: res.status },
+                );
+            }
+            json = JSON.parse(await body.text());
+        } else {
+            // A fetch without streaming bodies (React Native) gives no way to count bytes.
+            json = await res.json();
+        }
         if (!json?.token) {
             throw new InternalServerError(
                 `${kind === "connection" ? "Connection" : "Subscription"} token response had no token`,

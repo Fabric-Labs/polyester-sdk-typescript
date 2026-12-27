@@ -212,6 +212,14 @@ function createOrderIntentBaseEntries(scales: SdkScales) {
          * of the integrator. Not allowed with attached risk.
          */
         integratorFee: v.optional(IntegratorFeeInputSchema),
+        /**
+         * Lets the order be funded by borrowing when the free balance and the account's own lent
+         * funds do not cover it; otherwise it never borrows. Needs the `TRADE_MARGIN` action even
+         * when the balance covers the order, margin enabled for the account and borrowing open for
+         * the asset. Refused, the order is not placed as a cash order instead. Not allowed with
+         * attached risk.
+         */
+        allowBorrow: v.optional(v.boolean()),
     };
 }
 
@@ -241,9 +249,10 @@ type OrderIntentRuleInput = {
     risk?: unknown;
     peg?: unknown;
     integratorFee?: unknown;
+    allowBorrow?: boolean | undefined;
 };
 
-/** Quote-proceeds sizing, static peg, iceberg and integrator fee combinations the exchange refuses. */
+/** Quote-proceeds, static peg, iceberg, integrator fee and borrowing combinations the exchange refuses. */
 function orderIntentRuleViolation(input: OrderIntentRuleInput): string | undefined {
     const ioc = input.execution.case === "marketIoc" || input.execution.case === "limitIoc";
     if (input.quoteProceeds !== undefined && (input.side !== ProtoWrite.Side.SELL || !ioc)) {
@@ -265,6 +274,9 @@ function orderIntentRuleViolation(input: OrderIntentRuleInput): string | undefin
     }
     if (input.integratorFee !== undefined && input.risk !== undefined) {
         return "integratorFee cannot be combined with attached risk";
+    }
+    if (input.allowBorrow && input.risk !== undefined) {
+        return "allowBorrow cannot be combined with attached risk";
     }
     return undefined;
 }

@@ -163,6 +163,9 @@ export class SwapService {
      * reason `user_canceled`, or the outcome it would have had if nothing was left to stop); keep
      * polling `get` until `isTerminal`.
      *
+     * A first cancel after `progress.deadline` changes nothing: a swap that has not ended comes back
+     * unchanged, without `cancelRequestedAt`, so check that field to confirm the cancel was recorded.
+     *
      * Idempotent once recorded: repeating the request returns the swap with its original
      * `cancelRequestedAt`, so an unknown outcome (`TimeoutError`, `ServiceUnavailableError`,
      * `NetworkError`) is resolved by retrying. Throws `PreconditionFailedError` with

@@ -33,7 +33,7 @@ import {
 } from "../../shared/decimal-surface.js";
 import { deliverBatch } from "../../shared/subscription-errors.js";
 import { toPolyesterError } from "../../shared/connect-error-mapping.js";
-import { loadErrorDetailDecoders } from "../../shared/error-detail.js";
+import { hasConnectErrorDetail, loadErrorDetailDecoders } from "../../shared/error-detail.js";
 import { InternalServerError, PolyesterError } from "../../shared/errors.js";
 import { createMutationRequestId } from "../../shared/request-id.js";
 import type { AuthApiTransports } from "../../shared/transports.js";
@@ -109,14 +109,16 @@ import {
 
 const MISCLASSIFIED_ORDER_NOT_FOUND_MESSAGE = "order not found";
 
+function connectErrorOf(error: unknown): ConnectError | undefined {
+    if (error instanceof ConnectError) return error;
+    return error instanceof PolyesterError && error.cause instanceof ConnectError
+        ? error.cause
+        : undefined;
+}
+
 function isLegacyUnknownOrderNotFound(error: unknown, mapped: unknown): boolean {
     if (!(mapped instanceof InternalServerError) || mapped.detail) return false;
-    const cause =
-        error instanceof ConnectError
-            ? error
-            : mapped.cause instanceof ConnectError
-              ? mapped.cause
-              : undefined;
+    const cause = connectErrorOf(error);
     if (cause && cause.code !== Code.Unknown) return false;
     return formatConnectError(error, "").toLowerCase() === MISCLASSIFIED_ORDER_NOT_FOUND_MESSAGE;
 }
@@ -316,7 +318,7 @@ export class OrdersService {
     /**
      * Places 1–20 spot orders in one best-effort request. Results preserve item order and report admission as accepted or rejected; accepted orders still require lifecycle reconciliation. requestId is the idempotency boundary for the ordered batch and is generated when omitted; supply and reuse it when an ambiguous batch may be retried. Reusing the account-scoped requestId with the same payload within 90 seconds of the first attempt returns each decided item's original result and result time and retries items still unresolved, never admitting an item twice; a different payload during that window returns CONFLICT_IDEMPOTENCY_KEY_REUSE. A batch in which no item counted against the rate limit (every item was rate limited, or rejected before reaching admission) keeps no result, so a repeat of it is evaluated as a new request. After 90 seconds the ID is free and a repeat can place its orders again (except an item whose clientOrderId is still in use, refused with CONFLICT_DUPLICATE_CLIENT_ORDER_ID), so read the items back instead of repeating an older batch. Per-item clientOrderId values are optional correlation identifiers and must be unique when supplied.
      *
-     * A batch refused as a whole, for example with `PAIR_BACKLOGGED`, may already have placed some of its orders. Within 90 seconds of the first attempt, resend the same items under the same requestId; after that, read the orders back first. A new requestId can place them twice.
+     * A batch refused as a whole, for example with `PAIR_BACKLOGGED`, throws {@link OutcomeUnknownError}: it may already have placed some of its orders. Within 90 seconds of the first attempt, resend the same items under the same requestId; after that, read the orders back first. A new requestId can place them twice.
      */
     async batchCreate(
         input: BatchCreateOrdersInput,
@@ -374,7 +376,7 @@ export class OrdersService {
     /**
      * Cancels 1–50 explicit orders in one best-effort request. Results preserve item order and acknowledge cancellation admission rather than final order state. Supply a stable requestId when an ambiguous batch may be retried. Retry with the same items and requestId within 90 seconds of the first attempt; after that the ID is free and a repeat is a new request, evaluated against the orders as they are then.
      *
-     * A batch refused as a whole, for example with `PAIR_BACKLOGGED`, may already have canceled some of its orders: resend it the same way.
+     * A batch refused as a whole, for example with `PAIR_BACKLOGGED`, throws {@link OutcomeUnknownError}: it may already have canceled some of its orders. Resend it the same way.
      */
     async batchCancel(
         input: BatchCancelOrdersInput,
@@ -706,9 +708,10 @@ export class OrdersService {
      * Set includeExecutionHistory to false for state-only polling, omitting limit and pageToken.
      * Execution pages are eventually consistent and need not reconcile with cumulative order quantities.
      * `executionsComplete` is true once the trades across every page add up to the filled quantity; while false, read again for the rest.
-     * Returns null only when no order matches the lookup key. Right after an accepted create the
-     * order may not be readable yet, and the call throws ServiceUnavailableError (a retryable
-     * TransientError) instead: retry with the same orderId or clientOrderId after a short delay.
+     * Returns null only when no order matches the lookup key in a subaccount you can read. One you
+     * cannot read, or that does not exist, throws ResourceNotFoundError instead, which says nothing
+     * about the order. Right after an accepted create the order may not be readable yet, and the
+     * call throws ServiceUnavailableError (a retryable TransientError) instead: retry with the same orderId or clientOrderId after a short delay.
      * That error does not mean the order is missing, so never place the order again because of it.
      * The SDK makes one request and does not retry on its own.
      */
@@ -729,7 +732,11 @@ export class OrdersService {
         } catch (error) {
             // Injected transports skip SDK error mapping, so load the detail decoder here.
             await loadErrorDetailDecoders(error);
-            if (isOrderNotFoundError(error)) return null;
+            // A missing order carries no detail; with one, it is the subaccount that was not found.
+            const cause = connectErrorOf(error);
+            if (isOrderNotFoundError(error) && !(cause && hasConnectErrorDetail(cause))) {
+                return null;
+            }
             throw error;
         }
         if (!res.order) return null;

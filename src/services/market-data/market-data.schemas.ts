@@ -564,7 +564,11 @@ export function formatLivePriceBand(scales: SdkScales, b: Proto.LivePriceBand) {
         epoch: b.epoch.toString(),
         updateId: b.updateId.toString(),
         asOfTsNs: b.asOfTsNs.toString(),
-        /** Treat the band as unknown after this and read it again (`Date.now() < validUntilMs`). */
+        /**
+         * Treat the band as unknown after this and read it again. It is the server's time: a
+         * device clock that runs ahead makes every band look expired, and `subscribePriceBand`
+         * expires bands without it.
+         */
         validUntilMs: tsNsToMs(b.validUntilTsNs),
     };
 }
@@ -596,7 +600,11 @@ export function formatLiveAuction(scales: SdkScales, a: Proto.LiveAuction) {
         epoch: a.epoch.toString(),
         updateId: a.updateId.toString(),
         asOfTsNs: a.asOfTsNs.toString(),
-        /** Treat the state as unknown, not `closed`, after this and read it again. */
+        /**
+         * Treat the state as unknown, not `closed`, after this and read it again. It is the
+         * server's time: a device clock that runs ahead makes every state look expired, and
+         * `subscribeAuction` expires states without it.
+         */
         validUntilMs: tsNsToMs(a.validUntilTsNs),
     };
 }

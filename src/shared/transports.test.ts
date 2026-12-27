@@ -15,7 +15,11 @@ import { AuthErrorCode, AuthErrorDetailSchema } from "../gen/auth/v1/auth_pb.js"
 import { RateLimitService } from "../gen/ratelimit/v1/ratelimit_pb.js";
 import { ApiKeyService } from "../gen/auth/v1/api_keys_pb.js";
 import { LendingService } from "../gen/lending/v1/lending_service_pb.js";
-import { OrdersService } from "../gen/orders/v1/orders_pb.js";
+import {
+    ErrorCode as OrderErrorCode,
+    ErrorDetailSchema as OrderErrorDetailSchema,
+    OrdersService,
+} from "../gen/orders/v1/orders_pb.js";
 import { TriggersService } from "../gen/triggers/v1/triggers_pb.js";
 import {
     FailureReason,
@@ -1369,6 +1373,127 @@ describe("server timeouts on non-idempotent writes", () => {
         expect(error).toBeInstanceOf(ServiceUnavailableError);
         expect((error as ServiceUnavailableError).retryable).toBe(true);
         expect((error as ServiceUnavailableError).status).toBe(503);
+    });
+
+    describe("a refused write that may have been applied", () => {
+        /** A 503 as the server sends it, with one error detail and `Retry-After: 5`. */
+        function mockUnavailable(typeName: string, value: Uint8Array) {
+            vi.spyOn(globalThis, "fetch").mockImplementation(
+                async () =>
+                    new Response(
+                        JSON.stringify({
+                            code: "unavailable",
+                            message: "busy",
+                            details: [
+                                { type: typeName, value: Buffer.from(value).toString("base64") },
+                            ],
+                        }),
+                        {
+                            status: 503,
+                            headers: { "content-type": "application/json", "retry-after": "5" },
+                        },
+                    ),
+            );
+            const { publicApi } = createTransports({ apiUrl: "https://api.test" });
+            return {
+                orders: createClient(OrdersService, publicApi),
+                triggers: createClient(TriggersService, publicApi),
+                lending: createClient(LendingService, publicApi),
+                apiKeys: createClient(ApiKeyService, publicApi),
+            };
+        }
+        const mockRateLimiterOutage = () =>
+            mockUnavailable(
+                RateLimitDetailSchema.typeName,
+                toBinary(
+                    RateLimitDetailSchema,
+                    create(RateLimitDetailSchema, { reason: FailureReason.AUTHORITY_UNAVAILABLE }),
+                ),
+            );
+        const mockOrderRefusal = (code: OrderErrorCode) =>
+            mockUnavailable(
+                OrderErrorDetailSchema.typeName,
+                toBinary(OrderErrorDetailSchema, create(OrderErrorDetailSchema, { code })),
+            );
+        const caught = (call: Promise<unknown>) => call.catch((e: unknown) => e);
+
+        it("reports a rate limiter outage on writes as an unknown outcome", async () => {
+            const { orders, triggers, lending } = mockRateLimiterOutage();
+
+            for (const call of [
+                orders.createOrder({}),
+                orders.createOrderList({}),
+                orders.batchCreateOrders({}),
+                triggers.createTrigger({}),
+                lending.supply({}),
+            ]) {
+                const error = await caught(call);
+                expect(error).toBeInstanceOf(OutcomeUnknownError);
+                expect(isRetryableError(error)).toBe(false);
+                expect(error).toMatchObject({
+                    status: 503,
+                    detail: {
+                        service: "rate_limit",
+                        rateLimit: { reason: "authority_unavailable" },
+                    },
+                });
+            }
+        });
+
+        it("keeps a rate limiter outage on a read retryable, and not a rate limit", async () => {
+            const { orders, apiKeys } = mockRateLimiterOutage();
+
+            for (const call of [orders.previewOrder({}), apiKeys.listApiKeys({})]) {
+                const error = await caught(call);
+                expect(error).toBeInstanceOf(ServiceUnavailableError);
+                expect(error).toMatchObject({ retryable: true, retryAfterMs: 5_000 });
+            }
+        });
+
+        it.each([
+            OrderErrorCode.PAIR_BACKLOGGED,
+            OrderErrorCode.CELL_BACKLOGGED,
+            OrderErrorCode.SHARD_BACKLOGGED,
+            OrderErrorCode.UNAVAILABLE,
+        ])(
+            "reports order code %s as an unknown outcome on a whole batch only",
+            async (orderCode) => {
+                const { orders } = mockOrderRefusal(orderCode);
+
+                for (const call of [orders.batchCreateOrders({}), orders.batchCancelOrders({})]) {
+                    const error = await caught(call);
+                    expect(error).toBeInstanceOf(OutcomeUnknownError);
+                    expect(isRetryableError(error)).toBe(false);
+                    expect(error).toMatchObject({
+                        detail: { service: "orders", code: OrderErrorCode[orderCode] },
+                    });
+                }
+                for (const call of [
+                    orders.createOrder({}),
+                    orders.cancelOrder({}),
+                    orders.batchReplaceOrders({}),
+                ]) {
+                    const error = await caught(call);
+                    expect(error).toBeInstanceOf(ServiceUnavailableError);
+                    expect(isRetryableError(error)).toBe(true);
+                }
+            },
+        );
+
+        it("keeps a batch refused before any item was read retryable", async () => {
+            const { orders } = mockUnavailable(
+                AuthErrorDetailSchema.typeName,
+                toBinary(
+                    AuthErrorDetailSchema,
+                    create(AuthErrorDetailSchema, {
+                        code: AuthErrorCode.AUTH_TEMPORARILY_UNAVAILABLE,
+                    }),
+                ),
+            );
+
+            const error = await caught(orders.batchCreateOrders({}));
+            expect(error).toBeInstanceOf(ServiceUnavailableError);
+        });
     });
 
     it("keeps deadline_exceeded on a read retryable", async () => {

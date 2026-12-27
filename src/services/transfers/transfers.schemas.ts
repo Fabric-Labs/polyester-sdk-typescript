@@ -96,6 +96,19 @@ const OptionalMicrosInputSchema = v.optional(
     v.pipe(v.bigint(), v.minValue(0n), v.maxValue(PROTOBUF_UINT64_MAX)),
 );
 
+const MAX_RANGE_US = 31n * 24n * 3_600_000_000n;
+
+/**
+ * The last microsecond of the millisecond starting at `endMsUs`, so the bound includes every
+ * transfer whose `timestamp` is that millisecond. Stops at the server's 31-day limit when only
+ * the added microseconds would pass it.
+ */
+function endOfMillisecondUs(endMsUs: bigint, minUs: bigint | undefined): bigint {
+    const end = endMsUs + 999n;
+    const longest = minUs ? minUs + MAX_RANGE_US : end;
+    return endMsUs <= longest && longest < end ? longest : end;
+}
+
 export const ListTransfersInputSchema = v.pipe(
     v.strictObject({
         ...AccountScopeInputEntries,
@@ -104,7 +117,10 @@ export const ListTransfersInputSchema = v.pipe(
         reversed: v.optional(v.boolean(), false),
         /** Inclusive lower bound in milliseconds. Use `timestampMinUs` for exact microsecond edges. */
         timestampMin: OptionalTimestampMsToUsInputSchema,
-        /** Inclusive upper bound in milliseconds. Use `timestampMaxUs` for exact microsecond edges. */
+        /**
+         * Inclusive upper bound in milliseconds: includes every transfer whose `timestamp` equals
+         * it. Use `timestampMaxUs` for exact microsecond edges.
+         */
         timestampMax: OptionalTimestampMsToUsInputSchema,
         /**
          * Inclusive lower bound in microseconds, sent unchanged. Omit or `0n` for no lower bound:
@@ -134,12 +150,18 @@ export const ListTransfersInputSchema = v.pipe(
         "Provide either timestampMax or timestampMaxUs, not both.",
     ),
     v.transform(
-        ({ account, timestampMin, timestampMax, timestampMinUs, timestampMaxUs, ...input }) => ({
-            ...input,
-            tsMinUs: timestampMinUs ?? timestampMin,
-            tsMaxUs: timestampMaxUs ?? timestampMax,
-            subaccountId: accountScopeToSubaccountId(account),
-        }),
+        ({ account, timestampMin, timestampMax, timestampMinUs, timestampMaxUs, ...input }) => {
+            const tsMinUs = timestampMinUs ?? timestampMin;
+            return {
+                ...input,
+                tsMinUs,
+                tsMaxUs:
+                    timestampMax === undefined
+                        ? timestampMaxUs
+                        : endOfMillisecondUs(timestampMax, tsMinUs),
+                subaccountId: accountScopeToSubaccountId(account),
+            };
+        },
     ),
 );
 

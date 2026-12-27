@@ -479,6 +479,32 @@ describe("MarketOverviewService", () => {
         expect(transport.lastCall()?.message).toMatchObject({ symbolId: [101] });
     });
 
+    it("requests the same markets on a reconnect after the caller changed its arrays", async () => {
+        const transport = unaryTransport({ markets: [market()], nextPageToken: "" });
+        const realtime = realtimeClientStub();
+        const service = new MarketOverviewService(
+            { publicApi: transport.transport },
+            realtime.realtime,
+            testScales(),
+        );
+        const symbolIds = [101];
+        const sparklineIntervals: "24h"[] = ["24h"];
+
+        service.subscribe({ symbolIds, sparklineIntervals, onEvent: vi.fn() });
+        realtime.params?.onConnected?.();
+        await flushMicrotasks();
+        const first = transport.lastCall()?.message;
+
+        symbolIds.length = 0;
+        sparklineIntervals.length = 0;
+        realtime.params?.onConnected?.();
+        await flushMicrotasks();
+
+        expect(transport.unary).toHaveBeenCalledTimes(2);
+        expect(first).toMatchObject({ symbolId: [101] });
+        expect(transport.lastCall()?.message).toEqual(first);
+    });
+
     describe.each([
         { symbolIds: [101], expected: [101] },
         { symbolIds: [], expected: [101, 202] },

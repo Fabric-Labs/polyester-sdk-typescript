@@ -34,6 +34,7 @@ import { fromU128, toU128 } from "../../utils/u128.js";
 import { hasNoUnpairedSurrogates } from "../shared.js";
 import {
     CutKindCodec,
+    FundOwnerCodec,
     LENDING_COMMAND_VALUES,
     LendingCommandCodec,
     LendingHealthStatusCodec,
@@ -42,7 +43,10 @@ import {
     LendingUnresolvedReasonCodec,
     LIQUIDATION_END_REASON_VALUES,
     LiquidationEndReasonCodec,
+    LiquidationSideCodec,
     LiquidationStatusCodec,
+    LiquidationStepKindCodec,
+    LiquidationStepOutcomeCodec,
     LossBearerCodec,
     LossStatusCodec,
     OPEN_ORDER_PRIORITY_VALUES,
@@ -871,6 +875,353 @@ export const PoolLossesPageSchema = v.object({
 });
 
 export type PoolLossesPage = v.InferOutput<typeof PoolLossesPageSchema>;
+
+export const ListLiquidationReceiptsInputSchema = v.pipe(
+    v.strictObject({
+        /** Only liquidations in which this asset was collateral or debt; omit for every asset. */
+        assetId: v.optional(LendingAssetIdInputSchema),
+        /** Only liquidations that ended at or after this time, in epoch milliseconds. */
+        startTime: v.optional(LendingTimestampMsInputSchema),
+        /** Only liquidations that ended before this time, in epoch milliseconds; after `startTime`. */
+        endTime: v.optional(LendingTimestampMsInputSchema),
+        /** Maximum number of receipts to return (0 or omitted uses 100; max 500). */
+        limit: ExplorerLimitInputSchema,
+        /** Previous `nextPageToken`; reuse only with the same `assetId`, `startTime` and `endTime`. */
+        pageToken: LendingPageTokenInputSchema,
+    }),
+    v.check(
+        ({ startTime, endTime }) =>
+            startTime === undefined || endTime === undefined || endTime > startTime,
+        "endTime must be after startTime.",
+    ),
+    v.transform(
+        ({ startTime, endTime, ...input }) =>
+            ({
+                ...input,
+                startTime: startTime === undefined ? undefined : msToTimestamp(startTime),
+                endTime: endTime === undefined ? undefined : msToTimestamp(endTime),
+            }) satisfies MessageInitShape<
+                typeof LendingExplorerProto.ListLiquidationReceiptsRequestSchema
+            >,
+    ),
+);
+
+export type ListLiquidationReceiptsInput = v.InferInput<typeof ListLiquidationReceiptsInputSchema>;
+
+export const GetLiquidationReceiptInputSchema = v.pipe(
+    v.strictObject({
+        /** Public receipt ID (`liq_…`), as `getAccount` and a pool loss name it. */
+        receiptId: publicIdInputSchema("liquidationReceipt", "receiptId"),
+    }),
+    v.transform(
+        (input) =>
+            input satisfies MessageInitShape<
+                typeof LendingExplorerProto.GetLiquidationReceiptRequestSchema
+            >,
+    ),
+);
+
+export type GetLiquidationReceiptInput = v.InferInput<typeof GetLiquidationReceiptInputSchema>;
+
+const LiquidationTriggerSchema = v.pipe(
+    v.object({
+        healthFactor: v.string(),
+        collateralValueUsdE18: U128DecimalSchema,
+        debtValueUsdE18: U128DecimalSchema,
+        prices: v.array(
+            v.object({
+                assetId: v.number(),
+                indexPriceUsdE18: U128DecimalSchema,
+                priceTime: OptionalTimestampMsSchema,
+            }),
+        ),
+    }),
+    v.transform((t) => ({
+        /** Health factor when the liquidation started, a decimal string; below `"1"`. */
+        healthFactor: t.healthFactor,
+        collateralValueUsd: t.collateralValueUsdE18,
+        debtValueUsd: t.debtValueUsdE18,
+        /** The index prices the liquidation started on, by `assetId`. */
+        prices: t.prices.map((p) => ({
+            assetId: p.assetId,
+            indexPriceUsd: p.indexPriceUsdE18,
+            priceTime: p.priceTime ?? null,
+        })),
+    })),
+);
+
+const LiquidationSaleSchema = v.pipe(
+    v.object({
+        soldAssetId: v.number(),
+        quantityE18: U128DecimalSchema,
+        soldE18: U128DecimalSchema,
+        debtAssetId: v.number(),
+        proceedsFloorE18: U128DecimalSchema,
+        proceedsE18: U128DecimalSchema,
+        retainedAssetId: v.number(),
+        retainedE18: U128DecimalSchema,
+        legs: v.array(
+            v.object({
+                legNumber: v.number(),
+                symbolId: v.number(),
+                side: enumLabelSchema(LiquidationSideCodec.protoToOutput),
+                outcome: enumLabelSchema(LiquidationStepOutcomeCodec.protoToOutput),
+                fills: v.array(
+                    v.object({
+                        price: v.string(),
+                        quantityE18: U128DecimalSchema,
+                        filledAt: OptionalTimestampMsSchema,
+                    }),
+                ),
+            }),
+        ),
+    }),
+    v.transform((s) => ({
+        /** Collateral asset sold. */
+        soldAssetId: s.soldAssetId,
+        /** Quantity the sale named. */
+        qty: s.quantityE18,
+        /** Quantity actually sold. */
+        soldQty: s.soldE18,
+        /** Debt asset the sale delivers. */
+        debtAssetId: s.debtAssetId,
+        /** The least the sale had to deliver in `debtAssetId` for what it sold, net of fees. */
+        proceedsFloor: s.proceedsFloorE18,
+        /** What it delivered in `debtAssetId`, net of fees. */
+        proceeds: s.proceedsE18,
+        /**
+         * An `incomplete` sale's intermediate asset, which stays in the account as collateral;
+         * null for every other sale.
+         */
+        retained:
+            s.retainedAssetId === 0 ? null : { assetId: s.retainedAssetId, amount: s.retainedE18 },
+        /** One order per market, in route order: one on a direct market, two through another asset. */
+        legs: s.legs.map(({ fills, ...leg }) => ({
+            ...leg,
+            /** Oldest first. `price` is in the market's quote asset, `qty` in its base asset. */
+            fills: fills.map((f) => ({
+                price: f.price,
+                qty: f.quantityE18,
+                filledAt: f.filledAt ?? null,
+            })),
+        })),
+    })),
+);
+
+export type LiquidationSale = v.InferOutput<typeof LiquidationSaleSchema>;
+
+const LiquidationPoolEntries = {
+    assetId: v.number(),
+    poolKind: enumLabelSchema(PoolKindCodec.protoToOutput),
+};
+
+const CollateralPullSchema = v.pipe(
+    v.object({
+        ...LiquidationPoolEntries,
+        requestedE18: U128DecimalSchema,
+        receivedE18: U128DecimalSchema,
+    }),
+    v.transform((p) => ({
+        assetId: p.assetId,
+        poolKind: p.poolKind,
+        requested: p.requestedE18,
+        /** What the pool paid. */
+        received: p.receivedE18,
+    })),
+);
+
+const ClaimSaleSchema = v.pipe(
+    v.object({
+        claimAssetId: v.number(),
+        claimPoolKind: enumLabelSchema(PoolKindCodec.protoToOutput),
+        claimAmountE18: U128DecimalSchema,
+        debtAssetId: v.number(),
+        priceE18: U128DecimalSchema,
+        buyer: enumLabelSchema(FundOwnerCodec.protoToOutput),
+        inKind: v.boolean(),
+        lotId: optionalPublicIdSchema("fundLot"),
+    }),
+    v.transform((c) => ({
+        /** Asset of the pool the claim is on. */
+        claimAssetId: c.claimAssetId,
+        claimPoolKind: c.claimPoolKind,
+        /** Value of the claim sold, in units of `claimAssetId`. */
+        claimAmount: c.claimAmountE18,
+        debtAssetId: c.debtAssetId,
+        /** What the backstop paid, in units of `debtAssetId`; `"0"` when `inKind`. */
+        price: c.priceE18,
+        buyer: c.buyer,
+        /** The backstop could not pay: the claim moved to the emergency fund and the debt stays. */
+        inKind: c.inKind,
+        /** The holding the claim became (`lot_…`). */
+        lotId: c.lotId ?? null,
+    })),
+);
+
+const TakeoverSchema = v.pipe(
+    v.object({
+        buyer: enumLabelSchema(FundOwnerCodec.protoToOutput),
+        debtAssetId: v.number(),
+        paidE18: U128DecimalSchema,
+        items: v.array(
+            v.object({
+                content: v.object({
+                    assetId: v.number(),
+                    claimPoolKind: v.number(),
+                    amountE18: U128DecimalSchema,
+                }),
+                inKind: v.boolean(),
+                lotId: optionalPublicIdSchema("fundLot"),
+            }),
+        ),
+    }),
+    v.transform((t) => ({
+        buyer: t.buyer,
+        debtAssetId: t.debtAssetId,
+        /** What the backstop paid, in units of `debtAssetId`. */
+        paid: t.paidE18,
+        items: t.items.map(({ content, inKind, lotId }) => ({
+            /** Asset taken over, or the asset of the pool a claim is on. */
+            assetId: content.assetId,
+            /** Kind of the pool when a claim on it was taken over; null for the asset itself. */
+            claimPoolKind:
+                content.claimPoolKind === 0
+                    ? null
+                    : enumLabel(PoolKindCodec.protoToOutput, content.claimPoolKind),
+            amount: content.amountE18,
+            /** The backstop could not pay for it: it moved to the emergency fund instead. */
+            inKind,
+            /** The holding it became (`lot_…`). */
+            lotId: lotId ?? null,
+        })),
+    })),
+);
+
+const LiquidationAmountSchema = v.pipe(
+    v.object({ ...LiquidationPoolEntries, amountE18: U128DecimalSchema }),
+    v.transform(({ amountE18, ...pool }) => ({ ...pool, amount: amountE18 })),
+);
+
+const LiquidationStepSchema = v.pipe(
+    v.object({
+        stepNumber: v.number(),
+        kind: enumLabelSchema(LiquidationStepKindCodec.protoToOutput),
+        outcome: enumLabelSchema(LiquidationStepOutcomeCodec.protoToOutput),
+        endedAt: OptionalTimestampMsSchema,
+        ordersCancelledCount: v.number(),
+        sale: v.optional(LiquidationSaleSchema),
+        pull: v.optional(CollateralPullSchema),
+        withdrawalCancel: v.optional(v.object(LiquidationPoolEntries)),
+        claimSale: v.optional(ClaimSaleSchema),
+        takeover: v.optional(TakeoverSchema),
+        repay: v.optional(LiquidationAmountSchema),
+    }),
+    v.transform((s) => ({
+        /** Number of the step in the liquidation, from 1. */
+        stepNumber: s.stepNumber,
+        /** What the step did; the field it names below is set and the others are null. */
+        kind: s.kind,
+        /** How it ended. A `sale`'s legs have their own outcomes. */
+        outcome: s.outcome,
+        endedAt: s.endedAt ?? null,
+        /** `cancel_orders`: how many open orders were canceled; 0 for every other kind. */
+        ordersCanceledCount: s.ordersCancelledCount,
+        /** `sale`: collateral sold on the order book. */
+        sale: s.sale ?? null,
+        /** `collateral_pull`: supplied collateral withdrawn from a lending pool. */
+        pull: s.pull ?? null,
+        /** `withdrawal_cancel`: the pool whose queued withdrawal was canceled. */
+        withdrawalCancel: s.withdrawalCancel ?? null,
+        /** `claim_sale`: a claim on a lending pool sold to a backstop. */
+        claimSale: s.claimSale ?? null,
+        /** `takeover`: what the backstop took over. */
+        takeover: s.takeover ?? null,
+        /** `repay`: the debt repaid. */
+        repay: s.repay ?? null,
+    })),
+);
+
+export type LiquidationStep = v.InferOutput<typeof LiquidationStepSchema>;
+
+export const LiquidationReceiptSchema = v.pipe(
+    v.object({
+        receiptId: publicIdSchema("liquidationReceipt"),
+        startedAt: OptionalTimestampMsSchema,
+        endedAt: OptionalTimestampMsSchema,
+        endReason: enumLabelSchema(LiquidationEndReasonCodec.protoToOutput),
+        trigger: v.optional(LiquidationTriggerSchema),
+        steps: v.array(LiquidationStepSchema),
+        penalty: v.optional(
+            v.object({
+                assetId: v.number(),
+                totalE18: U128DecimalSchema,
+                liquidatorPartE18: U128DecimalSchema,
+                fundPartE18: U128DecimalSchema,
+            }),
+        ),
+        remainingEquityUsdE18: U128DecimalSchema,
+        healthFactorAfter: v.string(),
+        badDebt: v.array(
+            v.object({
+                assetId: v.number(),
+                amountE18: U128DecimalSchema,
+                absorbed: v.array(
+                    v.object({
+                        bearer: enumLabelSchema(LossBearerCodec.protoToOutput),
+                        amountE18: U128DecimalSchema,
+                    }),
+                ),
+                lossId: optionalPublicIdSchema("lendingLoss"),
+            }),
+        ),
+    }),
+    v.transform((r) => ({
+        /** Public receipt ID (`liq_…`). The receipt names no account and no order. */
+        receiptId: r.receiptId,
+        /** When the liquidation started and ended, epoch ms. */
+        startedAt: r.startedAt ?? null,
+        endedAt: r.endedAt ?? null,
+        endReason: r.endReason,
+        /** The account's state when the liquidation started. */
+        trigger: r.trigger ?? null,
+        /** In the order they were taken. */
+        steps: r.steps,
+        /** The penalty charged, in units of its `assetId`, the debt asset; null when none was. */
+        penalty: r.penalty
+            ? {
+                  assetId: r.penalty.assetId,
+                  /** `liquidatorPart` plus `fundPart`. */
+                  total: r.penalty.totalE18,
+                  /** A price concession to the liquidator, not a transfer. */
+                  liquidatorPart: r.penalty.liquidatorPartE18,
+                  /** Paid from the account into the pool's emergency fund. */
+                  fundPart: r.penalty.fundPartE18,
+              }
+            : null,
+        /** The account's equity when the liquidation ended, in USD. */
+        remainingEquityUsd: r.remainingEquityUsdE18,
+        /** The account's health factor when the liquidation ended, a decimal string. */
+        healthFactorAfter: r.healthFactorAfter,
+        /** Debt the collateral did not repay, one entry per debt asset; empty when all was repaid. */
+        badDebt: r.badDebt.map((d) => ({
+            assetId: d.assetId,
+            amount: d.amountE18,
+            /** Who had taken which part when the liquidation ended. */
+            absorbed: d.absorbed.map((a) => ({ bearer: a.bearer, amount: a.amountE18 })),
+            /** The pool loss it joined (`lls_…`), for `getPoolLoss`; null when no loss was covered. */
+            lossId: d.lossId ?? null,
+        })),
+    })),
+);
+
+export type LiquidationReceipt = v.InferOutput<typeof LiquidationReceiptSchema>;
+
+export const LiquidationReceiptsPageSchema = v.object({
+    receipts: v.array(LiquidationReceiptSchema),
+    nextPageToken: v.optional(v.string(), ""),
+});
+
+export type LiquidationReceiptsPage = v.InferOutput<typeof LiquidationReceiptsPageSchema>;
 
 // ---------------------------------------------------------------------------
 // Lending requests and positions (LendingReadService, authenticated)

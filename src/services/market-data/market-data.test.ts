@@ -1055,13 +1055,32 @@ describe("MarketDataService.subscribePriceBand", () => {
         expect(emitted()).toEqual([`active ${id(3, 41)}`]);
     });
 
-    it("emits a stale seed as unknown", async () => {
-        const { realtime, emitted } = setup(() => response(band(3n, 41n, NOW_MS - 5_000)));
-        realtime.params?.onConnected?.();
-        await settle();
+    it.each([
+        ["5 minutes ahead", NOW_MS - 300_000],
+        ["3 seconds ahead", NOW_MS - 3_000],
+        ["5 minutes behind", NOW_MS + 300_000],
+    ])(
+        "expires a band 5 s after it arrives when the device clock is %s",
+        async (_case, serverNowMs) => {
+            const { realtime, publish, emitted } = setup(() =>
+                response(band(3n, 41n, serverNowMs)),
+            );
+            realtime.params?.onConnected?.();
+            await settle();
 
-        expect(emitted()).toEqual([`unknown ${id(3, 41, NOW_MS - 5_000)}`]);
-    });
+            await vi.advanceTimersByTimeAsync(2_000);
+            publish(band(3n, 41n, serverNowMs + 2_000));
+            await vi.advanceTimersByTimeAsync(4_999);
+            expect(emitted()).toEqual([
+                `active ${id(3, 41, serverNowMs)}`,
+                `active ${id(3, 41, serverNowMs + 2_000)}`,
+            ]);
+
+            await vi.advanceTimersByTimeAsync(1);
+            expect(emitted()).toHaveLength(3);
+            expect(emitted()[2]).toBe(`unknown ${id(3, 41, serverNowMs + 2_000)}`);
+        },
+    );
 
     it("emits unknown when validUntil passes with no newer band, and stops after unsubscribe", async () => {
         const { realtime, publish, emitted, unsubscribe } = setup(() => response(band(3n, 41n)));
@@ -1388,12 +1407,13 @@ describe("MarketDataService.subscribeAuction", () => {
     });
 
     it("emits unknown, not closed, when validUntil passes with no newer state, and stops after unsubscribe", async () => {
+        // The server's clock is 5 s behind the device's: the seed is current all the same.
         const { realtime, publish, emitted, unsubscribe } = setup(() =>
             response(auction(CLOSED, 0n, 0n, NOW_MS - 5_000)),
         );
         realtime.params?.onConnected?.();
         await settle();
-        expect(emitted()).toEqual([`unknown ${id(0, 0, NOW_MS - 5_000)}`]); // a stale seed
+        expect(emitted()).toEqual([`closed ${id(0, 0, NOW_MS - 5_000)}`]);
 
         publish(auction(CLOSED, 0n, 0n));
         await vi.advanceTimersByTimeAsync(2_000);
@@ -1403,7 +1423,7 @@ describe("MarketDataService.subscribeAuction", () => {
 
         await vi.advanceTimersByTimeAsync(1);
         expect(emitted()).toEqual([
-            `unknown ${id(0, 0, NOW_MS - 5_000)}`,
+            `closed ${id(0, 0, NOW_MS - 5_000)}`,
             `closed ${id(0, 0)}`,
             `closed ${id(0, 0, NOW_MS + 2_000)}`,
             `unknown ${id(0, 0, NOW_MS + 2_000)}`,

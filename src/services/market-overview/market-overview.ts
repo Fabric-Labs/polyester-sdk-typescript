@@ -148,9 +148,10 @@ export class MarketOverviewService {
     subscribe(input: SubscribeMarketOverviewInput): () => void {
         const channel = "public:spot:market_overview:updates:proto";
         const bySymbolId = new Map<number, MarketOverview>();
+        // Copied: a reconnect must not read arrays the caller has changed since.
         const symbolIds = new Set(input.symbolIds);
         const includeSparklines = input.includeSparklines ?? true;
-        const sparklineIntervals = input.sparklineIntervals ?? ["24h"];
+        const sparklineIntervals = [...(input.sparklineIntervals ?? (["24h"] as const))];
         const client = this.#client;
         const scales = this.#scales;
         const parseMarkets = this.#decodeMarkets.bind(this);
@@ -198,7 +199,7 @@ export class MarketOverviewService {
 
         async function fetchSnapshot(): Promise<Proto.MarketOverview[]> {
             const validatedInput = parse(ListMarketOverviewInputSchema, {
-                symbolIds: input.symbolIds,
+                symbolIds: [...symbolIds],
                 includeSparklines,
                 sparklineIntervals,
             });
