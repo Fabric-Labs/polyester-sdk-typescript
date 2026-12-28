@@ -1,5 +1,6 @@
 import {
     createSdkSubscriptionErrorContext,
+    notifySubscriptionError,
     type SdkSubscriptionErrorContext,
 } from "../shared/subscription-errors.js";
 import type { PolyesterRealtime } from "./types.js";
@@ -32,7 +33,8 @@ export function connectJsonChannel<T>(
                     data instanceof Uint8Array ? JSON.parse(utf8.decode(data)) : data,
                 );
             } catch (error) {
-                params.onError?.(
+                notifySubscriptionError(
+                    params.onError,
                     createSdkSubscriptionErrorContext(params.channel, "decode", error),
                 );
                 return;

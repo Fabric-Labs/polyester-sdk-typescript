@@ -44,6 +44,22 @@ export function publicationHandlerErrorContext(
 }
 
 /**
+ * Invokes a subscription `onError` callback while isolating any synchronous throw
+ * so a failing error observer cannot disrupt the stream or leave an unhandled rejection.
+ */
+export function notifySubscriptionError(
+    onError: ((ctx: SdkSubscriptionErrorContext) => void) | undefined,
+    ctx: SdkSubscriptionErrorContext,
+): void {
+    if (!onError) return;
+    try {
+        onError(ctx);
+    } catch {
+        // Keep consumer error-handler failures isolated from the stream.
+    }
+}
+
+/**
  * Delivers every event of one batch publication in order. A failing event is
  * reported on its own, so it does not drop the rest of the batch. Once `isOpen`
  * turns false (the consumer unsubscribed mid-batch, even from its own handler),
@@ -62,11 +78,7 @@ export function deliverBatch<T>(
             deliver(event);
         } catch (error) {
             if (!isOpen()) return;
-            try {
-                onError?.(publicationHandlerErrorContext(channel, error));
-            } catch {
-                // An error observer cannot interrupt the rest of the batch.
-            }
+            notifySubscriptionError(onError, publicationHandlerErrorContext(channel, error));
         }
     }
 }

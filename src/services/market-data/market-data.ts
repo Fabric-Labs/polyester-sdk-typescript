@@ -5,6 +5,7 @@ import { create } from "@bufbuild/protobuf";
 import { createClient, type Client } from "@connectrpc/connect";
 import {
     deliverBatch,
+    notifySubscriptionError,
     publicationHandlerErrorContext,
     type SdkSubscriptionErrorContext,
 } from "../../shared/subscription-errors.js";
@@ -241,7 +242,10 @@ export class MarketDataService {
                     try {
                         apply(unknownBand(live));
                     } catch (error) {
-                        input.onError?.(publicationHandlerErrorContext(channel, error));
+                        notifySubscriptionError(
+                            input.onError,
+                            publicationHandlerErrorContext(channel, error),
+                        );
                     }
                 }, validForMs(live));
             }
@@ -343,7 +347,10 @@ export class MarketDataService {
                     try {
                         apply(unknownAuction(live));
                     } catch (error) {
-                        input.onError?.(publicationHandlerErrorContext(channel, error));
+                        notifySubscriptionError(
+                            input.onError,
+                            publicationHandlerErrorContext(channel, error),
+                        );
                     }
                 }, validForMs(live));
             }
@@ -390,7 +397,7 @@ export class MarketDataService {
             if (isDev()) {
                 console.error("Market trades subscription error", error);
             }
-            input.onError?.(error);
+            notifySubscriptionError(input.onError, error);
         };
         let open = true;
         const stop = connectReadyGatedProtoChannel(this.#realtime, {

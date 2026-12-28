@@ -1285,6 +1285,98 @@ describe("PrivateOrderStream", () => {
         expect(FakeWebSocket.instances[1]!.ops("subscribe")).toHaveLength(1);
     });
 
+    it("keeps a replacement order subscription opened from onError after a terminal close", async () => {
+        const { stream, handlers } = setup();
+        const ws = await confirm();
+        let countsInsideOnError: { channels: number; consumers: number } | undefined;
+        let replacement: ReturnType<typeof subscriber> | undefined;
+        handlers.onError.mockImplementation(() => {
+            countsInsideOnError = {
+                channels: stream.activeChannels,
+                consumers: stream.totalConsumers,
+            };
+            replacement = subscriber(stream);
+        });
+
+        ws.serverClose(4403, "QA terminal closure echo");
+
+        expect(countsInsideOnError).toEqual({ channels: 0, consumers: 0 });
+        expect(handlers.onError).toHaveBeenCalledOnce();
+        expect(handlers.onDisconnected).toHaveBeenCalledOnce();
+        expect(replacement?.handlers.onError).not.toHaveBeenCalled();
+        expect(replacement?.handlers.onDisconnected).not.toHaveBeenCalled();
+        expect(stream.activeChannels).toBe(1);
+        expect(stream.totalConsumers).toBe(1);
+        await openAll();
+        expect(FakeWebSocket.instances).toHaveLength(2);
+        expect(FakeWebSocket.instances[1]!.ops("subscribe")).toHaveLength(1);
+        replacement?.unsubscribe();
+    });
+
+    it("keeps a replacement swap subscription opened from onError after a terminal close", async () => {
+        const fetchConnectToken = vi.fn(async () => "connect-token");
+        const fetchSubscribeToken = vi.fn(async () => "sub-token");
+        const stream = new PrivateOrderStream({
+            url: "wss://api.test/v1/ws/private",
+            fetchConnectToken,
+            fetchSubscribeToken,
+        });
+        const firstOnError = vi.fn();
+        const firstOnDisconnected = vi.fn();
+        const replacementOnConnected = vi.fn();
+        const replacementOnError = vi.fn();
+        let stopReplacement: (() => void) | undefined;
+
+        firstOnError.mockImplementation(() => {
+            expect(stream.activeChannels).toBe(0);
+            expect(stream.totalConsumers).toBe(0);
+            stopReplacement = stream.connectSwaps({
+                accountId: ACCOUNT,
+                onEvent: vi.fn(),
+                onConnected: replacementOnConnected,
+                onError: replacementOnError,
+            });
+        });
+
+        stream.connectSwaps({
+            accountId: ACCOUNT,
+            onEvent: vi.fn(),
+            onError: firstOnError,
+            onDisconnected: firstOnDisconnected,
+        });
+        const ws = await confirm();
+        ws.serverClose(4403, "QA terminal closure echo");
+
+        expect(firstOnError).toHaveBeenCalledOnce();
+        expect(firstOnDisconnected).toHaveBeenCalledOnce();
+        expect(replacementOnError).not.toHaveBeenCalled();
+        expect(stream.activeChannels).toBe(1);
+        await openAll();
+        expect(FakeWebSocket.instances).toHaveLength(2);
+        const ws2 = FakeWebSocket.instances[1]!;
+        const subOps = ws2.ops("subscribe");
+        expect(subOps).toHaveLength(1);
+        ws2.receive("sw-new", 0n, {
+            case: "subscribed",
+            value: { id: (subOps[0] as { id: string }).id, account: 42n },
+        });
+        expect(replacementOnConnected).toHaveBeenCalledOnce();
+        stopReplacement?.();
+    });
+
+    it("skips onDisconnected when a consumer unsubscribes inside terminal onError", async () => {
+        const { handlers, unsubscribe } = setup();
+        const ws = await confirm();
+        handlers.onError.mockImplementation(() => {
+            unsubscribe();
+        });
+
+        ws.serverClose(4403);
+
+        expect(handlers.onError).toHaveBeenCalledOnce();
+        expect(handlers.onDisconnected).not.toHaveBeenCalled();
+    });
+
     it("does not report an error to a subscription opened from onError", async () => {
         const { stream, handlers } = setup();
         const ws = await confirm();

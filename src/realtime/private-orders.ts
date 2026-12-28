@@ -120,6 +120,8 @@ interface Consumer<TParams extends BaseConsumerParams = BaseConsumerParams> {
     params: TParams;
     /** False until a consumer that joined a running subscription received its current state. */
     caughtUp: boolean;
+    /** Set when the consumer's unsubscribe function runs; suppresses callbacks already in flight. */
+    closed?: boolean;
 }
 
 interface BaseStreamSubscription {
@@ -1039,6 +1041,7 @@ export class PrivateOrderStream {
 
     /** Drops a consumer; the server subscription goes a microtask later unless another joined. */
     #remove(s: StreamSubscription, c: Consumer): void {
+        c.closed = true;
         if (!(s.consumers as Set<Consumer>).delete(c) || s.consumers.size > 0) return;
         queueMicrotask(() => {
             if (s.consumers.size === 0) this.#teardown(s);
@@ -1062,20 +1065,47 @@ export class PrivateOrderStream {
         if (this.#subs.size === 0) this.#shutdown();
     }
 
+    #terminateSubscriptions(subs: StreamSubscription[], type: string, error: unknown): void {
+        const notifications = subs
+            .filter((s) => this.#isCurrent(s))
+            .map((s) => {
+                const told = s.state === "disconnected";
+                const errorConsumers = [...(s.consumers as Set<Consumer>)];
+                // Tell every consumer that has not been told it is disconnected.
+                const disconnectConsumers = errorConsumers.filter((c) => !c.caughtUp || !told);
+                s.state = "disconnected";
+                return { s, channel: s.channel, errorConsumers, disconnectConsumers };
+            });
+
+        // Finish cleanup for every affected channel before callbacks can resubscribe.
+        for (const { s } of notifications) {
+            this.#teardown(s);
+        }
+
+        for (const { channel, errorConsumers, disconnectConsumers } of notifications) {
+            const ctx = createSdkSubscriptionErrorContext(channel, type, error);
+            for (const c of errorConsumers) {
+                if (c.closed) continue;
+                try {
+                    c.params.onError?.(ctx);
+                } catch {
+                    // Keep consumer error-handler failures isolated from the stream.
+                }
+            }
+            for (const c of disconnectConsumers) {
+                if (c.closed) continue;
+                this.#call(channel, c, () => c.params.onDisconnected?.());
+            }
+        }
+    }
+
     #terminate(s: StreamSubscription, type: string, error: unknown): void {
-        if (!this.#isCurrent(s)) return;
-        this.#report(s, type, error);
-        // Tell every consumer that has not been told it is disconnected.
-        const told = s.state === "disconnected";
-        const consumers = [...s.consumers].filter((c) => !c.caughtUp || !told);
-        s.state = "disconnected";
-        this.#teardown(s);
-        for (const c of consumers) this.#call(s.channel, c, () => c.params.onDisconnected?.());
+        this.#terminateSubscriptions([s], type, error);
     }
 
     /** Spares subscriptions that consumers open from its callbacks. */
     #terminateAll(type: string, error: unknown): void {
-        for (const s of [...this.#subs.values()]) this.#terminate(s, type, error);
+        this.#terminateSubscriptions([...this.#subs.values()], type, error);
     }
 
     #send(ws: WebSocket, op: ClientOp): void {

@@ -1315,6 +1315,110 @@ describe("OrderbookService", () => {
         expect(onEvent).not.toHaveBeenCalled();
         subscription.unsubscribe();
     });
+
+    it("isolates throwing onError callbacks when onEvent throws on the first snapshot", async () => {
+        const realtime = realtimeClientStub();
+        const transport = bookTransport({
+            symbolId: 101,
+            bookSeq: 10n,
+            available: true,
+            bids: [{ priceTicks: 100_000_000_000n, qtyScaled: 100_000_000n }],
+            asks: [],
+        });
+        const service = new OrderbookService(
+            { publicApi: transport.transport },
+            realtime.realtime,
+            testScales(),
+        );
+        const unhandled: unknown[] = [];
+        const onUnhandled = (reason: unknown) => unhandled.push(reason);
+        process.on("unhandledRejection", onUnhandled);
+        try {
+            const onError = vi.fn(() => {
+                throw new Error("error handler sentinel");
+            });
+            const subscription = service.createSubscription({
+                symbolId: 101,
+                onEvent: () => {
+                    throw new Error("event handler sentinel");
+                },
+                onError,
+            });
+
+            realtime.params?.onConnected?.();
+            await flushMicrotasks();
+
+            expect(onError).toHaveBeenCalledOnce();
+            expect(onError).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    type: "publication_handler",
+                    error: expect.objectContaining({ message: "event handler sentinel" }),
+                }),
+            );
+            expect(unhandled).toEqual([]);
+            subscription.unsubscribe();
+        } finally {
+            process.off("unhandledRejection", onUnhandled);
+        }
+    });
+
+    it("emits the grouped view immediately when setBucket is called inside the first snapshot onEvent", async () => {
+        const realtime = realtimeClientStub();
+        let seq = 10n;
+        const transport = bookTransport(() => ({
+            symbolId: 101,
+            bookSeq: seq,
+            available: true,
+            bids: [
+                { priceTicks: 100_400_000_000n, qtyScaled: 100_000_000n },
+                { priceTicks: 100_100_000_000n, qtyScaled: 200_000_000n },
+            ],
+            asks: [],
+        }));
+        const service = new OrderbookService(
+            { publicApi: transport.transport },
+            realtime.realtime,
+            testScales(),
+        );
+        const events: Array<{ bookSeq: string; bids: number }> = [];
+        let bucketApplied = false;
+        let clearedOnReconnect = false;
+        const subscription = service.createSubscription({
+            symbolId: 101,
+            onEvent: (book) => {
+                events.push({ bookSeq: book.bookSeq, bids: book.bids.length });
+                if (!bucketApplied) {
+                    subscription.setBucket("1");
+                    bucketApplied = true;
+                } else if (book.bookSeq === "20" && !clearedOnReconnect) {
+                    subscription.setBucket(null);
+                    clearedOnReconnect = true;
+                }
+            },
+        });
+
+        realtime.params?.onConnected?.();
+        await flushMicrotasks();
+
+        expect(events).toEqual([
+            { bookSeq: "10", bids: 2 },
+            { bookSeq: "10", bids: 1 },
+        ]);
+
+        // Reconnect snapshot: clearing the bucket in its onEvent also emits immediately at the same bookSeq.
+        seq = 20n;
+        realtime.params?.onDisconnected?.();
+        realtime.params?.onConnected?.();
+        await flushMicrotasks();
+
+        expect(events).toEqual([
+            { bookSeq: "10", bids: 2 },
+            { bookSeq: "10", bids: 1 },
+            { bookSeq: "20", bids: 1 },
+            { bookSeq: "20", bids: 2 },
+        ]);
+        subscription.unsubscribe();
+    });
 });
 
 describe("orderbookWsChannelDepth", () => {

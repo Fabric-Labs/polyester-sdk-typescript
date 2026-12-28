@@ -1,6 +1,9 @@
 import * as Proto from "../../gen/orderbook/v1/orderbook_pb.js";
 import { createClient, type Client } from "@connectrpc/connect";
-import { publicationHandlerErrorContext } from "../../shared/subscription-errors.js";
+import {
+    notifySubscriptionError,
+    publicationHandlerErrorContext,
+} from "../../shared/subscription-errors.js";
 import type { PolyesterRealtime } from "../../realtime/types.js";
 import {
     snapshotThenStream,
@@ -136,6 +139,9 @@ export class OrderbookService {
         let hasBook = false;
         // set when a delta does not chain onto the book; only the next reset recovers it.
         let awaitingReset = false;
+        let inSnapshot = false;
+        let emitting = false;
+        let pendingReemit = false;
         let bucketTicks: bigint | null = null;
         let snapshotGeneration = 0;
         let stream: SnapshotThenStreamSubscription | undefined;
@@ -197,19 +203,34 @@ export class OrderbookService {
         }
 
         function emit(): void {
+            if (emitting) {
+                pendingReemit = true;
+                return;
+            }
+            emitting = true;
             try {
-                input.onEvent({
-                    symbolId,
-                    depth,
-                    bookSeq: currentBookSeq.toString(),
-                    bookEpoch: epochKnown ? currentBookEpoch.toString() : "",
-                    available: true,
-                    bids: sideToUIBucketed(bidsMap, "bids", depth, bucketTicks),
-                    asks: sideToUIBucketed(asksMap, "asks", depth, bucketTicks),
-                    ...(currentTs !== undefined ? { ts: currentTs } : {}),
-                });
-            } catch (error) {
-                input.onError?.(publicationHandlerErrorContext(channel, error));
+                do {
+                    pendingReemit = false;
+                    try {
+                        input.onEvent({
+                            symbolId,
+                            depth,
+                            bookSeq: currentBookSeq.toString(),
+                            bookEpoch: epochKnown ? currentBookEpoch.toString() : "",
+                            available: true,
+                            bids: sideToUIBucketed(bidsMap, "bids", depth, bucketTicks),
+                            asks: sideToUIBucketed(asksMap, "asks", depth, bucketTicks),
+                            ...(currentTs !== undefined ? { ts: currentTs } : {}),
+                        });
+                    } catch (error) {
+                        notifySubscriptionError(
+                            input.onError,
+                            publicationHandlerErrorContext(channel, error),
+                        );
+                    }
+                } while (pendingReemit && !stream?.isDisposed() && hasBook && !awaitingReset);
+            } finally {
+                emitting = false;
             }
         }
 
@@ -218,7 +239,14 @@ export class OrderbookService {
                 bucket == null || bucket === ""
                     ? null
                     : positiveDecimalInputToScaled("bucket", bucket, scales.price());
-            if (stream?.isReady() && hasBook && !awaitingReset) emit();
+            if (
+                !stream?.isDisposed() &&
+                (stream?.isReady() || inSnapshot) &&
+                hasBook &&
+                !awaitingReset
+            ) {
+                emit();
+            }
         }
 
         async function inputServiceFetch(): Promise<Proto.GetOrderBookResponse> {
@@ -312,20 +340,25 @@ export class OrderbookService {
             fetchSnapshot: inputServiceFetch,
             readPublication: (delta) => [delta],
             applySnapshot: (snapshot, bufferedDeltas) => {
-                snapshotGeneration++;
-                bidsMap = levelsToMap(snapshot.bids);
-                asksMap = levelsToMap(snapshot.asks);
-                currentBookSeq = snapshot.bookSeq;
-                currentBookEpoch = snapshot.bookEpoch;
-                epochKnown = true;
-                epochSequence = currentBookSeq;
-                currentTs = tsObjToMs(snapshot.ts);
-                hasBook = true;
-                awaitingReset = false;
-                emit();
-                for (const delta of bufferedDeltas) {
-                    if (stream?.isDisposed()) return;
-                    handleDelta(delta, true);
+                inSnapshot = true;
+                try {
+                    snapshotGeneration++;
+                    bidsMap = levelsToMap(snapshot.bids);
+                    asksMap = levelsToMap(snapshot.asks);
+                    currentBookSeq = snapshot.bookSeq;
+                    currentBookEpoch = snapshot.bookEpoch;
+                    epochKnown = true;
+                    epochSequence = currentBookSeq;
+                    currentTs = tsObjToMs(snapshot.ts);
+                    hasBook = true;
+                    awaitingReset = false;
+                    emit();
+                    for (const delta of bufferedDeltas) {
+                        if (stream?.isDisposed()) return;
+                        handleDelta(delta, true);
+                    }
+                } finally {
+                    inSnapshot = false;
                 }
             },
             applyLivePublications: (deltas) => {

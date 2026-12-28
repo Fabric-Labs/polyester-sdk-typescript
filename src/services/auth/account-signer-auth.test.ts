@@ -941,7 +941,7 @@ describe("AccountSignerAuthService", () => {
             });
 
         const firstLogin = auth.login({ uri: "https://app.example", provider: "turnkey" });
-        await Promise.resolve();
+        await vi.waitFor(() => expect(loginWithWallet).toHaveBeenCalledOnce());
         const secondLogin = auth.login({ uri: "https://app.example", provider: "turnkey" });
         await secondLogin;
         firstResponse.resolve({
@@ -956,6 +956,48 @@ describe("AccountSignerAuthService", () => {
             mainAccountId: "acc_5",
         });
         expect(polyesterSession.get()?.username).toBe("fresh-user");
+    });
+
+    it.each(["logout", "clearSigner"] as const)(
+        "rejects a superseded login with AbortError when signMessage later rejects after %s",
+        async (superseder) => {
+            const pendingSignature = deferred<`0x${string}`>();
+            const accountSigner = signer({
+                signMessage: vi.fn(() => pendingSignature.promise),
+            });
+            const { auth } = authFixture(accountSigner);
+            const { loginWithWallet } = mockLogin(auth);
+
+            const loginPromise = auth.login({ uri: "https://app.example", provider: "other" });
+            await vi.waitFor(() => expect(accountSigner.signMessage).toHaveBeenCalledOnce());
+
+            if (superseder === "logout") await auth.logout();
+            else auth.setAccountSigner(null);
+
+            pendingSignature.reject(new Error("User rejected old wallet request"));
+
+            await expect(loginPromise).rejects.toMatchObject({ name: "AbortError" });
+            expect(loginWithWallet).not.toHaveBeenCalled();
+            expect(auth.getState().isAuthenticated).toBe(false);
+        },
+    );
+
+    it("does not call loginWithWallet when a login is superseded while awaiting signMessage", async () => {
+        const pendingSignature = deferred<`0x${string}`>();
+        const accountSigner = signer({
+            signMessage: vi.fn(() => pendingSignature.promise),
+        });
+        const { auth } = authFixture(accountSigner);
+        const { loginWithWallet } = mockLogin(auth);
+
+        const loginPromise = auth.login({ uri: "https://app.example", provider: "other" });
+        await vi.waitFor(() => expect(accountSigner.signMessage).toHaveBeenCalledOnce());
+
+        await auth.logout();
+        pendingSignature.resolve("0xsig");
+
+        await expect(loginPromise).rejects.toMatchObject({ name: "AbortError" });
+        expect(loginWithWallet).not.toHaveBeenCalled();
     });
 
     it.each(["success", "rejection"])(
