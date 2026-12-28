@@ -43,6 +43,20 @@ export function createPolyesterCatalog(options: CreatePolyesterCatalogOptions = 
 
     const currentSource = (): CatalogStateSource => getCurrent()?.source ?? "empty";
 
+    /** The cell can be filled by another client, so what this one last recorded may be out of date. */
+    function state(): CatalogState {
+        if (stateValue.status === "refreshing") return stateValue;
+        const source = currentSource();
+        if (stateValue.status === "stale") {
+            if (stateValue.source !== source) stateValue = { ...stateValue, source };
+        } else if (source === "empty") {
+            if (stateValue.status !== "empty") stateValue = { status: "empty" };
+        } else if (stateValue.status !== "fresh" || stateValue.source !== source) {
+            stateValue = { status: "fresh", source };
+        }
+        return stateValue;
+    }
+
     function setSnapshot(snapshot: CatalogSnapshot): void {
         const parsed = parseCatalogSnapshot(snapshot);
         setCurrent(parsed);
@@ -95,7 +109,7 @@ export function createPolyesterCatalog(options: CreatePolyesterCatalogOptions = 
 
     return {
         ...reader,
-        state: () => stateValue,
+        state,
         ready,
         ensureReady,
         refresh,

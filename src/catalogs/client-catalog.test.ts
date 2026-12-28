@@ -272,6 +272,60 @@ describe("createPolyesterCatalog", () => {
         });
     });
 
+    describe("state with a cell shared between clients", () => {
+        function sharedCell() {
+            let current: CatalogSnapshot | undefined;
+            return {
+                get: () => current,
+                set: (snapshot: CatalogSnapshot) => {
+                    current = snapshot;
+                },
+            };
+        }
+
+        it("reports the snapshot another client loaded", async () => {
+            const cell = sharedCell();
+            const first = createPolyesterCatalog({ cell, refresh: refreshSource() });
+            const second = createPolyesterCatalog({ cell, refresh: refreshSource() });
+            await expect(second.ready()).resolves.toBeNull();
+            expect(second.state()).toEqual({ status: "empty" });
+
+            const loaded = await first.ensureReady();
+
+            expect(second.state()).toEqual({ status: "fresh", source: "api" });
+            expect(second.state()).toBe(second.state());
+            await expect(second.ensureReady()).resolves.toBe(loaded);
+        });
+
+        it("reports the current source after another client refreshes", async () => {
+            const cell = sharedCell();
+            const snapshot = snapshotSeed(marketRefreshConfig);
+            const first = createPolyesterCatalog({ cell, snapshot, refresh: refreshSource() });
+            const second = createPolyesterCatalog({ cell, refresh: refreshSource() });
+            expect(second.state()).toEqual({ status: "fresh", source: "snapshot" });
+
+            await first.refresh();
+
+            expect(second.state()).toEqual({ status: "fresh", source: "api" });
+        });
+
+        it("keeps its own refresh error but reports the source another client loaded", async () => {
+            const cell = sharedCell();
+            const error = new Error("offline");
+            const first = createPolyesterCatalog({ cell, refresh: refreshSource() });
+            const second = createPolyesterCatalog({
+                cell,
+                refresh: refreshSource({ market: () => Promise.reject(error) }),
+            });
+            await expect(second.refresh()).rejects.toBe(error);
+            expect(second.state()).toEqual({ status: "stale", source: "empty", error });
+
+            await first.refresh();
+
+            expect(second.state()).toEqual({ status: "stale", source: "api", error });
+        });
+    });
+
     it("refreshes an empty catalog explicitly", async () => {
         const quote = asset("USD", 200, 2);
         const clientOnlyAsset = asset("CLIENT_ONLY_TEST_ASSET", 201, 3);
