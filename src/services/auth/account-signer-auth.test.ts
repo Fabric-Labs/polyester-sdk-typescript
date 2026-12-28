@@ -445,6 +445,52 @@ describe("AccountSignerAuthService", () => {
         });
     });
 
+    it("clears a constructor signer on setAccountSigner(null) so login and restoreSession do not invoke it", async () => {
+        const constructorSigner = signer();
+        const auth = authService(constructorSigner);
+        const { createWalletChallenge } = mockLogin(auth);
+
+        auth.setAccountSigner(constructorSigner);
+        auth.setAccountSigner(null);
+
+        expect(auth.getAccountSigner()).toBeNull();
+        expect(auth.getState().accountAddress).toBeNull();
+
+        await expect(
+            auth.login({ uri: "https://app.example", provider: "other" }),
+        ).rejects.toBeInstanceOf(ConfigurationError);
+        expect(createWalletChallenge).not.toHaveBeenCalled();
+        expect(constructorSigner.signMessage).not.toHaveBeenCalled();
+
+        // Also when cleared directly without an intermediate setAccountSigner(signer) call,
+        // and with a lazy constructor factory across both login and restoreSession.
+        const factory = vi.fn(() => constructorSigner);
+        const validToken = jwtWithExp(Math.floor(Date.now() / 1000) + 3600);
+        const tokenStorage = createTestStorage(validToken);
+        const { auth: factoryAuth } = authFixture(factory, tokenStorage);
+        const factoryMocks = mockLogin(factoryAuth);
+        vi.spyOn(factoryAuth, "me").mockResolvedValue({
+            accountId: "acc_2",
+            username: "hunter",
+        } as Me);
+
+        factoryAuth.setAccountSigner(null);
+
+        await expect(
+            factoryAuth.login({ uri: "https://app.example", provider: "other" }),
+        ).rejects.toBeInstanceOf(ConfigurationError);
+        expect(factoryMocks.createWalletChallenge).not.toHaveBeenCalled();
+        expect(factory).not.toHaveBeenCalled();
+
+        await expect(factoryAuth.restoreSession()).resolves.toEqual({
+            accountId: "acc_2",
+            username: "hunter",
+        });
+        expect(factory).not.toHaveBeenCalled();
+        expect(factoryAuth.getAccountSigner()).toBeNull();
+        expect(factoryAuth.getState().accountAddress).toBeNull();
+    });
+
     it("stores login tokens through the configured token storage", async () => {
         const accountSigner = signer();
         const tokenStorage = createTestStorage();
