@@ -28,8 +28,6 @@ import {
 export interface AccountSignerAuthEvents {
     authenticated: { accountId: string; username: string };
     loggedOut: void;
-    error: { code: string; message: string };
-    servicesReady: void;
     stateChange: AuthState;
 }
 
@@ -217,37 +215,50 @@ export class AccountSignerAuthService extends AuthService {
         const startingToken = this.#tokenStorage.get();
         const { provider, loginMethod } = options;
 
-        const accountSigner = await this.#resolveAccountSigner();
+        let accountSigner: AccountSigner | null;
+        let smartAccountAddress: HexAddress;
+        let ownerAddress: HexAddress;
+        let uri: string;
+        let installationId: string | undefined;
+        let response: LoginWithWalletResponse;
 
-        if (!accountSigner) {
-            throw new ConfigurationError(
-                "No account signer configured. Call setAccountSigner() or pass accountSigner in config.",
-            );
-        }
+        try {
+            accountSigner = await this.#resolveAccountSigner();
+            this.#assertCurrentLoginOperation(generation, startingToken);
 
-        const smartAccountAddress = accountSigner.accountAddress;
-        const ownerAddress = accountSigner.ownerAddress ?? accountSigner.accountAddress;
+            if (!accountSigner) {
+                throw new ConfigurationError(
+                    "No account signer configured. Call setAccountSigner() or pass accountSigner in config.",
+                );
+            }
 
-        const uri = resolveChallengeUri(options.uri ?? this.#challengeUri);
-        const installationId = options.installationId ?? this.#installationId;
-        const { message } = await this.createWalletChallenge({
-            smartAccountAddress,
-            signerAddress: ownerAddress,
-            uri,
-        });
-        const signature = await accountSigner.signMessage(message);
+            smartAccountAddress = accountSigner.accountAddress;
+            ownerAddress = accountSigner.ownerAddress ?? accountSigner.accountAddress;
 
-        const response = await this.loginWithWallet({
-            smartAccountAddress,
-            message,
-            signature,
-            walletProvider: provider,
-            installationId,
-            invitationCode: options.invitationCode,
-        });
+            uri = resolveChallengeUri(options.uri ?? this.#challengeUri);
+            installationId = options.installationId ?? this.#installationId;
+            const { message } = await this.createWalletChallenge({
+                smartAccountAddress,
+                signerAddress: ownerAddress,
+                uri,
+            });
+            this.#assertCurrentLoginOperation(generation, startingToken);
 
-        if (!this.#isCurrentAuthOperation(generation, startingToken)) {
-            throw new DOMException("Authentication operation superseded", "AbortError");
+            const signature = await accountSigner.signMessage(message);
+            this.#assertCurrentLoginOperation(generation, startingToken);
+
+            response = await this.loginWithWallet({
+                smartAccountAddress,
+                message,
+                signature,
+                walletProvider: provider,
+                installationId,
+                invitationCode: options.invitationCode,
+            });
+            this.#assertCurrentLoginOperation(generation, startingToken);
+        } catch (error) {
+            this.#assertCurrentLoginOperation(generation, startingToken);
+            throw error;
         }
         const environmentSession = this.#getEnvironmentSession();
         const resolvedLoginMethod =
@@ -733,6 +744,12 @@ export class AccountSignerAuthService extends AuthService {
             generation === this.#authOperationGeneration &&
             (token === undefined || this.#tokenStorage.get() === token)
         );
+    }
+
+    #assertCurrentLoginOperation(generation: number, token: string | null): void {
+        if (!this.#isCurrentAuthOperation(generation, token)) {
+            throw new DOMException("Authentication operation superseded", "AbortError");
+        }
     }
 
     #loginResult(response: LoginWithWalletResponse): LoginResult {

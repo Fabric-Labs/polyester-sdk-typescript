@@ -330,4 +330,64 @@ describe("snapshotThenStream", () => {
         );
         stream.unsubscribe();
     });
+
+    it("isolates throwing onError callbacks during snapshot application and snapshot failure", async () => {
+        const realtime = realtimeClientStub();
+        const unhandled: unknown[] = [];
+        const onUnhandled = (reason: unknown) => unhandled.push(reason);
+        process.on("unhandledRejection", onUnhandled);
+        try {
+            const onError = vi.fn(() => {
+                throw new Error("onError exploded");
+            });
+            const stream = snapshotThenStream({
+                realtime: realtime.realtime,
+                channel: "public:test",
+                schema: Proto.ZippedAssetSupplyBatchSchema,
+                fetchSnapshot: async () => 1,
+                readPublication: () => [],
+                applySnapshot: () => {
+                    throw new Error("event exploded");
+                },
+                applyLivePublications: vi.fn(),
+                onError,
+            });
+
+            realtime.params?.onConnected?.();
+            await flushAsync();
+
+            expect(stream.isReady()).toBe(true);
+            expect(onError).toHaveBeenCalledOnce();
+            expect(onError).toHaveBeenCalledWith(
+                expect.objectContaining({ type: "publication_handler" }),
+            );
+            stream.unsubscribe();
+
+            const failOnError = vi.fn(() => {
+                throw new Error("snapshot onError exploded");
+            });
+            const failingStream = snapshotThenStream({
+                realtime: realtime.realtime,
+                channel: "public:test-fail",
+                schema: Proto.ZippedAssetSupplyBatchSchema,
+                fetchSnapshot: async () => {
+                    throw new Error("fetch failed");
+                },
+                readPublication: () => [],
+                applySnapshot: vi.fn(),
+                applyLivePublications: vi.fn(),
+                onError: failOnError,
+            });
+
+            realtime.params?.onConnected?.();
+            await flushAsync();
+
+            expect(failOnError).toHaveBeenCalledOnce();
+            expect(failOnError).toHaveBeenCalledWith(expect.objectContaining({ type: "snapshot" }));
+            failingStream.unsubscribe();
+            expect(unhandled).toEqual([]);
+        } finally {
+            process.off("unhandledRejection", onUnhandled);
+        }
+    });
 });

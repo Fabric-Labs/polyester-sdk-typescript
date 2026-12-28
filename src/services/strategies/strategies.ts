@@ -9,7 +9,10 @@ import type { PolyesterRealtime } from "../../realtime/types.js";
 import { snapshotThenStream } from "../../realtime/snapshot-then-stream.js";
 import { ConfigurationError } from "../../shared/errors.js";
 import { compareUnsignedIntegerStrings } from "../../shared/reconciliation.js";
-import { createSdkSubscriptionErrorContext } from "../../shared/subscription-errors.js";
+import {
+    createSdkSubscriptionErrorContext,
+    notifySubscriptionError,
+} from "../../shared/subscription-errors.js";
 import type { BaseSubscribeInput } from "../../shared/types.js";
 import { requireCanonicalPublicId } from "../../utils/public-id.js";
 import { enumLabel } from "../../shared/proto-enum-codec.js";
@@ -660,7 +663,8 @@ export class StrategiesService {
             try {
                 input.onEvent(event);
             } catch (error) {
-                input.onError?.(
+                notifySubscriptionError(
+                    input.onError,
                     createSdkSubscriptionErrorContext(channel, "publication_handler", error),
                 );
             }

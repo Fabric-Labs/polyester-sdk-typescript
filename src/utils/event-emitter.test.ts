@@ -62,4 +62,23 @@ describe("EventEmitter", () => {
         emitter.emit("update", "second");
         expect(cleared).not.toHaveBeenCalled();
     });
+
+    it("removes a once() listener when off() is called with its registered callback", () => {
+        const emitter = new EventEmitter<TestEvents>();
+        const callback = vi.fn();
+
+        emitter.once("update", callback);
+        emitter.off("update", callback);
+        emitter.emit("update", "after-off");
+
+        expect(callback).not.toHaveBeenCalled();
+
+        // Removing a callback registered with both on() and once() removes both.
+        emitter.on("update", callback);
+        emitter.once("update", callback);
+        emitter.off("update", callback);
+        emitter.emit("update", "after-both-off");
+
+        expect(callback).not.toHaveBeenCalled();
+    });
 });

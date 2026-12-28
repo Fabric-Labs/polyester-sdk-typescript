@@ -1,6 +1,7 @@
 import type { DescMessage, MessageShape } from "@bufbuild/protobuf";
 import {
     createSdkSubscriptionErrorContext,
+    notifySubscriptionError,
     type SdkSubscriptionErrorContext,
 } from "../shared/subscription-errors.js";
 import type { PolyesterRealtime } from "./types.js";
@@ -76,7 +77,8 @@ export function snapshotThenStream<TSchema extends DescMessage, TSnapshot, TPubl
         if (isDev() && params.snapshotErrorLog) {
             console.error(params.snapshotErrorLog, error);
         }
-        params.onError?.(
+        notifySubscriptionError(
+            params.onError,
             createSdkSubscriptionErrorContext(
                 params.channel,
                 "snapshot",
@@ -131,7 +133,8 @@ export function snapshotThenStream<TSchema extends DescMessage, TSnapshot, TPubl
     }
 
     function reportBufferedPublicationError(error: unknown): void {
-        params.onError?.(
+        notifySubscriptionError(
+            params.onError,
             createSdkSubscriptionErrorContext(params.channel, "publication_handler", error),
         );
     }

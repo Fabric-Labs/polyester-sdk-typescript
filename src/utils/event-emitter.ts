@@ -1,10 +1,14 @@
 type EventCallback<T = unknown> = (data: T) => void;
+const ORIGINAL_CALLBACK = Symbol("EventEmitter.originalCallback");
+type StoredEventCallback<T = unknown> = EventCallback<T> & {
+    [ORIGINAL_CALLBACK]?: EventCallback<T>;
+};
 
 /**
  * Minimal typed event emitter used by SDK services to publish auth and lifecycle state changes.
  */
 export class EventEmitter<TEvents extends { [K in keyof TEvents]: unknown }> {
-    #listeners: Map<keyof TEvents, Set<EventCallback>> = new Map();
+    #listeners: Map<keyof TEvents, Set<StoredEventCallback>> = new Map();
 
     /**
      * Registers an event listener and returns an unsubscribe function.
@@ -24,10 +28,15 @@ export class EventEmitter<TEvents extends { [K in keyof TEvents]: unknown }> {
      * Registers an event listener that runs at most once.
      */
     once<K extends keyof TEvents>(event: K, callback: EventCallback<TEvents[K]>): () => void {
-        const unsubscribe = this.on(event, (data) => {
-            unsubscribe();
-            callback(data);
-        });
+        let unsubscribe = () => {};
+        const wrapped: StoredEventCallback<TEvents[K]> = Object.assign(
+            (data: TEvents[K]) => {
+                unsubscribe();
+                callback(data);
+            },
+            { [ORIGINAL_CALLBACK]: callback },
+        );
+        unsubscribe = this.on(event, wrapped);
         return unsubscribe;
     }
 
@@ -55,7 +64,14 @@ export class EventEmitter<TEvents extends { [K in keyof TEvents]: unknown }> {
      */
     off<K extends keyof TEvents>(event: K, callback?: EventCallback<TEvents[K]>): void {
         if (callback) {
-            this.#listeners.get(event)?.delete(callback as EventCallback);
+            const callbacks = this.#listeners.get(event);
+            if (!callbacks) return;
+            callbacks.delete(callback as StoredEventCallback);
+            for (const registered of callbacks) {
+                if (registered[ORIGINAL_CALLBACK] === (callback as EventCallback)) {
+                    callbacks.delete(registered);
+                }
+            }
         } else {
             this.#listeners.delete(event);
         }
