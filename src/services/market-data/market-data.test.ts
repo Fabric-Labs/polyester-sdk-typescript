@@ -417,6 +417,24 @@ describe("MarketDataService", () => {
         expect(onError.mock.calls[0]?.[0].error.message).toMatch(/market symbolId not found: 999/);
     });
 
+    it("stops the rest of a trade batch when the handler disconnects realtime", async () => {
+        const realtime = realtimeClientStub();
+        const service = new MarketDataService(
+            { publicApi: unaryTransport({}).transport },
+            realtime.realtime,
+            testScales(),
+        );
+        const onEvent = vi.fn(() => realtime.params?.onDropped?.());
+        service.subscribeTrades({ symbolId: 101, onEvent });
+
+        realtime.params?.onPublication(
+            create(Proto.MarketTradeBatchSchema, { events: [marketTrade, marketTrade] }),
+        );
+        await flushAsync();
+
+        expect(onEvent).toHaveBeenCalledOnce();
+    });
+
     it("reads back from a trade with throughTradeId at full uint64 precision", async () => {
         const transport = unaryTransport({ trades: [], nextPageToken: "" });
         const service = new MarketDataService(

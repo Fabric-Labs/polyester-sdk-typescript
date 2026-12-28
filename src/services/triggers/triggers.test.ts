@@ -1161,6 +1161,25 @@ describe("TriggersService", () => {
         expect(onError).not.toHaveBeenCalled();
     });
 
+    it("stops the rest of an event batch when the handler disconnects realtime", async () => {
+        const realtime = realtimeClientStub();
+        const service = new TriggersService(
+            { authApi: unaryTransportByMethod({}).transport },
+            realtime.realtime,
+            undefined,
+            testScales(),
+        );
+        const onEvent = vi.fn(() => realtime.params?.onDropped?.());
+        service.subscribeEvents({ accountId: formatPublicId("account", 1n), onEvent });
+
+        realtime.params?.onPublication(
+            create(Proto.TriggerEventBatchSchema, { events: [triggerEvent(), triggerEvent()] }),
+        );
+        await flushAsync();
+
+        expect(onEvent).toHaveBeenCalledOnce();
+    });
+
     it("rejects invalid create input and maps unknown trigger status to unspecified", async () => {
         const transport = unaryTransportByMethod({
             getTrigger: {

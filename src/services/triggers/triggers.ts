@@ -449,6 +449,9 @@ export class TriggersService {
                 ),
             onConnected: () => input.onOpen?.(),
             onDisconnected: () => input.onClose?.(),
+            onDropped: () => {
+                open = false;
+            },
             onError: input.onError,
         });
         return () => {

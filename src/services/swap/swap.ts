@@ -248,6 +248,9 @@ export class SwapService {
             onEvent: handle,
             onConnected: input.onOpen,
             onDisconnected: input.onClose,
+            onDropped: () => {
+                open = false;
+            },
             onError,
         });
         return () => {
