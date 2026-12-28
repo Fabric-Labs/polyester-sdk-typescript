@@ -309,20 +309,37 @@ describe("createPolyesterCatalog", () => {
             expect(second.state()).toEqual({ status: "fresh", source: "api" });
         });
 
-        it("keeps its own refresh error but reports the source another client loaded", async () => {
+        it("stays stale after its own failed refresh until another client replaces the snapshot", async () => {
             const cell = sharedCell();
             const error = new Error("offline");
-            const first = createPolyesterCatalog({ cell, refresh: refreshSource() });
+            const snapshot = snapshotSeed(marketRefreshConfig);
+            const first = createPolyesterCatalog({ cell, snapshot, refresh: refreshSource() });
             const second = createPolyesterCatalog({
                 cell,
                 refresh: refreshSource({ market: () => Promise.reject(error) }),
             });
             await expect(second.refresh()).rejects.toBe(error);
-            expect(second.state()).toEqual({ status: "stale", source: "empty", error });
+            expect(second.state()).toEqual({ status: "stale", source: "snapshot", error });
 
             await first.refresh();
 
-            expect(second.state()).toEqual({ status: "stale", source: "api", error });
+            expect(second.state()).toEqual({ status: "fresh", source: "api" });
+        });
+
+        it("is fresh when another client fills the cell before its own refresh fails", async () => {
+            const cell = sharedCell();
+            const market = deferred<SpotConfig>();
+            const first = createPolyesterCatalog({ cell, refresh: refreshSource() });
+            const second = createPolyesterCatalog({
+                cell,
+                refresh: refreshSource({ market: () => market.promise }),
+            });
+            const refresh = second.refresh();
+            await first.ensureReady();
+            market.reject(new Error("offline"));
+
+            await expect(refresh).rejects.toThrow("offline");
+            expect(second.state()).toEqual({ status: "fresh", source: "api" });
         });
     });
 

@@ -3,7 +3,6 @@ import { buildCatalogSnapshot } from "./snapshot.js";
 import type {
     CatalogSnapshot,
     CatalogState,
-    CatalogStateSource,
     ClientCatalog,
     CreatePolyesterCatalogOptions,
 } from "./types.js";
@@ -33,6 +32,8 @@ export function createPolyesterCatalog(options: CreatePolyesterCatalogOptions = 
     let stateValue: CatalogState = initial
         ? { status: "fresh", source: initial.source }
         : { status: "empty" };
+    /** What was served when the refresh behind a `stale` state began; that state ends once it is replaced. */
+    let staleSnapshot: CatalogSnapshot | undefined;
     let refreshInFlight: Promise<CatalogSnapshot> | undefined;
 
     const reader = createReader(() => {
@@ -41,18 +42,15 @@ export function createPolyesterCatalog(options: CreatePolyesterCatalogOptions = 
         return current;
     });
 
-    const currentSource = (): CatalogStateSource => getCurrent()?.source ?? "empty";
-
     /** The cell can be filled by another client, so what this one last recorded may be out of date. */
     function state(): CatalogState {
         if (stateValue.status === "refreshing") return stateValue;
-        const source = currentSource();
-        if (stateValue.status === "stale") {
-            if (stateValue.source !== source) stateValue = { ...stateValue, source };
-        } else if (source === "empty") {
+        const current = getCurrent();
+        if (stateValue.status === "stale" && current === staleSnapshot) return stateValue;
+        if (!current) {
             if (stateValue.status !== "empty") stateValue = { status: "empty" };
-        } else if (stateValue.status !== "fresh" || stateValue.source !== source) {
-            stateValue = { status: "fresh", source };
+        } else if (stateValue.status !== "fresh" || stateValue.source !== current.source) {
+            stateValue = { status: "fresh", source: current.source };
         }
         return stateValue;
     }
@@ -71,7 +69,8 @@ export function createPolyesterCatalog(options: CreatePolyesterCatalogOptions = 
         }
         if (refreshInFlight) return refreshInFlight;
 
-        stateValue = { status: "refreshing", previousSource: currentSource() };
+        const previous = getCurrent();
+        stateValue = { status: "refreshing", previousSource: previous?.source ?? "empty" };
         refreshInFlight = Promise.all([options.refresh.market(), options.refresh.zipper()])
             .then(([marketSeed, zipperSeed]) => {
                 const snapshot = buildCatalogSnapshot({
@@ -84,7 +83,8 @@ export function createPolyesterCatalog(options: CreatePolyesterCatalogOptions = 
                 return snapshot;
             })
             .catch((error) => {
-                stateValue = { status: "stale", source: currentSource(), error };
+                staleSnapshot = previous;
+                stateValue = { status: "stale", source: previous?.source ?? "empty", error };
                 throw error;
             })
             .finally(() => {
