@@ -177,6 +177,7 @@ export class AccountSignerAuthService extends AuthService {
     setAccountSigner(accountSigner: AccountSigner | null): void {
         if (accountSigner) this.#assertAccountSignerEnvironment(accountSigner);
         this.#beginAuthOperation();
+        this.#accountSignerConfig = undefined;
         this.#accountSigner = accountSigner;
         this.#accountIdentity = accountSigner ? this.#identityFromSigner(accountSigner) : null;
         this.#notifyStateChange();
