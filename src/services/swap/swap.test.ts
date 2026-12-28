@@ -894,6 +894,29 @@ describe("SwapService", () => {
         },
     );
 
+    it("delivers nothing more of a unit when the handler disconnects realtime", () => {
+        const rt = realtimeClientStub();
+        const service = new SwapService(
+            { authApi: unaryTransport({}).transport },
+            undefined,
+            rt.realtime,
+        );
+        const onEvent = vi.fn(() => rt.privateSwapsParams?.onDropped?.());
+        const onRemoved = vi.fn();
+        service.subscribe({ accountId: formatPublicId("account", 3n), onEvent, onRemoved });
+
+        rt.privateSwapsParams!.onEvent({
+            type: "unit",
+            unit: create(UnitSchema, {
+                swaps: [rawSwap({ swapId: 7n }), rawSwap({ swapId: 8n })],
+                removedSwapIds: [9n],
+            }),
+        });
+
+        expect(onEvent).toHaveBeenCalledOnce();
+        expect(onRemoved).not.toHaveBeenCalled();
+    });
+
     it("requires a realtime client and valid base58 accountId for subscribe", () => {
         const transport = unaryTransport({});
         const noRt = new SwapService({ authApi: transport.transport });

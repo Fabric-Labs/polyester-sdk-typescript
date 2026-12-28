@@ -373,6 +373,23 @@ describe("TransfersService", () => {
         expect(realtime.unsubscribe).toHaveBeenCalledTimes(1);
     });
 
+    it("stops the rest of a batch when the handler disconnects realtime", () => {
+        const realtime = realtimeClientStub();
+        const service = new TransfersService(
+            { authApi: unaryTransport({}).transport },
+            realtime.realtime,
+            undefined,
+        );
+        const onEvent = vi.fn(() => realtime.params?.onDropped?.());
+        service.subscribe({ accountId: formatPublicId("account", 1n), onEvent });
+
+        realtime.params?.onPublication({
+            events: [transferRow(), transferRow()],
+        } as Proto.TransferRowBatch);
+
+        expect(onEvent).toHaveBeenCalledOnce();
+    });
+
     it("routes malformed transfer publications to the subscription onError", () => {
         const realtime = realtimeClientStub();
         const onEvent = vi.fn();

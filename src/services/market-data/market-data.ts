@@ -414,6 +414,9 @@ export class MarketDataService {
                 ),
             onConnected: () => input.onOpen?.(),
             onDisconnected: () => input.onClose?.(),
+            onDropped: () => {
+                open = false;
+            },
             onError: notifyError,
         });
         return () => {
