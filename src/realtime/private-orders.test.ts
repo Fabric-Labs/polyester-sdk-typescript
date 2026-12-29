@@ -1889,4 +1889,46 @@ describe("PrivateOrderStream SWAPS channel", () => {
         stopLate();
         stop();
     });
+
+    it("reports throwing onConnected and onDisconnected with subscribed_handler and unsubscribed_handler", async () => {
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async () => Response.json({ token: "token" })),
+        );
+        const client = new RealtimeClient({
+            wsUrl: "wss://api.test",
+            tokenEndpoint: "https://api.test/v1/rt/token",
+            subscribeEndpoint: "https://api.test/v1/rt/subscribe",
+            privateWsUrl: "wss://api.test/v1/ws/private",
+            hasAuth: () => true,
+        });
+        const onError = vi.fn();
+        const stop = client.connectPrivateSwaps({
+            accountId: ACCOUNT,
+            onEvent: () => {},
+            onConnected: () => {
+                throw new Error("swaps open boom");
+            },
+            onDisconnected: () => {
+                throw new Error("swaps close boom");
+            },
+            onError,
+        });
+
+        await vi.waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
+        const ws = FakeWebSocket.instances[0]!;
+        ws.open();
+        await vi.waitFor(() => expect(ws.ops("subscribe")).toHaveLength(1));
+        const { id } = ws.ops("subscribe")[0] as { id: string };
+
+        ws.receive("sw1", 0n, { case: "subscribed", value: { id, account: 42n } });
+        ws.serverClose(1001);
+
+        expect(onError.mock.calls.map(([ctx]) => [ctx.type, ctx.error.message])).toEqual([
+            ["subscribed_handler", "swaps open boom"],
+            ["unsubscribed_handler", "swaps close boom"],
+        ]);
+
+        stop();
+    });
 });

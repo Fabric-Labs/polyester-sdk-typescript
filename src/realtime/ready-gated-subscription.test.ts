@@ -48,8 +48,7 @@ describe("connectReadyGatedProtoChannel", () => {
         expect(onPublication).not.toHaveBeenCalled();
 
         readiness.resolve?.();
-        await readiness.promise;
-        await Promise.resolve();
+        await new Promise((resolve) => setTimeout(resolve, 0));
         realtime.params?.onPublication(publication);
 
         expect(onDisconnected).toHaveBeenCalledOnce();
@@ -102,11 +101,52 @@ describe("connectReadyGatedProtoChannel", () => {
 
         unsubscribe();
         readiness.resolve?.();
-        await readiness.promise;
-        await Promise.resolve();
+        await new Promise((resolve) => setTimeout(resolve, 0));
 
         expect(realtime.unsubscribe).toHaveBeenCalledOnce();
         expect(onPublication).not.toHaveBeenCalled();
+    });
+
+    it("reports throwing onConnected and onDisconnected with their own handler types", async () => {
+        const readiness = deferred();
+        const realtime = realtimeClientStub();
+        const onError = vi.fn();
+
+        connectReadyGatedProtoChannel(realtime.realtime, {
+            channel: "public:spot:market:trades:2:proto",
+            schema: Proto.OrderSchema,
+            ready: () => readiness.promise,
+            onPublication: () => {
+                throw new Error("pub boom");
+            },
+            onConnected: () => {
+                throw new Error("open boom");
+            },
+            onDisconnected: () => {
+                throw new Error("close boom");
+            },
+            onError,
+        });
+
+        // Queued before readiness resolves.
+        realtime.params?.onConnected?.();
+        realtime.params?.onPublication(create(Proto.OrderSchema));
+        realtime.params?.onDisconnected?.();
+
+        readiness.resolve?.();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        // Direct after readiness has resolved.
+        realtime.params?.onConnected?.();
+        realtime.params?.onDisconnected?.();
+
+        expect(onError.mock.calls.map(([ctx]) => [ctx.type, ctx.error.message])).toEqual([
+            ["subscribed_handler", "open boom"],
+            ["publication_handler", "pub boom"],
+            ["unsubscribed_handler", "close boom"],
+            ["subscribed_handler", "open boom"],
+            ["unsubscribed_handler", "close boom"],
+        ]);
     });
 });
 

@@ -435,6 +435,37 @@ describe("MarketDataService", () => {
         expect(onEvent).toHaveBeenCalledOnce();
     });
 
+    it("reports throwing onOpen and onClose with subscribed_handler and unsubscribed_handler", async () => {
+        const realtime = realtimeClientStub();
+        const onError = vi.fn();
+        const service = new MarketDataService(
+            { publicApi: unaryTransport({}).transport },
+            realtime.realtime,
+            testScales(),
+        );
+
+        service.subscribeTrades({
+            symbolId: 101,
+            onEvent: vi.fn(),
+            onOpen: () => {
+                throw new Error("trades open boom");
+            },
+            onClose: () => {
+                throw new Error("trades close boom");
+            },
+            onError,
+        });
+
+        realtime.params?.onConnected?.();
+        realtime.params?.onDisconnected?.();
+        await flushAsync();
+
+        expect(onError.mock.calls.map(([ctx]) => [ctx.type, ctx.error.message])).toEqual([
+            ["subscribed_handler", "trades open boom"],
+            ["unsubscribed_handler", "trades close boom"],
+        ]);
+    });
+
     it("reads back from a trade with throughTradeId at full uint64 precision", async () => {
         const transport = unaryTransport({ trades: [], nextPageToken: "" });
         const service = new MarketDataService(

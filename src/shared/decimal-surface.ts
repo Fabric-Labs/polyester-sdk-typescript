@@ -25,7 +25,8 @@ import {
 import { PRICE_SCALE } from "../catalogs/readers.js";
 import { PROTOBUF_INT64_MAX } from "./wire-bounds.js";
 import {
-    publicationHandlerErrorContext,
+    createSdkSubscriptionErrorContext,
+    notifySubscriptionError,
     type SdkSubscriptionErrorContext,
 } from "./subscription-errors.js";
 import { U128_MAX } from "../utils/u128.js";
@@ -120,9 +121,9 @@ export function createCatalogRefreshQueue(
     channel: string,
     onError: ((error: SdkSubscriptionErrorContext) => void) | undefined,
     isOpen: () => boolean,
-): (missesCatalog: boolean, handle: () => void) => void {
+): (missesCatalog: boolean, handle: () => void, errorType?: string) => void {
     let tail: Promise<void> | undefined;
-    return (missesCatalog, handle) => {
+    return (missesCatalog, handle, errorType = "publication_handler") => {
         if (!isOpen()) return;
         const wait = tail ?? (missesCatalog ? scales.refreshAfterMiss?.() : undefined);
         if (!wait) return handle();
@@ -131,11 +132,10 @@ export function createCatalogRefreshQueue(
             try {
                 handle();
             } catch (error) {
-                try {
-                    onError?.(publicationHandlerErrorContext(channel, error));
-                } catch {
-                    // The caller's onError threw; keep later publications flowing.
-                }
+                notifySubscriptionError(
+                    onError,
+                    createSdkSubscriptionErrorContext(channel, errorType, error),
+                );
             }
         });
         tail = next;

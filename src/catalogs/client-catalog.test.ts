@@ -341,6 +341,62 @@ describe("createPolyesterCatalog", () => {
             await expect(refresh).rejects.toThrow("offline");
             expect(second.state()).toEqual({ status: "fresh", source: "api" });
         });
+
+        it("stays stale after a failed refresh when a copying cell returns the same snapshot", async () => {
+            let serialized: string | undefined;
+            const cell = {
+                get: () =>
+                    serialized === undefined
+                        ? undefined
+                        : (JSON.parse(serialized) as CatalogSnapshot),
+                set: (snapshot: CatalogSnapshot) => {
+                    serialized = JSON.stringify(snapshot);
+                },
+            };
+            const error = new Error("network down");
+            const seeded = buildCatalogSnapshot({
+                market: marketRefreshConfig,
+                zipper: zipperRefreshConfig,
+                source: "api",
+                version: 1,
+                tsMs: 1_000,
+            });
+            cell.set(seeded);
+
+            const first = createPolyesterCatalog({ cell, refresh: refreshSource() });
+            const second = createPolyesterCatalog({
+                cell,
+                refresh: refreshSource({ market: () => Promise.reject(error) }),
+            });
+
+            await expect(second.refresh()).rejects.toBe(error);
+            expect(second.state()).toEqual({ status: "stale", source: "api", error });
+
+            // Another client replacing the snapshot in the copying cell ends the stale state.
+            await first.refresh();
+            expect(second.state()).toEqual({ status: "fresh", source: "api" });
+
+            // Replacing with a snapshot that has identical metadata but different content also ends stale.
+            const base = asset("ETH", 10, 6);
+            const quote = asset("USDT", 2, 6);
+            const sameMetaDifferentContent = buildCatalogSnapshot({
+                market: marketSeed({
+                    symbol: "ETH-USDT",
+                    symbolId: 2,
+                    baseAsset: base,
+                    quoteAsset: quote,
+                }),
+                zipper: zipperRefreshConfig,
+                source: "api",
+                version: first.snapshot().version,
+                tsMs: first.snapshot().tsMs,
+            });
+            await expect(second.refresh()).rejects.toBe(error);
+            expect(second.state()).toEqual({ status: "stale", source: "api", error });
+
+            first.setSnapshot(sameMetaDifferentContent);
+            expect(second.state()).toEqual({ status: "fresh", source: "api" });
+        });
     });
 
     it("refreshes an empty catalog explicitly", async () => {
