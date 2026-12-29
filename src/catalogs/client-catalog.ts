@@ -10,6 +10,41 @@ import { CatalogNotReadyError } from "./types.js";
 import { ConfigurationError } from "../shared/errors.js";
 import { parseCatalogSnapshot } from "./snapshot-validation.js";
 
+function isSameValue(a: unknown, b: unknown): boolean {
+    if (Object.is(a, b)) return true;
+    if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) {
+        return false;
+    }
+    if (Array.isArray(a) || Array.isArray(b)) {
+        if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i++) {
+            if (!isSameValue(a[i], b[i])) return false;
+        }
+        return true;
+    }
+    const left = a as Record<string, unknown>;
+    const right = b as Record<string, unknown>;
+    const leftKeys = Object.keys(left).filter((key) => left[key] !== undefined);
+    const rightKeys = Object.keys(right).filter((key) => right[key] !== undefined);
+    if (leftKeys.length !== rightKeys.length) return false;
+    for (const key of leftKeys) {
+        if (
+            !Object.prototype.hasOwnProperty.call(right, key) ||
+            !isSameValue(left[key], right[key])
+        ) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function isSameSnapshot(a: CatalogSnapshot | undefined, b: CatalogSnapshot | undefined): boolean {
+    if (a === b) return true;
+    if (!a || !b) return false;
+    if (a.version !== b.version || a.source !== b.source || a.tsMs !== b.tsMs) return false;
+    return isSameValue(a.market, b.market) && isSameValue(a.zipper, b.zipper);
+}
+
 export function createPolyesterCatalog(options: CreatePolyesterCatalogOptions = {}): ClientCatalog {
     if (typeof options !== "object" || options === null || Array.isArray(options)) {
         throw new ConfigurationError("Catalog options must be an object.");
@@ -46,7 +81,10 @@ export function createPolyesterCatalog(options: CreatePolyesterCatalogOptions = 
     function state(): CatalogState {
         if (stateValue.status === "refreshing") return stateValue;
         const current = getCurrent();
-        if (stateValue.status === "stale" && current === staleSnapshot) return stateValue;
+        if (stateValue.status === "stale" && isSameSnapshot(current, staleSnapshot)) {
+            return stateValue;
+        }
+        staleSnapshot = undefined;
         if (!current) {
             if (stateValue.status !== "empty") stateValue = { status: "empty" };
         } else if (stateValue.status !== "fresh" || stateValue.source !== current.source) {
@@ -58,6 +96,7 @@ export function createPolyesterCatalog(options: CreatePolyesterCatalogOptions = 
     function setSnapshot(snapshot: CatalogSnapshot): void {
         const parsed = parseCatalogSnapshot(snapshot);
         setCurrent(parsed);
+        staleSnapshot = undefined;
         stateValue = { status: "fresh", source: parsed.source };
     }
 

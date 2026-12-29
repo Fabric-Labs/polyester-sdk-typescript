@@ -692,8 +692,8 @@ export class OrdersService {
                 queue(!hasKnownSymbol(scales, list.symbolId), () =>
                     input.onEvent(formatOrderList(scales, list)),
                 ),
-            onConnected: () => queue(false, () => input.onOpen?.()),
-            onDisconnected: () => queue(false, () => input.onClose?.()),
+            onConnected: () => queue(false, () => input.onOpen?.(), "subscribed_handler"),
+            onDisconnected: () => queue(false, () => input.onClose?.(), "unsubscribed_handler"),
             onDropped: () => {
                 open = false;
             },
@@ -792,8 +792,8 @@ export class OrdersService {
                     open = false;
                 },
                 // Queued too, so onClose never precedes the stream health it ends.
-                onConnected: () => queue(false, () => input.onOpen?.()),
-                onDisconnected: () => queue(false, () => input.onClose?.()),
+                onConnected: () => queue(false, () => input.onOpen?.(), "subscribed_handler"),
+                onDisconnected: () => queue(false, () => input.onClose?.(), "unsubscribed_handler"),
                 onError,
             },
             (handlers) =>

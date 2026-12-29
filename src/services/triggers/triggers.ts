@@ -413,8 +413,8 @@ export class TriggersService {
                 queue(!hasKnownSymbol(this.#scales, data.symbolId), () =>
                     input.onEvent(parse(this.#triggerSchema, data)),
                 ),
-            onConnected: () => queue(false, () => input.onOpen?.()),
-            onDisconnected: () => queue(false, () => input.onClose?.()),
+            onConnected: () => queue(false, () => input.onOpen?.(), "subscribed_handler"),
+            onDisconnected: () => queue(false, () => input.onClose?.(), "unsubscribed_handler"),
             onDropped: () => {
                 open = false;
             },

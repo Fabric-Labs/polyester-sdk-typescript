@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CatalogLookupError, CatalogNotReadyError, type ClientCatalog } from "../catalogs/types.js";
 import {
     CATALOG_MISS_REFRESH_TIMEOUT_MS,
+    createCatalogRefreshQueue,
     createCatalogSdkScales,
     createReadyGate,
     withCatalogRefresh,
@@ -65,5 +66,50 @@ describe("withCatalogRefresh", () => {
         } finally {
             vi.useRealTimers();
         }
+    });
+});
+
+describe("createCatalogRefreshQueue", () => {
+    it("preserves the handler error type for callbacks queued behind a refresh", async () => {
+        let resolveRefresh!: () => void;
+        const refreshDone = new Promise<void>((resolve) => {
+            resolveRefresh = resolve;
+        });
+        const scales = {
+            refreshAfterMiss: () => refreshDone,
+        } as unknown as ReturnType<typeof createCatalogSdkScales>;
+        const onError = vi.fn();
+        const queue = createCatalogRefreshQueue(
+            scales,
+            "private:spot:orders:acc_1",
+            onError,
+            () => true,
+        );
+
+        queue(true, () => {});
+        queue(
+            false,
+            () => {
+                throw new Error("open boom");
+            },
+            "subscribed_handler",
+        );
+        queue(
+            false,
+            () => {
+                throw new Error("close boom");
+            },
+            "unsubscribed_handler",
+        );
+
+        resolveRefresh();
+        await refreshDone;
+        await Promise.resolve();
+        await Promise.resolve();
+
+        expect(onError.mock.calls.map(([ctx]) => [ctx.type, ctx.error.message])).toEqual([
+            ["subscribed_handler", "open boom"],
+            ["unsubscribed_handler", "close boom"],
+        ]);
     });
 });

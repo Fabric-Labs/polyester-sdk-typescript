@@ -697,6 +697,38 @@ describe("CandlesService", () => {
         });
         expect(onError.mock.calls[0]?.[0].error.message).toMatch(/999/);
     });
+
+    it("reports throwing onOpen and onClose with subscribed_handler and unsubscribed_handler", async () => {
+        const realtime = realtimeClientStub();
+        const onError = vi.fn();
+        const service = new CandlesService(
+            { publicApi: unaryTransport({}).transport },
+            realtime.realtime,
+            testScales(),
+        );
+
+        service.subscribe({
+            symbolId: 101,
+            timeframe: "1m",
+            onEvent: vi.fn(),
+            onOpen: () => {
+                throw new Error("candles open boom");
+            },
+            onClose: () => {
+                throw new Error("candles close boom");
+            },
+            onError,
+        });
+
+        realtime.params?.onConnected?.();
+        realtime.params?.onDisconnected?.();
+        await flushMicrotasks();
+
+        expect(onError.mock.calls.map(([ctx]) => [ctx.type, ctx.error.message])).toEqual([
+            ["subscribed_handler", "candles open boom"],
+            ["unsubscribed_handler", "candles close boom"],
+        ]);
+    });
 });
 
 it.each(["subscribe", "subscribeInts"] as const)(

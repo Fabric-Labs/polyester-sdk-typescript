@@ -1,6 +1,9 @@
 import type { DescMessage } from "@bufbuild/protobuf";
 import { createReadyGate } from "../shared/decimal-surface.js";
-import { publicationHandlerErrorContext } from "../shared/subscription-errors.js";
+import {
+    createSdkSubscriptionErrorContext,
+    notifySubscriptionError,
+} from "../shared/subscription-errors.js";
 import type { ConnectChannelParams, PolyesterRealtime } from "./types.js";
 
 type ReadyGatedProtoChannelParams<TSchema extends DescMessage> = ConnectChannelParams<TSchema> & {
@@ -51,28 +54,31 @@ export function connectReadyGated<T>(
     let state: "active" | "terminal" | "disposed" = "active";
     let terminalCloseNotified = false;
 
-    function reportPublicationError(error: unknown): void {
+    function reportHandlerError(type: string, error: unknown): void {
+        notifySubscriptionError(
+            params.onError,
+            createSdkSubscriptionErrorContext(params.channel, type, error),
+        );
+    }
+
+    function runHandler(type: string, handler: () => void): void {
         try {
-            params.onError?.(publicationHandlerErrorContext(params.channel, error));
-        } catch {
-            // Keep consumer error-handler failures isolated from subscription teardown.
+            handler();
+        } catch (error) {
+            reportHandlerError(type, error);
         }
     }
 
     function notifyTerminalClose(): void {
         if (terminalCloseNotified) return;
         terminalCloseNotified = true;
-        try {
-            params.onDisconnected?.();
-        } catch {
-            // Keep consumer close-handler failures isolated from subscription teardown.
-        }
+        runHandler("unsubscribed_handler", () => params.onDisconnected?.());
     }
 
     function terminate(error: unknown): void {
         if (state !== "active") return;
         state = "terminal";
-        reportPublicationError(error);
+        reportHandlerError("publication_handler", error);
 
         if (unsubscribeRealtime) unsubscribeRealtime();
         else unsubscribeAfterConnect = true;
@@ -80,19 +86,24 @@ export function connectReadyGated<T>(
     }
 
     const gate = createReadyGate(params.ready, {
-        onDeliveryError: reportPublicationError,
+        onDeliveryError: (error) => reportHandlerError("publication_handler", error),
         onTerminalError: terminate,
     });
 
     try {
         unsubscribeRealtime = connect({
-            onPublication: (data) => gate.run(() => params.onPublication(data)),
+            onPublication: (data) =>
+                gate.run(() => runHandler("publication_handler", () => params.onPublication(data))),
             onConnected: () => {
-                gate.run(() => params.onConnected?.());
+                gate.run(() => runHandler("subscribed_handler", () => params.onConnected?.()));
             },
             onDisconnected: () => {
                 if (state === "terminal") notifyTerminalClose();
-                else if (state === "active") gate.run(() => params.onDisconnected?.());
+                else if (state === "active") {
+                    gate.run(() =>
+                        runHandler("unsubscribed_handler", () => params.onDisconnected?.()),
+                    );
+                }
             },
             onDropped: () => {
                 state = "disposed";

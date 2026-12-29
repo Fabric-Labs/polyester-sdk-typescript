@@ -12,7 +12,7 @@ import {
 import { ConfigurationError, PolyesterError, RealtimeError } from "../shared/errors.js";
 import {
     createSdkSubscriptionErrorContext,
-    publicationHandlerErrorContext,
+    notifySubscriptionError,
     type SdkSubscriptionErrorContext,
 } from "../shared/subscription-errors.js";
 import { requireCanonicalPublicId } from "../utils/public-id.js";
@@ -397,7 +397,9 @@ export class PrivateOrderStream {
     #catchUp(s: StreamSubscription, c: Consumer): void {
         if (!this.#isCurrent(s) || !this.#hasConsumer(s, c)) return;
         c.caughtUp = true;
-        if (s.state === "connected") this.#deliverTo(s, c, () => c.params.onConnected?.());
+        if (s.state === "connected") {
+            this.#deliverTo(s, c, () => c.params.onConnected?.(), "subscribed_handler");
+        }
         if (s.kind === "orders") {
             const params = (c as Consumer<ConnectPrivateOrdersParams>).params;
             const orders = s.orders && [...s.orders.values()];
@@ -642,7 +644,7 @@ export class PrivateOrderStream {
         // Consumers see the gap as a close and the replacement's Subscribed as a reopen.
         if (s.state === "connected") {
             s.state = "disconnected";
-            this.#deliver(s, (p) => p.onDisconnected?.());
+            this.#deliver(s, (p) => p.onDisconnected?.(), "unsubscribed_handler");
         }
     }
 
@@ -707,7 +709,7 @@ export class PrivateOrderStream {
                 this.#bySub.set(msg.sub, s);
                 if (s.state !== "connected") {
                     s.state = "connected";
-                    this.#deliver(s, (p) => p.onConnected?.());
+                    this.#deliver(s, (p) => p.onConnected?.(), "subscribed_handler");
                 }
                 // Staleness carries over until this subscription proves the view current:
                 // Available, or a Ready with no Unavailable before it.
@@ -960,7 +962,7 @@ export class PrivateOrderStream {
         for (const s of this.#subs.values()) {
             if (s.state === "connected") {
                 s.state = "disconnected";
-                this.#deliver(s, (p) => p.onDisconnected?.());
+                this.#deliver(s, (p) => p.onDisconnected?.(), "unsubscribed_handler");
             }
         }
     }
@@ -1094,7 +1096,7 @@ export class PrivateOrderStream {
             }
             for (const c of disconnectConsumers) {
                 if (c.closed) continue;
-                this.#call(channel, c, () => c.params.onDisconnected?.());
+                this.#call(channel, c, () => c.params.onDisconnected?.(), "unsubscribed_handler");
             }
         }
     }
@@ -1144,28 +1146,53 @@ export class PrivateOrderStream {
     }
 
     /** Delivers to each caught-up consumer still attached when its turn comes. */
-    #deliver(s: OrdersSubscription, deliver: (params: ConnectPrivateOrdersParams) => void): void;
-    #deliver(s: SwapsSubscription, deliver: (params: ConnectPrivateSwapsParams) => void): void;
-    #deliver(s: StreamSubscription, deliver: (params: BaseConsumerParams) => void): void;
-    #deliver(s: StreamSubscription, deliver: (params: never) => void): void {
+    #deliver(
+        s: OrdersSubscription,
+        deliver: (params: ConnectPrivateOrdersParams) => void,
+        errorType?: string,
+    ): void;
+    #deliver(
+        s: SwapsSubscription,
+        deliver: (params: ConnectPrivateSwapsParams) => void,
+        errorType?: string,
+    ): void;
+    #deliver(
+        s: StreamSubscription,
+        deliver: (params: BaseConsumerParams) => void,
+        errorType?: string,
+    ): void;
+    #deliver(
+        s: StreamSubscription,
+        deliver: (params: never) => void,
+        errorType = "publication_handler",
+    ): void {
         for (const c of s.consumers as Set<Consumer>) {
-            if (c.caughtUp) this.#deliverTo(s, c, () => deliver(c.params as never));
+            if (c.caughtUp) this.#deliverTo(s, c, () => deliver(c.params as never), errorType);
         }
     }
 
-    #deliverTo(s: StreamSubscription, c: Consumer, deliver: () => void): void {
-        if (this.#hasConsumer(s, c)) this.#call(s.channel, c, deliver);
+    #deliverTo(
+        s: StreamSubscription,
+        c: Consumer,
+        deliver: () => void,
+        errorType = "publication_handler",
+    ): void {
+        if (this.#hasConsumer(s, c)) this.#call(s.channel, c, deliver, errorType);
     }
 
-    #call(channel: string, c: Consumer, deliver: () => void): void {
+    #call(
+        channel: string,
+        c: Consumer,
+        deliver: () => void,
+        errorType = "publication_handler",
+    ): void {
         try {
             deliver();
         } catch (error) {
-            try {
-                c.params.onError?.(publicationHandlerErrorContext(channel, error));
-            } catch {
-                // noop
-            }
+            notifySubscriptionError(
+                c.params.onError,
+                createSdkSubscriptionErrorContext(channel, errorType, error),
+            );
         }
     }
 }
