@@ -1155,15 +1155,29 @@ describe("MarketDataService.subscribePriceBand", () => {
         expect(realtime.unsubscribe).toHaveBeenCalledTimes(1);
     });
 
-    it("emits nothing after realtime.disconnect() drops the subscription", async () => {
+    it("emits nothing and clears its lapse timer after realtime.disconnect() drops the subscription", async () => {
         const { realtime, emitted } = setup(() => response(band(3n, 41n)));
         realtime.params?.onConnected?.();
         await settle();
 
+        expect(vi.getTimerCount()).toBe(1);
         realtime.params?.onDropped?.();
+        expect(vi.getTimerCount()).toBe(0);
         await vi.advanceTimersByTimeAsync(10_000);
 
         expect(emitted()).toEqual([`active ${id(3, 41)}`]);
+    });
+
+    it("clears its lapse timer when onEvent triggers realtime.disconnect()", async () => {
+        const { realtime, onEvent } = setup(() => response(band(3n, 41n)));
+        onEvent.mockImplementationOnce(() => {
+            realtime.params?.onDropped?.();
+        });
+        realtime.params?.onConnected?.();
+        await settle();
+
+        expect(onEvent).toHaveBeenCalledTimes(1);
+        expect(vi.getTimerCount()).toBe(0);
     });
 });
 
@@ -1485,14 +1499,28 @@ describe("MarketDataService.subscribeAuction", () => {
         expect(realtime.unsubscribe).toHaveBeenCalledTimes(1);
     });
 
-    it("emits nothing after realtime.disconnect() drops the subscription", async () => {
+    it("emits nothing and clears its lapse timer after realtime.disconnect() drops the subscription", async () => {
         const { realtime, emitted } = setup(() => response(auction(COLLECTING, 3n, 41n)));
         realtime.params?.onConnected?.();
         await settle();
 
+        expect(vi.getTimerCount()).toBe(1);
         realtime.params?.onDropped?.();
+        expect(vi.getTimerCount()).toBe(0);
         await vi.advanceTimersByTimeAsync(10_000);
 
         expect(emitted()).toEqual([`collecting ${id(3, 41)}`]);
+    });
+
+    it("clears its lapse timer when onEvent triggers realtime.disconnect()", async () => {
+        const { realtime, onEvent } = setup(() => response(auction(COLLECTING, 3n, 41n)));
+        onEvent.mockImplementationOnce(() => {
+            realtime.params?.onDropped?.();
+        });
+        realtime.params?.onConnected?.();
+        await settle();
+
+        expect(onEvent).toHaveBeenCalledTimes(1);
+        expect(vi.getTimerCount()).toBe(0);
     });
 });

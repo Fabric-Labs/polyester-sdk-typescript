@@ -48,6 +48,7 @@ export interface SnapshotThenStreamInput<TSchema extends DescMessage, TSnapshot,
     applyLivePublications: (publications: readonly TPublication[]) => void;
     onOpen?: () => void;
     onClose?: () => void;
+    onDispose?: () => void;
     onError?: (ctx: SdkSubscriptionErrorContext) => void;
 }
 
@@ -217,6 +218,7 @@ export function snapshotThenStream<TSchema extends DescMessage, TSnapshot, TPubl
         channel: params.channel,
         schema: params.schema,
         onPublication: (message) => {
+            if (disposed) return;
             const publications = params.readPublication(message);
             if (publications.length === 0) return;
 
@@ -248,11 +250,13 @@ export function snapshotThenStream<TSchema extends DescMessage, TSnapshot, TPubl
     });
 
     function dispose(): void {
+        if (disposed) return;
         disposed = true;
         ready = false;
         clearRetryTimer();
         refreshGeneration++;
         pendingPublications = [];
+        params.onDispose?.();
     }
 
     function unsubscribe(): void {
