@@ -390,4 +390,42 @@ describe("snapshotThenStream", () => {
             process.off("unhandledRejection", onUnhandled);
         }
     });
+
+    it("invokes onDispose once when dropped by realtime or unsubscribed directly", () => {
+        const droppedRealtime = realtimeClientStub();
+        const onDroppedDispose = vi.fn();
+        const droppedStream = snapshotThenStream({
+            realtime: droppedRealtime.realtime,
+            channel: "public:test-drop",
+            schema: Proto.ZippedAssetSupplyBatchSchema,
+            fetchSnapshot: async () => 1,
+            readPublication: () => [],
+            applySnapshot: vi.fn(),
+            applyLivePublications: vi.fn(),
+            onDispose: onDroppedDispose,
+        });
+
+        droppedRealtime.params?.onDropped?.();
+        expect(onDroppedDispose).toHaveBeenCalledOnce();
+        droppedStream.unsubscribe();
+        expect(onDroppedDispose).toHaveBeenCalledOnce();
+
+        const unsubRealtime = realtimeClientStub();
+        const onUnsubDispose = vi.fn();
+        const unsubStream = snapshotThenStream({
+            realtime: unsubRealtime.realtime,
+            channel: "public:test-unsub",
+            schema: Proto.ZippedAssetSupplyBatchSchema,
+            fetchSnapshot: async () => 1,
+            readPublication: () => [],
+            applySnapshot: vi.fn(),
+            applyLivePublications: vi.fn(),
+            onDispose: onUnsubDispose,
+        });
+
+        unsubStream.unsubscribe();
+        expect(onUnsubDispose).toHaveBeenCalledOnce();
+        unsubRealtime.params?.onDropped?.();
+        expect(onUnsubDispose).toHaveBeenCalledOnce();
+    });
 });

@@ -210,6 +210,10 @@ export class MarketDataService {
         const scales = this.#scales;
         let current: LivePriceBand | undefined;
         let lapseTimer: ReturnType<typeof setTimeout> | undefined;
+        const clearLapseTimer = (): void => {
+            clearTimeout(lapseTimer);
+            lapseTimer = undefined;
+        };
 
         // Shaped like the stream's UNKNOWN: the confirmation it replaces, 0 when none.
         const unknownBand = (from?: LivePriceBand): LivePriceBand => {
@@ -232,11 +236,12 @@ export class MarketDataService {
         const apply = (...bands: LivePriceBand[]): void => {
             const band = bands.reduce((a, b) => (isNewerBand(b, a) ? b : a));
             if (current && !isNewerBand(band, current)) return;
-            clearTimeout(lapseTimer);
+            clearLapseTimer();
             current = band;
             if (current.state !== "unknown") {
                 const live = current;
                 lapseTimer = setTimeout(() => {
+                    lapseTimer = undefined;
                     // disconnect() disposes the stream without the caller's unsubscribe.
                     if (stream.isDisposed()) return;
                     try {
@@ -271,13 +276,11 @@ export class MarketDataService {
                 apply(...bands.map((band) => formatLivePriceBand(scales, band))),
             onOpen: input.onOpen,
             onClose: input.onClose,
+            onDispose: clearLapseTimer,
             onError: input.onError,
         });
 
-        return () => {
-            clearTimeout(lapseTimer);
-            stream.unsubscribe();
-        };
+        return () => stream.unsubscribe();
     }
 
     /**
@@ -309,6 +312,10 @@ export class MarketDataService {
         /** When the last reset was confirmed: a state confirmed before it is late, whatever its `epoch`. */
         let resetAsOfTsNs = 0n;
         let lapseTimer: ReturnType<typeof setTimeout> | undefined;
+        const clearLapseTimer = (): void => {
+            clearTimeout(lapseTimer);
+            lapseTimer = undefined;
+        };
 
         // Shaped like the stream's UNKNOWN: the confirmation it replaces, 0 when none.
         const unknownAuction = (from?: LiveAuction): LiveAuction => {
@@ -337,11 +344,12 @@ export class MarketDataService {
                 if (isAuctionReset(state)) resetAsOfTsNs = BigInt(state.asOfTsNs);
             }
             if (!next || next === current) return;
-            clearTimeout(lapseTimer);
+            clearLapseTimer();
             current = next;
             if (current.phase !== "unknown") {
                 const live = current;
                 lapseTimer = setTimeout(() => {
+                    lapseTimer = undefined;
                     // disconnect() disposes the stream without the caller's unsubscribe.
                     if (stream.isDisposed()) return;
                     try {
@@ -376,13 +384,11 @@ export class MarketDataService {
                 apply(...states.map((auction) => formatLiveAuction(scales, auction))),
             onOpen: input.onOpen,
             onClose: input.onClose,
+            onDispose: clearLapseTimer,
             onError: input.onError,
         });
 
-        return () => {
-            clearTimeout(lapseTimer);
-            stream.unsubscribe();
-        };
+        return () => stream.unsubscribe();
     }
 
     /**
